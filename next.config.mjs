@@ -16,6 +16,12 @@ const nextConfig = {
   compiler: {
     styledComponents: true,
   },
+  async rewrites() {
+    return [
+      // Short alias: /resume.pdf serves the same file as /Sahil_Bansal_Resume.pdf
+      { source: "/resume.pdf", destination: "/Sahil_Bansal_Resume.pdf" },
+    ];
+  },
   async headers() {
     return [
       {

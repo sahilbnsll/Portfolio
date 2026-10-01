@@ -239,7 +239,7 @@ public/
   img/
   icons/
   sounds/
-  Sahil_Bansal_Resume.pdf
+  Sahil_Bansal_Resume.pdf   # also served at /resume.pdf (rewrite in next.config.mjs)
 ```
 
 ## Key Design Decisions
