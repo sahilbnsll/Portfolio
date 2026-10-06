@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HomePageClient from "@/components/HomePageClient";
+import { getGitHubContributions } from "@/lib/github-contributions";
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, SITE_NAME, OG_IMAGE_PATH } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
-  return <HomePageClient />;
+// The home page is static; the GitHub calendar fetch below re-validates it every 6h (ISR).
+export default async function Home() {
+  const contributions = await getGitHubContributions();
+  return <HomePageClient contributions={contributions} />;
 }
