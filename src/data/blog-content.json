@@ -1,6 +1,11 @@
 {
   "posts": [
     {
+      "slug": "frontend-is-not-a-security-boundary",
+      "title": "The frontend is not a security boundary",
+      "content": "I came across AWS Builder Center’s article, “Your Frontend App Isn’t as Secure as You Think”, and found it particularly relevant from a DevOps/Cloud perspective.\n\nMy biggest takeaway: **the frontend is not a security boundary.**\n\nA browser is controlled by the user, so hiding buttons, exposing “frontend secrets” or relying on client-side authorization doesn't provide real security.\n\nThe actual enforcement needs to happen behind the frontend: authentication, authorization, input validation, least-privilege IAM, secure secret management, and proper observability.\n\nIt also made me think about a simple question I should ask more often:\n\n> What happens if the frontend is completely compromised?\n\nIf the answer is “the attacker can access our AWS resources,” the architecture needs another look.\n\nCurious how others approach this in their systems, what security boundary do you trust the most?\n\n*[Originally shared on LinkedIn](https://lnkd.in/p/gdiZVVAM).*\n"
+    },
+    {
       "slug": "from-clickops-to-terraform",
       "title": "From ClickOps to Terraform: what we measured",
       "content": "## Problem\n\nManual cloud changes (ClickOps) caused drift, weak audit trails, and hard-to-reproduce incident fixes.\n\n## Solution\n\nWe moved core AWS resources to Terraform modules, standardized environments, and enforced PR-based infra changes.\n\n## Impact\n\nMTTR dropped, rollbacks became predictable, and infra changes became reviewable and repeatable.\n"

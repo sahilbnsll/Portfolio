@@ -2,6 +2,77 @@
   "intro": "Sometimes I write about things that I've worked on, and sometimes I write about things that I've learned.", 
   "posts": [
     {
+      "title": "The frontend is not a security boundary",
+      "description": "Notes on AWS Builder Center’s frontend security article: enforcement belongs behind the frontend, not in it.",
+      "date": "2026-10-06",
+      "comingSoon": false,
+      "href": "/blog/frontend-is-not-a-security-boundary"
+    },
+    {
+      "title": "Terragrunt Is Not a Silver Bullet: The Real Operational Trade-offs of Scaling Terraform Across Environments",
+      "description": "Terragrunt ends copy-pasted environments and drift, but adds a layer of its own to operate. Where it pays off and when to skip it.",
+      "date": "2026-06-09",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/terragrunt-is-not-a-silver-bullet-the-real-operational-trade-offs-of-scaling-terraform-across-2c932a024160"
+    },
+    {
+      "title": "Zero-Downtime Database Migrations Are Usually a Lie",
+      "description": "Dual-write migrations often cost more than a short, planned maintenance window. When each approach is actually worth it.",
+      "date": "2026-06-08",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/zero-downtime-database-migrations-are-usually-a-lie-e34b553f7276"
+    },
+    {
+      "title": "Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts",
+      "description": "Serving many fine-tuned models from one resident base model by hot-swapping adapters, and the memory and storage trade-offs.",
+      "date": "2026-06-02",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/dynamic-lora-swapping-enables-multi-tenant-llm-serving-without-cold-starts-5ebcffb51f5b"
+    },
+    {
+      "title": "The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026",
+      "description": "A narrow loop from telemetry to patch to canary: what self-healing pipelines need, and where they break.",
+      "date": "2026-05-25",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026-1e31f59e644d"
+    },
+    {
+      "title": "The Free API Stack That Quietly Changed AI Side Projects",
+      "description": "How generous free tiers made AI side projects viable, and where the operational cost moves instead.",
+      "date": "2026-05-19",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/the-free-api-stack-that-quietly-changed-ai-side-projects-9ca2881f61cd"
+    },
+    {
+      "title": "Stop treating SSH as just a remote terminal; it’s actually the most versatile encrypted transport layer in your stack",
+      "description": "SSH tunnels as a lightweight alternative to VPNs and public exposure for databases, dashboards and staging.",
+      "date": "2026-05-15",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/stop-treating-ssh-as-just-a-remote-terminal-its-actually-the-most-versatile-encrypted-transport-d719cfcb6b21"
+    },
+    {
+      "title": "The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database",
+      "description": "Autoscaled pods can exhaust database connections and cascade into an outage. Pooling and scaling guardrails that prevent it.",
+      "date": "2026-05-14",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database-6a44500ac6f4"
+    },
+    {
+      "title": "You Don’t Need DynamoDB for Terraform State Locking Anymore",
+      "description": "Terraform 1.10+ can lock state natively in S3, so the DynamoDB table is optional. When to migrate, and the trade-offs.",
+      "date": "2026-05-14",
+      "comingSoon": false,
+      "external": true,
+      "href": "https://sahilbansal24.medium.com/you-dont-need-dynamodb-for-terraform-state-locking-anymore-859e949b8725"
+    },
+    {
       "title": "Everything Docker!!",
       "description": "From Basic Containers to Multi-Stage Builds",
       "date": "2026-02-26",
