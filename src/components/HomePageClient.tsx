@@ -17,6 +17,7 @@ import StatsOverview from "@/components/StatsOverview";
 import CoreSkillsExpertiseSection from "@/components/CoreSkillsExpertiseSection";
 import InteractiveResume from "@/components/InteractiveResume";
 import ArchitectureShowcase from "@/components/ArchitectureShowcase";
+import GitHubActivitySection from "@/components/GitHubActivitySection";
 import { Button } from "@/components/ui/Button";
 import dynamic from "next/dynamic";
 
@@ -42,6 +43,7 @@ import homeContent from "@/data/home.json";
 import blogData from "@/data/blog.json";
 import { useEffect, useState } from "react";
 import { isExternalBlogPost } from "@/lib/blog-utils";
+import type { GitHubContributions } from "@/lib/github-contributions";
 
 const SAHIL_BIRTH_DATE = new Date(2002, 7, 24);
 
@@ -63,7 +65,11 @@ type BlogPost = {
 
 const blogPosts = (blogData.posts ?? []) as BlogPost[];
 
-export default function HomePageClient() {
+export default function HomePageClient({
+  contributions,
+}: {
+  contributions: GitHubContributions | null;
+}) {
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const { isRecruiter } = useViewMode();
 
@@ -318,6 +324,12 @@ export default function HomePageClient() {
       <motion.div {...sectionAnim} id="experience" className="scroll-mt-28">
         <Experience />
       </motion.div>
+
+      {contributions && (
+        <motion.section {...sectionAnim} id="github" className="scroll-mt-28">
+          <GitHubActivitySection contributions={contributions} />
+        </motion.section>
+      )}
 
       <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
         <SkillDependenciesGraph />

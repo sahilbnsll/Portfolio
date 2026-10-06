@@ -16,13 +16,14 @@ This project is not a static profile page. It is a portfolio application designe
 ## Core Features
 
 - App Router-based portfolio with route-level metadata and structured data.
-- Interactive home page with hero, skills, terminal, featured projects, experience, certifications, testimonials, and recent posts.
+- Interactive home page with hero, skills, terminal, featured projects, experience, a live GitHub activity skyline, certifications, testimonials, and recent posts.
 - Projects index with category filtering.
 - Project case-study pages with structured sections such as Overview, Problem, Solution, Trade-offs, Results, Decisions, Architecture, Pipeline, and Incidents.
 - Interactive resume with search, skill filters, experience timeline, education, and linked project highlights.
 - **Recruiter/Engineer view modes** for tailored presentation of content.
 - **System status indicators** for operational visibility.
 - Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models).
+- **GitHub activity skyline**: a year of contributions from the public GitHub calendar, as a heat map that morphs into an orbitable 3D skyline (refreshed every 6 hours via ISR, hidden if the fetch fails).
 - Visitor statistics modal backed by Vercel Analytics.
 - Contact form wired to Formspree.
 - Privacy page and blog support.
@@ -32,7 +33,7 @@ This project is not a static profile page. It is a portfolio application designe
 ### Rendering model
 
 - `src/app/layout.tsx` provides the global shell, fonts, metadata defaults, analytics, and providers.
-- `src/app/page.tsx` is server-rendered and owns home-page metadata plus Person JSON-LD.
+- `src/app/page.tsx` is server-rendered and owns home-page metadata plus Person JSON-LD. It also fetches the GitHub contribution calendar (`src/lib/github-contributions.ts`, revalidated every 6 hours) and passes it to the client.
 - `src/components/HomePageClient.tsx` contains the interactive client-side home experience.
 - Project pages are generated from structured JSON content in `src/data/projects.json`.
 
@@ -175,7 +176,7 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, Accordion, ...)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + contribution-skyline.tsx (canvas heat map / 3D skyline)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
@@ -193,6 +194,7 @@ src/
     SkillsSection.tsx
     CoreSkillsExpertiseSection.tsx
     SkillDependenciesGraph.tsx
+    GitHubActivitySection.tsx # "shipping cadence" section (#github)
     CertificationsSection.tsx
     TestimonialsSection.tsx
     BlogSection.tsx
@@ -229,6 +231,7 @@ src/
     actions.ts
     ai-prompt.ts             # System prompt for the embedded AI assistant
     blog-utils.ts
+    github-contributions.ts   # Scrapes + validates the public GitHub contribution calendar (ISR 6h)
     lucide-icons.ts
     project-utils.ts
     schemas.ts                # Zod schemas for all data/*.json content
@@ -308,6 +311,7 @@ Update `src/data/certifications.json` with `name`, `organization`, `issueDate`, 
 
 - The chat endpoint implements a resilient two-tier cascade across 5 providers (Gemini, Mistral, OpenRouter, Groq, GitHub Models) with automatic model failover and helpful portfolio fallback responses.
 - The stats endpoint queries Vercel Web Analytics aggregate endpoint with schema normalization and zero-baseline degradation.
+- The GitHub skyline reads the public contribution calendar and cross-checks it against GitHub's own yearly total; on any mismatch or fetch failure the section is simply not rendered. Private contributions only appear if enabled in GitHub profile settings.
 - The contact form depends on Formspree availability.
 - All project data is parsed through Zod at runtime before project grids and case-study pages render.
 
