@@ -247,21 +247,24 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
               const hot = previewId === i.node.id;
               const id = `${uid}b${k}`;
               // Comet: a gradient window that travels from the focus out to the neighbour.
-              const w = 0.45;
+              const w = 0.55;
               const at = (s: number) => ({ x: x1 + (x2 - x1) * s, y: y1 + (y2 - y1) * s });
               const s0 = at(-w);
               const e0 = at(0);
               const s1 = at(1);
               const e1 = at(1 + w);
-              const begin = `${(k * 0.37).toFixed(2)}s`;
+              // Slow, even pace: ~34 px/s whatever the line length, then a rest before the next pass.
+              const travel = clamp(L / 34, 3, 6.5);
+              const period = travel + 2.2;
+              const begin = `${(k * 0.9).toFixed(2)}s`;
               const anim = (attr: "x1" | "y1" | "x2" | "y2", from: number, to: number) => (
                 <animate
                   attributeName={attr}
                   values={`${from};${to};${to}`}
-                  keyTimes="0;0.72;1"
+                  keyTimes={`0;${(travel / period).toFixed(3)};1`}
                   calcMode="spline"
-                  keySplines="0.45 0 0.2 1;0 0 1 1"
-                  dur="2.8s"
+                  keySplines="0.4 0 0.6 1;0 0 1 1"
+                  dur={`${period.toFixed(2)}s`}
                   begin={begin}
                   repeatCount="indefinite"
                 />
