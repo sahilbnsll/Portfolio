@@ -8,7 +8,7 @@ import SkillsSection from "@/components/SkillsSection";
 import CertificationsSection from "@/components/CertificationsSection";
 import AvailableForWorkBadge from "@/components/AvailableForWorkBadge";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import SkillDependenciesGraph from "@/components/SkillDependenciesGraph";
+import SkillsExplorer from "@/components/SkillsExplorer";
 import CharacterReveal from "@/components/CharacterReveal";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import InteractiveTerminal from "@/components/InteractiveTerminal";
@@ -332,7 +332,7 @@ export default function HomePageClient({
       )}
 
       <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
-        <SkillDependenciesGraph />
+        <SkillsExplorer />
       </motion.div>
 
       <motion.div {...sectionAnim} id="certifications" className="scroll-mt-28">

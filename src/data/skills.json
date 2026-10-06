@@ -6,17 +6,52 @@
                 {
                     "name": "AWS",
                     "level": 95,
-                    "description": "ECS, Lambda, RDS, S3, IAM, VPC, CloudFront, Route 53. Built production infrastructure for 500+ users."
+                    "description": "EKS, ECS, EC2, Lambda, RDS, S3, IAM, VPC, CloudWatch, Route 53. Cut AWS spend by 40% ($40K+ a year) across 20+ production services with Fargate Spot, Savings Plans and rightsizing."
                 },
                 {
                     "name": "Kubernetes",
                     "level": 75,
-                    "description": "Pod orchestration, service mesh integration, cluster scaling. Reduced deployment time by 93%."
+                    "description": "Workload scheduling, cluster autoscaling, RBAC and GitOps delivery. Cut deployment time from 15 to 6 minutes across 20+ repositories."
+                },
+                {
+                    "name": "Amazon EKS",
+                    "level": 85,
+                    "description": "Operated production workloads on EKS with Helm, ArgoCD, Karpenter and Cluster Autoscaler for steadier deployments and better resource efficiency."
+                },
+                {
+                    "name": "Amazon ECS",
+                    "level": 80,
+                    "description": "ECS and Fargate workloads, including Fargate Spot adoption to cut compute cost, provisioned through reusable Terraform modules."
+                },
+                {
+                    "name": "Helm",
+                    "level": 80,
+                    "description": "Chart-based releases for Kubernetes workloads, delivered through ArgoCD GitOps workflows."
+                },
+                {
+                    "name": "ArgoCD",
+                    "level": 80,
+                    "description": "GitOps continuous delivery to EKS. Part of the pipeline that took deployments from 15 to 6 minutes across 20+ repositories."
+                },
+                {
+                    "name": "Karpenter",
+                    "level": 75,
+                    "description": "Node autoscaling on EKS alongside Cluster Autoscaler, improving workload scheduling and cluster resource efficiency."
                 },
                 {
                     "name": "Docker",
                     "level": 90,
                     "description": "Multi-stage builds, image optimization, registry management. Achieved 60% image size reduction."
+                },
+                {
+                    "name": "Networking",
+                    "level": 75,
+                    "description": "TCP/IP, DNS, Route 53, load balancing and VPC design for highly available multi-tenant workloads."
+                },
+                {
+                    "name": "Linux",
+                    "level": 80,
+                    "description": "Daily operating system for servers, containers and CI runners, administered and automated with Bash."
                 }
             ]
         },
@@ -26,12 +61,17 @@
                 {
                     "name": "Terraform",
                     "level": 95,
-                    "description": "Multi-cloud IaC, state management, modules. Eliminated manual infrastructure drift for 50+ resources."
+                    "description": "Reusable modules for ECS, EKS, IAM, RDS, SQS and VPC. Cut provisioning time by 70% across four AWS environments and removed manual drift for 50+ resources."
                 },
                 {
                     "name": "AWS CloudFormation",
                     "level": 80,
                     "description": "Stack management, nested stacks, change sets. Automated AWS resource provisioning."
+                },
+                {
+                    "name": "GitOps",
+                    "level": 85,
+                    "description": "Git as the source of truth for infrastructure and deployments, built on GitHub Actions, ArgoCD and Helm."
                 }
             ]
         },
@@ -41,7 +81,7 @@
                 {
                     "name": "GitHub Actions",
                     "level": 90,
-                    "description": "Workflow automation, custom actions, matrix builds. Increased deployment frequency from weekly to daily."
+                    "description": "Workflow automation, custom actions, matrix builds. Moved releases from weekly to daily and, with ArgoCD and Helm, cut deployments from 15 to 6 minutes."
                 },
                 {
                     "name": "Jenkins",
@@ -51,7 +91,7 @@
                 {
                     "name": "AWS CodeBuild",
                     "level": 80,
-                    "description": "Build automation, integration with CodePipeline. Prevented 95% of critical CVEs with security gates."
+                    "description": "Build automation with Trivy security gates in the pipeline. Prevented 95% of critical container vulnerabilities from reaching production."
                 }
             ]
         },
@@ -61,7 +101,7 @@
                 {
                     "name": "Prometheus",
                     "level": 80,
-                    "description": "Metrics collection, custom exporters, alerting. Reduced MTTD (Mean Time To Detect) by 60%."
+                    "description": "Metrics collection, custom exporters, alerting. Cut mean time to detect by 60% and incident response time by 20% with Slack-integrated alerts."
                 },
                 {
                     "name": "Grafana",
@@ -72,6 +112,11 @@
                     "name": "AWS CloudWatch",
                     "level": 90,
                     "description": "Logs, metrics, alarms, insights. Built comprehensive observability for distributed systems."
+                },
+                {
+                    "name": "Incident Response",
+                    "level": 85,
+                    "description": "Led production incident response and root cause analysis across AWS and Kubernetes with Prometheus, Grafana and CloudWatch. Held 99.99% platform availability for multi-tenant SaaS."
                 }
             ]
         },
@@ -81,7 +126,7 @@
                 {
                     "name": "Dagster",
                     "level": 80,
-                    "description": "Data orchestration, asset modeling, dependencies. Automated complex data workflows."
+                    "description": "Data orchestration, asset modeling, dependencies. Orchestrates DLT, DBT and ClickHouse pipelines for large-scale ingestion and near-real-time reporting."
                 },
                 {
                     "name": "DLT",
@@ -142,6 +187,11 @@
                     "name": "YAML",
                     "level": 90,
                     "description": "Configuration management, CI/CD definitions, Kubernetes manifests. Standardized configuration across deployments."
+                },
+                {
+                    "name": "SQL",
+                    "level": 75,
+                    "description": "Query design and data modelling across Postgres, MySQL and ClickHouse, including DBT models."
                 }
             ]
         },
@@ -176,7 +226,12 @@
                 {
                     "name": "IAM",
                     "level": 85,
-                    "description": "Identity and access management, least-privilege policies. Migrated 1000+ users to SSO with zero downtime."
+                    "description": "Least-privilege policies, RBAC and IAM Identity Center. Migrated 1000+ users to SSO with zero downtime."
+                },
+                {
+                    "name": "IAM Identity Center",
+                    "level": 85,
+                    "description": "AWS SSO rollout that removed long-lived credentials and tightened access across the organization."
                 },
                 {
                     "name": "Auth0",
@@ -187,6 +242,11 @@
                     "name": "DevSecOps",
                     "level": 90,
                     "description": "Security scanning, vulnerability management, compliance. Embedded security into CI/CD pipeline."
+                },
+                {
+                    "name": "Trivy",
+                    "level": 80,
+                    "description": "Container vulnerability scanning wired into CodeBuild pipelines as a release gate; prevented 95% of critical findings from reaching production."
                 }
             ]
         }

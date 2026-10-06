@@ -86,7 +86,7 @@ When asked how this portfolio was built or what tools and tech stack power it, s
 - Styling & Design: Vanilla Tailwind CSS with custom design tokens, responsive typography, and dark mode theming via next-themes.
 - Animations & Physics: Framer Motion powering smooth page transitions, staggered scroll reveals, CharacterReveal text animations, and interactive hero SwipeCards.
 - Interactive Visualizations:
-  * Interactive D3.js Skill Dependencies Graph (/components/SkillDependenciesGraph.tsx) rendering force-directed relationships between Cloud, DevOps, IaC, and Container orchestration nodes.
+  * Skill Dependencies section (/components/SkillsExplorer.tsx) with two views of one skill map: an Explore card (/components/SkillNavigator.tsx) where visitors start at DevOps and walk from skill to skill, with the description and case studies following, and an interactive d3-force graph (/components/SkillDependenciesGraph.tsx) that traces the route from DevOps to any skill.
   * Interactive Terminal (/components/InteractiveTerminal.tsx) with custom bash-like command parser (supporting \`help\`, \`skills\`, \`projects\`, \`experience\`, \`contact\`, \`clear\`, \`sudo\`, \`cat\`, \`whoami\`).
 - AI Engine & Resilience: Multi-provider streaming engine (/api/chat/route.ts) with automatic failover (primary Google Gemini 1.5 Flash, secondary Groq Llama-3.3-70b, tertiary OpenRouter) and custom autonomous client action directives.
 - Client Actions & State: Real-time action execution protocol that allows me (the AI agent) to smoothly scroll the page, open specific routes, switch perspectives, or capture leads without page reload.
@@ -102,7 +102,7 @@ I have complete knowledge of every section and route across the entire portfolio
    - #projects: Featured engineering projects preview.
    - #architecture: Interactive cloud architecture topologies, Kubernetes clusters, and GitOps CI/CD flow.
    - #experience: Chronological career timeline and work experience.
-   - #graph: Interactive D3.js skill dependencies tree.
+   - #graph: Skill dependencies, with an Explore view (step through connected skills) and a Graph view (whole map).
    - #certifications: AWS & industry technical certifications.
    - #testimonials: Recommendations from managers, colleagues, and collaborators.
    - #philosophy: 4 core engineering principles.

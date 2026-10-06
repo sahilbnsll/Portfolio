@@ -71,6 +71,22 @@ export const TOOL_ICONS: Record<string, ToolIconDef> = {
     name: "Git",
     url: `${LOCAL}/Git.svg`,
   },
+  ArgoCD: {
+    name: "Argo CD",
+    url: `${LOCAL}/Argocd.svg`,
+  },
+  Helm: {
+    name: "Helm",
+    url: `${LOCAL}/Helm.svg`,
+  },
+  Linux: {
+    name: "Linux",
+    url: `${LOCAL}/Linux.svg`,
+  },
+  Trivy: {
+    name: "Trivy",
+    url: `${LOCAL}/Trivy.svg`,
+  },
   "GitHub Actions": {
     name: "GitHub Actions",
     url: `${LOCAL}/GithubActions.svg`,
@@ -109,7 +125,7 @@ export const TOOL_ICONS: Record<string, ToolIconDef> = {
   },
   DBT: {
     name: "dbt",
-    url: `${LOCAL}/DBT.svg`,
+    url: `${LOCAL}/Dbt.svg`,
   },
   Dagster: {
     name: "Dagster",

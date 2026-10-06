@@ -1,0 +1,707 @@
+{
+  "start": "DevOps",
+  "nodes": [
+    {
+      "id": "DevOps",
+      "cat": "hub",
+      "info": "The whole loop: build, ship, run, observe, improve. Start here and follow the connections.",
+      "projects": []
+    },
+    {
+      "id": "Infrastructure",
+      "cat": "outcome",
+      "lucide": "Server",
+      "info": "Reproducible AWS and Kubernetes platforms, defined as code and rebuilt from version control.",
+      "projects": [
+        "merchant-platform",
+        "iac-migration"
+      ]
+    },
+    {
+      "id": "Security",
+      "cat": "outcome",
+      "lucide": "ShieldCheck",
+      "info": "Least-privilege IAM, single sign-on and security gates in every pipeline.",
+      "projects": [
+        "auth0-migration"
+      ]
+    },
+    {
+      "id": "Cost Optimization",
+      "cat": "outcome",
+      "label": "Cost",
+      "lucide": "PiggyBank",
+      "info": "Right-sized, codified infrastructure that stays cheap by default instead of by audit.",
+      "projects": []
+    },
+    {
+      "id": "Observability",
+      "cat": "outcome",
+      "lucide": "Activity",
+      "info": "Metrics, logs and alerts that say why something broke, not just that it did.",
+      "projects": [
+        "observability-platform"
+      ]
+    },
+    {
+      "id": "Automation",
+      "cat": "outcome",
+      "lucide": "Bot",
+      "info": "Pipelines and workflows that take manual toil off people's plates.",
+      "projects": [
+        "zabesync",
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "AWS",
+      "cat": "platform",
+      "projects": [
+        "merchant-platform",
+        "iac-migration",
+        "zabesync"
+      ]
+    },
+    {
+      "id": "IAM",
+      "cat": "platform",
+      "projects": [
+        "auth0-migration"
+      ]
+    },
+    {
+      "id": "Kubernetes",
+      "cat": "platform",
+      "projects": [
+        "merchant-platform"
+      ]
+    },
+    {
+      "id": "Supabase",
+      "cat": "platform",
+      "projects": [
+        "zabesync",
+        "lumacv"
+      ]
+    },
+    {
+      "id": "Terraform",
+      "cat": "tool",
+      "projects": [
+        "iac-migration",
+        "merchant-platform"
+      ]
+    },
+    {
+      "id": "Docker",
+      "cat": "tool",
+      "projects": [
+        "zabesync",
+        "naukri-bot"
+      ]
+    },
+    {
+      "id": "Git",
+      "cat": "tool",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "GitHub Actions",
+      "cat": "tool",
+      "label": "GH Actions",
+      "projects": [
+        "cicd-optimization",
+        "claude-superpack"
+      ]
+    },
+    {
+      "id": "CI/CD",
+      "cat": "tool",
+      "lucide": "Workflow",
+      "info": "Automated build, test and release pipelines. Releases moved from weekly to daily.",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "Jenkins",
+      "cat": "tool",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "CloudWatch",
+      "cat": "tool",
+      "iconKey": "AWS CloudWatch",
+      "skill": "AWS CloudWatch",
+      "projects": [
+        "observability-platform"
+      ]
+    },
+    {
+      "id": "Prometheus",
+      "cat": "tool",
+      "projects": [
+        "observability-platform"
+      ]
+    },
+    {
+      "id": "Grafana",
+      "cat": "tool",
+      "projects": [
+        "observability-platform"
+      ]
+    },
+    {
+      "id": "n8n",
+      "cat": "tool",
+      "projects": [
+        "zabesync"
+      ]
+    },
+    {
+      "id": "Dagster",
+      "cat": "tool",
+      "projects": [
+        "data-pipeline"
+      ]
+    },
+    {
+      "id": "PostgreSQL",
+      "cat": "tool",
+      "label": "Postgres",
+      "projects": []
+    },
+    {
+      "id": "Python",
+      "cat": "language",
+      "projects": [
+        "data-pipeline",
+        "naukri-bot"
+      ]
+    },
+    {
+      "id": "Bash",
+      "cat": "language",
+      "projects": []
+    },
+    {
+      "id": "HCL",
+      "cat": "language",
+      "projects": [
+        "iac-migration"
+      ]
+    },
+    {
+      "id": "EKS",
+      "cat": "platform",
+      "skill": "Amazon EKS",
+      "lucide": "Boxes",
+      "projects": [
+        "merchant-platform"
+      ]
+    },
+    {
+      "id": "ECS",
+      "cat": "platform",
+      "skill": "Amazon ECS",
+      "lucide": "Container",
+      "projects": [
+        "merchant-platform"
+      ]
+    },
+    {
+      "id": "Networking",
+      "cat": "platform",
+      "lucide": "Network",
+      "projects": [
+        "merchant-platform"
+      ]
+    },
+    {
+      "id": "IAM Identity Center",
+      "cat": "platform",
+      "label": "SSO",
+      "lucide": "KeyRound",
+      "projects": [
+        "auth0-migration"
+      ]
+    },
+    {
+      "id": "Linux",
+      "cat": "platform",
+      "projects": []
+    },
+    {
+      "id": "Helm",
+      "cat": "tool",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "ArgoCD",
+      "cat": "tool",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "Karpenter",
+      "cat": "tool",
+      "lucide": "Scaling",
+      "projects": []
+    },
+    {
+      "id": "GitOps",
+      "cat": "tool",
+      "lucide": "GitBranch",
+      "projects": [
+        "cicd-optimization",
+        "iac-migration"
+      ]
+    },
+    {
+      "id": "Trivy",
+      "cat": "tool",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "CodeBuild",
+      "cat": "tool",
+      "iconKey": "AWS CodeBuild",
+      "skill": "AWS CodeBuild",
+      "projects": [
+        "cicd-optimization"
+      ]
+    },
+    {
+      "id": "Incident Response",
+      "cat": "tool",
+      "label": "Incidents",
+      "lucide": "Siren",
+      "projects": [
+        "observability-platform"
+      ]
+    },
+    {
+      "id": "ClickHouse",
+      "cat": "tool",
+      "projects": [
+        "data-pipeline"
+      ]
+    },
+    {
+      "id": "DBT",
+      "cat": "tool",
+      "projects": [
+        "data-pipeline"
+      ]
+    },
+    {
+      "id": "DLT",
+      "cat": "tool",
+      "projects": [
+        "data-pipeline"
+      ]
+    },
+    {
+      "id": "SQL",
+      "cat": "language",
+      "lucide": "Database",
+      "projects": []
+    }
+  ],
+  "links": [
+    {
+      "source": "Python",
+      "target": "AWS",
+      "strength": 0.7
+    },
+    {
+      "source": "Python",
+      "target": "Dagster",
+      "strength": 0.85
+    },
+    {
+      "source": "Bash",
+      "target": "AWS",
+      "strength": 0.6
+    },
+    {
+      "source": "HCL",
+      "target": "Terraform",
+      "strength": 1
+    },
+    {
+      "source": "Terraform",
+      "target": "AWS",
+      "strength": 0.9
+    },
+    {
+      "source": "Docker",
+      "target": "Kubernetes",
+      "strength": 0.9
+    },
+    {
+      "source": "Docker",
+      "target": "AWS",
+      "strength": 0.7
+    },
+    {
+      "source": "n8n",
+      "target": "Supabase",
+      "strength": 0.85
+    },
+    {
+      "source": "n8n",
+      "target": "Docker",
+      "strength": 0.7
+    },
+    {
+      "source": "Supabase",
+      "target": "PostgreSQL",
+      "strength": 0.8
+    },
+    {
+      "source": "AWS",
+      "target": "Infrastructure",
+      "strength": 0.95
+    },
+    {
+      "source": "Terraform",
+      "target": "Infrastructure",
+      "strength": 0.95
+    },
+    {
+      "source": "Kubernetes",
+      "target": "Infrastructure",
+      "strength": 0.8
+    },
+    {
+      "source": "Docker",
+      "target": "Infrastructure",
+      "strength": 0.7
+    },
+    {
+      "source": "AWS",
+      "target": "Security",
+      "strength": 0.8
+    },
+    {
+      "source": "IAM",
+      "target": "Security",
+      "strength": 0.95
+    },
+    {
+      "source": "Jenkins",
+      "target": "Security",
+      "strength": 0.6
+    },
+    {
+      "source": "CloudWatch",
+      "target": "Observability",
+      "strength": 0.9
+    },
+    {
+      "source": "Prometheus",
+      "target": "Grafana",
+      "strength": 0.9
+    },
+    {
+      "source": "Prometheus",
+      "target": "Observability",
+      "strength": 0.9
+    },
+    {
+      "source": "Grafana",
+      "target": "Observability",
+      "strength": 0.9
+    },
+    {
+      "source": "n8n",
+      "target": "Automation",
+      "strength": 0.95
+    },
+    {
+      "source": "Dagster",
+      "target": "Automation",
+      "strength": 0.85
+    },
+    {
+      "source": "GitHub Actions",
+      "target": "CI/CD",
+      "strength": 0.95
+    },
+    {
+      "source": "Git",
+      "target": "GitHub Actions",
+      "strength": 0.95
+    },
+    {
+      "source": "CI/CD",
+      "target": "Automation",
+      "strength": 0.8
+    },
+    {
+      "source": "Jenkins",
+      "target": "CI/CD",
+      "strength": 0.7
+    },
+    {
+      "source": "AWS",
+      "target": "Cost Optimization",
+      "strength": 0.8
+    },
+    {
+      "source": "Terraform",
+      "target": "Cost Optimization",
+      "strength": 0.85
+    },
+    {
+      "source": "Infrastructure",
+      "target": "DevOps",
+      "strength": 0.95
+    },
+    {
+      "source": "Observability",
+      "target": "DevOps",
+      "strength": 0.85
+    },
+    {
+      "source": "Automation",
+      "target": "DevOps",
+      "strength": 0.9
+    },
+    {
+      "source": "Security",
+      "target": "DevOps",
+      "strength": 0.8
+    },
+    {
+      "source": "Cost Optimization",
+      "target": "DevOps",
+      "strength": 0.75
+    },
+    {
+      "source": "EKS",
+      "target": "AWS",
+      "strength": 0.95
+    },
+    {
+      "source": "EKS",
+      "target": "Kubernetes",
+      "strength": 0.95
+    },
+    {
+      "source": "EKS",
+      "target": "Helm",
+      "strength": 0.85
+    },
+    {
+      "source": "EKS",
+      "target": "ArgoCD",
+      "strength": 0.85
+    },
+    {
+      "source": "EKS",
+      "target": "Karpenter",
+      "strength": 0.9
+    },
+    {
+      "source": "EKS",
+      "target": "Terraform",
+      "strength": 0.8
+    },
+    {
+      "source": "ECS",
+      "target": "AWS",
+      "strength": 0.9
+    },
+    {
+      "source": "ECS",
+      "target": "Terraform",
+      "strength": 0.8
+    },
+    {
+      "source": "ECS",
+      "target": "Docker",
+      "strength": 0.7
+    },
+    {
+      "source": "Helm",
+      "target": "Kubernetes",
+      "strength": 0.9
+    },
+    {
+      "source": "Helm",
+      "target": "ArgoCD",
+      "strength": 0.85
+    },
+    {
+      "source": "ArgoCD",
+      "target": "GitOps",
+      "strength": 0.95
+    },
+    {
+      "source": "ArgoCD",
+      "target": "GitHub Actions",
+      "strength": 0.8
+    },
+    {
+      "source": "GitOps",
+      "target": "Infrastructure",
+      "strength": 0.8
+    },
+    {
+      "source": "GitOps",
+      "target": "Terraform",
+      "strength": 0.7
+    },
+    {
+      "source": "GitOps",
+      "target": "Git",
+      "strength": 0.8
+    },
+    {
+      "source": "Karpenter",
+      "target": "Kubernetes",
+      "strength": 0.85
+    },
+    {
+      "source": "Karpenter",
+      "target": "Cost Optimization",
+      "strength": 0.6
+    },
+    {
+      "source": "Trivy",
+      "target": "CodeBuild",
+      "strength": 0.95
+    },
+    {
+      "source": "Trivy",
+      "target": "Security",
+      "strength": 0.9
+    },
+    {
+      "source": "Trivy",
+      "target": "Docker",
+      "strength": 0.7
+    },
+    {
+      "source": "CodeBuild",
+      "target": "AWS",
+      "strength": 0.8
+    },
+    {
+      "source": "CodeBuild",
+      "target": "CI/CD",
+      "strength": 0.85
+    },
+    {
+      "source": "IAM",
+      "target": "IAM Identity Center",
+      "strength": 0.95
+    },
+    {
+      "source": "IAM Identity Center",
+      "target": "Security",
+      "strength": 0.9
+    },
+    {
+      "source": "IAM Identity Center",
+      "target": "AWS",
+      "strength": 0.8
+    },
+    {
+      "source": "Incident Response",
+      "target": "Observability",
+      "strength": 0.9
+    },
+    {
+      "source": "Incident Response",
+      "target": "Prometheus",
+      "strength": 0.7
+    },
+    {
+      "source": "Incident Response",
+      "target": "Grafana",
+      "strength": 0.6
+    },
+    {
+      "source": "ClickHouse",
+      "target": "Dagster",
+      "strength": 0.8
+    },
+    {
+      "source": "DBT",
+      "target": "Dagster",
+      "strength": 0.85
+    },
+    {
+      "source": "DLT",
+      "target": "Dagster",
+      "strength": 0.85
+    },
+    {
+      "source": "ClickHouse",
+      "target": "DLT",
+      "strength": 0.8
+    },
+    {
+      "source": "ClickHouse",
+      "target": "DBT",
+      "strength": 0.7
+    },
+    {
+      "source": "SQL",
+      "target": "PostgreSQL",
+      "strength": 0.8
+    },
+    {
+      "source": "SQL",
+      "target": "ClickHouse",
+      "strength": 0.6
+    },
+    {
+      "source": "SQL",
+      "target": "DBT",
+      "strength": 0.7
+    },
+    {
+      "source": "Linux",
+      "target": "Bash",
+      "strength": 0.8
+    },
+    {
+      "source": "Linux",
+      "target": "Docker",
+      "strength": 0.6
+    },
+    {
+      "source": "Linux",
+      "target": "AWS",
+      "strength": 0.5
+    },
+    {
+      "source": "Networking",
+      "target": "AWS",
+      "strength": 0.85
+    },
+    {
+      "source": "Networking",
+      "target": "Kubernetes",
+      "strength": 0.5
+    },
+    {
+      "source": "Networking",
+      "target": "Infrastructure",
+      "strength": 0.6
+    }
+  ]
+}

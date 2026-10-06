@@ -24,6 +24,7 @@ This project is not a static profile page. It is a portfolio application designe
 - **System status indicators** for operational visibility.
 - Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models).
 - **GitHub activity skyline**: a year of contributions from the public GitHub calendar, as a heat map that morphs into an orbitable 3D skyline (refreshed every 6 hours via ISR, hidden if the fetch fails).
+- **Skill dependencies** section with two views of one skill map: an **Explore** card where you start at DevOps, hover a neighbour to preview it and select it to move there (the text and case studies follow), and a **Graph** view where hovering any node traces its whole route back to the centre. Both read `src/data/skill-graph.json`, which is built from the resume.
 - Visitor statistics modal backed by Vercel Analytics.
 - Contact form wired to Formspree.
 - Privacy page and blog support.
@@ -176,7 +177,7 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + contribution-skyline.tsx (canvas heat map / 3D skyline)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
@@ -193,7 +194,9 @@ src/
     Timeline.tsx / TimelineItem.tsx
     SkillsSection.tsx
     CoreSkillsExpertiseSection.tsx
-    SkillDependenciesGraph.tsx
+    SkillsExplorer.tsx        # "skill dependencies" section: Domains / Graph toggle
+    SkillNavigator.tsx        # Step-by-step explorer built on the integration card
+    SkillDependenciesGraph.tsx # d3-force graph rendered as React SVG
     GitHubActivitySection.tsx # "shipping cadence" section (#github)
     CertificationsSection.tsx
     TestimonialsSection.tsx
@@ -221,6 +224,7 @@ src/
     privacy.md
     projects.json
     routes.json
+    skill-graph.json          # Skill map: nodes, connections, case-study links
     skills.json
     socials.json
     testimonials.json
@@ -235,6 +239,7 @@ src/
     lucide-icons.ts
     project-utils.ts
     schemas.ts                # Zod schemas for all data/*.json content
+    skill-graph.ts            # Neighbours, routes, descriptions and case studies for the skill map
     seo.ts                     # Person/WebSite JSON-LD + site constants
     tool-icons.ts
     utils.ts
@@ -281,6 +286,10 @@ Each project supports:
   - `decisions`
   - `pipeline`
   - `incidents`
+
+### Add or edit the skill map
+
+Update `src/data/skill-graph.json`. A node has an `id`, a category (`language`, `platform`, `tool`, `outcome`), optional `label`, `iconKey` (key in `src/lib/tool-icons.ts`) or `lucide` icon name, and `projects` (case-study slugs). Add a link between two ids with a `strength` from 0 to 1; the explorer shows each node's eight strongest links. Its description and level come from `src/data/skills.json` (match the `skill` field if the names differ). Brand icons live in `public/icons/tools/`; file names are case-sensitive on Vercel.
 
 ### Add or edit skills
 
