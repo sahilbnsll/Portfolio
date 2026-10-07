@@ -259,3 +259,84 @@ html {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* In-site articles: Medium-style reading column (see src/app/blog/[slug]/page.tsx) */
+.medium-body {
+  font-family: var(--font-reading), Charter, "Bitstream Charter", Georgia, Cambria, serif;
+  font-size: 1.125rem;
+  line-height: 1.78;
+  letter-spacing: -0.003em;
+  color: hsl(var(--foreground) / 0.88);
+  overflow-wrap: break-word;
+}
+@media (min-width: 640px) {
+  .medium-body {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+}
+.medium-body > * + * { margin-top: 1.55em; }
+.medium-body h2,
+.medium-body h3 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  letter-spacing: -0.016em;
+}
+.medium-body h2 { font-size: 1.4rem; line-height: 1.25; margin-top: 2.1em; }
+.medium-body h3 { font-size: 1.15rem; line-height: 1.3; margin-top: 1.8em; }
+.medium-body h2 + *,
+.medium-body h3 + * { margin-top: 0.55em; }
+.medium-body strong { font-weight: 600; color: hsl(var(--foreground)); }
+.medium-body em { font-style: italic; }
+.medium-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.15s;
+}
+.medium-body a:hover { color: hsl(var(--foreground)); }
+.medium-body blockquote {
+  border-left: 3px solid hsl(var(--foreground) / 0.9);
+  padding-left: 1.2rem;
+  font-style: italic;
+  color: hsl(var(--foreground) / 0.9);
+}
+.medium-body ul,
+.medium-body ol { padding-left: 1.5em; }
+.medium-body ul { list-style: disc; }
+.medium-body ol { list-style: decimal; }
+.medium-body li { padding-left: 0.3em; }
+.medium-body li + li { margin-top: 0.55em; }
+.medium-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  background: hsl(var(--muted));
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+}
+.medium-body pre {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  background: hsl(var(--muted));
+  border-radius: 6px;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+}
+.medium-body pre code { background: none; padding: 0; font-size: inherit; }
+.medium-body hr {
+  border: 0;
+  height: auto;
+  text-align: center;
+  margin-top: 2.5em;
+  margin-bottom: 2.5em;
+}
+.medium-body hr::before {
+  content: "...";
+  letter-spacing: 0.6em;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: hsl(var(--foreground) / 0.6);
+}
+.medium-body img { border-radius: 6px; }

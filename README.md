@@ -177,7 +177,7 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
@@ -201,6 +201,7 @@ src/
     CertificationsSection.tsx
     TestimonialsSection.tsx
     BlogSection.tsx
+    blog/                     # Blog index and article UI: PostCard, PostCover (generated cover art), PostMeta, BlogIndex (search + topics), CopyLinkButton
     CurrentlyBuildingSection.tsx
     AvailableForWorkBadge.tsx
     ContactForm.tsx
@@ -235,6 +236,7 @@ src/
     actions.ts
     ai-prompt.ts             # System prompt for the embedded AI assistant
     blog-utils.ts
+    blog.ts                   # Blog topics, typed posts, cover icons, UTC-safe dates, related posts
     github-contributions.ts   # Scrapes + validates the public GitHub contribution calendar (ISR 6h)
     lucide-icons.ts
     project-utils.ts
@@ -286,6 +288,10 @@ Each project supports:
   - `decisions`
   - `pipeline`
   - `incidents`
+
+### Add or edit a blog post
+
+Add an entry to `src/data/blog.json` with `title`, `description`, `date` (the real publish date, `YYYY-MM-DD`; Medium shows dates in UTC), `topic` (one of the ids in `src/lib/blog.ts`), `tags`, `readingTime`, `source` (`Medium`, `LinkedIn` or `Site`), `cover` (up to three icon keys: a key from `src/lib/tool-icons.ts` or `lucide:Name`) and `href`. Set `external: true` for Medium links. Mark one post `featured: true` to lead the blog page. In-site posts also need a markdown body in `src/data/blog-content.json`.
 
 ### Add or edit the skill map
 

@@ -1,10 +1,23 @@
 {
-  "intro": "Sometimes I write about things that I've worked on, and sometimes I write about things that I've learned.", 
+  "intro": "Sometimes I write about things that I've worked on, and sometimes I write about things that I've learned.",
   "posts": [
     {
       "title": "The frontend is not a security boundary",
       "description": "Notes on AWS Builder Center’s frontend security article: enforcement belongs behind the frontend, not in it.",
-      "date": "2026-10-06",
+      "date": "2026-08-21",
+      "topic": "security",
+      "tags": [
+        "AWS",
+        "Application security",
+        "IAM"
+      ],
+      "readingTime": 1,
+      "source": "LinkedIn",
+      "cover": [
+        "lucide:ShieldCheck",
+        "IAM",
+        "AWS"
+      ],
       "comingSoon": false,
       "href": "/blog/frontend-is-not-a-security-boundary"
     },
@@ -12,6 +25,20 @@
       "title": "Terragrunt Is Not a Silver Bullet: The Real Operational Trade-offs of Scaling Terraform Across Environments",
       "description": "Terragrunt ends copy-pasted environments and drift, but adds a layer of its own to operate. Where it pays off and when to skip it.",
       "date": "2026-06-09",
+      "topic": "iac",
+      "tags": [
+        "Terraform",
+        "Terragrunt",
+        "Platform engineering"
+      ],
+      "readingTime": 5,
+      "source": "Medium",
+      "cover": [
+        "Terraform",
+        "HCL",
+        "AWS"
+      ],
+      "featured": true,
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/terragrunt-is-not-a-silver-bullet-the-real-operational-trade-offs-of-scaling-terraform-across-2c932a024160"
@@ -20,6 +47,19 @@
       "title": "Zero-Downtime Database Migrations Are Usually a Lie",
       "description": "Dual-write migrations often cost more than a short, planned maintenance window. When each approach is actually worth it.",
       "date": "2026-06-08",
+      "topic": "reliability",
+      "tags": [
+        "Databases",
+        "Migrations",
+        "Platform engineering"
+      ],
+      "readingTime": 6,
+      "source": "Medium",
+      "cover": [
+        "lucide:Database",
+        "PostgreSQL",
+        "MySQL"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/zero-downtime-database-migrations-are-usually-a-lie-e34b553f7276"
@@ -28,6 +68,19 @@
       "title": "Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts",
       "description": "Serving many fine-tuned models from one resident base model by hot-swapping adapters, and the memory and storage trade-offs.",
       "date": "2026-06-02",
+      "topic": "ai",
+      "tags": [
+        "LLM serving",
+        "GPUs",
+        "Multi-tenancy"
+      ],
+      "readingTime": 4,
+      "source": "Medium",
+      "cover": [
+        "lucide:Cpu",
+        "Kubernetes",
+        "Python"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/dynamic-lora-swapping-enables-multi-tenant-llm-serving-without-cold-starts-5ebcffb51f5b"
@@ -36,6 +89,19 @@
       "title": "The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026",
       "description": "A narrow loop from telemetry to patch to canary: what self-healing pipelines need, and where they break.",
       "date": "2026-05-25",
+      "topic": "cicd",
+      "tags": [
+        "CI/CD",
+        "OpenTelemetry",
+        "AI agents"
+      ],
+      "readingTime": 9,
+      "source": "Medium",
+      "cover": [
+        "GitHub Actions",
+        "lucide:Bot",
+        "Kubernetes"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026-1e31f59e644d"
@@ -44,6 +110,19 @@
       "title": "The Free API Stack That Quietly Changed AI Side Projects",
       "description": "How generous free tiers made AI side projects viable, and where the operational cost moves instead.",
       "date": "2026-05-19",
+      "topic": "ai",
+      "tags": [
+        "AI",
+        "APIs",
+        "Side projects"
+      ],
+      "readingTime": 5,
+      "source": "Medium",
+      "cover": [
+        "lucide:Bot",
+        "Supabase",
+        "Python"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/the-free-api-stack-that-quietly-changed-ai-side-projects-9ca2881f61cd"
@@ -52,6 +131,19 @@
       "title": "Stop treating SSH as just a remote terminal; it’s actually the most versatile encrypted transport layer in your stack",
       "description": "SSH tunnels as a lightweight alternative to VPNs and public exposure for databases, dashboards and staging.",
       "date": "2026-05-15",
+      "topic": "security",
+      "tags": [
+        "SSH",
+        "Networking",
+        "Access"
+      ],
+      "readingTime": 4,
+      "source": "Medium",
+      "cover": [
+        "lucide:KeyRound",
+        "Linux",
+        "lucide:Network"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/stop-treating-ssh-as-just-a-remote-terminal-its-actually-the-most-versatile-encrypted-transport-d719cfcb6b21"
@@ -60,6 +152,19 @@
       "title": "The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database",
       "description": "Autoscaled pods can exhaust database connections and cascade into an outage. Pooling and scaling guardrails that prevent it.",
       "date": "2026-05-14",
+      "topic": "kubernetes",
+      "tags": [
+        "Kubernetes",
+        "Autoscaling",
+        "PostgreSQL"
+      ],
+      "readingTime": 4,
+      "source": "Medium",
+      "cover": [
+        "Kubernetes",
+        "PostgreSQL",
+        "lucide:Scaling"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database-6a44500ac6f4"
@@ -68,6 +173,19 @@
       "title": "You Don’t Need DynamoDB for Terraform State Locking Anymore",
       "description": "Terraform 1.10+ can lock state natively in S3, so the DynamoDB table is optional. When to migrate, and the trade-offs.",
       "date": "2026-05-14",
+      "topic": "iac",
+      "tags": [
+        "Terraform",
+        "AWS",
+        "State management"
+      ],
+      "readingTime": 3,
+      "source": "Medium",
+      "cover": [
+        "Terraform",
+        "AWS",
+        "lucide:Lock"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://sahilbansal24.medium.com/you-dont-need-dynamodb-for-terraform-state-locking-anymore-859e949b8725"
@@ -76,14 +194,40 @@
       "title": "Everything Docker!!",
       "description": "From Basic Containers to Multi-Stage Builds",
       "date": "2026-02-26",
+      "topic": "kubernetes",
+      "tags": [
+        "Docker",
+        "Containers",
+        "Multi-stage builds"
+      ],
+      "readingTime": 12,
+      "source": "Medium",
+      "cover": [
+        "Docker",
+        "Linux",
+        "Kubernetes"
+      ],
       "comingSoon": false,
       "external": true,
-      "href": "https://medium.com/@sahilbansal.sb24/everything-docker-from-basic-containers-to-multi-stage-builds-bf14948a38ab"
+      "href": "https://sahilbansal24.medium.com/everything-docker-from-basic-containers-to-multi-stage-builds-bf14948a38ab"
     },
     {
       "title": "From ClickOps to Terraform: what we measured",
       "description": "How we cut MTTR and why state files deserve respect.",
       "date": "2026-02-01",
+      "topic": "iac",
+      "tags": [
+        "Terraform",
+        "AWS",
+        "MTTR"
+      ],
+      "readingTime": 1,
+      "source": "Site",
+      "cover": [
+        "Terraform",
+        "AWS",
+        "Git"
+      ],
       "comingSoon": false,
       "href": "/blog/from-clickops-to-terraform"
     },
@@ -91,6 +235,19 @@
       "title": "Running LinkedIn automation without losing your mind (or API limits)",
       "description": "n8n, idempotency, and state in Supabase—patterns from ZabeSync.",
       "date": "2026-01-18",
+      "topic": "automation",
+      "tags": [
+        "n8n",
+        "Supabase",
+        "Idempotency"
+      ],
+      "readingTime": 1,
+      "source": "Site",
+      "cover": [
+        "n8n",
+        "Supabase",
+        "LinkedIn API"
+      ],
       "comingSoon": false,
       "href": "/blog/running-linkedin-automation"
     },
@@ -98,6 +255,19 @@
       "title": "Observability that on-call actually uses",
       "description": "Prometheus + Grafana SLIs: alerts humans can act on.",
       "date": "2025-12-10",
+      "topic": "observability",
+      "tags": [
+        "Prometheus",
+        "Grafana",
+        "SLIs"
+      ],
+      "readingTime": 1,
+      "source": "Site",
+      "cover": [
+        "Prometheus",
+        "Grafana",
+        "AWS CloudWatch"
+      ],
       "comingSoon": false,
       "external": false,
       "href": "/blog/observability-oncall-actually-uses"
@@ -105,7 +275,20 @@
     {
       "title": "Setting Up Seq Logging Alerts Across Multiple Channels",
       "description": "How to set up Seq logging alerts across multiple channels",
-      "date": "2023-11-30",
+      "date": "2023-11-29",
+      "topic": "observability",
+      "tags": [
+        "Logging",
+        "Alerting",
+        "Seq"
+      ],
+      "readingTime": 5,
+      "source": "Medium",
+      "cover": [
+        "lucide:Bell",
+        "lucide:ScrollText",
+        "lucide:Mail"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://medium.com/@sahil.bansal24/setting-up-seq-logging-alerts-across-multiple-channels-c3e4a0e2dd17"
@@ -113,7 +296,20 @@
     {
       "title": "Access Jenkins running on EC2 with only private IP on web",
       "description": "How to access Jenkins running on EC2 with only private IP on web",
-      "date": "2023-11-29",
+      "date": "2023-11-28",
+      "topic": "cicd",
+      "tags": [
+        "Jenkins",
+        "AWS EC2",
+        "Networking"
+      ],
+      "readingTime": 2,
+      "source": "Medium",
+      "cover": [
+        "Jenkins",
+        "AWS",
+        "lucide:Network"
+      ],
       "comingSoon": false,
       "external": true,
       "href": "https://medium.com/@sahil.bansal24/access-jenkins-running-on-ec2-with-only-private-ip-on-web-a-step-by-step-guide-12c6560309b1"
