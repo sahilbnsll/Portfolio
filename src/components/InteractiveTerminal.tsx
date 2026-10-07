@@ -8,7 +8,8 @@ import skillsData from "@/data/skills.json";
 import careerData from "@/data/career.json";
 import certificationsData from "@/data/certifications.json";
 import projectsData from "@/data/projects.json";
-import blogData from "@/data/blog.json";
+import { POSTS, formatDate, hrefOf, isExternal, searchText, slugOf, sourceLabel, topicOf } from "@/lib/blog";
+import { SKILL_NODES, START_ID, infoFor, labelOf, neighborsOf, nodeById, routeTo } from "@/lib/skill-graph";
 
 type Line = { kind: "cmd" | "out" | "tip"; text: string };
 
@@ -18,22 +19,76 @@ function section(title: string, rows: string[] = []) {
   return [``, `=== ${title} ===`, ...rows, ``];
 }
 
+const CAL_URL = "https://cal.com/sahilbansal/quick-chat-with-sahil";
+
+/** Home page sections `open <name>` can scroll to. */
+const HOME_SECTIONS = [
+  "skills",
+  "terminal",
+  "about",
+  "graph",
+  "projects",
+  "architecture",
+  "experience",
+  "github",
+  "certifications",
+  "testimonials",
+  "philosophy",
+  "posts",
+];
+
+/** Pages `open <name>` can navigate to. */
+const ROUTES: Record<string, string> = {
+  home: "/",
+  blog: "/blog",
+  contact: "/contact",
+  resume: "/resume",
+  projects: "/projects",
+  privacy: "/privacy",
+};
+
+const projectSlugOf = (p: any): string =>
+  p.slug ?? (p.href ? String(p.href).split("/projects/")[1] ?? "" : "");
+
+const PROJECT_SLUGS = new Set((projectsData.projects ?? []).map(projectSlugOf).filter(Boolean));
+
+/** Posts hosted on this site, by slug (the rest live on Medium). */
+const SITE_POST_SLUGS = new Set(POSTS.map(slugOf).filter((x): x is string => Boolean(x)));
+
+const linkOf = (post: (typeof POSTS)[number]) =>
+  isExternal(post) ? hrefOf(post) : `sahilbansal.net${hrefOf(post)}`;
+
+/** Skill graph lookup by id or label, case-insensitive ("argocd", "eks"). */
+function findSkillNode(query: string) {
+  const q = query.trim().toLowerCase();
+  return (
+    SKILL_NODES.find((n) => n.id.toLowerCase() === q || labelOf(n).toLowerCase() === q) ??
+    SKILL_NODES.find((n) => n.id.toLowerCase().includes(q) || labelOf(n).toLowerCase().includes(q))
+  );
+}
+
 const OUTPUTS: Record<string, { lines: string[]; tip?: string }> = {
   help: {
     lines: [
       "Sahil Terminal — try commands below:",
       "",
-      "  help                 This reference",
+      "  help                  This reference",
+      "  whoami                Who Sahil is, in one screen",
       "  ls                    Show portfolio sections",
-      "  ls skills             Core skills (summary)",
+      "  ls skills             Skill categories (summary)",
       "  skills <keyword>      Find a specific skill",
+      "  route <skill>         Path from DevOps to a skill on the skill map",
       "  ls experience         Roles + impact bullets",
-      "  ls projects          Projects list",
-      "  ls blog              Blog post index",
+      "  ls projects           Projects list",
       "  project <slug>        Project quick summary",
+      "  ls blog               Every article, newest first",
+      "  blog <keyword>        Search articles",
+      "  ls certifications     Certifications",
       "  stats                 Key quantified outcomes",
-      "  contact               Reach Sahil directly",
-      "  open <project-slug>  Open a project case study",
+      "  github                GitHub profile + activity",
+      "  contact               Email, 15-min call, socials",
+      "  open <name>           A project slug, blog, contact, resume,",
+      "                        projects, or a home section (e.g. github)",
       "  cat skills            Skills details (with %)",
       "  cat cost-optimization.md   AWS cost savings breakdown",
       "  cat incident-01.log        Production post-mortem",
@@ -111,6 +166,7 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
         "blog",
         "Try: ls skills",
       ]),
+      tip: "Home sections you can jump to: " + HOME_SECTIONS.join(", ") + " (try `open github`).",
     };
   }
 
@@ -193,26 +249,96 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
     return {
       lines: [
         ...section("Projects"),
-        ...projects.map((p: any) => {
-          const slug = p.slug ?? (p.href ? String(p.href).split("/projects/")[1] : "");
-          return `- ${p.name}  [${slug}]`;
-        }),
+        ...projects.map((p: any) => `- ${p.name}  [${projectSlugOf(p)}]`),
       ],
-      tip: "Open one: `open <project-slug>` (example: `open zabeSync`).".replace(
-        "zabeSync",
-        "zabesync",
-      ),
+      tip: "Open one: `open <project-slug>` (example: `open merchant-platform`).",
     };
   }
 
   if (cmd === "ls blog") {
-    const posts = blogData.posts ?? [];
     return {
       lines: [
-        ...section("Blog Index"),
-        ...posts.map((p: any) => `- ${p.title} (${p.date})`),
+        ...section(`Blog Index (${POSTS.length} articles, newest first)`),
+        ...POSTS.map((p) => `- ${formatDate(p.date)}  ${p.title}  [${sourceLabel(p)}]`),
       ],
-      tip: "Open the blog page to read: /blog",
+      tip: "Search with `blog <keyword>`, or `open blog` for the full page.",
+    };
+  }
+
+  if (cmd.startsWith("blog ")) {
+    const query = cmd.replace(/^blog\s+/, "").trim();
+    const matches = POSTS.filter((p) => searchText(p).includes(query));
+    if (matches.length === 0) {
+      return {
+        lines: section("Blog Search", [`No articles matched "${query}".`, "Try: blog terraform"]),
+      };
+    }
+    return {
+      lines: [
+        ...section(`Blog Search: ${query} (${matches.length})`),
+        ...matches.slice(0, 6).flatMap((p) => [
+          `- ${p.title}`,
+          `    ${formatDate(p.date)} · ${topicOf(p).short} · ${sourceLabel(p)}`,
+          `    ${linkOf(p)}`,
+        ]),
+      ],
+      tip: SITE_POST_SLUGS.size ? "Articles on this site open with `open <slug>`." : undefined,
+    };
+  }
+
+  if (cmd === "route" || cmd.startsWith("route ")) {
+    const query = cmd.replace(/^route\s*/, "").trim();
+    if (!query) {
+      return {
+        lines: section("Route", ["Usage: route <skill>", "Try: route argocd"]),
+      };
+    }
+    const node = findSkillNode(query);
+    if (!node) {
+      return {
+        lines: section("Route", [`"${query}" is not on the skill map.`, "Try: route karpenter"]),
+      };
+    }
+    const chain = routeTo(node.id).chain.map((id) => {
+      const n = nodeById(id);
+      return n ? labelOf(n) : id;
+    });
+    const info = infoFor(node);
+    const next = neighborsOf(node.id, 6).map(labelOf);
+    return {
+      lines: section(`Route: ${labelOf(node)}`, [
+        node.id === START_ID ? `${labelOf(node)} is the centre of the map.` : chain.join(" → "),
+        ...(info.level ? [`Level: ${info.level}%`] : []),
+        ...(info.text ? [info.text] : []),
+        ...(next.length ? [`Connected: ${next.join(", ")}`] : []),
+      ]),
+      tip: "The same map is in the Skill Dependencies section (`open graph`).",
+    };
+  }
+
+  if (cmd === "whoami") {
+    const latest = careerData.career?.[0];
+    const role = latest?.positions?.[0];
+    const end = role && "end" in role && role.end ? role.end : "Present";
+    return {
+      lines: section("whoami", [
+        "Sahil Bansal — DevOps & Cloud Infrastructure Engineer",
+        "AWS · Terraform · Kubernetes (EKS) · GitOps · Observability · FinOps",
+        ...(latest && role ? [`Most recently: ${role.title} at ${latest.name} (${role.start} – ${end})`] : []),
+        "Based in Gurugram, Haryana, India",
+      ]),
+      tip: "Try `stats` for outcomes or `contact` to get in touch.",
+    };
+  }
+
+  if (cmd === "github") {
+    return {
+      lines: section("GitHub", [
+        "Profile: github.com/sahilbnsll",
+        "The contribution calendar is live on this page:",
+        "  - GitHub Activity section (3D skyline)  →  open github",
+        "  - Hover the GitHub card under the intro for a profile preview",
+      ]),
     };
   }
 
@@ -225,8 +351,10 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
       lines: section("Impact Highlights", [
         "- 99.99% platform availability (500+ merchants)",
         "- 40% AWS cost reduction (~$40k/year)",
-        "- 93% faster deployments",
+        "- 40% lower MTTR after the ClickOps → Terraform migration",
+        "- ~30% faster deployments (rebuilt GitHub Actions pipelines)",
         "- 0-downtime Auth0 migration for 1,000+ users",
+        "- Real-time ELT (Dagster, DLT, ClickHouse): minutes → ms",
       ]),
     };
   }
@@ -234,34 +362,41 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
   if (cmd === "contact") {
     return {
       lines: section("Contact", [
-        "Email: connect@sahilbansal.net",
-        "Portfolio: /contact",
+        "Email:    connect@sahilbansal.net",
+        `Call:     15-min chat → ${CAL_URL.replace("https://", "")}`,
         "LinkedIn: linkedin.com/in/sahilbansal24",
+        "GitHub:   github.com/sahilbnsll",
+        "Medium:   sahilbansal24.medium.com",
       ]),
+      tip: "`open contact` has the message form and the booking calendar.",
     };
   }
 
   if (cmd.startsWith("project ")) {
     const slug = cmd.replace(/^project\s+/, "").trim();
-    const p = (projectsData.projects ?? []).find((x: any) => x.slug === slug);
+    const p = (projectsData.projects ?? []).find((x: any) => projectSlugOf(x) === slug);
     if (!p) {
-      return { lines: section("Project", [`No project found for slug "${slug}".`]) };
+      return { lines: section("Project", [`No project found for slug "${slug}".`, "Try: ls projects"]) };
     }
     return {
       lines: section(p.name, [
         p.summary ?? "No summary",
-        `Case study: /projects/${p.slug}`,
+        ...(p.metrics?.length ? [`Metrics: ${p.metrics.join(" · ")}`] : []),
+        `Case study: /projects/${projectSlugOf(p)}`,
       ]),
       tip: "Run `open <slug>` to navigate directly.",
     };
   }
 
   if (cmd === "blog") {
+    const latest = POSTS[0];
     return {
       lines: section("Blog", [
-        "Latest writings, migration notes, and DevOps learnings.",
+        `${POSTS.length} articles on IaC, Kubernetes, CI/CD, security, AI infrastructure and observability.`,
+        ...(latest ? [`Latest: ${latest.title} (${formatDate(latest.date)})`] : []),
         "Open: /blog",
       ]),
+      tip: "Try `ls blog` or `blog kubernetes`.",
     };
   }
 
@@ -296,7 +431,7 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
             }),
           ),
         ],
-        tip: "Open the graph for the dependency view.",
+        tip: "Trace one through the skill map with `route <skill>`.",
       };
     }
 
@@ -416,6 +551,10 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
         tip: "Production debugging starts with metrics, not logs. Check dashboards first.",
       };
     }
+
+    return {
+      lines: [`cat: ${topic}: No such file`, "Available: skills, experience, projects, certifications, cost-optimization.md, incident-01.log"],
+    };
   }
 
   // Terraform quick guidance.
@@ -494,21 +633,8 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
   }
 
   // Linux quick guidance.
-  if (cmd === "help") return OUTPUTS.help;
-  if (cmd === "clear")
-    return { lines: ["Cleared. Type `help` for commands."], tip: undefined };
   if (cmd === "pwd")
     return { lines: ["/home/sahil/portfolio (preview)"], tip: "Use absolute paths to avoid “works on my machine” issues." };
-  if (cmd === "ls")
-    return {
-      lines: ["index.html", "package.json", "src/", "README.md", "next.config.mjs"],
-      tip: "Pair `ls -la` to see hidden files and permissions.",
-    };
-  if (cmd.startsWith("cat "))
-    return {
-      lines: ["Preview of file contents:", "…"],
-      tip: "For long logs, prefer `sed -n '1,120p'` or `head`/`tail` first.",
-    };
   if (cmd.startsWith("grep "))
     return {
       lines: ["Searching… (preview)"],
@@ -550,8 +676,8 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
       `Unknown command: ${cmd}`,
       "Try:",
       "  help",
-      "  ls",
-      "  ls skills",
+      "  whoami",
+      "  ls projects",
     ],
     tip: "This terminal is portfolio-specific. Use the `ls` commands to explore.",
   };
@@ -567,7 +693,7 @@ export default function InteractiveTerminal({
   const [lines, setLines] = useState<Line[]>([
     {
       kind: "out",
-      text: "Sahil Terminal — type `help` to explore skills, experience, projects.",
+      text: "Sahil Terminal — type `help` to explore skills, experience, projects and articles.",
     },
   ]);
   const [busy, setBusy] = useState(false);
@@ -598,37 +724,37 @@ export default function InteractiveTerminal({
       if (busy) return;
 
       if (cmd.startsWith("open ")) {
-        const slug = cmd.replace(/^open\s+/, "").trim();
-        const exists = (projectsData.projects ?? []).some((p: any) => {
-          if (p.slug && String(p.slug) === slug) return true;
-          return p.href ? String(p.href).includes(`/projects/${slug}`) : false;
-        });
+        const name = cmd.replace(/^open\s+/, "").replace(/^#/, "").trim();
 
         setBusy(true);
         setLines((L) => [...L, { kind: "cmd", text: PROMPT + raw }]);
 
+        const say = (text: string) => setLines((L) => [...L, { kind: "out", text }]);
         const delay = prefersReducedMotion ? 0 : 250;
         window.setTimeout(() => {
-          if (!slug || !exists) {
-            setLines((L) => [
-              ...L,
-              {
-                kind: "out",
-                text: "Project not found. Try `ls projects` first.",
-              },
-            ]);
-            setBusy(false);
-            setDraft("");
-            return;
-          }
-
-          setLines((L) => [
-            ...L,
-            { kind: "out", text: `Opening case study: /projects/${slug}` },
-          ]);
           setDraft("");
           setBusy(false);
-          router.push(`/projects/${slug}`);
+
+          if (PROJECT_SLUGS.has(name)) {
+            say(`Opening case study: /projects/${name}`);
+            router.push(`/projects/${name}`);
+          } else if (SITE_POST_SLUGS.has(name)) {
+            say(`Opening article: /blog/${name}`);
+            router.push(`/blog/${name}`);
+          } else if (ROUTES[name]) {
+            say(`Opening ${ROUTES[name]}`);
+            router.push(ROUTES[name]);
+          } else if (HOME_SECTIONS.includes(name)) {
+            const el = document.getElementById(name);
+            if (el) {
+              say(`Scrolling to #${name}`);
+              el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+            } else {
+              say(`The ${name} section isn't on this page right now.`);
+            }
+          } else {
+            say("Nothing to open by that name. Try `ls projects`, `ls blog` or `open contact`.");
+          }
         }, delay);
 
         return;
@@ -667,15 +793,16 @@ export default function InteractiveTerminal({
         setBusy(false);
       }, delay);
     },
-    [busy, prefersReducedMotion],
+    [busy, prefersReducedMotion, router],
   );
 
   const chips = [
     "help",
-    "ls skills",
+    "whoami",
     "ls projects",
-    "ls experience",
-    "cat skills",
+    "route argocd",
+    "ls blog",
+    "contact",
     "clear",
   ];
 

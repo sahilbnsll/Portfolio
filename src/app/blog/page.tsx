@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import BlogIndex from "@/components/blog/BlogIndex";
 import { BLOG_INTRO, MEDIUM_PROFILE, POSTS, featuredPost, formatDate, hrefOf, isExternal } from "@/lib/blog";
 import socials from "@/data/socials.json";
+import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 const LINKEDIN = socials.socials.find((s) => s.name === "LinkedIn")?.href ?? "https://linkedin.com";
 
@@ -11,8 +12,27 @@ export default function BlogPage() {
   const featured = featuredPost();
   const newest = POSTS.find((p) => p !== featured);
 
+  // Blog structured data: every post, wherever it is published (this site, Medium or LinkedIn).
+  // `<` is escaped so text can never close the script tag.
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Sahil Bansal's blog",
+    url: `${SITE_URL}/blog`,
+    author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+    blogPost: POSTS.filter((p) => !p.comingSoon).map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      description: p.description,
+      datePublished: p.date,
+      url: isExternal(p) ? hrefOf(p) : absoluteUrl(hrefOf(p)),
+      keywords: p.tags.join(", "),
+    })),
+  }).replace(/</g, "\\u003c");
+
   return (
     <article className="flex flex-col gap-14 pb-20 pt-8 sm:gap-16 sm:pt-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <header className="relative flex flex-col items-start gap-6 border-b border-border/60 pb-12 sm:pb-14">
         <div
           aria-hidden="true"

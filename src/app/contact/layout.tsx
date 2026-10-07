@@ -3,7 +3,7 @@ import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
 
 const title = "Contact";
 const description =
-  "Get in touch with Sahil Bansal about infrastructure reliability, cost optimization, cloud migrations, or DevOps collaboration.";
+  "Contact Sahil Bansal about DevOps and cloud platform roles, infrastructure reliability, AWS cost optimization or cloud migrations. Email, send a message, or book a 15-minute call.";
 
 export const metadata: Metadata = {
   title: { default: title, template: "%s | Sahil Bansal" },

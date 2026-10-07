@@ -5,7 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import PageTransition from "@/components/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, OG_IMAGE_PATH } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import { Calistoga, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     template: "%s | Sahil Bansal",
   },
   description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   authors: [{ name: "Sahil Bansal", url: SITE_URL }],
   creator: "Sahil Bansal",
   manifest: "/manifest.json",

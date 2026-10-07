@@ -3,11 +3,12 @@ import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
 
 const title = "Blog";
 const description =
-  "Notes on cloud migrations, infrastructure automation, and observability — written from production incidents and real deployments.";
+  "Articles by Sahil Bansal on Terraform and Terragrunt, Kubernetes, CI/CD, database migrations, security, AI infrastructure and observability, written from real production work.";
 
 export const metadata: Metadata = {
   title: { default: title, template: "%s | Sahil Bansal" },
   description,
+  keywords: ["DevOps blog", "Terraform", "Terragrunt", "Kubernetes", "CI/CD", "Observability", "Cloud security", "AI infrastructure"],
   alternates: { canonical: `${SITE_URL}/blog` },
   openGraph: {
     title,

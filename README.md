@@ -15,14 +15,15 @@ This project is not a static profile page. It is a portfolio application designe
 
 ## Core Features
 
-- App Router-based portfolio with route-level metadata and structured data.
+- App Router-based portfolio with route-level metadata, search keywords, a sitemap and structured data (Person + WebSite site-wide, Blog on `/blog`, BlogPosting on each hosted article).
 - Interactive home page with hero, skills, terminal, featured projects, experience, a live GitHub activity skyline, certifications, testimonials, and recent posts.
 - Projects index with category filtering.
 - Project case-study pages with structured sections such as Overview, Problem, Solution, Trade-offs, Results, Decisions, Architecture, Pipeline, and Incidents.
 - Interactive resume with search, skill filters, experience timeline, education, and linked project highlights.
 - **Recruiter/Engineer view modes** for tailored presentation of content.
 - **System status indicators** for operational visibility.
-- Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models).
+- Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models). Its system prompt is built from the same JSON as the site, including case-study routes and every article with its link, so it can only point at pages that exist.
+- Interactive terminal on the home page: `whoami`, `ls projects`, `ls blog`, `blog <keyword>`, `route <skill>` (path from DevOps through the skill map), `stats`, `github`, `contact`, and `open <project | article | page | section>`. All output is read from the data files.
 - **GitHub activity skyline**: a year of contributions from the public GitHub calendar, as a heat map that morphs into an orbitable 3D skyline (refreshed every 6 hours via ISR, hidden if the fetch fails).
 - **Skill dependencies** section with two views of one skill map: an **Explore** card where you start at DevOps, hover a neighbour to preview it and select it to move there (the text and case studies follow), and a **Graph** view where hovering any node traces its whole route back to the centre. Both read `src/data/skill-graph.json`, which is built from the resume.
 - Visitor statistics dashboard backed by Vercel Web Analytics: inspectable daily chart (visitors / page views), week-over-week comparison, pages per visit and busiest day.

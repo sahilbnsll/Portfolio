@@ -8,12 +8,23 @@ import { getBlogSlug, isExternalBlogPost, type BlogPost } from "@/lib/blog-utils
 
 const parsedProjects = projectSchema.parse(projectsData);
 const posts = (blogData.posts ?? []) as BlogPost[];
+const newestPostDate = posts
+  .filter((p) => !p.comingSoon)
+  .map((p) => p.date)
+  .sort()
+  .pop();
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_URL}/projects`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    {
+      url: `${SITE_URL}/blog`,
+      // The newest post, wherever it is published, is when the index last changed.
+      ...(newestPostDate ? { lastModified: new Date(newestPostDate) } : {}),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
     { url: `${SITE_URL}/resume`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },

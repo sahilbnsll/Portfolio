@@ -146,9 +146,12 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.description,
     datePublished: post.date,
     keywords: post.tags.join(", "),
+    articleSection: topicOf(post).label,
     url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: `${SITE_URL}${OG_IMAGE_PATH}`,
     author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+    publisher: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
   }).replace(/</g, "\\u003c");
 
   return (
