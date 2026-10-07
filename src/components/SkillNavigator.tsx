@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 import { Integration, IntegrationCard, type IntegrationNode } from "@/components/ui/integration-card";
 import {
   CAT_COLOR,
@@ -22,6 +23,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_TRAIL = 12;
 
+/** Reactive Resume's ghost icon button (size-8, hover surface, press scale). */
+const ICON_BUTTON =
+  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-[background-color,color,transform] duration-quick ease-enter hover:bg-hover hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
+
 function toTile(n: SkillNode): IntegrationNode {
   const Icon = n.lucide ? LUCIDE_ICONS[n.lucide] : undefined;
   const url = iconUrlOf(n);
@@ -29,10 +34,10 @@ function toTile(n: SkillNode): IntegrationNode {
     id: n.id,
     label: labelOf(n),
     color: CAT_COLOR[n.cat],
-    photoSrc: n.cat === "hub" ? "/avatar.png" : undefined,
+    photoSrc: n.cat === "hub" ? "/img/avatar.jpg" : undefined,
     iconSrc: !Icon && n.cat !== "hub" && url ? url : undefined,
     icon: Icon ? (
-      <Icon className="size-full" strokeWidth={2} aria-hidden="true" />
+      <Icon className="size-full" strokeWidth={1.75} aria-hidden="true" />
     ) : !url && n.cat !== "hub" ? (
       <span className="text-[1.1em] font-semibold">{labelOf(n).slice(0, 1)}</span>
     ) : undefined,
@@ -141,18 +146,20 @@ export default function SkillNavigator({
               onClick={() => onTrailChange(trail.slice(0, -1))}
               disabled={trail.length <= 1}
               aria-label="Back"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+              title="Back"
+              className={ICON_BUTTON}
             >
-              <ChevronLeft className="size-4" aria-hidden="true" />
+              <Icon name="arrow_back" size={18} />
             </button>
             <button
               type="button"
               onClick={() => onTrailChange([START_ID])}
               disabled={trail.length <= 1}
               aria-label="Start over"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+              title="Start over"
+              className={ICON_BUTTON}
             >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <Icon name="restart_alt" size={18} />
             </button>
           </div>
         </div>
@@ -163,13 +170,13 @@ export default function SkillNavigator({
             <span className="size-2 rounded-full" style={{ background: CAT_COLOR[shown.cat] }} aria-hidden="true" />
             {CAT_LABEL[shown.cat]}
           </p>
-          <h3 className="font-serif text-3xl leading-tight tracking-wide text-foreground">{shown.id}</h3>
+          <h3 className="font-serif text-[2rem] leading-none tracking-[-0.025em] text-foreground">{shown.id}</h3>
 
           {info.level != null && (
             <div className="flex items-center gap-3" aria-label={`Proficiency ${info.level} out of 100`}>
               <div className="h-1 w-28 overflow-hidden rounded-full bg-foreground/10">
                 <div
-                  className="h-full rounded-full bg-emerald-500"
+                  className="h-full rounded-full bg-primary"
                   style={{ width: `${info.level}%`, transition: "width .5s cubic-bezier(0.22,1,0.36,1)" }}
                 />
               </div>
@@ -183,7 +190,7 @@ export default function SkillNavigator({
           <p
             aria-hidden={!previewing}
             className={cn(
-              "text-xs text-emerald-700 transition-opacity duration-200 dark:text-emerald-400",
+              "text-xs text-accent-text transition-opacity duration-200",
               previewing ? "opacity-100" : "opacity-0",
             )}
           >
@@ -200,7 +207,7 @@ export default function SkillNavigator({
                   <button
                     type="button"
                     onClick={() => go(n.id)}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2.5 text-xs text-foreground/80 transition-colors hover:border-emerald-500/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-popover px-2.5 text-xs font-medium text-foreground shadow-e1 transition-[border-color,background-color,transform] duration-quick ease-enter hover:border-input hover:bg-secondary active:scale-[0.97]"
                   >
                     <span className="size-1.5 rounded-full" style={{ background: CAT_COLOR[n.cat] }} aria-hidden="true" />
                     {labelOf(n)}
@@ -211,15 +218,15 @@ export default function SkillNavigator({
           </div>
         )}
 
-        <div className="mt-auto flex flex-col gap-2">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
           <p className="text-xs font-medium text-foreground">{cases.length ? "Where I used it" : "Case studies"}</p>
           {cases.length > 0 ? (
-            <ul className="flex flex-col divide-y divide-border/60 rounded-xl border border-border/60 bg-background/50">
+            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-popover">
               {cases.map((p) => (
                 <li key={p.slug}>
                   <Link
                     href={`/projects/${p.slug}`}
-                    className="group flex items-center justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="group flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-quick ease-enter hover:bg-hover"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
@@ -236,7 +243,7 @@ export default function SkillNavigator({
           ) : (
             <p className="text-sm text-muted-foreground">
               No dedicated case study for this one yet.{" "}
-              <Link href="/projects" className="font-medium text-foreground underline-offset-4 hover:underline">
+              <Link href="/projects" className="font-medium text-accent-text underline-offset-4 hover:underline">
                 Browse all projects
               </Link>
               .

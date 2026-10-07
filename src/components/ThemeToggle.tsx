@@ -5,69 +5,53 @@ import { useEffect, useState } from "react";
 import { LightPullThemeSwitcher } from "./ui/light-pull-theme-switcher";
 import { useSound } from "@/hooks/useSound";
 
-type ViewTransition = { ready: Promise<void> };
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (update: () => void) => ViewTransition;
-};
+/**
+ * Swap the theme class with transitions suppressed for one frame, so every colour changes
+ * at once instead of each element easing between palettes on its own schedule (which reads
+ * as flicker). Approach from Reactive Resume (MIT).
+ */
+function applyThemeClass(next: "light" | "dark") {
+  const root = document.documentElement;
+  const style = document.createElement("style");
+  style.textContent = "*,*::before,*::after{transition:none!important}";
+  document.head.append(style);
 
-const REVEAL_MS = 620;
-const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+  root.classList.remove(next === "dark" ? "light" : "dark");
+  root.classList.add(next);
+  root.style.colorScheme = next;
+  void window.getComputedStyle(root).color; // flush styles while transitions are off
+  // A timer, not rAF: rAF never fires in a hidden tab, which would leave transitions off.
+  window.setTimeout(() => style.remove(), 1);
+}
 
 /**
- * Header theme control: a pull-cord light. The new theme spreads out from the bulb as a
- * growing circle (View Transitions API), like light filling the room. Browsers without
- * view transitions, and visitors who prefer reduced motion, get an instant switch.
+ * Header theme control: a pull-cord switch with Reactive Resume's sun/moon icons. Pulling
+ * (or clicking) switches the whole page in a single frame, with an on/off click, while the
+ * chip's icon turns over.
  */
 export default function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const playClick = useSound("/sounds/click.mp3", 0.25);
+  const playOn = useSound("/sounds/switch-on.mp3", 0.5);
+  const playOff = useSound("/sounds/switch-off.mp3", 0.5);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const isDark = mounted ? resolvedTheme === "dark" : undefined;
+  const label = !mounted
+    ? "Toggle theme"
+    : resolvedTheme === "dark"
+      ? "Switch to light theme"
+      : "Switch to dark theme";
 
-  const toggle = ({ x, y }: { x: number; y: number }) => {
-    playClick();
-    const next = resolvedTheme === "dark" ? "light" : "dark";
-    const root = document.documentElement;
-    const apply = () => {
-      // Flip the class synchronously so the transition snapshots the new theme;
-      // next-themes then persists it and keeps its own state in sync.
-      root.classList.remove(next === "dark" ? "light" : "dark");
-      root.classList.add(next);
-      root.style.colorScheme = next;
-      setTheme(next);
-    };
-
-    const doc = document as DocumentWithViewTransition;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!doc.startViewTransition || reduceMotion) {
-      apply();
-      return;
-    }
-
-    const transition = doc.startViewTransition(apply);
-    transition.ready
-      .then(() => {
-        // Everything in percentages of the snapshot, not pixels: on scaled displays (125%
-        // Windows scaling, browser zoom) the snapshot's pixel space can differ from
-        // getBoundingClientRect's, which would move the circle away from the bulb.
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const at = `${((x / w) * 100).toFixed(3)}% ${((y / h) * 100).toFixed(3)}%`;
-        // A circle's % radius is relative to sqrt(w² + h²) / sqrt(2). Grow until it covers the farthest corner.
-        const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
-        const radius = ((far / (Math.hypot(w, h) / Math.SQRT2)) * 100).toFixed(3);
-        root.animate(
-          { clipPath: [`circle(0% at ${at})`, `circle(${radius}% at ${at})`] },
-          { duration: REVEAL_MS, easing: REVEAL_EASING, pseudoElement: "::view-transition-new(root)" },
-        );
-      })
-      .catch(() => {});
+  const toggle = () => {
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    applyThemeClass(next);
+    setTheme(next);
+    (next === "light" ? playOn : playOff)();
+    return next;
   };
 
-  return <LightPullThemeSwitcher isDark={isDark} onToggle={toggle} className="-my-1" />;
+  return <LightPullThemeSwitcher label={label} onToggle={toggle} className="-my-1" />;
 }

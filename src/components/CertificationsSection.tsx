@@ -23,8 +23,8 @@ const certConfig: Record<string, { icon: any; colors: { from: string; via: strin
 
 export default function CertificationsSection() {
     return (
-        <section id="certifications" className="scroll-mt-28 flex flex-col gap-6">
-            <SectionHeader title="Certifications" description="Professional certifications and credentials" />
+        <section className="flex flex-col gap-6">
+            <SectionHeader title="certifications" description="Professional certifications and credentials." />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 {certificationsData.certifications.map((cert, index) => {

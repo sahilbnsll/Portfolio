@@ -376,7 +376,7 @@ export default function SkillDependenciesGraph({
                                   <>
                                     <circle r={n.r + 3} fill="hsl(var(--background))" stroke={color} strokeWidth={2.5} />
                                     <image
-                                      href="/avatar.png"
+                                      href="/img/avatar.jpg"
                                       x={-n.r}
                                       y={-n.r}
                                       width={n.r * 2}

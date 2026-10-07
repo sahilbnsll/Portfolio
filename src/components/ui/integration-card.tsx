@@ -319,7 +319,7 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
         const leaving = role === "leaving";
         const hovered = previewId === node.id && !isFocus;
         const labelAbove = it.y < 40;
-        const surface = node.photoSrc ? "bg-background" : node.iconSrc ? "bg-white dark:bg-[#ececef]" : "";
+        const surface = node.photoSrc ? "bg-background" : node.iconSrc ? "bg-white dark:bg-[#ececef]" : "bg-popover";
 
         const body = (
           <span
@@ -331,7 +331,6 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
               !isFocus && "group-hover:scale-[1.08] group-focus-visible:scale-[1.08] group-active:scale-[0.95]",
             )}
             style={{
-              ...(node.icon ? { background: node.color } : null),
               transitionTimingFunction: EASE,
               boxShadow: isFocus
                 ? `0 0 0 2px ${node.color}80, 0 14px 40px -10px ${node.color}80`
@@ -346,7 +345,9 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={node.iconSrc} alt="" width={36} height={36} decoding="async" className="size-[56%] object-contain" />
             ) : (
-              <span className="flex size-[52%] items-center justify-center text-white">{node.icon}</span>
+              <span className="flex size-[50%] items-center justify-center" style={{ color: node.color }}>
+                {node.icon}
+              </span>
             )}
           </span>
         );
@@ -434,7 +435,7 @@ export function VisualContainer({ children, className }: { children: React.React
   return (
     <div
       className={cn(
-        "relative flex w-full items-center justify-center overflow-hidden bg-gradient-to-br from-muted/80 to-muted/30 px-3 py-6 sm:px-6 sm:py-8 lg:items-start lg:pt-[9rem]",
+        "relative flex w-full items-center justify-center overflow-hidden bg-secondary/60 px-3 py-6 sm:px-6 sm:py-8 lg:items-start lg:py-10",
         className,
       )}
     >
@@ -448,7 +449,7 @@ export function VisualContainer({ children, className }: { children: React.React
           maskImage: "radial-gradient(ellipse at center, #000 25%, transparent 78%)",
         }}
       />
-      <div className="relative z-10 w-full max-w-[520px]">{children}</div>
+      <div className="relative z-10 w-full max-w-[440px]">{children}</div>
     </div>
   );
 }
@@ -465,12 +466,12 @@ export function IntegrationCard({
   return (
     <Card
       className={cn(
-        "mx-auto flex w-full max-w-[600px] flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card p-0 shadow-sm dark:border-border dark:bg-card/60 lg:min-h-[46rem] lg:max-w-none lg:flex-row",
+        "mx-auto flex w-full max-w-[600px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-e1 lg:min-h-[32rem] lg:max-w-none lg:flex-row",
         className,
       )}
     >
       <VisualContainer className="lg:w-[48%] lg:shrink-0">{visual}</VisualContainer>
-      <CardContent className="flex min-w-0 flex-1 flex-col p-5 sm:p-7 lg:p-9">{children}</CardContent>
+      <CardContent className="flex min-w-0 flex-1 flex-col p-5 sm:p-6 lg:p-7">{children}</CardContent>
     </Card>
   );
 }

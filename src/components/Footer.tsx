@@ -123,7 +123,7 @@ export default function Footer() {
             {/* Avatar / Logo */}
             <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border/80 bg-muted/40 shadow-sm transition-transform duration-300 hover:scale-105">
               <Image
-                src="/avatar.png"
+                src="/img/avatar.jpg"
                 alt="Sahil Bansal"
                 width={32}
                 height={32}

@@ -73,3 +73,8 @@ test-*.js
 .antigravity/
 .agents/
 .windsurf/
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

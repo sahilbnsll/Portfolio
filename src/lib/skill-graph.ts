@@ -45,12 +45,13 @@ export const SKILL_NODES = graph.nodes as SkillNode[];
 export const SKILL_LINKS = graph.links as SkillLink[];
 export const START_ID: string = graph.start;
 
+// Reactive Resume's stage hues: equal lightness and chroma, so no category shouts.
 export const CAT_COLOR: Record<Cat, string> = {
-  language: "#3b82f6",
-  platform: "#10b981",
-  tool: "#f59e0b",
-  outcome: "#8b5cf6",
-  hub: "#10b981",
+  language: "#5590CC",
+  platform: "#579F68",
+  tool: "#AF8433",
+  outcome: "#00A0A6",
+  hub: "#579F68",
 };
 
 export const CAT_LABEL: Record<Cat, string> = {

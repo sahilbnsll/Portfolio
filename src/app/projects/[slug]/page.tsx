@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Markdown from "react-markdown";
@@ -125,13 +126,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl pb-16 pt-8">
-      <a
+      <Link
         href="/projects"
         className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden />
         All projects
-      </a>
+      </Link>
 
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -393,18 +394,18 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
       </CaseStudySection>
 
       <footer className="mt-14 flex flex-wrap gap-4 border-t border-border/40 pt-8">
-        <a
+        <Link
           href="/contact"
           className="text-sm font-semibold text-primary hover:underline"
         >
           Discuss this project →
-        </a>
-        <a
+        </Link>
+        <Link
           href="/projects"
           className="text-sm text-muted-foreground hover:text-foreground"
         >
           Back to grid
-        </a>
+        </Link>
       </footer>
     </article>
   );

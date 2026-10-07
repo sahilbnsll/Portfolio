@@ -1,17 +1,20 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { useRef } from "react";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { D2, EASE } from "@/lib/motion";
 
 /**
  * PageTransition
  * ─────────────
- * Wraps every page in a subtle fade + 14px upward slide.
- * Uses pathname as the AnimatePresence key so every navigation
- * triggers an exit → enter cycle.
+ * On navigation the new page fades up 6px over d2 (200ms) on the shared ease, the same
+ * entry Reactive Resume uses. The very first page load is not animated.
  *
- * Kept deliberately short so it feels snappy, not theatrical: the old page leaves in
- * 150ms (the new one waits for it), then the new page settles in over 280ms.
+ * No AnimatePresence / exit animation on purpose: in the App Router the page content
+ * swaps the moment you navigate, so an "exiting" copy would already show the new page,
+ * which then fades out and back in (a double flash). Entering only means nothing ever
+ * blanks out between pages.
  *
  * No permanent `will-change`: on a page this tall it would keep the whole document on
  * one huge GPU layer after the animation ends. Framer promotes it only while animating.
@@ -22,18 +25,18 @@ export default function PageTransition({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const firstPath = useRef(pathname);
+  const navigated = useRef(false);
+  if (pathname !== firstPath.current) navigated.current = true;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={navigated.current ? { opacity: 0, y: 6 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: D2, ease: EASE }}
+    >
+      {children}
+    </motion.div>
   );
 }

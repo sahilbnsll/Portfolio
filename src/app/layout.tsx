@@ -7,24 +7,38 @@ import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, OG_IMAGE_PATH } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
-import { Calistoga, Inter } from "next/font/google";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import MainContentProvider from "@/components/MainContentProvider";
-import ParticleBackground from "@/components/ParticleBackground";
-import FloatingPathsBackground from "@/components/ui/floating-paths";
 
-const inter = Inter({
+// Typography from Reactive Resume's design system: Hanken Grotesk for UI and reading,
+// Newsreader (variable, with optical sizes) for display headings and lead paragraphs.
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
-const calistoga = Calistoga({
+// Material Symbols Rounded subset (150 glyphs, 52 KB). `block` so a glyph never flashes
+// its ligature name while the font loads.
+const icons = localFont({
+  src: "../fonts/material-symbols-rounded.woff2",
+  variable: "--font-icons",
+  weight: "300",
+  display: "block",
+});
+const newsreader = Newsreader({
   subsets: ["latin"],
   variable: "--font-serif",
-  weight: ["400"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  display: "swap",
+  // Next has no metric overrides for Newsreader; Georgia is a close serif fallback.
+  adjustFontFallback: false,
+  fallback: ["Georgia", "serif"],
 });
 
 export const metadata: Metadata = {
@@ -83,8 +97,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#100f0c" },
   ],
 };
 
@@ -98,8 +112,9 @@ export default function RootLayout({
       <body
         className={cn(
           "min-h-screen bg-background font-sans antialiased",
-          inter.variable,
-          calistoga.variable,
+          hanken.variable,
+          newsreader.variable,
+          icons.variable,
         )}
       >
         <JsonLd />
@@ -110,14 +125,6 @@ export default function RootLayout({
           Skip to main content
         </a>
         <Providers>
-          {/* Full-canvas kinetic floating paths backdrop across all pages */}
-          <div
-            className="fixed inset-0 pointer-events-none -z-20 overflow-hidden select-none"
-            aria-hidden="true"
-          >
-            <FloatingPathsBackground className="h-full w-full" />
-          </div>
-          <ParticleBackground />
           <div className="relative z-0 flex min-h-screen flex-col">
             <Header />
             <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 md:px-8 lg:px-10">
@@ -128,7 +135,6 @@ export default function RootLayout({
             <Footer />
           </div>
           <ScrollToTop />
-          <div className="grain-overlay" aria-hidden="true" />
         </Providers>
         {process.env.NODE_ENV === "production" ? (
           <>

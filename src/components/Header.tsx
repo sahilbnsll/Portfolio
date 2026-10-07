@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 import ChatToggle from "./ChatToggle";
 import ThemeToggle from "./ThemeToggle";
 import VisitStats from "./VisitStats";
@@ -60,9 +61,35 @@ export default function Header() {
     setHash(activeHash());
   }, [pathname]);
 
+  // Reactive Resume's header behaviour: slide away while scrolling down past the top,
+  // come back the moment you scroll up. One passive listener, at most one update per frame.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        if (Math.abs(y - last) > 4) {
+          setHidden(y > 64 && y > last);
+          last = y;
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  const isHidden = hidden && !mobileMenuOpen;
+
   return (
     <header
-      className={`sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-md backdrop-saturate-150 ${
+      data-hidden={isHidden}
+      className={`sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg [transition:transform_250ms_var(--ease-out-strong)] data-[hidden=true]:-translate-y-full ${
         prefersReducedMotion ? "" : "animate-slide-down-fade-in"
       }`}
     >
@@ -80,7 +107,7 @@ export default function Header() {
               return (
                 <li key={id} className="relative">
                   {isHashLink ? (
-                    <a href={nav.href} title={nav.title} className={linkClass}>
+                    <Link href={nav.href} title={nav.title} className={linkClass}>
                       {nav.name}
                       {active && (
                         <motion.span
@@ -89,9 +116,9 @@ export default function Header() {
                           transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         />
                       )}
-                    </a>
+                    </Link>
                   ) : (
-                    <a href={nav.href} title={nav.title} className={linkClass}>
+                    <Link href={nav.href} title={nav.title} className={linkClass}>
                       {nav.name}
                       {active && (
                         <motion.span
@@ -100,7 +127,7 @@ export default function Header() {
                           transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         />
                       )}
-                    </a>
+                    </Link>
                   )}
                 </li>
               );
@@ -112,11 +139,7 @@ export default function Header() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? (
-              <X className="size-5" />
-            ) : (
-              <Menu className="size-5" />
-            )}
+            <Icon name={mobileMenuOpen ? "close" : "menu"} size={20} />
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -158,23 +181,23 @@ export default function Header() {
                   return (
                     <li key={id}>
                       {isHashLink ? (
-                        <a
+                        <Link
                           href={nav.href}
                           title={nav.title}
                           onClick={() => setMobileMenuOpen(false)}
                           className={mobileClass}
                         >
                           {nav.name}
-                        </a>
+                        </Link>
                       ) : (
-                        <a
+                        <Link
                           href={nav.href}
                           title={nav.title}
                           onClick={() => setMobileMenuOpen(false)}
                           className={mobileClass}
                         >
                           {nav.name}
-                        </a>
+                        </Link>
                       )}
                     </li>
                   );

@@ -72,10 +72,10 @@ export default function CoreSkillsExpertiseSection({
       id="skills-expertise"
       className={className}
     >
-      <div className="flex flex-col gap-2">
-        <h2 className="title text-2xl sm:text-3xl">Skills & Expertise</h2>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Technologies and tools I work with
+      <div>
+        <h2 className="title text-2xl sm:text-3xl">skills & expertise</h2>
+        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          Technologies and tools I work with, by area.
         </p>
       </div>
 
@@ -190,7 +190,7 @@ export default function CoreSkillsExpertiseSection({
                   <DialogClose asChild>
                     <button
                       type="button"
-                      className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground hover:opacity-90"
+                      className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-[filter,transform] duration-quick ease-enter hover:brightness-[0.94] active:scale-[0.97] dark:hover:brightness-110"
                       onClick={() => {
                         document
                           .getElementById("skill-graph")

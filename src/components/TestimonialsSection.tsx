@@ -38,8 +38,8 @@ function TestimonialCard({
       className={cn(
         "absolute left-1/2 top-1/2 cursor-pointer border-2 p-6 transition-all duration-500 ease-in-out sm:p-8",
         isCenter
-          ? "z-10 border-primary bg-primary text-primary-foreground"
-          : "z-0 border-border bg-card text-card-foreground hover:border-primary/50",
+          ? "z-10 border-foreground bg-foreground text-background"
+          : "z-0 border-border bg-card text-card-foreground hover:border-foreground/50",
       )}
       style={{
         width: cardSize,
@@ -67,8 +67,8 @@ function TestimonialCard({
           className={cn(
             "flex size-12 items-center justify-center rounded-full text-sm font-semibold ring-1",
             isCenter
-              ? "bg-primary-foreground/15 text-primary-foreground ring-primary-foreground/30"
-              : "bg-primary/10 text-primary ring-primary/20",
+              ? "bg-background/15 text-background ring-background/30"
+              : "bg-foreground/10 text-foreground ring-foreground/20",
           )}
         >
           {testimonial.avatar}
@@ -83,7 +83,7 @@ function TestimonialCard({
             className={cn(
               "shrink-0 rounded-lg p-1.5 transition-colors",
               isCenter
-                ? "text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                ? "text-background/70 hover:bg-background/10 hover:text-background"
                 : "text-muted-foreground/60 hover:bg-[#0077b5]/10 hover:text-[#0077b5]",
             )}
           >
@@ -95,7 +95,7 @@ function TestimonialCard({
       <h3
         className={cn(
           "line-clamp-5 text-sm font-medium leading-relaxed sm:text-base",
-          isCenter ? "text-primary-foreground" : "text-foreground",
+          isCenter ? "text-background" : "text-foreground",
         )}
       >
         &ldquo;{testimonial.quote}&rdquo;
@@ -105,7 +105,7 @@ function TestimonialCard({
         className={cn(
           "absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8",
           "text-sm italic",
-          isCenter ? "text-primary-foreground/80" : "text-muted-foreground",
+          isCenter ? "text-background/80" : "text-muted-foreground",
         )}
       >
         <span className="block truncate font-medium not-italic">{testimonial.name}</span>
@@ -154,8 +154,8 @@ export default function TestimonialsSection() {
   }, []);
 
   return (
-    <section id="testimonials" className="scroll-mt-28 flex flex-col gap-6">
-      <SectionHeader title="What People Say" description="" />
+    <section className="flex flex-col gap-6">
+      <SectionHeader title="what people say" description="Recommendations from managers, colleagues and collaborators." />
 
       <div
         className="relative w-full overflow-hidden rounded-[28px] bg-muted/30"
@@ -181,7 +181,7 @@ export default function TestimonialsSection() {
             onClick={() => handleMove(-1)}
             className={cn(
               "flex h-12 w-12 items-center justify-center transition-colors sm:h-14 sm:w-14",
-              "border-2 border-border bg-background hover:bg-primary hover:text-primary-foreground",
+              "border-2 border-border bg-background hover:bg-foreground hover:text-background",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             )}
             aria-label="Previous testimonial"
@@ -192,7 +192,7 @@ export default function TestimonialsSection() {
             onClick={() => handleMove(1)}
             className={cn(
               "flex h-12 w-12 items-center justify-center transition-colors sm:h-14 sm:w-14",
-              "border-2 border-border bg-background hover:bg-primary hover:text-primary-foreground",
+              "border-2 border-border bg-background hover:bg-foreground hover:text-background",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             )}
             aria-label="Next testimonial"

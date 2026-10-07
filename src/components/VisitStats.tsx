@@ -131,7 +131,7 @@ export default function VisitStats() {
         aria-label="View visitor stats"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className="group relative h-11 overflow-hidden rounded-full border border-border/60 bg-background/70 px-2.5 text-muted-foreground shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-border hover:bg-card/85 hover:text-foreground sm:px-3"
+        className="group relative h-11 overflow-hidden rounded-full border border-border/60 bg-background/70 px-2.5 text-muted-foreground shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur-md transition-[background-color,border-color,color,box-shadow] duration-300 hover:border-border hover:bg-card/85 hover:text-foreground sm:px-3"
       >
         <span className="relative inline-flex size-8 items-center justify-center rounded-full border border-foreground/10 bg-foreground text-background shadow-sm transition-transform duration-300 group-hover:scale-105">
           <BarChart3 className="size-4" />

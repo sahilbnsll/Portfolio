@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
@@ -317,7 +318,7 @@ export default function InteractiveResume() {
             );
             const dimmed = hasFilters && !tagMatch;
             return (
-              <a
+              <Link
                 key={proj.slug}
                 href={`/projects/${proj.slug}`}
                 className={`group block overflow-hidden rounded-lg border border-border/50 bg-card/40 transition-all hover:border-emerald-500/30 ${
@@ -336,7 +337,7 @@ export default function InteractiveResume() {
                     <p className="mt-2 font-mono text-[11px] font-medium text-emerald-500 dark:text-emerald-400">{proj.metrics[0]}</p>
                   )}
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>

@@ -8,13 +8,11 @@ export default function ScrollToTop() {
     const [isVisible, setIsVisible] = useState(false);
 
     useEffect(() => {
+        // Show past 320px, hide below 260px. The gap (hysteresis) stops the button popping
+        // in and out when the scroll position hovers around a single threshold.
         const toggleVisibility = () => {
-            // Show button when page is scrolled down 300px
-            if (window.scrollY > 300) {
-                setIsVisible(true);
-            } else {
-                setIsVisible(false);
-            }
+            const y = window.scrollY;
+            setIsVisible((visible) => (visible ? y > 260 : y > 320));
         };
 
         toggleVisibility();
@@ -39,11 +37,9 @@ export default function ScrollToTop() {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={scrollToTop}
-                    className="group fixed bottom-8 left-8 z-50 flex size-12 items-center justify-center rounded-full border border-border bg-background/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary/20"
+                    className="group fixed bottom-8 left-8 z-50 flex size-12 items-center justify-center rounded-full border border-border bg-background/80 shadow-lg backdrop-blur-sm transition-shadow duration-300 hover:shadow-e2"
                     aria-label="Scroll to top"
                 >
-                    {/* Neon glow on hover */}
-                    <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-primary/0 via-purple-500/0 to-blue-500/0 opacity-0 transition-all duration-300 group-hover:from-primary/20 group-hover:via-purple-500/20 group-hover:to-blue-500/20 group-hover:opacity-100" />
                     <ArrowUp className="size-5 text-muted-foreground transition-all duration-300 group-hover:text-primary group-hover:drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]" />
                 </motion.button>
             )}

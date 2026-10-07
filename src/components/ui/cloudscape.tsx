@@ -223,7 +223,10 @@ export function MapCloudscape({
       if (!s) return null;
       gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.error("Cloud shader:", gl.getShaderInfoLog(s)); gl.deleteShader(s); return null;
+        // A lost context (GPU reset, too many contexts, backgrounded tab) also fails here
+        // with an empty log. That is not a shader bug: skip the clouds quietly.
+        if (!gl.isContextLost()) console.error("Cloud shader:", gl.getShaderInfoLog(s));
+        gl.deleteShader(s); return null;
       }
       return s;
     };

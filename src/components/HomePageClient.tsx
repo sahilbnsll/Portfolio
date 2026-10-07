@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import Experience from "@/components/Experience";
+import { EASE } from "@/lib/motion";
 import AboutMe from "@/components/AboutMe";
 import ProfileLinks from "@/components/ProfileLinks";
 import SwipeCards from "@/components/SwipeCards";
@@ -16,7 +18,7 @@ import Projects from "@/components/Projects";
 import StatsOverview from "@/components/StatsOverview";
 import CoreSkillsExpertiseSection from "@/components/CoreSkillsExpertiseSection";
 import InteractiveResume from "@/components/InteractiveResume";
-import ArchitectureShowcase from "@/components/ArchitectureShowcase";
+import SystemWalkthrough from "@/components/SystemWalkthrough";
 import GitHubActivitySection from "@/components/GitHubActivitySection";
 import { Button } from "@/components/ui/Button";
 import dynamic from "next/dynamic";
@@ -47,11 +49,12 @@ import type { GitHubContributions } from "@/lib/github-contributions";
 
 const SAHIL_BIRTH_DATE = new Date(2002, 7, 24);
 
+// Sections arrive once as they scroll in: a short rise on the shared ease (src/lib/motion.ts).
 const sectionAnim = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 12 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-80px" as const },
-  transition: { duration: 0.5, ease: "easeOut" as const },
+  transition: { duration: 0.4, ease: EASE },
 };
 
 type BlogPost = {
@@ -241,19 +244,9 @@ export default function HomePageClient({
         </div>
       </section>
 
-      <motion.div {...sectionAnim} id="skills" className="scroll-mt-28">
+      <motion.div {...sectionAnim} id="stack" className="scroll-mt-28">
         <SkillsSection />
       </motion.div>
-
-      <section id="terminal" className="scroll-mt-28">
-        <div className="relative rounded-2xl border border-border/40 bg-card/50 p-3 pb-4 sm:p-6">
-          <div className="relative z-10 flex flex-col gap-4">
-            <div className="min-w-0 flex-1">
-              <InteractiveTerminal className="min-h-[240px] sm:min-h-[320px]" />
-            </div>
-          </div>
-        </div>
-      </section>
 
       <motion.section
         {...sectionAnim}
@@ -262,12 +255,11 @@ export default function HomePageClient({
       >
         <AboutMe />
         <StatsOverview />
-        <CoreSkillsExpertiseSection />
       </motion.section>
 
-      <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
-        <SkillsExplorer />
-      </motion.div>
+      <motion.section {...sectionAnim} id="experience" className="scroll-mt-28">
+        <Experience />
+      </motion.section>
 
       <motion.section
         {...sectionAnim}
@@ -282,12 +274,12 @@ export default function HomePageClient({
             </p>
           </div>
           <Projects limit={2} showFilters={false} compact />
-          <a
+          <Link
             href="/projects"
             className="inline-flex w-fit text-sm font-semibold text-primary hover:underline"
           >
             More projects →
-          </a>
+          </Link>
         </div>
       </motion.section>
 
@@ -296,37 +288,45 @@ export default function HomePageClient({
         id="architecture"
         className="scroll-mt-28"
       >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                  Production Infrastructure
-                </span>
-                <span className="text-xs text-muted-foreground font-mono">
-                  Multi-Region & Multi-Tenant
-                </span>
-              </div>
               <h2 className="title text-2xl sm:text-3xl">cloud architecture & systems</h2>
               <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-                High-availability Kubernetes topologies, dual L4/L7 ingress routing, and automated GitOps continuous delivery.
+                How the multi-tenant merchant platform handles a request, and how a change gets to production safely.
               </p>
             </div>
-            <a
+            <Link
               href="/projects/merchant-platform"
-              className="inline-flex items-center gap-1 text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
             >
-              Deep-Dive Case Study →
-            </a>
+              Read the case study
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
 
-          <ArchitectureShowcase />
+          <SystemWalkthrough />
         </div>
       </motion.section>
 
-      <motion.div {...sectionAnim} id="experience" className="scroll-mt-28">
-        <Experience />
+      <motion.section
+        {...sectionAnim}
+        id="skills"
+        className="scroll-mt-28 space-y-6 sm:space-y-8"
+      >
+        <CoreSkillsExpertiseSection />
+      </motion.section>
+
+      <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
+        <SkillsExplorer />
+      </motion.div>
+
+      <motion.div {...sectionAnim} id="testimonials" className="scroll-mt-28">
+        <TestimonialsSection />
+      </motion.div>
+
+      <motion.div {...sectionAnim} id="certifications" className="scroll-mt-28">
+        <CertificationsSection />
       </motion.div>
 
       {contributions && (
@@ -335,13 +335,61 @@ export default function HomePageClient({
         </motion.section>
       )}
 
-      <motion.div {...sectionAnim} id="certifications" className="scroll-mt-28">
-        <CertificationsSection />
-      </motion.div>
-
-      <motion.div {...sectionAnim} id="testimonials" className="scroll-mt-28">
-        <TestimonialsSection />
-      </motion.div>
+      {blogPosts.length > 0 && (
+        <motion.section {...sectionAnim} id="posts" className="scroll-mt-28">
+          <h2 className="title text-2xl sm:text-3xl">recent posts</h2>
+          <ul className="mt-4 flex flex-col gap-0">
+            {blogPosts.slice(0, 2).map((post) => (
+              <li
+                key={post.title}
+                className="flex items-baseline justify-between gap-4 border-b border-border/30 py-3 last:border-0"
+              >
+                <span className="text-sm font-medium text-foreground">
+                  {post.href && !post.comingSoon ? (
+                    isExternalBlogPost(post) ? (
+                      <a
+                        href={post.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-primary hover:underline"
+                      >
+                        {post.title}
+                      </a>
+                    ) : (
+                      <Link
+                        href={post.href}
+                        className="hover:text-primary hover:underline"
+                      >
+                        {post.title}
+                      </Link>
+                    )
+                  ) : (
+                    post.title
+                  )}
+                  {post.comingSoon && (
+                    <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                      soon
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {new Date(post.date).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/blog"
+            className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline"
+          >
+            All posts →
+          </Link>
+        </motion.section>
+      )}
 
       <motion.section {...sectionAnim} id="philosophy" className="scroll-mt-28">
         <h2 className="title text-2xl sm:text-3xl">engineering philosophy</h2>
@@ -389,61 +437,21 @@ export default function HomePageClient({
         </div>
       </motion.section>
 
-      {blogPosts.length > 0 && (
-        <motion.section {...sectionAnim} id="posts" className="scroll-mt-28">
-          <h2 className="title text-2xl sm:text-3xl">recent posts</h2>
-          <ul className="mt-4 flex flex-col gap-0">
-            {blogPosts.slice(0, 2).map((post) => (
-              <li
-                key={post.title}
-                className="flex items-baseline justify-between gap-4 border-b border-border/30 py-3 last:border-0"
-              >
-                <span className="text-sm font-medium text-foreground">
-                  {post.href && !post.comingSoon ? (
-                    isExternalBlogPost(post) ? (
-                      <a
-                        href={post.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:text-primary hover:underline"
-                      >
-                        {post.title}
-                      </a>
-                    ) : (
-                      <a
-                        href={post.href}
-                        className="hover:text-primary hover:underline"
-                      >
-                        {post.title}
-                      </a>
-                    )
-                  ) : (
-                    post.title
-                  )}
-                  {post.comingSoon && (
-                    <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
-                      soon
-                    </span>
-                  )}
-                </span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {new Date(post.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <a
-            href="/blog"
-            className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline"
-          >
-            All posts →
-          </a>
-        </motion.section>
-      )}
+      <section id="terminal" className="scroll-mt-28 space-y-4">
+        <div>
+          <h2 className="title text-2xl sm:text-3xl">explore by terminal</h2>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            Prefer a prompt? Try <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[0.85em] text-foreground">help</code>, <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[0.85em] text-foreground">whoami</code> or <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[0.85em] text-foreground">route argocd</code>.
+          </p>
+        </div>
+        <div className="relative rounded-2xl border border-border/40 bg-card/50 p-3 pb-4 sm:p-6">
+          <div className="relative z-10 flex flex-col gap-4">
+            <div className="min-w-0 flex-1">
+              <InteractiveTerminal className="min-h-[240px] sm:min-h-[320px]" />
+            </div>
+          </div>
+        </div>
+      </section>
     </article>
   );
 }

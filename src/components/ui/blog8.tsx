@@ -89,7 +89,7 @@ const Blog8 = ({ heading, description, posts, className }: Blog8Props) => {
               <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
                 <div className="flex items-center gap-3">
                   <Image
-                    src="/avatar.png"
+                    src="/img/avatar.jpg"
                     alt=""
                     width={72}
                     height={72}

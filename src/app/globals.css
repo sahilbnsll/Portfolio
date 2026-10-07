@@ -3,27 +3,37 @@
 @tailwind utilities;
 
 @layer base {
+  /* Desk & Paper palette from Reactive Resume (MIT): warm neutrals (hue ~48) and one green
+     accent. Mapped onto the shadcn token names so every component picks it up. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 220.9 39.3% 11%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 224 71.4% 4.1%;
-    --radius: 0.5rem;
+    --background: 48 26.3% 96.3%; /* #F8F7F3 desk */
+    --foreground: 51.4 14.3% 9.6%; /* #1C1B15 ink */
+    --card: 30 50% 99.2%; /* #FEFDFC surface */
+    --card-foreground: 51.4 14.3% 9.6%;
+    --popover: 0 0% 100%; /* raised */
+    --popover-foreground: 51.4 14.3% 9.6%;
+    --primary: 135.9 38.6% 32.5%; /* #337344 accent */
+    --primary-foreground: 128.6 77.8% 98.2%;
+    --secondary: 48 14.3% 93.1%; /* #F0EFEB sunken */
+    --secondary-foreground: 51.4 14.3% 9.6%;
+    --muted: 48 14.3% 93.1%;
+    --muted-foreground: 45 5.3% 29.4%; /* #4F4D47 ink-2 */
+    --accent: 48 14.3% 93.1%;
+    --accent-foreground: 51.4 14.3% 9.6%;
+    --destructive: 2.6 59% 45.9%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 48 7.2% 86.5%; /* #DFDEDA line */
+    --input: 51.4 5.7% 75.9%; /* #C5C4BE line-2 */
+    --ring: 135.9 38.6% 32.5%;
+    --radius: 0.625rem;
+    --ink-3: 52.5 3.8% 41.2%; /* meta text */
+    --accent-soft: 128.2 45.8% 90.6%;
+    --accent-text: 138.8 57.3% 22.9%;
+    --hover: 51.4 14.3% 9.6% / 0.05;
+    --press: 51.4 14.3% 9.6% / 0.09;
+    --shadow-1: 0 1px 2px rgb(28 27 21 / 0.07);
+    --shadow-2: 0 1px 2px rgb(28 27 21 / 0.06), 0 10px 28px -8px rgb(28 27 21 / 0.18);
+    --shadow-3: 0 2px 6px rgb(28 27 21 / 0.08), 0 28px 64px -16px rgb(28 27 21 / 0.3);
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -39,28 +49,43 @@
     --sh-jsxliterals: #bf7db6;
     --sh-sign: #8996a3;
     --sh-comment: #a19595;
+
+    /* Motion tokens (from Reactive Resume, MIT). Mirrored in src/lib/motion.ts. */
+    --d1: 120ms;
+    --d2: 200ms;
+    --d3: 320ms;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 210 20% 98%;
-    --card: 0 0% 5%;
-    --card-foreground: 210 20% 98%;
-    --popover: 0 0% 5%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 210 20% 98%;
-    --primary-foreground: 220.9 39.3% 11%;
-    --secondary: 220 8% 12%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 220 8% 14%;
-    --muted-foreground: 220 8.9% 56%;
-    --accent: 220 8% 14%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 220 8% 16%;
-    --input: 220 8% 16%;
-    --ring: 216 12.2% 83.9%;
+    --background: 45 14.3% 5.5%; /* #100F0C */
+    --foreground: 45 11.1% 92.9%; /* #EFEEEB */
+    --card: 45 9.5% 8.2%; /* #171613 */
+    --card-foreground: 45 11.1% 92.9%;
+    --popover: 48 8.8% 11.2%; /* #1F1E1A */
+    --popover-foreground: 45 11.1% 92.9%;
+    --primary: 134.1 39.1% 59.4%; /* #6FC082 */
+    --primary-foreground: 132.9 50% 5.5%;
+    --secondary: 48 8.8% 11.2%;
+    --secondary-foreground: 45 11.1% 92.9%;
+    --muted: 48 8.8% 11.2%;
+    --muted-foreground: 42.9 5% 72.4%; /* #BCBAB5 */
+    --accent: 48 8.8% 11.2%;
+    --accent-foreground: 45 11.1% 92.9%;
+    --destructive: 3.8 65.1% 57.3%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 48 6% 16.3%; /* #2C2B27 */
+    --input: 50 4.3% 27.5%; /* #494843 */
+    --ring: 134.1 39.1% 59.4%;
+    --ink-3: 42.9 3.3% 57.8%;
+    --accent-soft: 133.3 34.2% 15.5%;
+    --accent-text: 132.3 48.3% 70.4%;
+    --hover: 0 0% 100% / 0.06;
+    --press: 0 0% 100% / 0.1;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.55);
+    --shadow-3: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px -12px rgb(0 0 0 / 0.7);
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -75,6 +100,11 @@
 
   /* Reduced Motion Support for Accessibility */
   @media (prefers-reduced-motion: reduce) {
+    :root {
+      --d1: 1ms;
+      --d2: 1ms;
+      --d3: 1ms;
+    }
     *,
     *::before,
     *::after {
@@ -115,35 +145,55 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Theme switch: the new theme grows out of the pull-cord bulb as a circle (clip-path
-   animated from ThemeToggle.tsx). The default cross-fade is turned off so only the
-   circle moves, and the old snapshot stays fully opaque underneath it. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
+/* Theme switch: the new icon turns in (a keyframe, so it still plays while the one-frame
+   theme swap has transitions turned off). */
+@keyframes icon-turn-in {
+  from { opacity: 0; transform: rotate(-60deg) scale(0.6); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  /* Typography (Reactive Resume): Hanken Grotesk for UI and reading, Newsreader for
+     display. Headings sit tight and balanced; body text wraps without orphans. */
+  html {
+    @apply font-sans;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground overflow-x-hidden antialiased;
+    font-variant-numeric: proportional-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
   }
   .title {
-    @apply font-serif text-4xl tracking-wide decoration-border/75 decoration-2 sm:text-5xl;
+    @apply font-serif text-4xl font-normal leading-[1.05] tracking-[-0.025em] decoration-border/75 decoration-2 sm:text-5xl;
   }
   .section-title {
-    @apply font-serif text-2xl font-bold tracking-wide;
+    @apply font-serif text-2xl font-medium tracking-[-0.015em];
+  }
+  /* Lead paragraph: the display serif at reading size, like RR's section intros. */
+  .lead {
+    @apply font-serif text-[clamp(17px,1.4vw,21px)] leading-normal text-muted-foreground;
+  }
+  /* One focus treatment everywhere: a 2px accent ring with a 2px gap. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
   .link {
     @apply text-muted-foreground transition-colors hover:text-foreground;
@@ -202,47 +252,39 @@ html {
     @apply border-separate border-spacing-0 overflow-hidden rounded-lg border;
   }
 
-  /* Grain texture overlay for premium feel */
-  .grain-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.015;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  }
-
-  .dark .grain-overlay {
-    opacity: 0.03;
-  }
 }
 
-/* Selection color */
+/* Selection: the soft accent, like Reactive Resume */
 ::selection {
-  background-color: hsl(var(--foreground) / 0.15);
+  background-color: hsl(var(--accent-soft));
+  color: hsl(var(--foreground));
 }
 
-/* Site background lines (floating-paths.tsx). Same sweep the framer-motion version drew:
-   the dash grows 35% → 100% of the path while its offset runs 0 → 1 → 0 and the line
-   breathes in opacity. Resting style (reduced motion) is the fully drawn line. */
-.floating-path {
-  stroke-dasharray: 1 1;
-  opacity: 0.45;
-  animation-name: path-flow;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes path-flow {
-  0% { stroke-dasharray: 0.35 1; stroke-dashoffset: 0; opacity: 0.25; }
-  50% { stroke-dasharray: 0.675 1; stroke-dashoffset: -1; opacity: 0.7; }
-  100% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 0.25; }
-}
-
-/* While the page is scrolling, decorative background motion holds still so the scroll
-   gets the whole frame (see src/lib/scroll-activity.ts). It resumes where it stopped. */
-[data-scrolling] .floating-path {
-  animation-play-state: paused;
+@layer components {
+  /* In the components layer so utilities (hidden, size-*, dark:...) can override it. */
+  /* Material Symbols glyph (src/components/ui/icon.tsx). The glyph is the ligature of the
+     name in data-icon, drawn from a pseudo-element so the name stays out of the text. */
+  .material-symbol {
+    font-family: var(--font-icons), sans-serif;
+    font-weight: 300;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+  }
+  .material-symbol::before {
+    content: attr(data-icon);
+  }
 }
 
 /* Small ambient loops, all transform/opacity so they run on the compositor. */
@@ -309,7 +351,8 @@ html {
 
 /* In-site articles: Medium-style reading column (see src/app/blog/[slug]/page.tsx) */
 .medium-body {
-  font-family: var(--font-reading), Charter, "Bitstream Charter", Georgia, Cambria, serif;
+  /* The site serif (Newsreader) at reading size: one type system across the site. */
+  font-family: var(--font-serif), Georgia, Cambria, serif;
   font-size: 1.125rem;
   line-height: 1.78;
   letter-spacing: -0.003em;

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Source_Serif_4 } from "next/font/google";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Metadata } from "next";
@@ -21,15 +20,6 @@ import { cn } from "@/lib/utils";
  * grey subtitle, author row, hairline action bar, a large serif body, then tags,
  * "Written by" and "More from" blocks.
  */
-
-// Body serif (close to Medium's Charter). Only loaded on article pages.
-const reading = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-reading",
-  display: "swap",
-});
 
 type BlogContent = { slug: string; title: string; content: string };
 
@@ -155,7 +145,7 @@ export default async function BlogPostPage({ params }: Props) {
   }).replace(/</g, "\\u003c");
 
   return (
-    <div className={cn(reading.variable, "pb-24 pt-6 sm:pt-10")}>
+    <div className="pb-24 pt-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
       <article className="mx-auto max-w-[680px]">
@@ -177,7 +167,7 @@ export default async function BlogPostPage({ params }: Props) {
 
           <div className="mt-8 flex items-center gap-3">
             <Image
-              src="/avatar.png"
+              src="/img/avatar.jpg"
               alt=""
               width={88}
               height={88}
@@ -254,7 +244,7 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Written by */}
       <section className="mx-auto mt-16 max-w-[680px]">
         <Image
-          src="/avatar.png"
+          src="/img/avatar.jpg"
           alt=""
           width={144}
           height={144}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Project } from "@/lib/schemas";
 import { getProjectSlug } from "@/lib/project-utils";
@@ -45,7 +46,7 @@ export function ProjectCard({ project }: Props) {
     "from-gray-500/20 via-gray-400/10 to-transparent";
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-border/50 bg-card/80 transition-all duration-300 hover:border-primary/40 hover:shadow-[0_0_0_1px_rgba(99,102,241,0.35),0_0_45px_rgba(99,102,241,0.22)] dark:hover:border-primary/30 dark:hover:shadow-[0_0_0_1px_rgba(99,102,241,0.45),0_0_55px_rgba(99,102,241,0.35)]">
+    <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter hover:border-input hover:shadow-e2">
       {/* Image with gradient overlay */}
       {image && (
         <BrowserFrame
@@ -125,13 +126,13 @@ export function ProjectCard({ project }: Props) {
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3 border-t border-border/30 px-5 py-3">
         {detailUrl && (
-          <a
+          <Link
             href={detailUrl}
             className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
             Case study
             <ArrowUpRight className="size-3.5" aria-hidden />
-          </a>
+          </Link>
         )}
         {links?.map((linkItem, idx) => (
           <a

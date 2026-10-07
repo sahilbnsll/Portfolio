@@ -113,10 +113,10 @@ export default function Projects({ limit, showFilters = true, compact = false }:
                   key={cat}
                   onClick={() => handleCategoryClick(cat === "All" ? null : cat)}
                   type="button"
-                  className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all duration-200 ${
+                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-quick ease-enter active:scale-[0.97] ${
                     isActive
-                      ? "bg-accent text-accent-foreground border-accent shadow-md hover:shadow-lg hover:scale-105"
-                      : "border-border bg-background text-foreground hover:border-accent hover:bg-accent/5"
+                      ? "border-primary/30 bg-accent-soft text-accent-text"
+                      : "border-border bg-card text-foreground hover:border-input hover:bg-secondary"
                   }`}
                 >
                   {cat}
@@ -129,7 +129,7 @@ export default function Projects({ limit, showFilters = true, compact = false }:
             <button
               onClick={() => handleCategoryClick(null)}
               type="button"
-              className="ml-auto flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground transition-all duration-200 hover:border-accent hover:text-foreground md:ml-0"
+              className="ml-auto flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground transition-[background-color,border-color,color,transform] duration-quick ease-enter hover:border-input hover:text-foreground active:scale-[0.97] md:ml-0"
               title="Clear filter"
             >
               <X className="size-3" />
@@ -153,12 +153,7 @@ export default function Projects({ limit, showFilters = true, compact = false }:
                 className="group relative"
               >
                 {/* Spotlight glow effect on hover */}
-                <motion.div
-                  className="pointer-events-none absolute -inset-0.5 rounded-lg bg-gradient-to-r from-accent/0 via-accent/35 to-accent/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100 -z-10"
-                  initial={{ opacity: 0 }}
-                  whileHover={{ opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                />
+                <div className="pointer-events-none absolute -inset-0.5 -z-10 rounded-lg bg-gradient-to-r from-primary/0 via-primary/20 to-primary/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
                 <ProjectCard project={project} />
               </motion.div>
             ))

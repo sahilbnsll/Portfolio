@@ -22,19 +22,21 @@ function section(title: string, rows: string[] = []) {
 const CAL_URL = "https://cal.com/sahilbansal/quick-chat-with-sahil";
 
 /** Home page sections `open <name>` can scroll to. */
+// In page order.
 const HOME_SECTIONS = [
-  "skills",
-  "terminal",
+  "stack",
   "about",
-  "graph",
+  "experience",
   "projects",
   "architecture",
-  "experience",
-  "github",
-  "certifications",
+  "skills",
+  "graph",
   "testimonials",
-  "philosophy",
+  "certifications",
+  "github",
   "posts",
+  "philosophy",
+  "terminal",
 ];
 
 /** Pages `open <name>` can navigate to. */

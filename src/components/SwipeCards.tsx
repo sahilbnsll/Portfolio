@@ -186,7 +186,7 @@ const Card = ({
 
   return (
     <motion.div
-      className="group absolute origin-bottom overflow-hidden rounded-[20px] bg-white ring-1 ring-black/5 transition-all duration-300 ease-out will-change-transform hover:cursor-grab active:cursor-grabbing"
+      className="group absolute origin-bottom overflow-hidden rounded-[20px] bg-white ring-1 ring-black/5 transition-shadow duration-300 ease-out will-change-transform hover:cursor-grab active:cursor-grabbing"
       style={{
         gridRow: 1,
         gridColumn: 1,

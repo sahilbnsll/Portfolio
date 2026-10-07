@@ -16,7 +16,7 @@ This project is not a static profile page. It is a portfolio application designe
 ## Core Features
 
 - App Router-based portfolio with route-level metadata, search keywords, a sitemap and structured data (Person + WebSite site-wide, Blog on `/blog`, BlogPosting on each hosted article).
-- Interactive home page with hero, skills, terminal, featured projects, experience, a live GitHub activity skyline, certifications, testimonials, and recent posts.
+- Home page in reading order: hero → core stack → why DevOps + impact stats → experience → featured projects → cloud architecture → skills & expertise → skill dependencies → testimonials → certifications → GitHub activity → recent posts → engineering philosophy → terminal. It includes a step-through **cloud architecture walkthrough** (request path and delivery pipeline: rail of stops, prev/next and arrow keys, problem / what I built / result, config on request), an **experience / education timeline** (adapted from 21st.dev timeline-01: line and ring dots, logo, role, dates, duration, metrics highlighted, extra highlights behind an expand, tech badges taken only from tools each role's text names; the heading switches between "experience" and "education" with the tab), a live GitHub activity skyline, certifications, testimonials, and recent posts.
 - Projects index with category filtering.
 - Project case-study pages with structured sections such as Overview, Problem, Solution, Trade-offs, Results, Decisions, Architecture, Pipeline, and Incidents.
 - Interactive resume with search, skill filters, experience timeline, education, and linked project highlights.
@@ -30,7 +30,10 @@ This project is not a static profile page. It is a portfolio application designe
 - Contact page with reach-me cards, an accessible contact form (Formspree) and a full-width Cal.com booking calendar.
 - Home hero contact row: copy email in place, plus GitHub, LinkedIn and Medium icons with hover cards styled like each platform's profile card.
 - Contact form wired to Formspree.
-- **Pull-cord theme switch** in the header: a bulb hanging on a cord from the top of the screen. Pull it down (or click it, or press Enter) and the new theme spreads out from the bulb as a circle (View Transitions API, percentage-based so it stays on the bulb at any display scaling). Reduced motion gets an instant switch.
+- **UI refresh after Reactive Resume's design system**: warm "Desk & Paper" palette (paper/ink neutrals, one green accent, elevation shadows), Hanken Grotesk for UI and reading, Newsreader for display headings and articles, Material Symbols Rounded icons (self-hosted 52 KB subset, `src/components/ui/icon.tsx`), button press feedback (scale 0.97) and a header that slides away while scrolling down and returns on scroll up.
+- **Pull-cord theme switch** in the header: a sun/moon icon chip (Reactive Resume's `light_mode` / `dark_mode` icons) on a cord. Pull and let go, or click / press Enter (the cord gives a short tug). The page switches in a single frame with transitions suppressed for that frame, the icon turns in, and a switch-on / switch-off click plays.
+- **No flicker by construction**: no full-screen animated backgrounds; internal links use `next/link` (no full page reloads); page transitions only enter (no exit/re-enter double flash); hover lifts move an inner element so the hover target never slides out from under the cursor; framer-animated elements only CSS-transition colour and shadow.
+- **Shared motion tokens** (`src/lib/motion.ts`, `--d1/--d2/--d3/--ease` in `globals.css`): 120 / 200 / 320ms and `cubic-bezier(0.2, 0.8, 0.2, 1)`, used by page transitions (old page fades out in 140ms, new one fades up 6px over 200ms), section reveals and the theme switch.
 - **Smooth scrolling by design**: the decorative background (drifting lines, particles, map clouds) pauses while you scroll and resumes after; the line animation is pure CSS; the map's WebGL clouds stop rendering off screen; large cards use solid tints instead of `backdrop-filter`, which is kept for the header, dialogs and small floating pills.
 - Privacy page and blog support.
 
@@ -182,24 +185,19 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + light-pull-theme-switcher.tsx (header theme switch) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + light-pull-theme-switcher.tsx (header theme switch) + segmented-control.tsx (sliding-pill tabs) + timeline-01.tsx (career timeline) + icon.tsx (Material Symbols) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
     ViewModeToggle.tsx
     SystemStatus.tsx
-    ArchitectureDiagram.tsx
-    ArchitectureShowcase.tsx
-    ArchitectureVisualization.tsx
-    CICDPipeline.tsx
-    CaseStudyExtras.tsx
+    SystemWalkthrough.tsx     # "cloud architecture & systems": step-through of the request path and delivery pipeline (content in src/data/architecture.ts)
     Projects.tsx
     ProjectCard.tsx
-    Experience.tsx
-    Timeline.tsx / TimelineItem.tsx
+    Experience.tsx            # Work / Education timeline + dynamic heading (data → ui/timeline-01.tsx via src/lib/experience.ts)
     SkillsSection.tsx
     CoreSkillsExpertiseSection.tsx
-    SkillsExplorer.tsx        # "skill dependencies" section: Domains / Graph toggle
+    SkillsExplorer.tsx        # "skill dependencies" section: Explore / Graph segmented control
     SkillNavigator.tsx        # Step-by-step explorer built on the integration card
     SkillDependenciesGraph.tsx # d3-force graph rendered as React SVG
     GitHubActivitySection.tsx # "shipping cadence" section (#github)
@@ -347,6 +345,24 @@ Update `src/data/certifications.json` with `name`, `organization`, `issueDate`, 
 - Move AI-assistant biography content from the hardcoded system prompt into shared structured data.
 - Add view mode persistence to localStorage for cross-session preference retention.
 - Enhance case study pages with interactive architecture diagrams.
+
+## Testing
+
+Modelled on Reactive Resume: unit tests for pure logic, end-to-end tests in a real browser.
+
+```bash
+npm test            # Vitest: src/**/*.test.ts (e.g. src/lib/experience.test.ts)
+npm run test:e2e    # Playwright (Chromium): e2e/*.spec.ts; reuses the dev server on :3000 or starts one
+```
+
+The e2e suite covers the experience timeline (roles, durations, expand/collapse, keyboard tabs, dynamic heading, badges only naming tools from each role's text), the architecture walkthrough, the home page section order with unique ids, and a no-console-errors check.
+
+## Credits
+
+- Design system (palette, typography choices, motion tokens, interaction patterns), theme-switch approach, the Material Symbols subset and `public/sounds/switch-on.mp3` / `switch-off.mp3`: [Reactive Resume](https://github.com/AmruthPillai/Reactive-Resume) by Amruth Pillai, MIT License.
+- Icons: [Material Symbols](https://fonts.google.com/icons) by Google, Apache License 2.0.
+- Fonts: Hanken Grotesk and Newsreader (Google Fonts, SIL Open Font License).
+- Pull-cord mechanics adapted from 21st.dev "LightPullThemeSwitcher".
 
 ## License
 

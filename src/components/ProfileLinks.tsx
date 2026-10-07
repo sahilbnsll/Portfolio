@@ -45,7 +45,7 @@ const LINKEDIN_BLUE = "#0A66C2";
 function Avatar({ size, className }: { size: number; className?: string }) {
   return (
     <Image
-      src="/avatar.png"
+      src="/img/avatar.jpg"
       alt=""
       width={size * 2}
       height={size * 2}

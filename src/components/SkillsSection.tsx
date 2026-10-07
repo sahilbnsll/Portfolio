@@ -3,6 +3,7 @@
 import skillsData from "@/data/skills.json";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { D2, EASE } from "@/lib/motion";
 import { getToolIcon } from "@/lib/tool-icons";
 
 // Flatten all skills from all categories into a unique list
@@ -35,12 +36,13 @@ export default function SkillsSection({ className }: { className?: string }) {
         {skillsToRender.map((skill) => {
           const icon = getToolIcon(skill.name);
           return (
+            // The outer element is the hover target and never moves; only the tile inside
+            // lifts, so the cursor can't fall off its edge and start a hover on/off loop.
+            <motion.div key={skill.name} initial="rest" animate="rest" whileHover="hover" className="group" title={skill.description}>
             <motion.div
-              key={skill.name}
-              whileHover={{ y: -3, scale: 1.02 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="group relative flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/80 px-2.5 py-3 text-center text-[11px] font-medium text-foreground transition-all duration-300 cursor-pointer sm:min-h-[104px] sm:px-3 sm:text-xs"
-              title={skill.description}
+              variants={{ rest: { y: 0, scale: 1 }, hover: { y: -3, scale: 1.02 } }}
+              transition={{ duration: D2, ease: EASE }}
+              className="relative flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/80 px-2.5 py-3 text-center text-[11px] font-medium text-foreground transition-colors duration-300 cursor-pointer sm:min-h-[104px] sm:px-3 sm:text-xs"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg sm:h-9 sm:w-9">
                 <div className="flex h-full w-full items-center justify-center rounded-lg bg-background/30 transition-all duration-300 group-hover:bg-primary/10">
@@ -57,6 +59,7 @@ export default function SkillsSection({ className }: { className?: string }) {
               <span className="mt-0.5 line-clamp-2 leading-tight transition-colors duration-300 group-hover:text-primary">
                 {skill.name}
               </span>
+            </motion.div>
             </motion.div>
           );
         })}

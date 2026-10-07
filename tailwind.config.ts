@@ -48,6 +48,12 @@ const config: Config = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        // Reactive Resume interaction surfaces and text roles
+        hover: "hsl(var(--hover))",
+        press: "hsl(var(--press))",
+        "ink-3": "hsl(var(--ink-3))",
+        "accent-soft": "hsl(var(--accent-soft))",
+        "accent-text": "hsl(var(--accent-text))",
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
@@ -57,8 +63,22 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: "var(--font-sans)",
-        serif: "var(--font-serif)",
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+      },
+      boxShadow: {
+        e1: "var(--shadow-1)",
+        e2: "var(--shadow-2)",
+        e3: "var(--shadow-3)",
+      },
+      transitionDuration: {
+        quick: "var(--d1)",
+        standard: "var(--d2)",
+        emphasized: "var(--d3)",
+      },
+      transitionTimingFunction: {
+        enter: "var(--ease)",
+        "out-strong": "var(--ease-out-strong)",
       },
       keyframes: {
         "accordion-down": {

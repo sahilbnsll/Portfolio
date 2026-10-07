@@ -74,7 +74,7 @@ export default function StatsOverview() {
                 transition: { duration: 0.4, ease: "easeOut" },
               },
             }}
-            className={`group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/50 bg-gradient-to-b ${stat.gradient} p-3.5 transition-all duration-500 ${stat.borderHover} hover:-translate-y-0.5 hover:shadow-lg`}
+            className={`group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/50 bg-gradient-to-b ${stat.gradient} p-3.5 transition-[border-color,box-shadow] duration-300 ${stat.borderHover} hover:shadow-lg`}
           >
             <div className="flex items-center gap-2">
               <div className={`rounded-lg bg-background/80 p-1.5`}>
