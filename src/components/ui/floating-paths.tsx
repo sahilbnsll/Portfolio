@@ -1,13 +1,20 @@
 "use client";
 
-import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { trackScrollActivity } from "@/lib/scroll-activity";
 
-function FloatingPathGroup({ position }: { position: number }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  const paths = Array.from({ length: 16 }, (_, i) => ({
+/**
+ * Site-wide drifting line background.
+ *
+ * The sweep is plain CSS (`path-flow` in globals.css) rather than per-frame JS: each path
+ * gets `pathLength="1"`, so a dash of 1 with a gap of 1 and an offset moving 0 → -1 → 0
+ * draws the same "erase and redraw" sweep the framer-motion version did, with no work on
+ * the main thread. It pauses while the page is scrolling (`[data-scrolling]`) and the
+ * global reduced-motion rule leaves every path fully drawn and still.
+ */
+const PATHS = (position: number) =>
+  Array.from({ length: 16 }, (_, i) => ({
     id: i,
     d: `M-${380 - i * 10 * position} -${189 + i * 12}C-${
       380 - i * 10 * position
@@ -20,46 +27,7 @@ function FloatingPathGroup({ position }: { position: number }) {
     duration: 20 + ((i * 5) % 11),
   }));
 
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-      <svg
-        className="h-full w-full text-slate-800/20 dark:text-slate-200/30"
-        viewBox="0 0 696 316"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        {paths.map((path) => (
-          <motion.path
-            key={`${position}-${path.id}`}
-            d={path.d}
-            stroke="currentColor"
-            strokeWidth={path.width}
-            strokeOpacity={0.07 + path.id * 0.016}
-            initial={{ pathLength: 0.35, opacity: 0.5 }}
-            animate={
-              shouldReduceMotion
-                ? { pathLength: 1, opacity: 0.45 }
-                : {
-                    pathLength: 1,
-                    opacity: [0.25, 0.7, 0.25],
-                    pathOffset: [0, 1, 0],
-                  }
-            }
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : {
-                    duration: path.duration,
-                    repeat: Number.POSITIVE_INFINITY,
-                    ease: "linear",
-                  }
-            }
-          />
-        ))}
-      </svg>
-    </div>
-  );
-}
+const GROUPS = [1, -1].map((position) => ({ position, paths: PATHS(position) }));
 
 export function FloatingPathsBackground({
   children,
@@ -68,14 +36,40 @@ export function FloatingPathsBackground({
   children?: React.ReactNode;
   className?: string;
 }) {
+  useEffect(() => trackScrollActivity(), []);
+
   return (
-    <div className={cn("relative w-full overflow-hidden", className)}>
-      <FloatingPathGroup position={1} />
-      <FloatingPathGroup position={-1} />
+    <div className={cn("relative w-full overflow-hidden [contain:strict]", className)}>
+      {GROUPS.map(({ position, paths }) => (
+        <div key={position} className="pointer-events-none absolute inset-0 select-none overflow-hidden">
+          <svg
+            className="h-full w-full text-slate-800/20 dark:text-slate-200/30"
+            viewBox="0 0 696 316"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            {paths.map((path) => (
+              <path
+                key={path.id}
+                d={path.d}
+                pathLength={1}
+                stroke="currentColor"
+                strokeWidth={path.width}
+                strokeOpacity={0.07 + path.id * 0.016}
+                className="floating-path"
+                style={{
+                  animationDuration: `${path.duration}s`,
+                  // Start each line at a different point of its cycle, as if it had been running.
+                  animationDelay: `-${(path.id * 1.7 + (position > 0 ? 0 : 0.85)) % path.duration}s`,
+                }}
+              />
+            ))}
+          </svg>
+        </div>
+      ))}
       {children}
     </div>
   );
 }
 
 export default FloatingPathsBackground;
-

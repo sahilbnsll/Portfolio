@@ -254,7 +254,7 @@ export default function SkillDependenciesGraph({
         />
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-2 shadow-sm backdrop-blur-sm dark:border-border/50 dark:bg-card/50 sm:p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-2 shadow-sm dark:border-border/50 dark:bg-card/50 sm:p-4">
         <div ref={wrapRef} className="w-full" style={{ minHeight: height || 440 }}>
           {width > 0 && height > 0 && version > 0 && (
             <svg

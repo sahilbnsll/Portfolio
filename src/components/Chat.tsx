@@ -1,7 +1,6 @@
 import { useChatbot } from "@/contexts/ChatContext";
 import { Suspense, lazy, useCallback, useState } from "react";
 import { Bot } from "lucide-react";
-import { motion } from "framer-motion";
 import ChatHeader from "./ChatHeader";
 import {
   Accordion,
@@ -92,12 +91,9 @@ export default function Chat() {
             {isExpanded ? (
               <ChatHeader />
             ) : (
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              >
+              <div style={{ animation: "bob 2s ease-in-out infinite" }}>
                 <Bot className="size-6 text-foreground" />
-              </motion.div>
+              </div>
             )}
           </AccordionTrigger>
           <AccordionContent

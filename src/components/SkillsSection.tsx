@@ -39,7 +39,7 @@ export default function SkillsSection({ className }: { className?: string }) {
               key={skill.name}
               whileHover={{ y: -3, scale: 1.02 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="group relative flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/70 px-2.5 py-3 text-center text-[11px] font-medium text-foreground backdrop-blur-sm transition-all duration-300 cursor-pointer sm:min-h-[104px] sm:px-3 sm:text-xs"
+              className="group relative flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/80 px-2.5 py-3 text-center text-[11px] font-medium text-foreground transition-all duration-300 cursor-pointer sm:min-h-[104px] sm:px-3 sm:text-xs"
               title={skill.description}
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg sm:h-9 sm:w-9">

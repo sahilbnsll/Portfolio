@@ -54,7 +54,7 @@ export default function WhatIDoGrid({ className }: { className?: string }) {
                 whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/60 p-5 shadow-sm backdrop-blur-sm transition-colors hover:border-primary/30 hover:bg-card/80"
+                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/80 p-5 shadow-sm transition-colors hover:border-primary/30 hover:bg-card/80"
               >
                 <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-105">
                   <Icon className="size-5" aria-hidden />

@@ -27,7 +27,7 @@ export default function HeroTechBadges({ className }: { className?: string }) {
             key={t.slug}
             title={t.name}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-accent/50",
+              "inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/50",
               !prefersReducedMotion && "motion-safe:duration-200",
             )}
           >

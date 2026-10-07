@@ -115,15 +115,21 @@ html {
   scroll-behavior: smooth;
 }
 
-/* GPU-accelerated View Transition for smooth, zero-lag theme toggling */
+/* Theme switch: the new theme grows out of the pull-cord bulb as a circle (clip-path
+   animated from ThemeToggle.tsx). The default cross-fade is turned off so only the
+   circle moves, and the old snapshot stays fully opaque underneath it. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.28s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
 }
 
 ::view-transition-new(root) {
-  mix-blend-mode: normal;
+  z-index: 2;
 }
 
 @layer base {
@@ -214,6 +220,47 @@ html {
 /* Selection color */
 ::selection {
   background-color: hsl(var(--foreground) / 0.15);
+}
+
+/* Site background lines (floating-paths.tsx). Same sweep the framer-motion version drew:
+   the dash grows 35% → 100% of the path while its offset runs 0 → 1 → 0 and the line
+   breathes in opacity. Resting style (reduced motion) is the fully drawn line. */
+.floating-path {
+  stroke-dasharray: 1 1;
+  opacity: 0.45;
+  animation-name: path-flow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes path-flow {
+  0% { stroke-dasharray: 0.35 1; stroke-dashoffset: 0; opacity: 0.25; }
+  50% { stroke-dasharray: 0.675 1; stroke-dashoffset: -1; opacity: 0.7; }
+  100% { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: 0.25; }
+}
+
+/* While the page is scrolling, decorative background motion holds still so the scroll
+   gets the whole frame (see src/lib/scroll-activity.ts). It resumes where it stopped. */
+[data-scrolling] .floating-path {
+  animation-play-state: paused;
+}
+
+/* Small ambient loops, all transform/opacity so they run on the compositor. */
+@keyframes blob-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-20px, 30px, 0); }
+}
+@keyframes blob-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(20px, -30px, 0); }
+}
+@keyframes bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 /* Integration card + skill graph motion (pure CSS so it runs without JS timers) */

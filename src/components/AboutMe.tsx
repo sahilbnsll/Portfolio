@@ -23,19 +23,18 @@ export default function AboutMe() {
       whileInView="animate"
       viewport={{ once: true, margin: "-100px" }}
       variants={fadeInUp}
-      className="relative scroll-mt-28 flex flex-col gap-4 overflow-hidden rounded-lg border border-border/50 bg-gradient-to-br from-card/80 to-card/40 p-4 backdrop-blur-sm sm:gap-6 sm:p-6"
+      className="relative scroll-mt-28 flex flex-col gap-4 overflow-hidden rounded-lg border border-border/50 bg-gradient-to-br from-card/80 to-card/60 p-4 sm:gap-6 sm:p-6"
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl"
-          animate={{ y: [0, 30, 0], x: [0, -20, 0] }}
-          transition={{ duration: 8, repeat: Infinity }}
+        {/* CSS transform drift on their own layers: the blur is rasterised once and only moved. */}
+        <div
+          className="absolute top-0 right-0 h-96 w-96 rounded-full bg-accent/5 blur-3xl [will-change:transform]"
+          style={{ animation: "blob-drift-a 8s ease-in-out infinite" }}
         />
-        <motion.div
-          className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
-          animate={{ y: [0, -30, 0], x: [0, 20, 0] }}
-          transition={{ duration: 10, repeat: Infinity, delay: 1 }}
+        <div
+          className="absolute bottom-0 left-0 h-96 w-96 rounded-full bg-primary/5 blur-3xl [will-change:transform]"
+          style={{ animation: "blob-drift-b 10s ease-in-out 1s infinite" }}
         />
       </div>
 

@@ -185,7 +185,7 @@ export default function CICDPipeline() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2 }}
-          className="overflow-hidden rounded-xl border border-border/80 bg-card/60 backdrop-blur-md"
+          className="overflow-hidden rounded-xl border border-border/80 bg-card/80"
         >
           {/* Header */}
           <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

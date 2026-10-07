@@ -181,7 +181,7 @@ export default function HomePageClient({
           </p>
 
           {/* ── Status + CTA card ── */}
-          <div className="mt-3 max-w-xl overflow-hidden rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm">
+          <div className="mt-3 max-w-xl overflow-hidden rounded-xl border border-border/50 bg-card/70">
             {/* top row: status + stack */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4">
               <div className="flex items-center gap-2">
@@ -246,7 +246,7 @@ export default function HomePageClient({
       </motion.div>
 
       <section id="terminal" className="scroll-mt-28">
-        <div className="relative rounded-2xl border border-border/40 bg-card/30 p-3 pb-4 backdrop-blur-sm sm:p-6">
+        <div className="relative rounded-2xl border border-border/40 bg-card/50 p-3 pb-4 sm:p-6">
           <div className="relative z-10 flex flex-col gap-4">
             <div className="min-w-0 flex-1">
               <InteractiveTerminal className="min-h-[240px] sm:min-h-[320px]" />

@@ -30,6 +30,8 @@ This project is not a static profile page. It is a portfolio application designe
 - Contact page with reach-me cards, an accessible contact form (Formspree) and a full-width Cal.com booking calendar.
 - Home hero contact row: copy email in place, plus GitHub, LinkedIn and Medium icons with hover cards styled like each platform's profile card.
 - Contact form wired to Formspree.
+- **Pull-cord theme switch** in the header: a bulb hanging on a cord from the top of the screen. Pull it down (or click it, or press Enter) and the new theme spreads out from the bulb as a circle (View Transitions API, percentage-based so it stays on the bulb at any display scaling). Reduced motion gets an instant switch.
+- **Smooth scrolling by design**: the decorative background (drifting lines, particles, map clouds) pauses while you scroll and resumes after; the line animation is pure CSS; the map's WebGL clouds stop rendering off screen; large cards use solid tints instead of `backdrop-filter`, which is kept for the header, dialogs and small floating pills.
 - Privacy page and blog support.
 
 ## Architecture Overview
@@ -180,7 +182,7 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + light-pull-theme-switcher.tsx (header theme switch) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
@@ -216,7 +218,7 @@ src/
     JsonLd.tsx
     StatsOverview.tsx / ViewCounter.tsx
     AboutMe.tsx / WhatIDoGrid.tsx
-    ThemeToggle.tsx / ErrorBoundary.tsx / PageTransition.tsx
+    ThemeToggle.tsx / ErrorBoundary.tsx / PageTransition.tsx   # ThemeToggle = pull-cord light + circular reveal
   contexts/
     ChatContext.tsx
     ViewModeContext.tsx
@@ -248,6 +250,7 @@ src/
     schemas.ts                # Zod schemas for all data/*.json content
     skill-graph.ts            # Neighbours, routes, descriptions and case studies for the skill map
     seo.ts                     # Person/WebSite JSON-LD + site constants
+    scroll-activity.ts         # data-scrolling flag: pauses decorative motion while scrolling
     tool-icons.ts
     utils.ts
 public/
@@ -340,7 +343,7 @@ Update `src/data/certifications.json` with `name`, `organization`, `issueDate`, 
 - Replace remaining internal anchor tags with `next/link` for client-side navigation consistency.
 - Add schema validation for `skills.json`, `education.json`, and `testimonials.json`.
 - Replace remaining `<img>` usage for local assets with `next/image` or a documented optimized exception.
-- Reduce client bundle size by splitting large interactive surfaces such as the terminal and stats modal.
+- Reduce client bundle size by splitting large interactive surfaces such as the terminal. (The stats dashboard already loads on open, and `styled-components` was removed in Oct 2026.)
 - Move AI-assistant biography content from the hardcoded system prompt into shared structured data.
 - Add view mode persistence to localStorage for cross-session preference retention.
 - Enhance case study pages with interactive architecture diagrams.

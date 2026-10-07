@@ -10,7 +10,7 @@ export default function ArchitectureShowcase() {
   const [activeTab, setActiveTab] = useState<"topology" | "pipeline">("topology");
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/40 p-4 sm:p-6 backdrop-blur-sm shadow-sm">
+    <div className="rounded-2xl border border-border/80 bg-card/60 p-4 sm:p-6 shadow-sm">
       {/* Navigation & Systems Badge Bar */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-5">
         <div className="flex flex-col min-[440px]:inline-flex min-[440px]:flex-row w-full sm:w-auto rounded-xl border border-border/70 bg-muted/40 p-1">

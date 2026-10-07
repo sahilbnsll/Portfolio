@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import skillsData from "@/data/skills.json";
@@ -52,20 +51,21 @@ const categoryMeta: Record<
   "Security & DevSecOps": { color: "#ef4444", Icon: Shield as any, key: "sec" },
 };
 
+// Static data, so the card list is built once at module load.
+const CATEGORIES = skillsData.categories ?? [];
+const SKILL_COUNTS = new Map(CATEGORIES.map((c) => [c.name, c.skills.length]));
+const ITEMS = CORE_SKILL_CATEGORIES.map((name) => ({
+  name,
+  count: SKILL_COUNTS.get(name) ?? 0,
+  meta: categoryMeta[name],
+}));
+
 export default function CoreSkillsExpertiseSection({
   className,
 }: {
   className?: string;
 }) {
-  const categories = skillsData.categories ?? [];
-
-  const items = useMemo(() => {
-    const byName = new Map(categories.map((c) => [c.name, c.skills.length]));
-    return CORE_SKILL_CATEGORIES.map((name) => {
-      const count = byName.get(name) ?? 0;
-      return { name, count, meta: categoryMeta[name] };
-    });
-  }, [categories]);
+  const items = ITEMS;
 
   return (
     <section
@@ -82,7 +82,7 @@ export default function CoreSkillsExpertiseSection({
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {items.map((item, idx) => {
           const { Icon, color, key } = item.meta;
-          const category = categories.find((c) => c.name === item.name);
+          const category = CATEGORIES.find((c) => c.name === item.name);
           return (
             <Dialog key={key}>
               <DialogTrigger asChild>
@@ -126,7 +126,7 @@ export default function CoreSkillsExpertiseSection({
                     ["--skill-color" as any]: color,
                   } as CSSProperties
                 }
-                className="border-border/60 bg-card/70 backdrop-blur-sm"
+                className="border-border/60 bg-card/80"
               >
                 <DialogHeader>
                   <DialogTitle>{item.name}</DialogTitle>

@@ -45,7 +45,7 @@ export function ProjectCard({ project }: Props) {
     "from-gray-500/20 via-gray-400/10 to-transparent";
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:shadow-[0_0_0_1px_rgba(99,102,241,0.35),0_0_45px_rgba(99,102,241,0.22)] dark:hover:border-primary/30 dark:hover:shadow-[0_0_0_1px_rgba(99,102,241,0.45),0_0_55px_rgba(99,102,241,0.35)]">
+    <div className="group flex flex-col overflow-hidden rounded-xl border border-border/50 bg-card/80 transition-all duration-300 hover:border-primary/40 hover:shadow-[0_0_0_1px_rgba(99,102,241,0.35),0_0_45px_rgba(99,102,241,0.22)] dark:hover:border-primary/30 dark:hover:shadow-[0_0_0_1px_rgba(99,102,241,0.45),0_0_55px_rgba(99,102,241,0.35)]">
       {/* Image with gradient overlay */}
       {image && (
         <BrowserFrame

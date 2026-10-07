@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useTheme } from "next-themes";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { isScrolling, trackScrollActivity } from "@/lib/scroll-activity";
 
 interface Particle {
   x: number;
@@ -71,6 +72,7 @@ export default function ParticleBackground() {
 
     resize();
     window.addEventListener("resize", resize);
+    trackScrollActivity();
 
     const isDark = resolvedTheme === "dark";
     const dotColor = isDark
@@ -131,7 +133,8 @@ export default function ParticleBackground() {
 
     if (shouldAnimate) {
       const animateFrame = () => {
-        drawFrame();
+        // Hold the last frame while the page scrolls; the drift resumes after.
+        if (!isScrolling()) drawFrame();
         animationRef.current = requestAnimationFrame(animateFrame);
       };
 

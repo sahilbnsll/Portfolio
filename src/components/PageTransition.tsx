@@ -10,7 +10,11 @@ import { usePathname } from "next/navigation";
  * Uses pathname as the AnimatePresence key so every navigation
  * triggers an exit → enter cycle.
  *
- * Kept deliberately short (300ms) so it feels snappy, not theatrical.
+ * Kept deliberately short so it feels snappy, not theatrical: the old page leaves in
+ * 150ms (the new one waits for it), then the new page settles in over 280ms.
+ *
+ * No permanent `will-change`: on a page this tall it would keep the whole document on
+ * one huge GPU layer after the animation ends. Framer promotes it only while animating.
  */
 export default function PageTransition({
   children,
@@ -25,10 +29,8 @@ export default function PageTransition({
         key={pathname}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.28, ease: [0.25, 0.46, 0.45, 0.94] }}
-        /* keep layout stable; don't collapse height during exit */
-        style={{ willChange: "opacity, transform" }}
+        exit={{ opacity: 0, y: -6, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
       </motion.div>

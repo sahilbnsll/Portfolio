@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { isScrolling, trackScrollActivity } from "@/lib/scroll-activity";
 import { cn } from "@/lib/utils";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -213,7 +214,8 @@ export function MapCloudscape({
     const host   = hostRef.current;
     if (!canvas || !host) return;
 
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
+    // A single full-screen quad has no edges to smooth, so MSAA would only cost memory.
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: true });
     if (!gl) return;
 
     const compile = (type: number, src: string) => {
@@ -258,7 +260,8 @@ export function MapCloudscape({
     const uZoom   = gl.getUniformLocation(prog, "u_zoom")!;
 
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      // Soft noise clouds look the same at 1.5x as at 2x, for ~44% fewer shaded pixels.
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
       const { width, height } = host.getBoundingClientRect();
       canvas.width  = Math.max(1, Math.floor(width  * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
@@ -276,9 +279,27 @@ export function MapCloudscape({
     const onVisible = () => { lastNow = performance.now(); };
     document.addEventListener("visibilitychange", onVisible);
 
+    /* Only render while the map is on screen; restart the loop when it comes back. */
+    let onScreen = true;
+    trackScrollActivity();
+    const io =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            if (onScreen && !raf) {
+              lastNow = performance.now();
+              raf = requestAnimationFrame(frame);
+            }
+          })
+        : null;
+    io?.observe(host);
+
     const [defLng, defLat] = settings.defaultCenter;
 
     const frame = (now: number) => {
+      if (!onScreen) { raf = 0; return; }
+      // Hold the clouds still while the page scrolls (time does not advance either).
+      if (isScrolling()) { lastNow = now; raf = requestAnimationFrame(frame); return; }
       const delta = Math.min(now - lastNow, 50);
       lastNow  = now;
       accTime += delta / 1000;
@@ -316,6 +337,7 @@ export function MapCloudscape({
 
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       ro.disconnect();
       if (buf)  gl.deleteBuffer(buf);
