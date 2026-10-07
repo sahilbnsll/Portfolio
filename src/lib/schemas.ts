@@ -1,16 +1,34 @@
 import { z } from "zod";
 import { isSupportedIconName } from "@/lib/lucide-icons";
 
+export const CONTACT_TOPICS = [
+  "A role on your team",
+  "Infrastructure question",
+  "Feedback on the site",
+  "Just saying hi",
+] as const;
+
+export const CONTACT_MESSAGE_MAX = 2000;
+
 export const ContactFormSchema = z.object({
+  // Unselected radios come through as null from react-hook-form, so allow both.
+  topic: z.enum(CONTACT_TOPICS).nullish(),
   name: z
     .string()
-    .min(1, { message: "Name is required." })
-    .min(2, { message: "Must be at least 2 characters." }),
+    .trim()
+    .min(1, { message: "Enter your name." })
+    .min(2, { message: "Use at least 2 characters for your name." })
+    .max(100, { message: "Keep your name under 100 characters." }),
   email: z
     .string()
-    .min(1, { message: "Email is required." })
-    .email("Invalid email."),
-  message: z.string().min(1, { message: "Message is required." }),
+    .trim()
+    .min(1, { message: "Enter your email address so I can reply." })
+    .email("Enter an email address like you@company.com."),
+  message: z
+    .string()
+    .trim()
+    .min(1, { message: "Write a short message so I know what this is about." })
+    .max(CONTACT_MESSAGE_MAX, { message: `Keep your message under ${CONTACT_MESSAGE_MAX.toLocaleString("en-US")} characters.` }),
 });
 
 const iconLink = z.object({

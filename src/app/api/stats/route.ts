@@ -29,6 +29,7 @@ function createEmptyStats() {
     weekPageviewTrend: [0],
     monthTrend: [0],
     monthPageviewTrend: [0],
+    days: [] as { date: string; visitors: number; pageviews: number }[],
   };
 }
 
@@ -185,6 +186,8 @@ export async function GET(request: NextRequest) {
       weekPageviewTrend: weekPageviewTrend.length > 0 ? weekPageviewTrend : [0],
       monthTrend: monthTrend.length > 0 ? monthTrend : [0],
       monthPageviewTrend: monthPageviewTrend.length > 0 ? monthPageviewTrend : [0],
+      // One entry per day with its real date, so the client never has to guess labels.
+      days: entries.map((e) => ({ date: e.key, visitors: e.visitors, pageviews: e.pageviews })),
     };
 
     return NextResponse.json(stats, {

@@ -2,7 +2,7 @@
 
 import Experience from "@/components/Experience";
 import AboutMe from "@/components/AboutMe";
-import Socials from "@/components/Socials";
+import ProfileLinks from "@/components/ProfileLinks";
 import SwipeCards from "@/components/SwipeCards";
 import SkillsSection from "@/components/SkillsSection";
 import CertificationsSection from "@/components/CertificationsSection";
@@ -236,7 +236,7 @@ export default function HomePageClient({
                 <span className="font-semibold">Download Resume</span>
               </Button>
             </a>
-            <Socials />
+            <ProfileLinks contributions={contributions} />
           </section>
         </div>
       </section>
@@ -264,6 +264,10 @@ export default function HomePageClient({
         <StatsOverview />
         <CoreSkillsExpertiseSection />
       </motion.section>
+
+      <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
+        <SkillsExplorer />
+      </motion.div>
 
       <motion.section
         {...sectionAnim}
@@ -330,10 +334,6 @@ export default function HomePageClient({
           <GitHubActivitySection contributions={contributions} />
         </motion.section>
       )}
-
-      <motion.div {...sectionAnim} id="graph" className="scroll-mt-28">
-        <SkillsExplorer />
-      </motion.div>
 
       <motion.div {...sectionAnim} id="certifications" className="scroll-mt-28">
         <CertificationsSection />

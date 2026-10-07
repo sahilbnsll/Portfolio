@@ -7,7 +7,8 @@ export const CONTRIBUTIONS_REVALIDATE = 21600; // 6h
 
 export type GitHubContributions = {
   login: string;
-  days: ContributionDay[];
+  /** One entry per day; `level` is GitHub's own 0-4 intensity for that day. */
+  days: (ContributionDay & { level: 0 | 1 | 2 | 3 | 4 })[];
   total: number;
   fetchedAt: string;
 };
@@ -58,7 +59,7 @@ export async function getGitHubContributions(
 
     return {
       login,
-      days: cells.map(({ date, count }) => ({ date, count })),
+      days: cells.map(({ date, count, level }) => ({ date, count, level: Math.min(4, Math.max(0, level)) as 0 | 1 | 2 | 3 | 4 })),
       total,
       fetchedAt: new Date().toISOString(),
     };

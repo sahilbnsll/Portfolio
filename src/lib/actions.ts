@@ -14,7 +14,7 @@ export async function sendEmail(data: ContactFormInputs) {
   }
 
   try {
-    const { name, email, message } = result.data;
+    const { name, email, message, topic } = result.data;
 
     // Formspree endpoint
     const formId = process.env.FORMSPREE_FORM_ID || "mreegklb";
@@ -25,9 +25,12 @@ export async function sendEmail(data: ContactFormInputs) {
         Accept: "application/json",
       },
       body: JSON.stringify({
-        name: name,
-        email: email,
-        message: message,
+        name,
+        email,
+        message,
+        topic: topic ?? "Not specified",
+        // Formspree uses _subject as the notification email's subject line.
+        _subject: `Portfolio: ${topic ?? "New message"} from ${name}`,
       }),
     });
 

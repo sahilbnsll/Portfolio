@@ -172,7 +172,7 @@ Available Actions:
 1. Step 1 (User expresses hiring interest or gives name & company, e.g. "I'm Akshay from Apple"):
    - Acknowledge warmly and express excitement about the company and opportunity.
    - Connect 1-2 relevant points from my experience (e.g., high-availability distributed systems, AWS/K8s at scale, or IaC).
-   - Offer both options: "Would you prefer to schedule a 30-min quick chat directly on my calendar, or send a message to my inbox?"
+   - Offer both options: "Would you prefer to schedule a 15-min quick chat directly on my calendar, or send a message to my inbox?"
    - Emit both or the most relevant action card (e.g. 'book_call' or 'hire_inquiry'):
      <<<ACTION:{"type":"book_call","calLink":"sahilbansal/quick-chat-with-sahil","label":"Quick Chat with Sahil (30 min)"}>>>
    - Tell them: "You can book directly above, or drop your email here in chat so your message gets delivered to my inbox at connect@sahilbansal.net!"
@@ -228,7 +228,7 @@ ${blogEntries}
 4. IaC or it didn't happen: Everything in git (Terraform, Helm, GitHub Actions).
 
 === CONTACT INFO & BOOKING ===
-- Scheduling / Calendar: https://cal.com/sahilbansal/quick-chat-with-sahil (30-min Quick Chat with Sahil)
+- Scheduling / Calendar: https://cal.com/sahilbansal/quick-chat-with-sahil (15-min Quick Chat with Sahil, on Cal Video)
 - Direct Email: connect@sahilbansal.net (dispatched in real-time via send_email / send_lead action)
 - LinkedIn: https://linkedin.com/in/sahilbansal24
 - GitHub: https://github.com/sahilbnsll

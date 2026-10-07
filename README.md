@@ -25,7 +25,9 @@ This project is not a static profile page. It is a portfolio application designe
 - Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models).
 - **GitHub activity skyline**: a year of contributions from the public GitHub calendar, as a heat map that morphs into an orbitable 3D skyline (refreshed every 6 hours via ISR, hidden if the fetch fails).
 - **Skill dependencies** section with two views of one skill map: an **Explore** card where you start at DevOps, hover a neighbour to preview it and select it to move there (the text and case studies follow), and a **Graph** view where hovering any node traces its whole route back to the centre. Both read `src/data/skill-graph.json`, which is built from the resume.
-- Visitor statistics modal backed by Vercel Analytics.
+- Visitor statistics dashboard backed by Vercel Web Analytics: inspectable daily chart (visitors / page views), week-over-week comparison, pages per visit and busiest day.
+- Contact page with reach-me cards, an accessible contact form (Formspree) and a full-width Cal.com booking calendar.
+- Home hero contact row: copy email in place, plus GitHub, LinkedIn and Medium icons with hover cards styled like each platform's profile card.
 - Contact form wired to Formspree.
 - Privacy page and blog support.
 
@@ -177,7 +179,7 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
+    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
     HomePageClient.tsx
     InteractiveResume.tsx
     InteractiveTerminal.tsx
@@ -204,7 +206,9 @@ src/
     blog/                     # Blog index and article UI: PostCard, PostCover (generated cover art), PostMeta, BlogIndex (search + topics), CopyLinkButton
     CurrentlyBuildingSection.tsx
     AvailableForWorkBadge.tsx
-    ContactForm.tsx
+    ContactForm.tsx            # Accessible single-column form: topic, name, email, message (Formspree)
+    ProfileLinks.tsx           # Home hero contact row: copy email + GitHub/LinkedIn/Medium hover cards
+    contact/                   # CalEmbed (Cal.com inline booking), LocalTime (live IST clock)
     Chat.tsx / ChatPanel.tsx / ChatMessages.tsx / ChatInput.tsx / ChatPrompts.tsx
     Header.tsx / Footer.tsx
     Providers.tsx
