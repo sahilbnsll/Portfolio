@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, m, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,9 @@ const TUG_DOWN_S = 0.13;
 /** Cord springs: a quick, slightly bouncy return, like a weighted pull chain. */
 const RETURN_SPRING = { type: "spring" as const, stiffness: 520, damping: 15, mass: 0.7 };
 const HOVER_SPRING = { type: "spring" as const, stiffness: 300, damping: 24 };
+/** Sway hint cadence, and the key that ends it once the switch has been used. */
+const SWAY_EVERY_MS = 7000;
+const CORD_USED_KEY = "theme-cord-used";
 
 /**
  * A pull-cord theme switch: an icon chip hanging on a cord from the top of the screen. Pull it down and
@@ -63,7 +66,33 @@ export function LightPullThemeSwitcher({
   });
   const ringScale = useTransform(pull, [0, 1], [0.85, 1.25]);
 
+  // Discoverability hint (Reactive Resume): the cord sways gently every 7 s until the switch
+  // is used once, then never again (remembered in localStorage). Off under reduced motion,
+  // while the tab is hidden, and while the cord is hovered or held.
+  const sway = useMotionValue(0);
+  const busyHintRef = useRef(false);
+  busyHintRef.current = hovered || dragging;
+  useEffect(() => {
+    if (reduceMotion) return;
+    try {
+      if (localStorage.getItem(CORD_USED_KEY)) return;
+    } catch {
+      // Storage blocked: still hint, it just won't be remembered.
+    }
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || busyHintRef.current) return;
+      animate(sway, [0, 3.5, -2.5, 1.2, 0], { duration: 1.6, ease: "easeInOut" });
+    }, SWAY_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, [reduceMotion, sway]);
+
   const fire = () => {
+    try {
+      localStorage.setItem(CORD_USED_KEY, "1");
+    } catch {
+      // ignore
+    }
+    sway.set(0);
     onToggle();
     if (!reduceMotion) setSwap((v) => ({ key: (v?.key ?? 0) + 1 }));
   };
@@ -96,6 +125,8 @@ export function LightPullThemeSwitcher({
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
+      {/* Sway hint: pivots at the top of the cord (10rem above the chip). */}
+      <m.div style={{ rotate: sway, transformOrigin: "50% -10rem" }}>
       {/* Hover nudge ("pull me"), off while the cord is being pulled. */}
       <m.div
         animate={{ y: hovered && !dragging ? 3 : 0 }}
@@ -161,6 +192,7 @@ export function LightPullThemeSwitcher({
             <Icon name="dark_mode" size={20} className="hidden dark:inline-block" />
           </span>
         </m.button>
+      </m.div>
       </m.div>
 
       {/* Hint while pulled far enough: letting go now switches */}

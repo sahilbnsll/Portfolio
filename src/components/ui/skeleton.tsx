@@ -5,7 +5,7 @@ function Skeleton({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
+    <div data-slot="skeleton"
       className={cn("rounded-md bg-secondary", className)}
       {...props}
     />

@@ -70,7 +70,7 @@ function TestimonialCard({
           className={cn(
             "flex size-12 items-center justify-center rounded-full text-sm font-semibold ring-1",
             isCenter
-              ? "bg-accent-card-foreground/15 text-accent-card-foreground ring-accent-card-foreground/30"
+              ? "bg-accent-card-foreground/10 text-accent-card-foreground ring-accent-card-foreground/30"
               : "bg-foreground/10 text-foreground ring-foreground/20",
           )}
         >
@@ -86,7 +86,7 @@ function TestimonialCard({
             className={cn(
               "shrink-0 rounded-lg p-1.5 transition-colors",
               isCenter
-                ? "text-accent-card-foreground/80 hover:bg-accent-card-foreground/15 hover:text-accent-card-foreground"
+                ? "text-accent-card-foreground/80 hover:bg-accent-card-foreground/10 hover:text-accent-card-foreground"
                 : "text-muted-foreground/60 hover:bg-[#0077b5]/10 hover:text-[#0077b5]",
             )}
           >

@@ -1,0 +1,10 @@
+{
+  "$comment": "Home page lab budget for `npm run perf:budget` (scripts/measure-home.mjs): median of 5 runs, 375x812, 4x CPU slowdown, ~1.6 Mbps / 150 ms RTT, against `next start`. TBT is budgeted to the load event only: the 8 s window after load also contains the live map, deliberately deferred to idle time, so it swings run to run and is reported but not budgeted. Run on an idle machine; numbers scale with machine speed.",
+  "max": {
+    "lcp_ms": 3500,
+    "tbt_to_load_ms": 1500,
+    "cls": 0.1,
+    "js_kb": 820,
+    "css_kb": 40
+  }
+}

@@ -320,7 +320,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 </a>{" "}
                 to visualize the diagram.
               </p>
-              <pre className="max-h-[420px] overflow-auto font-mono text-micro leading-relaxed text-term-fg sm:text-xs">
+              <pre
+                tabIndex={0}
+                role="region"
+                aria-label="Mermaid diagram source"
+                className="max-h-[420px] overflow-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-accent font-mono text-micro leading-relaxed text-term-fg sm:text-xs">
                 {architectureMermaid}
               </pre>
             </div>

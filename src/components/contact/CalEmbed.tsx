@@ -12,7 +12,14 @@ export default function CalEmbed() {
   return (
     <>
       <div className="cal-embed-container min-h-[520px] w-full">
-        <div id="my-cal-inline" style={{ width: "100%", height: "520px", overflow: "auto" }} />
+        <div
+          id="my-cal-inline"
+          // Scrollable: focusable and named so keyboard users can reach and scroll it.
+          tabIndex={0}
+          role="region"
+          aria-label="Booking calendar"
+          style={{ width: "100%", height: "520px", overflow: "auto" }}
+        />
       </div>
       <Script
         id="cal-embed"

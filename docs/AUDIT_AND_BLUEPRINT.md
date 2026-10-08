@@ -300,6 +300,21 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
 - Verified: typecheck, lint, 23 unit (6 new in `chat-actions.test.ts`), 24 e2e (4 new in `e2e/seo.spec.ts`), production build, both share cards rendered and checked visually, home in the browser.
 - Not done: default theme stays dark and the architecture content is unchanged (open decisions, not engineering calls).
 
+**Phase 5, done 2026-10-08**
+- P3-25: footer wordmark rise and article reading-progress bar on one shared scroll listener (`src/lib/scroll-progress.ts`).
+- P3-26: theme-cord sway hint until first use.
+- P3-34: axe-core checks (`e2e/a11y.spec.ts`, 7 routes × 2 themes). Found and fixed: unnamed chat bubble button (critical, every page), heat-map legend targets under 24 px, keyboard-unreachable scrolling code blocks and Cal.com container, low contrast on the `$ current-stack` label, footer status line and the highlighted testimonial's initials. All 14 now pass with no minor findings either.
+- P3-46: no CI by choice, so a local `npm run perf:budget` with `perf-budget.json`.
+- P3-27 (shared-element page transitions) not done: Next 14's App Router has no native support, and a custom startViewTransition layer would fight the existing page transition, risking the flicker the site was tuned to avoid.
+- Measurement fixed: TBT is now reported until load and over the 8 s window separately; side-by-side with the pre-audit build: LCP −46%, TBT until load −52%, FCP −15% (table in PERFORMANCE_AND_SEO.md).
+
+**Backlog closed 2026-10-08 ("Phase 6")**
+- P2-32: live regions were already right (field errors via `aria-describedby`, form alert/status); chat errors now `role="alert"`.
+- P2-33: the skill graph pairs every colour with a text label (already met). P2-42: no dynamically built Tailwind classes (already met).
+- P2-45: `src/lib/skill-graph.test.ts` (6 tests over the real graph data); Vitest now resolves the `@/` alias.
+- P3-21: `data-slot` on primitive roots.
+- Not done by choice: P2-44 git hooks (would add a dependency for local-only checks; say if you want them), P1-23 removing per-component reduced-motion branches (they change content, not just motion, so they stay).
+
 ### Open decisions for you
 - Default theme: keep **dark** or follow **system** (RR default)?
 - Map: static image + live-on-interaction (recommended), or keep live map but defer to idle?

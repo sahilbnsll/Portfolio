@@ -384,6 +384,17 @@ html {
       animation: none;
     }
   }
+
+  /* Footer wordmark rises from 60% below its slot as the footer enters (--p written by
+     src/lib/scroll-progress.ts). Reduced motion: shown in place. */
+  .wordmark-rise {
+    transform: translate3d(0, calc((1 - var(--p, 1)) * 60%), 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark-rise {
+      transform: none;
+    }
+  }
 }
 
 /* Small ambient loops, all transform/opacity so they run on the compositor. */

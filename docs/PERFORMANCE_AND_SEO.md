@@ -42,10 +42,27 @@ Measured with `next build` and `scripts/measure-home.mjs` (production server, 37
 
 Other routes: `/resume` 173 → 145 kB, `/projects` 353 → 325 kB first-load JS (framer features now load async everywhere).
 
+### Before vs after, measured side by side (2026-10-08)
+The pre-audit commit (`a5f1f21`) was built in a separate worktree and measured back to back with the current build, same machine, same moment (`scripts/measure-home.mjs`, median of 5):
+
+| Home (mobile lab) | Before the audit | Now | Change |
+|---|---|---|---|
+| FCP | 2,776 ms | 2,368 ms | −15% |
+| LCP | 5,544 ms | 2,980 ms | −46% |
+| TBT until load | 1,976 ms | 953 ms | −52% |
+| TBT, 8 s window (includes the idle-time live map) | 5,615 ms | 3,134 ms | −44% |
+| CLS | 0.014 | 0.013 | — |
+| JS transferred | 772 KB | 755 KB | −2% |
+
+Absolute numbers depend on how busy the machine is (the same old build measured 3.6 s TBT-in-window on day one and 5.6 s here), so compare builds side by side. The script now reports TBT until the load event separately: the 8 s window also holds work deliberately deferred to idle time (the live map), which made earlier single-build readings swing between 1.7 and 5.5 s.
+
+### Performance budget
+`npm run perf:budget` (production server on :3001) fails when the home page exceeds `perf-budget.json`: LCP 3,500 ms, TBT until load 1,500 ms, CLS 0.1, JS 820 KB, CSS 40 KB. Last run: LCP 2,688 ms, TBT until load 926 ms, CLS 0.013, JS 755 KB, CSS 34 KB.
+
 ### Server-rendered home (Phase 4, 2026-10-08)
 - `src/components/home/HomePage.tsx` is a server component; interactive parts are client islands (`home/islands.tsx`). Project data is parsed on the server and passed to cards trimmed. The GitHub calendar is shared through `ContributionsContext` so it is serialized once.
 - Measured: home first-load JS 399 → 397 kB (page chunk 36.8 → 31.6 kB), `/projects` 326 → 293 kB. Home HTML 255 → 313 KB raw (42 KB gzip), the cost of the server-component payload.
-- Lab timings inconclusive: TBT across four runs 1.7–5.5 s, FCP 2.6–2.9 s, taken while the machine was under heavy unrelated load. Re-measure with `scripts/measure-home.mjs` on an idle machine.
+- Lab timings: see "Before vs after, measured side by side" above (the single-build runs at the time swung 1.7–5.5 s because the metric included idle-time work).
 
 ### Design-system consolidation (Phase 3, 2026-10-07)
 Performance-neutral by design: FCP 2,132 ms, LCP 2,964 ms, TBT 2,124 ms, CLS 0.013 (same lab method), home first-load JS 399 kB. Render-blocking CSS fell 134.5 → 124.7 KB raw (24.0 → 22.7 KB gzip) from fewer one-off utility classes.
@@ -76,6 +93,7 @@ Every primary route exports structured, self-contained Next.js `Metadata`:
 
 ### Per-page share cards (Phase 4)
 - `src/app/projects/[slug]/opengraph-image.tsx` and `src/app/blog/[slug]/opengraph-image.tsx` (+ `twitter-image.tsx` re-exports) render a 1200×630 card per case study and article with `next/og`, statically at build (`generateStaticParams`). Shared renderer: `src/lib/og.tsx` (Desk & Paper palette, Newsreader title, Hanken text, static TTFs in `src/fonts/og/`, used only at build). The two pages no longer set `openGraph.images`; other routes still use `/og-image.png`.
+- **Edge size limit (1 MB on the current Vercel plan).** The renderer alone (resvg WebAssembly + Satori) is about 0.75 MB compressed, so the image routes must stay lean: they read `src/data/*.json` directly with dependency-free helpers (`project-utils`, `blog-utils`) and must not import `src/lib/projects.ts` (zod) or `src/lib/blog.ts` (the whole icon library is bundled on the edge). The first deploy failed at 1.04 MB for that reason; now 873 KB (articles) and 888 KB (case studies) compressed. Check after a build with the per-function sizes in `.next/server/middleware-manifest.json`.
 
 ### Structured Data (JSON-LD)
 Implemented in `src/components/JsonLd.tsx` and `src/lib/seo.ts`:

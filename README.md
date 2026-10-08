@@ -160,6 +160,7 @@ npm run lint
 npm test
 npm run build
 npm run test:e2e    # needs the dev server on :3000 (or starts one)
+npm run perf:budget # against `next start -p 3001`: home lab metrics vs perf-budget.json
 ```
 
 There is no CI by choice: Vercel's build already runs the typecheck and lint on every push, and the tests above are run locally before pushing.
@@ -364,6 +365,8 @@ Modelled on Reactive Resume: unit tests for pure logic, end-to-end tests in a re
 npm test            # Vitest: src/**/*.test.ts (e.g. src/lib/experience.test.ts)
 npm run test:e2e    # Playwright (Chromium): e2e/*.spec.ts; reuses the dev server on :3000 or starts one
 ```
+
+Also covered: `e2e/a11y.spec.ts` runs axe-core (WCAG 2.2 AA) on seven routes in both themes and fails on serious or critical violations; `e2e/scroll.spec.ts` checks the scroll-linked moments and the theme-cord hint; `src/lib/skill-graph.test.ts` checks every skill is reachable and routed along real connections.
 
 `src/lib/design-guard.test.ts` (Vitest) keeps the design system honest: it fails on raw Tailwind palette classes, Tailwind 4-only syntax, arbitrary pixel font sizes and `transition-all` (rules in `docs/DESIGN_SYSTEM.md`). `e2e/shell.spec.ts` covers the site shell (labelled `Primary`/`Mobile` nav landmarks, `aria-current`, the hero name present once, the menu button's expanded state, MapLibre CSS only on `/`). The experience suite covers the experience timeline (roles, durations, expand/collapse, keyboard tabs, dynamic heading, badges only naming tools from each role's text), the architecture walkthrough, the home page section order with unique ids, and a no-console-errors check.
 

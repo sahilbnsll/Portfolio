@@ -2,7 +2,7 @@
 
 export default function SystemStatus() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-micro text-muted-foreground/70 sm:justify-start">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-micro text-muted-foreground sm:justify-start">
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-1.5 w-1.5 rounded-full bg-primary"

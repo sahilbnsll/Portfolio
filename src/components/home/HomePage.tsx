@@ -106,7 +106,7 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
               </div>
               <div aria-hidden="true" className="mx-3.5 h-px bg-border/30 sm:mx-4" />
               <div className="px-3.5 py-2.5 sm:px-4">
-                <p className="font-mono text-micro tracking-widest text-muted-foreground/70">$ current-stack</p>
+                <p className="font-mono text-micro tracking-widest text-muted-foreground">$ current-stack</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {CURRENT_STACK.map((t) => (
                     <span key={t} className="rounded-md border border-border/50 bg-muted/30 px-2 py-0.5 font-mono text-micro text-foreground/70">

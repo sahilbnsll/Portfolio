@@ -1,12 +1,17 @@
+import data from "@/data/projects.json";
 import { OG_CONTENT_TYPE, OG_SIZE, clip, ogCard } from "@/lib/og";
 import { getProjectSlug } from "@/lib/project-utils";
-import { PROJECTS } from "@/lib/projects";
 
 // Share card for a case study: category, project name, its one-line impact summary.
+// Edge functions have a 1 MB limit on Vercel's plan, so this reads the raw JSON with a
+// type-only helper: no zod schema (src/lib/projects.ts) and no icon library in the bundle.
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const alt = "Case study by Sahil Bansal";
+
+type CardData = { name: string; description: string; summary?: string; category?: string; slug?: string; href?: string };
+const PROJECTS = data.projects as CardData[];
 
 export default async function Image({ params }: { params: { slug: string } }) {
   const project = PROJECTS.find((p) => getProjectSlug(p) === params.slug);

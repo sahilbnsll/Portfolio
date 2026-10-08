@@ -11,6 +11,7 @@ import socials from "@/data/socials.json";
 import PostCover from "@/components/blog/PostCover";
 import PostCard from "@/components/blog/PostCard";
 import CopyLinkButton from "@/components/blog/CopyLinkButton";
+import ReadingProgress from "@/components/blog/ReadingProgress";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, topicOf, type Post } from "@/lib/blog";
 import { SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -148,6 +149,7 @@ export default async function BlogPostPage({ params }: Props) {
     <div className="pb-24 pt-6 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
+      <ReadingProgress targetId="article-body" />
       <article className="mx-auto max-w-[680px]">
         <Link
           href="/blog"
@@ -208,7 +210,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         <PostCover post={post} className="mt-10 aspect-[16/9] rounded-md" />
 
-        <div className="medium-body mt-10">
+        <div id="article-body" className="medium-body mt-10">
           {post.comingSoon ? (
             <p>This article is on its way.</p>
           ) : (

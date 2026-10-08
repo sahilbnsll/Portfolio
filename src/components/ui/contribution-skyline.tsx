@@ -1372,7 +1372,7 @@ export default function ContributionSkyline({
             <span className="flex-1">{footer}</span>
           )}
           {showLegend && (
-            <div className="flex items-center gap-1.5" onMouseLeave={() => setLegendLevel(-1)}>
+            <div className="flex items-center" onMouseLeave={() => setLegendLevel(-1)}>
               <span className="mr-0.5">Less</span>
               {theme.swatches.map((c, i) => (
                 <button
@@ -1385,13 +1385,16 @@ export default function ContributionSkyline({
                   onFocus={() => setLegendLevel(i)}
                   onBlur={() => setLegendLevel(-1)}
                   onClick={() => setLegendLevel((l) => (l === i ? -1 : i))}
-                  className="h-[11px] w-[11px] cursor-pointer rounded-[2px] border-0 p-0 transition-[background-color,transform] duration-500 hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 motion-reduce:transition-none"
-                  style={{
-                    background: c,
-                    outlineColor: FG,
-                    boxShadow: "inset 0 0 0 1px rgba(127,127,127,0.12)",
-                  }}
-                />
+                  className="group/swatch grid size-6 cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                  style={{ outlineColor: FG }}
+                >
+                  {/* The visible 11 px swatch; the 24 px button around it is the touch target. */}
+                  <span
+                    aria-hidden="true"
+                    className="block h-[11px] w-[11px] rounded-[2px] transition-[background-color,transform] duration-500 group-hover/swatch:scale-125 motion-reduce:transition-none"
+                    style={{ background: c, boxShadow: "inset 0 0 0 1px rgba(127,127,127,0.12)" }}
+                  />
+                </button>
               ))}
               <span className="ml-0.5">More</span>
             </div>

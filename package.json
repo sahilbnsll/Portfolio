@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "perf": "node scripts/measure-home.mjs http://localhost:3001/ 5",
+    "perf:budget": "node scripts/measure-home.mjs http://localhost:3001/ 5 --budget"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -57,6 +59,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/typography": "^0.5.15",
     "@types/node": "^20",

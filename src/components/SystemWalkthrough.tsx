@@ -357,7 +357,12 @@ export default function SystemWalkthrough() {
                 <p className="border-b border-border px-3 py-1.5 font-mono text-micro text-ink-3">
                   {step.code.filename}
                 </p>
-                <pre className="overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-foreground">
+                <pre
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`${step.code.filename} configuration`}
+                  className="overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                >
                   <code>{step.code.code}</code>
                 </pre>
               </div>

@@ -108,6 +108,12 @@ Configured in `src/lib/motion.ts` and `tailwind.config.ts`:
 - Features (`domMax`, from `src/lib/motion-features.ts`) load in their own chunk after first paint. If an element's resting state comes only from `animate` (e.g. a hidden alternate label), add `initial={false}` so the server HTML renders that state.
 - With `reducedMotion="user"`, framer skips transform and layout animations for visitors who prefer reduced motion; opacity fades still run.
 
+### Scroll-linked moments (Phase 5)
+- `src/lib/scroll-progress.ts`: one passive scroll/resize listener for the page, one update per frame, writes `--p` (0…1) on each subscriber; CSS derives the motion. React never re-renders on scroll.
+- Footer wordmark (`.wordmark-rise`): rises from 60% below its slot as the footer enters. Reduced motion: shown in place.
+- Article reading progress (`components/blog/ReadingProgress.tsx`): a 2 px accent rule under the header, `scaleX(var(--p))`. Progress is one of the accent's three jobs.
+- Theme cord hint: sways (±3.5°, 1.6 s) every 7 s until the switch is first used, remembered in `localStorage` (`theme-cord-used`); paused while hidden, hovered or held; never under reduced motion.
+
 ### Accessibility: Reduced Motion
 Under `@media (prefers-reduced-motion: reduce)`:
 - Transition and animation durations collapse to `0.01ms`, and `--d1`/`--d2`/`--d3` become `1ms`.
@@ -127,6 +133,9 @@ Eliminates layout shifts and jitter during async state transitions (e.g. Copy Li
 - Micro press feedback: `active:scale-[0.98]`.
 - Built-in `loading` prop with accessible spinner and `aria-busy="true"`.
 - Safe Radix UI `Slot` / `asChild` composition without multi-child breakage.
+
+### `data-slot` (Phase 6)
+Primitive roots carry `data-slot` (`button`, `badge`, `card`, `card-header` …, `input`, `textarea`, `skeleton`, `section-header`, `icon-button`, `collapsible-panel`, `empty-state`): stable hooks for styling and tests that do not depend on class names.
 
 ### Shared primitives (Phase 3)
 

@@ -7,6 +7,7 @@ import { Globe, Github, Linkedin, Coffee } from "lucide-react";
 import SystemStatus from "./SystemStatus";
 import ReportIssueDialog from "./ReportIssueDialog";
 import { Icon } from "@/components/ui/icon";
+import { enteringProgress, useScrollProgress } from "@/lib/scroll-progress";
 
 const portfolioUrl = "https://www.sahilbansal.net/";
 
@@ -64,6 +65,9 @@ export default function Footer() {
   const wordmarkAreaRef = useRef<HTMLDivElement>(null);
   const wordmarkGlowRef = useRef<HTMLParagraphElement>(null);
   const wordmarkRafRef = useRef<number | null>(null);
+  // Reactive Resume's footer: the wordmark rises into place as the footer enters (--p 0 → 1).
+  const wordmarkRiseRef = useRef<HTMLDivElement>(null);
+  useScrollProgress(wordmarkAreaRef, enteringProgress, wordmarkRiseRef);
 
   const handleWordmarkMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const area = wordmarkAreaRef.current;
@@ -247,6 +251,7 @@ export default function Footer() {
           onMouseLeave={handleWordmarkMouseLeave}
           className="group relative inline-block w-full select-none overflow-hidden cursor-default"
         >
+          <div ref={wordmarkRiseRef} className="wordmark-rise relative">
           {/* Base watermark typography */}
           <p
             aria-hidden="true"
@@ -271,6 +276,7 @@ export default function Footer() {
           >
             Sahil Bansal
           </p>
+          </div>
         </div>
       </div>
 

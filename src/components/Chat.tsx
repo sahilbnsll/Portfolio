@@ -82,6 +82,7 @@ export default function Chat() {
           `}
         >
           <AccordionTrigger
+            aria-label={isExpanded ? undefined : "Open chat with Sahil's AI twin"}
             className={`group flex items-center justify-center transition-[width,height,padding,background-color] duration-500 ${
               isExpanded
                 ? "border-b px-6 py-4 text-left hover:bg-secondary/30 w-full"
