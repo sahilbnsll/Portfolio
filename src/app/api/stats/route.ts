@@ -33,8 +33,18 @@ function createEmptyStats() {
   };
 }
 
+let cachedStats: ReturnType<typeof createEmptyStats> | null = null;
+let cacheExpiry = 0;
+
 export async function GET(request: NextRequest) {
   try {
+    const nowMs = Date.now();
+    if (cachedStats && nowMs < cacheExpiry) {
+      return NextResponse.json(cachedStats, {
+        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },
+      });
+    }
+
     const apiToken = process.env.VERCEL_API_TOKEN;
     const projectId = process.env.VERCEL_PROJECT_ID;
     const teamId = process.env.VERCEL_TEAM_ID;
@@ -190,9 +200,12 @@ export async function GET(request: NextRequest) {
       days: entries.map((e) => ({ date: e.key, visitors: e.visitors, pageviews: e.pageviews })),
     };
 
+    cachedStats = stats;
+    cacheExpiry = Date.now() + 60_000;
+
     return NextResponse.json(stats, {
       headers: {
-        "Cache-Control": NO_STORE_CACHE_CONTROL,
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
       },
     });
   } catch (error) {

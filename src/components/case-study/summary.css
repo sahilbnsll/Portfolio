@@ -1,0 +1,135 @@
+/* Case-study summary pictures (StoryStrip, MetricTiles, BeforeAfter, StackTiles in this folder).
+   Same rules as the `.ph-*` pictures in globals.css: a story plays once while its wrapper has
+   data-play="true" (usePlay, components/ui/play-card.tsx); transform and opacity only, never
+   filters or layout properties; no loops; sequenced with --i (an index, 80 ms a step), --d (a
+   delay) and --t (a duration). Every element RESTS on the finished picture: with no animation
+   running (server render, before the first play, reduced motion) everything is in place, and
+   `both` fill holds each first frame while its delay runs. */
+
+/* Parts whose story ends with them gone. */
+.cs-packet,
+.cs-flash,
+.cs-ping,
+.cs-dimout {
+  opacity: 0;
+}
+.cs-grow {
+  transform-origin: left;
+}
+.cs-fill {
+  transform-origin: top;
+}
+@media (min-width: 640px) {
+  .cs-fill {
+    transform-origin: left;
+  }
+}
+
+/* Shared moves. */
+.ph[data-play="true"] .cs-rise {
+  animation: cs-rise 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-pop {
+  animation: cs-pop 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-fade {
+  animation: cs-fade var(--t, 0.5s) ease-out calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-grow {
+  animation: cs-grow var(--t, 1.1s) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-slide {
+  animation: cs-slide 0.55s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-flash {
+  animation: cs-flash 1.2s ease-out calc(var(--i, 0) * 0.08s + var(--d, 0s)) 1 both;
+}
+.ph[data-play="true"] .cs-ping {
+  animation: cs-ping 0.9s ease-out var(--d, 0s) 1 both;
+}
+.ph[data-play="true"] .cs-dimout {
+  animation: cs-dimout 0.7s ease-in-out var(--d, 0s) 1 both;
+}
+.ph[data-play="true"] .cs-settle {
+  animation: cs-settle 0.8s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) var(--d, 0s) 1 both;
+}
+
+/* Story strip: a packet runs down (phones) or across (640 px and up) each connector while the
+   connector fills in behind it; the next step's node pops when it arrives. */
+.ph[data-play="true"] .cs-fill {
+  animation: cs-fill-y var(--t, 0.85s) cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) 1 both;
+}
+.ph[data-play="true"] .cs-packet {
+  animation: cs-run-y var(--t, 0.85s) cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) 1 both;
+}
+@media (min-width: 640px) {
+  .ph[data-play="true"] .cs-fill {
+    animation-name: cs-fill-x;
+  }
+  .ph[data-play="true"] .cs-packet {
+    animation-name: cs-run-x;
+  }
+}
+
+@keyframes cs-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes cs-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cs-grow {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@keyframes cs-slide {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-flash {
+  0% { opacity: 0; transform: scale(0.98); }
+  30% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+@keyframes cs-ping {
+  0% { opacity: 0.9; transform: none; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes cs-dimout {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes cs-settle {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-fill-x {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@keyframes cs-fill-y {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+@keyframes cs-run-x {
+  0% { opacity: 0; transform: translateX(0); }
+  12%, 85% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes cs-run-y {
+  0% { opacity: 0; transform: translateY(0); }
+  12%, 85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph [class*="cs-"] {
+    animation: none !important;
+  }
+}

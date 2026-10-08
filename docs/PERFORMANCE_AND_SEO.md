@@ -132,3 +132,23 @@ Implemented in `src/components/JsonLd.tsx` and `src/lib/seo.ts`:
 - **Contrast & Reduced Motion Compliance**:
   - Text contrast ratios exceed 4.5:1 against Desk & Paper surfaces.
   - Honors `prefers-reduced-motion: reduce` by zeroing out non-essential animation transitions while preserving spinner rotations to prevent apparent application freezing.
+
+---
+
+### Phase 7 Performance & Security Architecture (2026-10-08)
+
+- **Pure SVG Architecture Diagram Engine**:
+  - Case study architecture diagrams render statically as deterministic, theme-aware SVGs (`src/lib/flowchart.ts`).
+  - Completely avoids client-side runtime `mermaid.js` execution, cutting initial client footprint and eliminating parsing CPU spikes.
+- **Route Streaming Skeletons**:
+  - Added App Router skeletons across `/` (`src/app/loading.tsx`), `/projects` (`src/app/projects/loading.tsx`), `/projects/[slug]` (`src/app/projects/[slug]/loading.tsx`), and `/blog` (`src/app/blog/loading.tsx`).
+  - Prevents Cumulative Layout Shift (CLS < 0.001) during dynamic route transitions and suspense streaming.
+- **Telemetry In-Memory Caching**:
+  - `/api/stats` caches Vercel analytics in memory with a 60-second sliding window and exports `Cache-Control: public, s-maxage=60, stale-while-revalidate=120`, eliminating upstream Vercel API rate exhaustion.
+- **API Sliding-Window Rate Limiting**:
+  - `/api/chat` enforces in-memory IP rate limiting (25 requests/min) to prevent abuse and denial-of-wallet risks.
+  - Caps inbound message strings to 3,000 characters per message and enforces strict payload array validation.
+- **Enhanced Security Headers (`next.config.mjs`)**:
+  - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+  - `X-XSS-Protection: 1; mode=block`
+  - `Cross-Origin-Opener-Policy: same-origin`

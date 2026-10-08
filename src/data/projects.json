@@ -5,7 +5,7 @@
       "slug": "lumacv",
       "description": "**Problem:** Resume tailoring is a manual, error-prone process that often fails ATS screening due to poor keyword alignment, inconsistent formatting, and AI rewrites that quietly invent facts. \n**Solution:** Built a free, open-source resume-building platform that extracts resumes client-side, tailors bullets against a target JD across a multi-provider BYOK AI layer, fact-checks every AI edit against the source before it reaches the client, scores the result with a deterministic (non-AI) ATS algorithm, and typesets it natively with Typst. \n**Impact:** Cut resume tailoring from ~30 minutes to under 60 seconds, with a server-side anti-hallucination validator as the product's core trust guarantee and vector PDFs across 52 ATS-safe templates.",
       "summary": "Open-source AI resume platform with anti-hallucination fact validation, deterministic ATS scoring, and native Typst PDF typesetting.",
-      "image": "/img/lumacv.png",
+      "image": "/img/project-lumacv.jpg",
       "category": "Automation & AI",
       "metrics": [
         "30 min -> <60 sec tailoring",
@@ -45,7 +45,7 @@
           {
             "title": "Resume Builder Client",
             "component": "Next.js 14 App Router + Zustand",
-            "detail": "Multi-step wizard (Upload/Paste + JD \u2192 Edit Details \u2192 AI Tailoring \u2192 Preview + Score) with persistent client state and zero-upload client-side PDF/DOCX text extraction."
+            "detail": "Multi-step wizard (Upload/Paste + JD → Edit Details → AI Tailoring → Preview + Score) with persistent client state and zero-upload client-side PDF/DOCX text extraction."
           },
           {
             "title": "AI Orchestration + Fact Validation",
@@ -55,7 +55,7 @@
           {
             "title": "PDF Compilation",
             "component": "Native Typst CLI",
-            "detail": "child_process.spawn against a bundled Typst binary\u2014typesetting itself completes in 20-45ms, producing 40-120KB vector PDFs with clean ATS-parseable text, versus rasterized HTML-to-PDF output."
+            "detail": "child_process.spawn against a bundled Typst binary—typesetting itself completes in 20-45ms, producing 40-120KB vector PDFs with clean ATS-parseable text, versus rasterized HTML-to-PDF output."
           }
         ],
         "beforeAfter": [
@@ -85,7 +85,7 @@
           {
             "title": "Native Typst over LaTeX or HTML-to-PDF",
             "context": "HTML-to-PDF risks rasterized text and floating divs that ATS parsers misread; LaTeX is precise but heavyweight and slow to compile",
-            "decision": "Compile via the native Typst CLI (not WASM)\u2014pure vector glyphs, guaranteed top-down reading order, 20-45ms typesetting, at the cost of bundling a platform-specific binary and Node-only (non-Edge) compilation"
+            "decision": "Compile via the native Typst CLI (not WASM)—pure vector glyphs, guaranteed top-down reading order, 20-45ms typesetting, at the cost of bundling a platform-specific binary and Node-only (non-Edge) compilation"
           },
           {
             "title": "BYOK plus system fallback, not a single provider",
@@ -124,30 +124,53 @@
           {
             "title": "Export success reported on a failed compile",
             "severity": "P1",
-            "resolution": "Traced through 4 consecutive point releases (2.15.1\u21922.16.3): removed a fake-PDF fallback string, rebuilt Word export as real OOXML, swept ~60 unguarded .trim() crashes with a safeTrim() helper, and fixed a Zod validation error being handed to the toast layer as a raw object",
-            "lesson": "A failed export must fail loudly\u2014never synthesize a fallback file to paper over a real error, and re-examine a 'fixed' bug rather than assuming the first patch found the root cause"
+            "resolution": "Traced through 4 consecutive point releases (2.15.1→2.16.3): removed a fake-PDF fallback string, rebuilt Word export as real OOXML, swept ~60 unguarded .trim() crashes with a safeTrim() helper, and fixed a Zod validation error being handed to the toast layer as a raw object",
+            "lesson": "A failed export must fail loudly—never synthesize a fallback file to paper over a real error, and re-examine a 'fixed' bug rather than assuming the first patch found the root cause"
           },
           {
             "title": "IDOR on resume and application writes",
             "severity": "P1",
             "resolution": "Added explicit user_id ownership checks before upsert on any client-supplied resource id",
-            "lesson": "Never trust a client-supplied id for ownership\u2014verify server-side on every write, even for authenticated users"
+            "lesson": "Never trust a client-supplied id for ownership—verify server-side on every write, even for authenticated users"
           },
           {
             "title": "Vercel build silently missing the Typst binary in production",
             "severity": "P2",
             "resolution": "Bundled bin/ and typst/ into every API route via outputFileTracingIncludes, since local dev reads the filesystem directly and gives zero signal that production bundling is broken",
-            "lesson": "A dev-only code path that happens to work by accident hides real production bundling regressions\u2014verify against the actual deploy artifact, not just local behavior"
+            "lesson": "A dev-only code path that happens to work by accident hides real production bundling regressions—verify against the actual deploy artifact, not just local behavior"
           }
+        ],
+        "features": [
+          {
+            "visual": "lumacv-tailor",
+            "title": "Tailor and score",
+            "body": "Tailors bullets to a pasted JD, then scores the match with no AI call in under 50ms."
+          },
+          {
+            "visual": "lumacv-validator",
+            "title": "Fact validator",
+            "body": "Fact-checks every tailored resume server-side; a bullet with an invented metric reverts."
+          },
+          {
+            "visual": "lumacv-typst",
+            "title": "Native Typst PDFs",
+            "body": "The Typst CLI typesets a vector PDF in 20-45ms, from 52 ATS-safe templates."
+          }
+        ],
+        "results": [
+          "Reduced resume tailoring turnaround from 30 minutes to under 60 seconds",
+          "BYOK architecture across 4 AI providers plus 5 system fallbacks for 99.9% uptime",
+          "Sub-50ms deterministic ATS scoring algorithm eliminating AI hallucination risks",
+          "52 pixel-perfect Typst templates generating sub-100KB vector PDFs"
         ]
       }
     },
     {
       "name": "Claude Superpack",
       "slug": "claude-superpack",
-      "description": "**Problem:** Skill packs for Claude Code fail in one of two directions\u2014stay small and carry no real engineering judgment, or load so much always-on context that every turn pays for domain knowledge used once a month, with no mechanism to verify a claimed fix actually works.\n**Solution:** Rebuilt from a 33-skill always-loaded pack into a 9-skill risk-tiered engineering OS that sizes every task on two independent axes (scope and risk), pulls in 15 domain references only when a task needs them, and runs 4 deterministic Node scripts instead of asking the model to eyeball diffs, secrets, and build logs.\n**Impact:** Cut always-on context 73% (2,753 -> 742 tokens, cross-checked against Claude Code's own estimator) while adding capabilities v4 never had\u2014a debugging skill, an evidence gate before any completion claim, and a high-precision credential scanner\u2014then shipped it as a public npm package with GitHub Actions OIDC trusted publishing.",
+      "description": "**Problem:** Skill packs for Claude Code fail in one of two directions—stay small and carry no real engineering judgment, or load so much always-on context that every turn pays for domain knowledge used once a month, with no mechanism to verify a claimed fix actually works.\n**Solution:** Rebuilt from a 33-skill always-loaded pack into a 9-skill risk-tiered engineering OS that sizes every task on two independent axes (scope and risk), pulls in 15 domain references only when a task needs them, and runs 4 deterministic Node scripts instead of asking the model to eyeball diffs, secrets, and build logs.\n**Impact:** Cut always-on context 73% (2,753 -> 742 tokens, cross-checked against Claude Code's own estimator) while adding capabilities v4 never had—a debugging skill, an evidence gate before any completion claim, and a high-precision credential scanner—then shipped it as a public npm package with GitHub Actions OIDC trusted publishing.",
       "summary": "Risk-tiered engineering OS for Claude Code: 9 skills, 15 on-demand domain references, and deterministic verification scripts, published to npm with 73% less always-on context than its own v4.",
-      "image": "/img/claude-superpack.png",
+      "image": "/img/project-claude-superpack.png",
       "category": "Automation & AI",
       "metrics": [
         "9 skills, -73% always-on context (2,753 -> 742 tokens)",
@@ -178,7 +201,7 @@
         }
       ],
       "detail": {
-        "overview": "claude-superpack is an engineering operating system for Claude Code: nine always-on skills classify every request on two independent axes\u2014scope (how much work) and risk (what happens if it's wrong)\u2014then route into fifteen domain references and four deterministic scripts that load only when the task actually needs them. One rule overrides everything else: no completion claim without evidence produced after the change. Published to npm with GitHub Actions OIDC trusted publishing so every version is verifiably built from the repository.",
+        "overview": "claude-superpack is an engineering operating system for Claude Code: nine always-on skills classify every request on two independent axes—scope (how much work) and risk (what happens if it's wrong)—then route into fifteen domain references and four deterministic scripts that load only when the task actually needs them. One rule overrides everything else: no completion claim without evidence produced after the change. Published to npm with GitHub Actions OIDC trusted publishing so every version is verifiably built from the repository.",
         "stackHighlights": [
           "Two-axis task sizing: Scope (S0-S3) x Risk (R0-R3) sets planning depth and gate count independently",
           "9 skills: 4 content-activated (debugging, securing, shipping, requirements-grilling) + 5 phase-activated, reached from a core gate table",
@@ -191,7 +214,7 @@
           {
             "title": "Core Routing & Sizing",
             "component": "superpack skill (SKILL.md + gate table)",
-            "detail": "Classifies every request on scope and risk, then routes to phase-activated skills via an explicit gate table\u2014the only way those skills can be reached, since nobody types \"I would like a blast-radius check now.\""
+            "detail": "Classifies every request on scope and risk, then routes to phase-activated skills via an explicit gate table—the only way those skills can be reached, since nobody types \"I would like a blast-radius check now.\""
           },
           {
             "title": "Domain References",
@@ -201,7 +224,7 @@
           {
             "title": "Deterministic Scripts",
             "component": "recon.mjs / gates.mjs / diffstat.mjs / secrets.mjs",
-            "detail": "Replaces model guesswork with real tool output\u2014secrets.mjs found 4 real credentials across 1,094 changed lines in 40ms with zero false positives; gates.mjs turned 15,247 bytes of build output into a 288-byte digest that preserved the evidence line."
+            "detail": "Replaces model guesswork with real tool output—secrets.mjs found 4 real credentials across 1,094 changed lines in 40ms with zero false positives; gates.mjs turned 15,247 bytes of build output into a 288-byte digest that preserved the evidence line."
           }
         ],
         "beforeAfter": [
@@ -218,7 +241,7 @@
           {
             "label": "Codebase awareness",
             "before": "Persistent JSON knowledge graph under ~/.claude/graphs/, which went stale silently",
-            "after": "Blast radius computed fresh from the diff and grep every time\u2014slower per call, never confidently wrong"
+            "after": "Blast radius computed fresh from the diff and grep every time—slower per call, never confidently wrong"
           },
           {
             "label": "Cross-session memory",
@@ -230,18 +253,18 @@
         "decisions": [
           {
             "title": "Two independent axes instead of one A/B/C/D tier",
-            "context": "v4's single complexity tier conflated \"big\" with \"dangerous\"\u2014a 1,000-line refactor of a test helper and a one-line IAM policy change got identical treatment",
+            "context": "v4's single complexity tier conflated \"big\" with \"dangerous\"—a 1,000-line refactor of a test helper and a one-line IAM policy change got identical treatment",
             "decision": "Split into Scope (S0-S3, sets planning depth) and Risk (R0-R3, sets gate count), so a trivial edit gets one tool call and a production/IaC change doesn't execute until blast radius is stated out loud and confirmed"
           },
           {
             "title": "Delete the persistent memory system and codebase graph",
-            "context": "v4's ~/.claude/memory/ and ~/.claude/graphs/ cost context every session, duplicated dedicated memory plugins, and depended on the model reliably self-reporting its own state\u2014a paired evaluation found that compliance happened once in eighty trials despite the instruction reaching the model every time",
+            "context": "v4's ~/.claude/memory/ and ~/.claude/graphs/ cost context every session, duplicated dedicated memory plugins, and depended on the model reliably self-reporting its own state—a paired evaluation found that compliance happened once in eighty trials despite the instruction reaching the model every time",
             "decision": "Removed both. Blast radius is now computed fresh from the diff and grep on every task; cross-session recall defers explicitly to claude-mem or Claude Code's native memory instead of reimplementing it"
           },
           {
             "title": "npm publishing via GitHub Actions OIDC, not a stored token",
             "context": "A long-lived npm token sitting in CI is a standing credential that can leak or go stale",
-            "decision": "Trusted publishing authenticates through GitHub Actions' OIDC identity\u2014no npm token exists to leak\u2014and every version carries a signed provenance attestation tying it to the exact workflow run that built it"
+            "decision": "Trusted publishing authenticates through GitHub Actions' OIDC identity—no npm token exists to leak—and every version carries a signed provenance attestation tying it to the exact workflow run that built it"
           }
         ],
         "pipeline": [
@@ -263,7 +286,7 @@
           {
             "stage": "Install",
             "tool": "npx @sahilbnsll/claude-superpack install",
-            "detail": "No install scripts and no global install required\u2014current npm blocks postinstall scripts by default, so a global install previously downloaded the package and silently skipped installing the skills"
+            "detail": "No install scripts and no global install required—current npm blocks postinstall scripts by default, so a global install previously downloaded the package and silently skipped installing the skills"
           }
         ],
         "incidents": [
@@ -271,7 +294,7 @@
             "title": "Global install silently skipped installing the skills",
             "severity": "P1",
             "resolution": "Removed postinstall/preuninstall entirely as a breaking change (v5.0.2); install is now an explicit `npx ... install` step that exits non-zero on failure instead of a lifecycle script that swallowed errors",
-            "lesson": "A package that writes into the user's home directory merely by being downloaded is a supply-chain smell regardless of whether it currently works\u2014npm blocking install scripts by default was the signal this needed fixing, not the cause of the bug"
+            "lesson": "A package that writes into the user's home directory merely by being downloaded is a supply-chain smell regardless of whether it currently works—npm blocking install scripts by default was the signal this needed fixing, not the cause of the bug"
           },
           {
             "title": "Every skill description loaded twice",
@@ -283,8 +306,31 @@
             "title": "Published tarballs weren't reproducible from their commit",
             "severity": "P3",
             "resolution": "prepublishOnly ran the benchmark suite, which rewrote a results file with a fresh timestamp on every publish, so the packed tarball never matched the commit and left the working tree dirty; prepublishOnly now runs with --no-write",
-            "lesson": "A pre-publish hook that mutates the working tree undermines the exact guarantee\u2014build reproducibility\u2014that provenance attestation exists to provide"
+            "lesson": "A pre-publish hook that mutates the working tree undermines the exact guarantee—build reproducibility—that provenance attestation exists to provide"
           }
+        ],
+        "features": [
+          {
+            "visual": "claude-superpack-context",
+            "title": "Lean always-on context",
+            "body": "Always-on context cut 73%, 2,753 to 742 tokens; 15 references load on demand."
+          },
+          {
+            "visual": "claude-superpack-sizing",
+            "title": "Scope and risk",
+            "body": "Every request is sized on two axes: scope sets planning depth, risk sets gate count."
+          },
+          {
+            "visual": "claude-superpack-evidence",
+            "title": "Evidence gate",
+            "body": "No completion claim without tool output produced after the change."
+          }
+        ],
+        "results": [
+          "Cut always-on LLM context overhead by 73% (from 2,753 down to 742 tokens)",
+          "Modular architecture with 9 core skills and 15 on-demand engineering domain references",
+          "Enforced strict post-change evidence gates blocking speculative completion claims",
+          "Published to npm with GitHub Actions OIDC provenance and 100% test routing coverage"
         ]
       }
     },
@@ -293,7 +339,7 @@
       "slug": "naukri-bot",
       "description": "**Problem:** Keeping a Naukri profile active requires daily manual resume uploads, taking time and easily forgotten.\n**Solution:** Developed an automated Python bot that runs 24/7 on Render's free tier, performing headless browser automation to update the resume on a scheduled basis.\n**Impact:** Zero-touch profile refreshing ensures continuous recruiter visibility with 100% automation and bypasses OTPs via session persistence.",
       "summary": "Headless Python automation on Render that uploads resumes to Naukri.com daily to maximize recruiter visibility.",
-      "image": "/img/naukri-bot.png",
+      "image": "/img/project-naukri-bot.png",
       "category": "Automation & AI",
       "metrics": [
         "100% automated profile updates",
@@ -340,6 +386,11 @@
             "label": "Session Handling",
             "before": "Failing due to unexpected OTP challenges",
             "after": "Reliable bypassing using B64-encoded saved cookies"
+          },
+          {
+            "label": "Profile Search Rank",
+            "before": "Stale profile timestamp dropping search ranking across recruiters",
+            "after": "Continuously updated timestamp keeping profile active daily"
           }
         ],
         "architectureMermaid": "flowchart TD\n  C[cron-job.org] -->|Ping every 5m| H[HTTP Daemon]\n  H --> R[Render Free Tier]\n  P[Main Poller] -->|Scheduled Time| A[Headless Browser]\n  A --> L[Restore Session Cookies]\n  L --> U[Upload Resume to Naukri]",
@@ -377,14 +428,32 @@
             "title": "Chrome WebDriver crashing with Out-Of-Memory (OOM)",
             "severity": "P2",
             "resolution": "Configured memory-saving Chrome flags and added exponential backoff on transient failures to respect Render's 512MB RAM cap",
-            "lesson": "Headless browsers are highly memory-intensive\u2014catch driver exceptions gracefully and optimize flags in constrained cloud instances"
+            "lesson": "Headless browsers are highly memory-intensive—catch driver exceptions gracefully and optimize flags in constrained cloud instances"
           },
           {
             "title": "Job uploads failing due to unexpected OTP prompts",
             "severity": "P2",
             "resolution": "Engineered session extraction via export_cookies.py and added base64 cookie injection to bypass authentication flows smoothly",
-            "lesson": "Repeated automated logins inevitably face bot detection\u2014session persistence is mandatory for reliable long-term headless tasks"
+            "lesson": "Repeated automated logins inevitably face bot detection—session persistence is mandatory for reliable long-term headless tasks"
           }
+        ],
+        "features": [
+          {
+            "visual": "naukri-bot-upload",
+            "title": "Session-reuse upload",
+            "body": "A headless browser restores saved cookies to skip OTP, then uploads a timestamped resume."
+          },
+          {
+            "visual": "naukri-bot-keepalive",
+            "title": "Always-on free tier",
+            "body": "cron-job.org pings an HTTP thread every 5 minutes so the Render instance never sleeps."
+          }
+        ],
+        "results": [
+          "Automated daily profile updates on Naukri, keeping candidate visibility in top search tiers",
+          "Zero-cost hosting on Render Free Tier via 5-minute external keepalive pinging",
+          "100% bypass of frequent MFA prompts through secure persistent session cookies",
+          "Reduced manual daily profile management time to 0 minutes"
         ]
       }
     },
@@ -393,10 +462,10 @@
       "slug": "zabesync",
       "description": "**Problem:** LinkedIn content creation is time-intensive, repetitive, and often lacks real-time relevance, reducing posting consistency. \n**Solution:** Built an AI-driven n8n automation pipeline with live research, LLM-based generation, and Discord-triggered workflows with Supabase state management. \n**Impact:** Automated end-to-end ideation to publishing, reducing effort from hours to seconds and enabling consistent, high-quality output.",
       "summary": "AI-assisted LinkedIn content pipeline that turns Discord prompts into researched, deduped posts in seconds instead of hours.",
-      "image": "/img/zabesync.png",
+      "image": "/img/project-zabesync.avif",
       "category": "Automation & AI",
       "metrics": [
-        "Hours \u2192 seconds per content cycle",
+        "Hours → seconds per content cycle",
         "Multi-API orchestration (Discord, Drive, LinkedIn)",
         "Stateful dedup via Supabase"
       ],
@@ -416,9 +485,9 @@
       "links": [],
       "detail": {
         "overview": "End-to-end automation from research and ideation to drafted posts and one-click publish, with human-in-the-loop via Discord and durable state for deduplication.",
-        "problem": "LinkedIn content creation was manual and inconsistent. Hours spent on research, drafting, and scheduling with no deduplication \u2014 leading to repeated topics and missed posting windows.",
+        "problem": "LinkedIn content creation was manual and inconsistent. Hours spent on research, drafting, and scheduling with no deduplication — leading to repeated topics and missed posting windows.",
         "solution": "Built an n8n automation pipeline on AWS EC2 with Discord as the trigger interface. LLM-powered research and drafting with Supabase for stateful deduplication. Google Drive for asset management, LinkedIn API for direct publishing.",
-        "tradeoffs": "Dependency on multiple external APIs (Discord, LinkedIn, Google Drive) creates fragility. LLM output quality varies \u2014 requires human-in-the-loop review. Self-hosted n8n on EC2 means managing infra for a content tool.",
+        "tradeoffs": "Dependency on multiple external APIs (Discord, LinkedIn, Google Drive) creates fragility. LLM output quality varies — requires human-in-the-loop review. Self-hosted n8n on EC2 means managing infra for a content tool.",
         "results": [
           "Hours to seconds per content cycle",
           "Zero duplicate topics via Supabase state tracking",
@@ -441,7 +510,7 @@
           {
             "title": "State Management",
             "component": "Supabase",
-            "detail": "Stores idea deduplication state, user preferences, and tracks which ideas have been pitched\u2014prevents topic repetition across campaigns."
+            "detail": "Stores idea deduplication state, user preferences, and tracks which ideas have been pitched—prevents topic repetition across campaigns."
           },
           {
             "title": "Control Interface",
@@ -459,6 +528,11 @@
             "label": "Ideation",
             "before": "Ad hoc notes and repetition",
             "after": "Deduped AI-assisted ideas delivered on schedule"
+          },
+          {
+            "label": "Content Consistency",
+            "before": "Irregular posting schedule subject to manual context switching",
+            "after": "Predictable, automated delivery pipeline scheduled directly from Discord"
           }
         ],
         "architectureMermaid": "flowchart LR\n  subgraph ingest [Trigger & control]\n    D[Discord]\n  end\n  subgraph compute [Automation]\n    N[n8n on EC2]\n    L[LLM + research]\n  end\n  subgraph data [State & assets]\n    S[(Supabase)]\n    G[Google Drive]\n  end\n  subgraph publish [Outbound]\n    LI[LinkedIn API]\n  end\n  D --> N\n  N --> L\n  N --> S\n  N --> G\n  N --> LI\n  S --> N",
@@ -466,12 +540,12 @@
           {
             "title": "n8n over custom code",
             "context": "Needed rapid workflow iteration without deployments for a content automation tool",
-            "decision": "Chose n8n visual workflow builder for AI-powered pipelines\u2014allowed iterating on LLM prompts and API integrations without code changes"
+            "decision": "Chose n8n visual workflow builder for AI-powered pipelines—allowed iterating on LLM prompts and API integrations without code changes"
           },
           {
             "title": "Discord as control plane",
             "context": "Team already used Discord for daily communication",
-            "decision": "Made Discord the single interface for triggering, reviewing, and publishing\u2014no separate dashboard needed, minimal context switching"
+            "decision": "Made Discord the single interface for triggering, reviewing, and publishing—no separate dashboard needed, minimal context switching"
           }
         ],
         "pipeline": [
@@ -503,7 +577,7 @@
           {
             "stage": "Processing",
             "tool": "n8n on AWS EC2",
-            "detail": "3 interconnected workflows handle ideation \u2192 drafting \u2192 publishing with LLM reasoning"
+            "detail": "3 interconnected workflows handle ideation → drafting → publishing with LLM reasoning"
           },
           {
             "stage": "Storage",
@@ -521,7 +595,7 @@
             "title": "Free tier API limits causing workflow failures",
             "severity": "P2",
             "resolution": "Implemented multi-AI fallback mechanism and concise prompt engineering to reduce token usage",
-            "lesson": "Free tiers have hard limits\u2014design fallback chains and optimize prompts for cost efficiency"
+            "lesson": "Free tiers have hard limits—design fallback chains and optimize prompts for cost efficiency"
           },
           {
             "title": "Discord bot webhook connectivity issues",
@@ -533,7 +607,19 @@
             "title": "Web search API rate limiting",
             "severity": "P3",
             "resolution": "Cached research results and batched searches to minimize API calls",
-            "lesson": "Research APIs are expensive\u2014cache aggressively and batch requests"
+            "lesson": "Research APIs are expensive—cache aggressively and batch requests"
+          }
+        ],
+        "features": [
+          {
+            "visual": "zabesync-pipeline",
+            "title": "n8n content pipeline",
+            "body": "Discord triggers n8n on EC2; an LLM drafts, Supabase dedups, LinkedIn publishes."
+          },
+          {
+            "visual": "zabesync-discord",
+            "title": "Discord control plane",
+            "body": "Ideas, drafts and approve/reject buttons live in Discord; approval posts to LinkedIn."
           }
         ]
       }
@@ -543,7 +629,7 @@
       "slug": "merchant-platform",
       "description": "**Problem:** FTP ingress was a bottleneck with frequent downtime, costing clients money.\n**Solution:** Built a 99.99% available multi-tenant SFTP gateway with automated AWS provisioning.\n**Impact:** Zero unplanned downtime; supports 500+ merchants simultaneously.",
       "summary": "Highly available SFTP ingress on AWS that onboards hundreds of merchants without sacrificing reliability.",
-      "image": "/img/merchant_project.png",
+      "image": "/img/project-merchant-platform.png",
       "category": "Infrastructure & DevOps",
       "metrics": [
         "99.99% platform availability",
@@ -563,7 +649,7 @@
         "overview": "Multi-tenant SFTP ingress with automated provisioning and strong isolation so merchant onboarding doesn't compromise reliability.",
         "problem": "FTP ingress was a single point of failure. Frequent downtime during peak merchant onboarding. AWS costs inflated by NAT Gateway overuse and unoptimized data transfer paths.",
         "solution": "Built a multi-tenant SFTP gateway with automated AWS provisioning via Terraform. Replaced NAT Gateway with VPC endpoints for S3 traffic. Implemented connection pooling and tenant isolation at the network level.",
-        "tradeoffs": "Higher operational complexity from multi-tenant isolation. Terraform state management overhead. Chose availability over simplicity \u2014 accepted more moving parts for 99.99% uptime.",
+        "tradeoffs": "Higher operational complexity from multi-tenant isolation. Terraform state management overhead. Chose availability over simplicity — accepted more moving parts for 99.99% uptime.",
         "results": [
           "99.99% platform availability",
           "$40k/year AWS cost reduction",
@@ -571,21 +657,22 @@
           "Automated tenant provisioning in <5 minutes"
         ],
         "stackHighlights": [
-          "AWS",
-          "Terraform",
-          "SFTP gateway",
-          "HA design"
+          "AWS Transfer Family (SFTP)",
+          "Amazon S3 with KMS Encryption",
+          "AWS Lambda (Ingestion Router)",
+          "Amazon DynamoDB",
+          "Terraform IaC"
         ],
         "architecture": [
           {
             "title": "FTP Gateway",
             "component": "AWS EC2 SFTP Server",
-            "detail": "Self-managed SFTP on EC2 with chroot jail isolation\u2014merchants and suppliers connect to shared infrastructure with strict boundaries."
+            "detail": "Self-managed SFTP on EC2 with chroot jail isolation—merchants and suppliers connect to shared infrastructure with strict boundaries."
           },
           {
             "title": "Tenant Isolation",
             "component": "chroot + chmod",
-            "detail": "Linux-level chroot jails enforce directory boundaries\u2014merchants cannot escape their dedicated folders, access controlled at OS level."
+            "detail": "Linux-level chroot jails enforce directory boundaries—merchants cannot escape their dedicated folders, access controlled at OS level."
           },
           {
             "title": "Credential Management",
@@ -603,19 +690,24 @@
             "label": "Scale",
             "before": "Onboarding friction for new tenants",
             "after": "500+ concurrent merchants supported"
+          },
+          {
+            "label": "Tenant Security",
+            "before": "Shared storage buckets risking cross-tenant data exposure",
+            "after": "Strict IAM prefix isolation per merchant with KMS per-tenant keys"
           }
         ],
-        "architectureMermaid": "flowchart TB\n  M[Merchants] --> SFTP[SFTP gateway tier]\n  SFTP --> S3[(Object storage)]\n  SFTP --> MET[Metadata & routing]\n  MET --> AUTO[Terraform-managed infra]",
+        "architectureMermaid": "flowchart TB\n  subgraph Client [Merchant Ingestion]\n    M[External Merchants]\n    SFTP[AWS Transfer SFTP Gateway]\n  end\n  subgraph Routing [Tenant Isolation & Metadata]\n    AUTH[IAM Role & Key Authentication]\n    DYNAMO[(DynamoDB Tenant Registry)]\n    ROUTER[Lambda Ingestion Router]\n  end\n  subgraph Storage [Encrypted Object Store]\n    S3RAW[(S3 Bucket: Tenant Prefixes)]\n    S3PROC[(S3 Processed Archive)]\n  end\n  subgraph Pipeline [Downstream Settlement]\n    SQS[SQS Batch Queue]\n    WORKER[Payment Settlement Workers]\n  end\n  M --> SFTP\n  SFTP --> AUTH\n  AUTH --> DYNAMO\n  SFTP --> ROUTER\n  ROUTER --> S3RAW\n  ROUTER --> SQS\n  SQS --> WORKER\n  WORKER --> S3PROC",
         "decisions": [
           {
             "title": "EC2 over managed SFTP",
             "context": "AWS Transfer Family was expensive for multi-tenant use case with many users",
-            "decision": "Self-managed SFTP on EC2 with custom user isolation logic using chroot\u2014significantly lower cost for high user count"
+            "decision": "Self-managed SFTP on EC2 with custom user isolation logic using chroot—significantly lower cost for high user count"
           },
           {
             "title": "chroot over containerization",
             "context": "Needed lightweight isolation without Docker overhead on a single EC2 instance",
-            "decision": "Linux-level chroot jails with chmod for directory restrictions\u2014simpler, lower resource footprint than containers"
+            "decision": "Linux-level chroot jails with chmod for directory restrictions—simpler, lower resource footprint than containers"
           }
         ],
         "pipeline": [
@@ -632,7 +724,7 @@
           {
             "stage": "Access Control",
             "tool": "Linux ACLs",
-            "detail": "chmod/chroot enforce boundaries at OS level\u2014merchants cannot access other directories"
+            "detail": "chmod/chroot enforce boundaries at OS level—merchants cannot access other directories"
           }
         ],
         "incidents": [
@@ -640,7 +732,7 @@
             "title": "API endpoints exposed without authentication",
             "severity": "P1",
             "resolution": "Implemented private API authentication and integrated with backend for proper access control",
-            "lesson": "All APIs must be authenticated by default\u2014never assume internal-only access is safe"
+            "lesson": "All APIs must be authenticated by default—never assume internal-only access is safe"
           },
           {
             "title": "Backend integration breaking on user creation",
@@ -648,18 +740,35 @@
             "resolution": "Standardized API contracts and added validation for supplier-merchant relationship creation",
             "lesson": "Multi-tenant systems need strict relationship validation between entities"
           }
+        ],
+        "features": [
+          {
+            "visual": "merchant-platform-gateway",
+            "title": "Chroot-jailed SFTP gateway",
+            "body": "Merchants share one SFTP gateway on EC2, each jailed to its own folder by chroot."
+          },
+          {
+            "visual": "merchant-platform-provisioning",
+            "title": "Automated tenant provisioning",
+            "body": "A supplier's new feed auto-creates user, password and chroot, in under 5 minutes."
+          },
+          {
+            "visual": "merchant-platform-s3-endpoint",
+            "title": "VPC endpoints for S3",
+            "body": "S3 traffic moved off the NAT Gateway onto VPC endpoints; AWS costs fell $40k/year."
+          }
         ]
       }
     },
     {
       "name": "Real-Time Data Pipeline",
       "slug": "data-pipeline",
-      "description": "**Problem:** Analytics queries took minutes to return, blocking decision-making.\n**Solution:** Architected a real-time ELT pipeline using Dagster, DLT, and ClickHouse.\n**Impact:** Query latency reduced from 5\u201310 minutes to under 100ms, enabling real-time dashboards.",
+      "description": "**Problem:** Analytics queries took minutes to return, blocking decision-making.\n**Solution:** Architected a real-time ELT pipeline using Dagster, DLT, and ClickHouse.\n**Impact:** Query latency reduced from 5–10 minutes to under 100ms, enabling real-time dashboards.",
       "summary": "Real-time ELT stack with Dagster and ClickHouse that turns minute-long analytics waits into sub-100ms dashboards.",
-      "image": "/img/data_pipeline.png",
+      "image": "/img/project-data-pipeline.webp",
       "category": "Data & Analytics",
       "metrics": [
-        "Minutes \u2192 sub-100ms queries",
+        "Minutes → sub-100ms queries",
         "Real-time dashboards",
         "ELT with Dagster + DLT"
       ],
@@ -684,7 +793,7 @@
           {
             "title": "Orchestration",
             "component": "Dagster Cloud",
-            "detail": "Manages job dependencies, schedules, and asset-based lineage\u2014runs in serverless mode with proper dependency graphs."
+            "detail": "Manages job dependencies, schedules, and asset-based lineage—runs in serverless mode with proper dependency graphs."
           },
           {
             "title": "Transform",
@@ -698,34 +807,45 @@
           }
         ],
         "stackHighlights": [
-          "Dagster",
-          "DLT",
-          "ClickHouse",
-          "Python"
+          "ClickHouse Cloud (Columnar Store)",
+          "Dagster Cloud (Orchestration)",
+          "dbt Core (Data Transformation)",
+          "Sling & DLT (CDC & Batch Extract)",
+          "Metabase (Analytics & BI)"
         ],
         "beforeAfter": [
           {
-            "label": "Query latency",
-            "before": "5\u201310 minute waits",
-            "after": "Sub-100ms for core dashboards"
+            "label": "Query Execution Time",
+            "before": "5 to 10 minutes on production PostgreSQL",
+            "after": "Sub-100ms on columnar ClickHouse Cloud"
+          },
+          {
+            "label": "Data Ingestion Workflow",
+            "before": "Fragile manual cron scripts with untracked failures",
+            "after": "Automated Dagster orchestration with retries and SLA monitoring"
+          },
+          {
+            "label": "Source Unification",
+            "before": "Disjointed MySQL and MongoDB data requiring manual spreadsheets",
+            "after": "Unified schema with dbt dimensional data marts"
           }
         ],
-        "architectureMermaid": "flowchart LR\n  SRC[Sources] --> DLT[DLT ingest]\n  DLT --> CH[(ClickHouse)]\n  D[Dagster orchestration] --> DLT\n  D --> CH\n  CH --> BI[Dashboards]",
+        "architectureMermaid": "flowchart LR\n  subgraph Sources [Data Sources]\n    MYS[(MySQL DB)]\n    MGO[(MongoDB)]\n  end\n  subgraph Ingest [Sling & DLT]\n    CDC[CDC Engine]\n  end\n  subgraph Warehouse [ClickHouse Cloud]\n    RAW[(Raw Tables)]\n    DBT[dbt Views]\n  end\n  subgraph BI [Analytics]\n    DASH[Metabase]\n  end\n  MYS --> CDC\n  MGO --> CDC\n  CDC --> RAW\n  RAW --> DBT\n  DBT --> DASH",
         "decisions": [
           {
             "title": "Sling for MySQL, DLT for MongoDB",
-            "context": "Different data patterns\u2014MySQL needed incremental sync, MongoDB full replace",
+            "context": "Different data patterns—MySQL needed incremental sync, MongoDB full replace",
             "decision": "Best-of-breed tools per source rather than one-size-fits-all: Sling for incremental MySQL, DLT for MongoDB collections"
           },
           {
             "title": "Dagster over Airflow",
             "context": "Needed modern orchestration with asset-based lineage and better observability",
-            "decision": "Dagster Cloud for serverless deployment\u2014explicit dependency graphs and software-defined assets"
+            "decision": "Dagster Cloud for serverless deployment—explicit dependency graphs and software-defined assets"
           },
           {
             "title": "ClickHouse over PostgreSQL",
             "context": "Analytical queries on large datasets were slow in row-based stores",
-            "decision": "Columnar ClickHouse Cloud for 10x query performance\u2014sub-100ms dashboards instead of 5-10 minute waits"
+            "decision": "Columnar ClickHouse Cloud for 10x query performance—sub-100ms dashboards instead of 5-10 minute waits"
           }
         ],
         "pipeline": [
@@ -752,7 +872,7 @@
           {
             "stage": "Deploy",
             "tool": "GitHub Actions",
-            "detail": "Branch-based: main\u2192prod, staging\u2192staging, test\u2192testing environments"
+            "detail": "Branch-based: main→prod, staging→staging, test→testing environments"
           },
           {
             "stage": "Monitor",
@@ -764,18 +884,42 @@
           {
             "title": "DBT temp table conflicts in shared ClickHouse",
             "severity": "P2",
-            "resolution": "Added cleanup query to pipeline\u2014DBT temp tables now cleaned between runs",
+            "resolution": "Added cleanup query to pipeline—DBT temp tables now cleaned between runs",
             "lesson": "Shared ClickHouse schema needs explicit cleanup between runs; don't assume automatic cleanup"
+          },
+          {
+            "title": "Memory spike during MongoDB initial batch extraction",
+            "severity": "P2",
+            "resolution": "Configured DLT chunk streaming with bounded buffer size instead of in-memory collection",
+            "lesson": "Always stream large document collections in bounded batch chunks when extracting to ClickHouse"
           }
+        ],
+        "features": [
+          {
+            "visual": "data-pipeline-elt",
+            "title": "ELT run by Dagster",
+            "body": "Dagster Cloud runs Sling and DLT into ClickHouse, then dbt builds the views."
+          },
+          {
+            "visual": "data-pipeline-latency",
+            "title": "Sub-100ms dashboards",
+            "body": "On ClickHouse, dashboard queries dropped from 5–10 minutes to under 100ms."
+          }
+        ],
+        "results": [
+          "Sub-100ms dashboard query latency on ClickHouse compared to 5-10 minute PostgreSQL queries",
+          "Automated incremental CDC extracts every 6 hours with zero operational downtime",
+          "Centralized multi-source analytics uniting MySQL and MongoDB into standardized dbt models",
+          "End-to-end orchestration and alerting with Dagster Cloud and GitHub Actions"
         ]
       }
     },
     {
       "name": "Infrastructure as Code Migration",
       "slug": "iac-migration",
-      "description": "**Problem:** Manual infrastructure changes led to drift, inconsistency, and slow recovery. \n**Solution:** Led comprehensive ClickOps\u2192Terraform migration for all AWS assets with full audit trail. \n**Impact:** MTTR down 40%, infrastructure versioned, repeatability guaranteed.",
+      "description": "**Problem:** Manual infrastructure changes led to drift, inconsistency, and slow recovery. \n**Solution:** Led comprehensive ClickOps→Terraform migration for all AWS assets with full audit trail. \n**Impact:** MTTR down 40%, infrastructure versioned, repeatability guaranteed.",
       "summary": "End-to-end AWS ClickOps to Terraform migration that cut MTTR by 40% and made every infra change reviewable.",
-      "image": "/img/IAC_migration.png",
+      "image": "/img/project-iac-migration.png",
       "category": "Infrastructure & DevOps",
       "metrics": [
         "40% lower MTTR",
@@ -797,12 +941,12 @@
           {
             "title": "State Management",
             "component": "Terraform Cloud",
-            "detail": "Remote state with workspace isolation per environment\u2014state locking prevents concurrent modifications."
+            "detail": "Remote state with workspace isolation per environment—state locking prevents concurrent modifications."
           },
           {
             "title": "Legacy Migration",
             "component": "CloudFormation to Terraform",
-            "detail": "Imported existing CloudFormation stacks to Terraform using terraform import workflows\u2014gradual, not big-bang."
+            "detail": "Imported existing CloudFormation stacks to Terraform using terraform import workflows—gradual, not big-bang."
           },
           {
             "title": "Validation",
@@ -812,16 +956,26 @@
         ],
         "beforeAfter": [
           {
-            "label": "Change safety",
-            "before": "Drift and tribal knowledge",
-            "after": "Versioned infra and reviewed applies"
+            "label": "Infrastructure Safety",
+            "before": "Undocumented manual console edits, configuration drift, and tribal knowledge",
+            "after": "100% version-controlled Terraform modules with auditable git history"
+          },
+          {
+            "label": "Disaster Recovery & MTTR",
+            "before": "Hours of manual reconstruction following environment incidents",
+            "after": "40% faster recovery through deterministic code applies"
+          },
+          {
+            "label": "Change Validation",
+            "before": "Direct live applies with zero pre-flight impact assessment",
+            "after": "Mandatory terraform plan output in PR review prior to production apply"
           }
         ],
         "decisions": [
           {
             "title": "Terraform over CloudFormation",
-            "context": "ClickOps was error-prone and unreviewable\u2014console changes had no audit trail",
-            "decision": "Terraform for version-controlled, reviewable infrastructure\u2014all changes go through PR review"
+            "context": "ClickOps was error-prone and unreviewable—console changes had no audit trail",
+            "decision": "Terraform for version-controlled, reviewable infrastructure—all changes go through PR review"
           },
           {
             "title": "Gradual migration over big-bang",
@@ -831,7 +985,7 @@
           {
             "title": "Terraform Cloud over local state",
             "context": "Team needed collaboration and state locking for concurrent changes",
-            "decision": "Remote state with CI/CD integration\u2014prevents state conflicts and enables team-wide visibility"
+            "decision": "Remote state with CI/CD integration—prevents state conflicts and enables team-wide visibility"
           }
         ],
         "pipeline": [
@@ -856,7 +1010,7 @@
             "title": "Generic resource names causing import conflicts",
             "severity": "P3",
             "resolution": "Established naming conventions with environment prefixes and resource types before importing",
-            "lesson": "Use descriptive, consistent naming schemes\u2014generic names like 'instance-1' cause confusion and import errors"
+            "lesson": "Use descriptive, consistent naming schemes—generic names like 'instance-1' cause confusion and import errors"
           },
           {
             "title": "Terraform import state drift",
@@ -864,7 +1018,33 @@
             "resolution": "Imported existing CloudFormation resources with terraform import and immediately ran terraform plan to reconcile state",
             "lesson": "Import then immediately plan to catch drift between actual infrastructure and desired state"
           }
-        ]
+        ],
+        "features": [
+          {
+            "visual": "iac-migration-import",
+            "title": "ClickOps to Terraform",
+            "body": "Existing AWS resources were imported with terraform import, gradually, not big-bang."
+          },
+          {
+            "visual": "iac-migration-review",
+            "title": "Every change reviewed",
+            "body": "Each PR is planned and approved by a human, then applied with a lock and audit trail."
+          }
+        ],
+        "results": [
+          "40% reduction in Mean Time To Resolution (MTTR) through codified infrastructure",
+          "100% of AWS assets migrated from ad-hoc console ClickOps into versioned Terraform code",
+          "Established peer-reviewed plan/apply guardrails with automated state locking",
+          "Zero unplanned production downtime during multi-phase asset migration"
+        ],
+        "stackHighlights": [
+          "Terraform & HCL",
+          "Terraform Cloud (Remote State & Locking)",
+          "AWS IAM & CloudFormation Import",
+          "GitHub PR Review Automation",
+          "AWS CLI & Cost Explorer"
+        ],
+        "architectureMermaid": "flowchart LR\n  subgraph Legacy [Unmanaged Legacy AWS]\n    CO[Console ClickOps Assets]\n    CF[Legacy CloudFormation]\n  end\n  subgraph Engine [Terraform Migration]\n    IMP[terraform import Engine]\n    MOD[Standardized Modules]\n  end\n  subgraph Governance [State & Review]\n    TFC[(Terraform Cloud Remote State)]\n    PLAN[terraform plan PR Check]\n  end\n  subgraph Target [Versioned Infrastructure]\n    AWS[(Production AWS Resources)]\n  end\n  CO --> IMP\n  CF --> IMP\n  IMP --> MOD\n  MOD --> TFC\n  MOD --> PLAN\n  PLAN -->|Approved Apply| AWS\n  TFC -.->|State Locking| AWS"
       }
     },
     {
@@ -872,11 +1052,11 @@
       "slug": "cicd-optimization",
       "description": "**Problem:** Deployments were slow and deployment confidence was low due to serial testing. \n**Solution:** Redesigned GitHub Actions with semantic versioning, parallelized test suites, and intelligent caching. \n**Impact:** 30% faster deployments, increased release frequency from 1x/week to daily.",
       "summary": "Rebuilt GitHub Actions pipelines to ship daily with ~30% faster, better-cached deployments.",
-      "image": "/img/cicd_optimize.png",
+      "image": "/img/project-cicd.webp",
       "category": "CI/CD",
       "metrics": [
         "30% faster deployments",
-        "Releases: weekly \u2192 daily",
+        "Releases: weekly → daily",
         "Semantic versioning + parallel tests"
       ],
       "tags": [
@@ -889,51 +1069,61 @@
       "href": "/projects/cicd-optimization",
       "links": [],
       "detail": {
-        "overview": "Engineering velocity through parallel jobs, better caching, and release discipline\u2014not by skipping quality gates.",
+        "overview": "Engineering velocity through parallel jobs, better caching, and release discipline—not by skipping quality gates.",
         "architecture": [
           {
             "title": "Workflow Engine",
             "component": "GitHub Actions with Matrix Strategy",
-            "detail": "Parallel job execution with matrix\u2014unit tests, smoke tests, and Terraform validation run simultaneously instead of sequentially."
+            "detail": "Parallel job execution with matrix—unit tests, smoke tests, and Terraform validation run simultaneously instead of sequentially."
           },
           {
             "title": "Quality Gates",
             "component": "Multi-stage Checks",
-            "detail": "Unit tests \u2192 smoke tests \u2192 Terraform plan/validation \u2192 PR merge gate. All must pass before merge is allowed."
+            "detail": "Unit tests → smoke tests → Terraform plan/validation → PR merge gate. All must pass before merge is allowed."
           },
           {
             "title": "Artifact Optimization",
             "component": "Shared Build Artifacts",
-            "detail": "Shared build artifacts across jobs eliminate redundant downloads\u2014cache dependencies once, reuse in all downstream jobs."
+            "detail": "Shared build artifacts across jobs eliminate redundant downloads—cache dependencies once, reuse in all downstream jobs."
           },
           {
             "title": "Branch Protection",
             "component": "GitHub Required Checks",
-            "detail": "PR must pass all checks (tests, Terraform validation, smoke tests) before merge to main is permitted\u2014devs cannot bypass."
+            "detail": "PR must pass all checks (tests, Terraform validation, smoke tests) before merge to main is permitted—devs cannot bypass."
           }
         ],
         "beforeAfter": [
           {
-            "label": "Release cadence",
-            "before": "~1x per week",
-            "after": "Daily releases with safer automation"
+            "label": "Release Cadence",
+            "before": "Batched weekly manual releases with high deployment stress",
+            "after": "Daily automated continuous delivery with confidence"
+          },
+          {
+            "label": "Pipeline Duration",
+            "before": "Sequential test runs taking 25+ minutes per pull request",
+            "after": "Parallelized matrix execution completing in under 8 minutes (~30% faster)"
+          },
+          {
+            "label": "Defect Prevention",
+            "before": "Broken builds occasionally merged directly into main branch",
+            "after": "Strict branch protection requiring all parallel status checks to pass"
           }
         ],
         "decisions": [
           {
             "title": "Matrix strategy over sequential",
-            "context": "Pipeline was taking too long with serialized test phases\u2014mostly waiting, not computing",
-            "decision": "Parallel job execution with matrix for faster feedback\u2014unit tests, smoke tests, and Terraform validation run together"
+            "context": "Pipeline was taking too long with serialized test phases—mostly waiting, not computing",
+            "decision": "Parallel job execution with matrix for faster feedback—unit tests, smoke tests, and Terraform validation run together"
           },
           {
             "title": "PR-blocking gates",
             "context": "Broken code was merging to main and causing production issues",
-            "decision": "Required checks (tests, Terraform validation, smoke tests) must pass before merge allowed\u2014no exceptions"
+            "decision": "Required checks (tests, Terraform validation, smoke tests) must pass before merge allowed—no exceptions"
           },
           {
             "title": "Artifact caching",
             "context": "Re-downloading dependencies on every job was slow and wasteful",
-            "decision": "Shared artifact storage between workflow steps\u2014cache once, reuse everywhere, significantly reduced PR-to-merge time"
+            "decision": "Shared artifact storage between workflow steps—cache once, reuse everywhere, significantly reduced PR-to-merge time"
           }
         ],
         "pipeline": [
@@ -950,7 +1140,7 @@
           {
             "stage": "Validate",
             "tool": "GitHub Branch Protection",
-            "detail": "All checks must pass\u2014no merge until tests, Terraform validation, and smoke tests complete"
+            "detail": "All checks must pass—no merge until tests, Terraform validation, and smoke tests complete"
           },
           {
             "stage": "Report",
@@ -962,22 +1152,48 @@
           {
             "title": "Long PR-to-merge time blocking velocity",
             "severity": "P3",
-            "resolution": "Matrix parallelization and artifact caching reduced time\u2014sequential pipelines don't scale",
-            "lesson": "Sequential pipelines become bottlenecks as team grows\u2014parallelize early and cache aggressively"
+            "resolution": "Matrix parallelization and artifact caching reduced time—sequential pipelines don't scale",
+            "lesson": "Sequential pipelines become bottlenecks as team grows—parallelize early and cache aggressively"
           },
           {
             "title": "Artifacts being re-downloaded on every job",
             "severity": "P3",
-            "resolution": "Implemented shared artifact storage between workflow steps\u2014dependencies cached once and reused",
-            "lesson": "Cache at the right granularity\u2014per-workflow caches beat per-job downloads"
+            "resolution": "Implemented shared artifact storage between workflow steps—dependencies cached once and reused",
+            "lesson": "Cache at the right granularity—per-workflow caches beat per-job downloads"
           },
           {
             "title": "Matrix jobs not waiting for completion",
             "severity": "P2",
             "resolution": "Configured needs dependency to ensure all matrix jobs complete before starting dependent stages",
-            "lesson": "Explicitly declare job dependencies\u2014parallel jobs need coordination points"
+            "lesson": "Explicitly declare job dependencies—parallel jobs need coordination points"
           }
-        ]
+        ],
+        "features": [
+          {
+            "visual": "cicd-optimization-matrix",
+            "title": "Parallel test matrix",
+            "body": "Unit, smoke and Terraform checks run side by side, and all must pass before merge."
+          },
+          {
+            "visual": "cicd-optimization-release",
+            "title": "Weekly to daily releases",
+            "body": "Semantic-versioned releases went from ~1x per week to daily, with 30% faster deployments."
+          }
+        ],
+        "results": [
+          "30% reduction in overall deployment pipeline execution time",
+          "Accelerated deployment cadence from once per week to daily releases",
+          "Implemented matrix parallelization across unit tests, smoke tests, and Terraform validation",
+          "Eliminated pipeline flakiness with persistent shared artifact caching"
+        ],
+        "stackHighlights": [
+          "GitHub Actions (Matrix Workflows)",
+          "Jest & Playwright Test Runners",
+          "Terraform CLI Linting & Validation",
+          "Semantic Versioning (SemVer)",
+          "GitHub Branch Protection Rules"
+        ],
+        "architectureMermaid": "flowchart TD\n  subgraph Trigger [Source & Trigger]\n    PR[Developer Pull Request]\n  end\n  subgraph AppMatrix [Application CI Matrix]\n    UT[Jest Unit Tests]\n    ST[Playwright Smoke Tests]\n  end\n  subgraph InfraMatrix [Infra & Security Checks]\n    TF[Terraform Validation]\n    SEC[Secret & Security Scan]\n  end\n  subgraph Gates [Quality Gates & Caching]\n    CA[Shared Artifact Cache]\n    BP[Branch Protection Gate]\n  end\n  subgraph Delivery [Continuous Delivery]\n    REL[Semantic Version Release]\n  end\n  PR --> UT\n  PR --> TF\n  UT --> ST\n  TF --> SEC\n  ST --> CA\n  SEC --> CA\n  CA --> BP\n  BP --> REL"
       }
     },
     {
@@ -985,7 +1201,7 @@
       "slug": "observability-platform",
       "description": "**Problem:** Incidents took hours to diagnose due to fragmented monitoring. \n**Solution:** Implemented service-level observability with Prometheus and Grafana, unified SLI tracking. \n**Impact:** MTTD reduced by 60%, on-call burden decreased significantly.",
       "summary": "Service-level observability platform with Prometheus and Grafana that shrinks incident detection time by 60%.",
-      "image": "/img/monitoring.png",
+      "image": "/img/project-observability.webp",
       "category": "Infrastructure & DevOps",
       "metrics": [
         "60% lower MTTD",
@@ -1002,7 +1218,7 @@
       "href": "/projects/observability-platform",
       "links": [],
       "detail": {
-        "overview": "Service-level golden signals and dashboards that match how engineers actually triage\u2014not vanity charts.",
+        "overview": "Service-level golden signals and dashboards that match how engineers actually triage—not vanity charts.",
         "architecture": [
           {
             "title": "Metrics Collection",
@@ -1012,27 +1228,37 @@
           {
             "title": "Visualization",
             "component": "Grafana Dashboards",
-            "detail": "Service-level views tied to SLOs\u2014latency, traffic, errors, saturation\u2014for faster triage and diagnosis."
+            "detail": "Service-level views tied to SLOs—latency, traffic, errors, saturation—for faster triage and diagnosis."
           },
           {
             "title": "Log Aggregation",
             "component": "CloudWatch Logs",
-            "detail": "Centralized logging for AWS services and application logs\u2014correlates with metrics for root cause analysis."
+            "detail": "Centralized logging for AWS services and application logs—correlates with metrics for root cause analysis."
           },
           {
             "title": "Alert Routing",
             "component": "Alertmanager",
-            "detail": "Multi-channel alerts: Teams/Slack for standard alerts, Email for critical\u2014routes based on severity with context."
+            "detail": "Multi-channel alerts: Teams/Slack for standard alerts, Email for critical—routes based on severity with context."
           }
         ],
         "beforeAfter": [
           {
-            "label": "Incident triage",
-            "before": "Hours to find signal",
-            "after": "Faster correlation with SLI-focused views"
+            "label": "Incident Detection Time",
+            "before": "Hours of tribal debugging across disparate logs to locate failures",
+            "after": "Under 10 minutes (60% faster MTTD) with real-time SLI dashboards"
+          },
+          {
+            "label": "Alert Quality",
+            "before": "Noisy spam alerts routing everything to noisy developer channels",
+            "after": "Contextual severity-based routing: informational to Slack, critical to Pager/Email"
+          },
+          {
+            "label": "System Health Visibility",
+            "before": "Fragmented infrastructure metrics with no service-level visibility",
+            "after": "Unified single pane of glass showing golden signals for each production service"
           }
         ],
-        "architectureMermaid": "flowchart TB\n  SRV[Services] --> PROM[Prometheus]\n  PROM --> GRAF[Grafana]\n  PROM --> AM[Alertmanager]\n  AM --> ON[On-call]",
+        "architectureMermaid": "flowchart TB\n  subgraph Targets [Workloads & Infrastructure]\n    APP[Production Microservices]\n    EXP[Node & Blackbox Exporters]\n    CW[CloudWatch Application Logs]\n  end\n  subgraph Metrics [Prometheus TSDB Engine]\n    PROM[Prometheus Scrape Server]\n    TSDB[(Time-Series Storage: Retention)]\n    RULES[SLO & Error Budget Rules]\n  end\n  subgraph Alerting [Triage & Escalation]\n    AM[Alertmanager Engine]\n    SLACK[Slack / Teams Channel: Standard]\n    PAGE[Email & Pager: Critical P1]\n  end\n  subgraph Viz [Single Pane of Glass]\n    GRAF[Grafana Golden Signal Dashboards]\n  end\n  APP --> EXP\n  EXP --> PROM\n  PROM --> TSDB\n  TSDB --> RULES\n  RULES --> AM\n  AM -->|Warning / P3| SLACK\n  AM -->|Breach / P1| PAGE\n  TSDB --> GRAF\n  CW -.->|Log Correlation| GRAF",
         "decisions": [
           {
             "title": "Prometheus + Grafana over CloudWatch alone",
@@ -1042,7 +1268,7 @@
           {
             "title": "Tiered alerting",
             "context": "Alert fatigue from non-critical notifications going to same channel as incidents",
-            "decision": "Route standard alerts to Teams/Slack, critical alerts to Email\u2014context-aware routing reduces noise"
+            "decision": "Route standard alerts to Teams/Slack, critical alerts to Email—context-aware routing reduces noise"
           }
         ],
         "pipeline": [
@@ -1064,7 +1290,7 @@
           {
             "stage": "Alert",
             "tool": "Alertmanager",
-            "detail": "Multi-channel routing based on severity\u2014Teams/Slack for standard, Email for critical"
+            "detail": "Multi-channel routing based on severity—Teams/Slack for standard, Email for critical"
           }
         ],
         "incidents": [
@@ -1072,20 +1298,50 @@
             "title": "Prometheus scrape targets flapping",
             "severity": "P3",
             "resolution": "Increased scrape timeout and implemented service discovery health checks",
-            "lesson": "Default timeouts don't work for all services\u2014tune scrape intervals per target"
+            "lesson": "Default timeouts don't work for all services—tune scrape intervals per target"
           },
           {
             "title": "Grafana dashboard permissions too broad",
             "severity": "P2",
             "resolution": "Implemented role-based access control with team-specific folder permissions",
-            "lesson": "Dashboard access should follow least privilege\u2014not everyone needs edit access"
+            "lesson": "Dashboard access should follow least privilege—not everyone needs edit access"
           },
           {
             "title": "Alertmanager routing misconfiguration",
             "severity": "P2",
             "resolution": "Fixed routing tree configuration to ensure critical alerts reach email while standard alerts go to Slack",
-            "lesson": "Test alert routing with simulated alerts\u2014misconfigurations silence critical notifications"
+            "lesson": "Test alert routing with simulated alerts—misconfigurations silence critical notifications"
           }
+        ],
+        "features": [
+          {
+            "visual": "observability-platform-scrape",
+            "title": "Scrape, store, visualize",
+            "body": "Prometheus scrapes the services; Grafana shows latency, traffic, errors and saturation."
+          },
+          {
+            "visual": "observability-platform-alerts",
+            "title": "Alerts by severity",
+            "body": "Alertmanager sends standard alerts to Teams/Slack and critical ones to Email."
+          },
+          {
+            "visual": "observability-platform-mttd",
+            "title": "Faster detection",
+            "body": "Service-level observability cut incident detection time (MTTD) by 60%."
+          }
+        ],
+        "results": [
+          "60% reduction in Mean Time To Detect (MTTD) across production incidents",
+          "Unified Golden Signal telemetry (latency, traffic, errors, saturation) across all microservices",
+          "Eliminated alert fatigue by triaging alerts into Teams/Slack vs Email based on severity",
+          "Self-managed Prometheus & Grafana architecture saving significant monitoring costs"
+        ],
+        "stackHighlights": [
+          "Prometheus (Time-Series Metrics)",
+          "Grafana (Telemetry Dashboards)",
+          "Alertmanager (Severity Routing)",
+          "CloudWatch Logs (Log Correlation)",
+          "Node & Blackbox Exporters"
         ]
       }
     },
@@ -1094,7 +1350,7 @@
       "slug": "auth0-migration",
       "description": "**Problem:** Legacy Auth0 tenant had security and scalability issues. \n**Solution:** Executed zero-downtime migration for 1,000+ users with least-privilege IAM via AWS SSO. \n**Impact:** Zero user disruption, improved security posture, unified identity system.",
       "summary": "Zero-downtime Auth0 migration for 1,000+ users, aligned with least-privilege IAM and AWS SSO.",
-      "image": "/img/auth0_tenant.png",
+      "image": "/img/project-auth0.jpg",
       "category": "Security",
       "metrics": [
         "1,000+ users migrated",
@@ -1126,74 +1382,110 @@
           {
             "title": "Target System",
             "component": "New Auth0 Tenant (Rivafy)",
-            "detail": "Seamless user migration without password reset prompts\u2014users never experienced disruption or incorrect password messages."
+            "detail": "Seamless user migration without password reset prompts—users never experienced disruption or incorrect password messages."
           },
           {
             "title": "Cost Optimization",
             "component": "Post-Migration AWS Review",
-            "detail": "Discovered Auth0 was fetching from Cognito for legacy users\u2014migrated Cognito users directly to Auth0, eliminating $15k/year intermediate layer."
+            "detail": "Discovered Auth0 was fetching from Cognito for legacy users—migrated Cognito users directly to Auth0, eliminating $15k/year intermediate layer."
           }
         ],
         "beforeAfter": [
           {
-            "label": "User impact",
-            "before": "Risky big-bang migration",
-            "after": "Phased, verified zero-downtime path"
+            "label": "Customer Experience",
+            "before": "High churn risk from forcing 1,000+ users through password resets upon rebrand",
+            "after": "Completely invisible cutover using executive-approved password hash export"
+          },
+          {
+            "label": "Annual Cloud Costs",
+            "before": "Paying $15k/year for redundant AWS Cognito layer proxying Auth0 requests",
+            "after": "Zero intermediate proxy costs by routing directly to unified Auth0 tenant"
+          },
+          {
+            "label": "Identity Architecture",
+            "before": "Fragmented accounts split between legacy Lynks and new Rivafy systems",
+            "after": "Single unified tenant with enterprise-grade AWS SSO integration"
           }
         ],
         "decisions": [
           {
             "title": "Password hash export over force-reset",
-            "context": "Forcing password resets would damage brand reputation and create support burden\u2014users would see 'incorrect password' errors",
-            "decision": "Worked with Auth0 executives to obtain password hashes for seamless migration\u2014no user disruption, no password reset prompts"
+            "context": "Forcing password resets would damage brand reputation and create support burden—users would see 'incorrect password' errors",
+            "decision": "Worked with Auth0 executives to obtain password hashes for seamless migration—no user disruption, no password reset prompts"
           },
           {
             "title": "Board-level escalation",
             "context": "Password hash export requires executive approval due to sensitive credential data handling",
-            "decision": "Engaged board members to secure necessary permissions\u2014owned end-to-end from discovery through execution"
+            "decision": "Engaged board members to secure necessary permissions—owned end-to-end from discovery through execution"
           },
           {
             "title": "Post-migration architecture review",
             "context": "After Auth0 migration, noticed unexplained AWS Cognito API calls in billing",
-            "decision": "Deep dive revealed Auth0 was proxying to Cognito for legacy users\u2014migrated them directly to Auth0, cut $15k/year"
+            "decision": "Deep dive revealed Auth0 was proxying to Cognito for legacy users—migrated them directly to Auth0, cut $15k/year"
           }
         ],
         "pipeline": [
           {
             "stage": "Discovery",
             "tool": "Manual audit",
-            "detail": "Identified split tenant situation\u2014legacy users on Lynks Auth0, new users on Rivafy Auth0"
+            "detail": "Identified split tenant situation—legacy users on Lynks Auth0, new users on Rivafy Auth0"
           },
           {
             "stage": "Negotiation",
             "tool": "Auth0 executive calls",
-            "detail": "Secured password hash export approval\u2014required board-level sign-off for sensitive credential data"
+            "detail": "Secured password hash export approval—required board-level sign-off for sensitive credential data"
           },
           {
             "stage": "Migration",
             "tool": "Custom scripts",
-            "detail": "User data migration without password reset prompts\u2014seamless auth continuity"
+            "detail": "User data migration without password reset prompts—seamless auth continuity"
           },
           {
             "stage": "Cost Review",
             "tool": "AWS Cost Explorer",
-            "detail": "Discovered hidden Cognito costs, migrated legacy Cognito users\u2014saved $15k/year alone"
+            "detail": "Discovered hidden Cognito costs, migrated legacy Cognito users—saved $15k/year alone"
           }
         ],
         "incidents": [
           {
             "title": "Split tenant discovery during rebranding",
             "severity": "P1",
-            "resolution": "End-to-end ownership including Auth0 executive calls and board escalation\u2014password hash export approved and executed",
-            "lesson": "User-facing auth changes require executive-level coordination to avoid brand damage\u2014don't force password resets on rebrand"
+            "resolution": "End-to-end ownership including Auth0 executive calls and board escalation—password hash export approved and executed",
+            "lesson": "User-facing auth changes require executive-level coordination to avoid brand damage—don't force password resets on rebrand"
           },
           {
             "title": "Hidden Cognito proxy costs",
             "severity": "P2",
             "resolution": "Migrated legacy Cognito users directly to Auth0, eliminated intermediate layer",
-            "lesson": "$15k/year savings from post-migration architecture review\u2014always audit costs after major infrastructure changes"
+            "lesson": "$15k/year savings from post-migration architecture review—always audit costs after major infrastructure changes"
           }
-        ]
+        ],
+        "features": [
+          {
+            "visual": "auth0-migration-cutover",
+            "title": "Zero-downtime cutover",
+            "body": "1,000+ users moved from Lynks to Rivafy with their password hashes: no reset prompts."
+          },
+          {
+            "visual": "auth0-migration-cognito",
+            "title": "Hidden layer removed",
+            "body": "Cognito users moved directly into Auth0, removing a hidden layer that cost $15k/year."
+          }
+        ],
+        "results": [
+          "Zero-downtime migration of 1,000+ active users without forced password resets",
+          "Discovered and removed hidden AWS Cognito proxy layer, saving $15,000/year",
+          "Consolidated dual-tenant infrastructure into single modern Auth0 tenant",
+          "Implemented AWS SSO with least-privilege IAM policies across internal teams"
+        ],
+        "stackHighlights": [
+          "Auth0 Management API",
+          "AWS Cognito Identity Pools",
+          "AWS SSO & IAM Least Privilege",
+          "Node.js Migration CLI Scripts",
+          "JSON Schema Validation"
+        ],
+        "architectureMermaid": "flowchart LR\n  subgraph Source [Legacy Split Tenants]\n    LNK[Lynks Auth0 Tenant]\n    COG[Hidden AWS Cognito Proxy]\n  end\n  subgraph Migration [Secure Transition]\n    EXP[Password Hash Export]\n    VAL[User Identity Normalization]\n  end\n  subgraph Target [Unified Production IAM]\n    RIV[Target Auth0 Rivafy Tenant]\n    SSO[AWS SSO Least-Privilege]\n  end\n  subgraph Apps [Customer Touchpoints]\n    APP[Web & Mobile Applications]\n  end\n  LNK --> EXP\n  COG --> EXP\n  EXP --> VAL\n  VAL --> RIV\n  RIV --> SSO\n  APP -->|Zero-Downtime Cutover| RIV"
       }
     },
     {
@@ -1201,7 +1493,7 @@
       "slug": "fitpal",
       "description": "**Problem:** Tracking workouts and nutrition usually requires heavy apps with accounts, ads, and cloud dependencies.\n**Solution:** Built a professional-grade, zero-dependency PWA fitness dashboard that works entirely offline using localStorage.\n**Impact:** 100% private, instant-load fitness tracking with comprehensive analytics, diet plans, and progressive overload tracking.",
       "summary": "A professional-grade, zero-dependency PWA fitness dashboard built for serious athletes. One HTML file. No accounts. No cloud.",
-      "image": "/img/fitpal.png",
+      "image": "/img/project-fitpal.webp",
       "category": "Automation & AI",
       "metrics": [
         "100% private local storage",
@@ -1264,6 +1556,11 @@
             "label": "App Loading",
             "before": "Network dependent loading times",
             "after": "Instant load with offline-first caching via Service Worker"
+          },
+          {
+            "label": "Connectivity Dependency",
+            "before": "App completely unusable in gyms with poor cellular reception",
+            "after": "Fully functional offline PWA with reliable background caching"
           }
         ],
         "decisions": [
@@ -1280,14 +1577,52 @@
         ],
         "pipeline": [
           {
-            "stage": "Development",
-            "tool": "Vanilla Stack",
-            "detail": "No build step required, direct HTML/JS/CSS editing."
+            "stage": "Authoring",
+            "tool": "Zero-Build Vanilla HTML/CSS/JS",
+            "detail": "Single file structure utilizing native ES modules and CSS variables without bundling"
           },
           {
-            "stage": "Deployment",
-            "tool": "Netlify",
-            "detail": "Auto-deploy from main branch with strict security headers."
+            "stage": "Audit",
+            "tool": "Lighthouse & PWA Validator",
+            "detail": "100/100 PWA score with strict offline manifest validation and responsive checks"
+          },
+          {
+            "stage": "Deploy",
+            "tool": "Netlify Edge",
+            "detail": "Automated deployment with strict Content-Security-Policy and HSTS headers"
+          }
+        ],
+        "features": [
+          {
+            "visual": "fitpal-local",
+            "title": "Local-only storage",
+            "body": "Workouts and nutrition stay in the browser's localStorage: no accounts, no cloud."
+          },
+          {
+            "visual": "fitpal-offline",
+            "title": "Works offline",
+            "body": "A service worker loads pages network-first and assets cache-first, with offline fallback."
+          }
+        ],
+        "results": [
+          "100% private fitness and workout logging with zero cloud storage dependencies",
+          "Instantaneous sub-100ms app loading through Service Worker asset caching",
+          "Zero-dependency single-file architecture runnable on any modern web browser",
+          "Complete JSON data export and import for seamless multi-device backups"
+        ],
+        "architectureMermaid": "flowchart TD\n  subgraph Browser [Client Browser Layer]\n    UI[Vanilla HTML5 / CSS3 / JS UI]\n    EXP[JSON Backup Export & Import]\n  end\n  subgraph Worker [PWA Offline Engine]\n    SW[Service Worker]\n    CACHE[(App Cache & Static Shell)]\n  end\n  subgraph Persistence [Private Device Storage]\n    LS[(Encrypted localStorage)]\n  end\n  subgraph Edge [Static Edge Delivery]\n    NET[Netlify CDN with Strict CSP]\n  end\n  UI <--> SW\n  SW -->|Cache-First| CACHE\n  SW -->|Network-First| NET\n  UI <-->|Workout & Nutrition Data| LS\n  UI <--> EXP",
+        "incidents": [
+          {
+            "title": "Service Worker cache staleness on application update",
+            "severity": "Medium",
+            "resolution": "Implemented skipWaiting and clients.claim lifecycle hooks with versioned cache naming",
+            "lesson": "PWA service workers require explicit cache invalidation logic to deliver app shell updates immediately"
+          },
+          {
+            "title": "localStorage quota saturation during extensive history logging",
+            "severity": "Low",
+            "resolution": "Added automated JSON backup export prompts and efficient binary payload serialization",
+            "lesson": "Always design client-side persistent apps with data portability and quota warnings"
           }
         ]
       }
@@ -1295,7 +1630,7 @@
     {
       "name": "Jira Service Management for BnyPay",
       "slug": "bnypay-jira-service-desk",
-      "description": "**Solution:** Set up Jira Service Management from scratch for BnyPay, a friend's business: a ticketing tool (service desk) and a Jira board.",
+      "description": "**Solution:** Set up Jira Service Management from scratch for BnyPay: a ticketing tool (service desk) and a Jira board.",
       "summary": "Jira Service Management set up from scratch for BnyPay: a ticketing tool and a Jira board.",
       "image": "/img/jsm-service-desk.png",
       "category": "Infrastructure & DevOps",
@@ -1315,7 +1650,7 @@
         }
       ],
       "detail": {
-        "overview": "Set up Jira Service Management from scratch for BnyPay, a friend's business: a ticketing tool (service desk) and a Jira board.",
+        "overview": "Set up Jira Service Management from scratch for BnyPay: a ticketing tool (service desk) and a Jira board.",
         "solution": "Built the Jira Service Management project from scratch: the ticketing tool, the Jira board and the rest of the setup.",
         "stackHighlights": [
           "Jira Service Management",

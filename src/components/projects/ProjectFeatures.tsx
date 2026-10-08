@@ -1,9 +1,9 @@
 "use client";
 
 import { PlayCard } from "@/components/ui/play-card";
-import { PROJECT_VISUALS, type ProjectVisualId } from "@/components/projects/jsm-visuals";
+import { PROJECT_VISUALS } from "@/components/projects/visuals";
 
-export type ProjectFeature = { visual: ProjectVisualId; title: string; body: string };
+export type ProjectFeature = { visual: string; title: string; body: string };
 
 /**
  * "What I built" on a case-study page: one card per feature, each with a short animated picture
@@ -16,6 +16,7 @@ export default function ProjectFeatures({ features }: { features: ProjectFeature
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {features.map((f) => {
         const Visual = PROJECT_VISUALS[f.visual];
+        if (!Visual) return null; // an unknown id is caught by src/lib/project-visuals.test.ts
         return (
           <PlayCard key={f.visual} data-slot="project-feature" data-feature={f.visual} panel={<Visual />} panelClassName="h-48">
             <h3 className="text-heading font-semibold leading-tight text-foreground">{f.title}</h3>

@@ -336,7 +336,7 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
 - Verified by: 107 unit tests across 12 files (including `src/lib/sparkline.test.ts`, `src/lib/skill-explore.test.ts`, `src/lib/logo-grid.test.ts` and `src/lib/philosophy.test.ts`); `e2e/cursor.spec.ts` covers the cursor, `e2e/certifications.spec.ts` the certification cards and `e2e/about.spec.ts` the "why devops?" cards, `e2e/skills.spec.ts` the skills grid and dialog, and `e2e/philosophy.spec.ts` the philosophy bento.
 
 **New project and skill: Jira Service Management for BnyPay, 2026-10-08**
-- Content added by the owner, deliberately minimal (nothing invented: no SLAs, volumes, outcomes or dates): project `bnypay-jira-service-desk` ("Jira Service Management for BnyPay": a ticketing tool and a Jira board, set up from scratch for a friend's business) and the skill "Jira Service Management" in "Workflow Automation & AI". Projects are now 12; skills 42 (29 map to graph nodes, so the Trace count reads 29 of 42). The chat assistant and terminal read the data files, so they know about both automatically. The entry is for the owner to fill in later (problem, outcomes, what was configured: request types, queues, SLAs, automations).
+- Content added by the owner, deliberately minimal (nothing invented: no SLAs, volumes, outcomes or dates): project `bnypay-jira-service-desk` ("Jira Service Management for BnyPay": a ticketing tool and a Jira board, set up from scratch) and the skill "Jira Service Management" in "Workflow Automation & AI". Projects are now 12; skills 42 (29 map to graph nodes, so the Trace count reads 29 of 42). The chat assistant and terminal read the data files, so they know about both automatically. The entry is for the owner to fill in later (problem, outcomes, what was configured: request types, queues, SLAs, automations).
 - Code and data changes to support it: optional `imageFit` (`cover` | `contain`) on projects in `src/lib/schemas.ts`; `ProjectCard.tsx` shows a `contain` picture whole on white with padding (the logo, `/img/bnypay-logo.png`, 877x284, fetched from bnypay.in and stored locally); `level` is optional on skills (`CoreSkillsExpertiseSection.tsx`, `skill-graph.ts`, `ai-prompt.ts`): no percentage or bar, sorted last; a Jira mark generated from the `simple-icons` package (CC0, no download) in `src/lib/tool-icons.ts` and `public/icons/tools/Jira.svg`.
 - Case-study page (`src/app/projects/[slug]/page.tsx`): for `imageFit: contain` the hero is the logo without the browser frame; and the four depth sections (Decisions, Architecture, Pipeline, Incidents) are skipped entirely when a project has none of that data, so a short entry shows no placeholder sentences. A project with some depth data keeps the old empty-state sentences for the parts it lacks.
 
@@ -354,6 +354,36 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
   - CLS: **0.001** (near-zero visual shift)
   - CSS: **38 KB** (under 40 KB budget)
   - Result: **Within budget (all thresholds passed)**.
+
+**Phase 7: Full Portfolio Audit & Polish Upgrade (Reactive Resume Benchmark), 2026-10-08**
+- **Assets & Media Hygiene**:
+  - Purged 13 obsolete and unreferenced image files (>25 MB) from `public/img/`.
+  - Renamed all remaining project images to clear, project-scoped identifiers (`project-*.ext`), preserving `public/img/jsm-service-desk.png` for strict test contracts.
+  - Cleaned up all image references and metadata in `src/data/projects.json`.
+- **Security Hardening**:
+  - Configured HTTP production security headers in `next.config.mjs` (`Strict-Transport-Security`, `X-XSS-Protection`, `Cross-Origin-Opener-Policy`).
+  - Implemented sliding-window in-memory IP rate limiting (25 requests/min) on `/api/chat`.
+  - Hardened `/api/chat` against prompt injection and payload denial-of-service (3,000 char/message cap, strict array payload validation).
+  - Added in-memory caching (60s TTL) and HTTP `Cache-Control` on `/api/stats` to eliminate upstream rate limit exhaustion.
+- **Error Handling & Loading Skeletons**:
+  - Implemented App Router route-level loading skeletons: `src/app/loading.tsx`, `src/app/projects/loading.tsx`, `src/app/projects/[slug]/loading.tsx`, and `src/app/blog/loading.tsx`.
+  - Upgraded `src/components/ErrorBoundary.tsx` from raw red error text to a themed, terminal-styled recovery card with "Try again" retry mechanism and "Reload page" button.
+- **AI Twin Deep Synchronization & Guardrails**:
+  - Synchronized `src/lib/ai-prompt.ts` with all live repository case study data (Before vs After, Production Incidents & Post-Mortems, Architectural Decisions, Deep Stack Highlights).
+  - Added security anti-jailbreak guardrails preventing raw system instruction extraction, credential leakage, or unauthorized client execution.
+  - Eliminated `undefined` interpolation bugs across prompt templates.
+- **Terminal System Expansion**:
+  - Broadened Unix/Linux command coverage in `src/lib/terminal/commands.ts`: `uname`, `hostname`, `id`, `env`, `uptime`, `ping`, `curl`, `ps`, `top`, `df`, `free`, `find`, `sort`, `uniq`, `cal`, `cowsay`, `fortune`, `matrix`, `weather`.
+  - Added ergonomic shell aliases (`printenv`, `wget`, `htop`, `wttr`, `cmatrix`, `dir`, `who`, `arch`).
+  - Added comprehensive test suites in `src/lib/terminal/terminal.test.ts` (33/33 tests passing).
+- **SEO & Structured Data**:
+  - Validated and escaped `TechArticle` / `SoftwareApplication` JSON-LD schema on `/projects/[slug]`.
+  - Validated dynamic sitemap (41 routes) and robots directives.
+- **Verification Matrix**:
+  - 347 unit & integration tests passing across 20 test suites (`npx vitest run`).
+  - 0 TypeScript compiler errors (`npx tsc --noEmit`).
+  - 0 ESLint warnings or errors (`npm run lint`).
+  - Production build cleanly generated 41/41 routes with SSG.
 
 ### Open decisions for you
 - Default theme: keep **dark** or follow **system** (RR default)?

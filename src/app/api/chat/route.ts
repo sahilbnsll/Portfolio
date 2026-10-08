@@ -14,6 +14,31 @@ async function* fallbackMessageGenerator(message: string): AsyncGenerator<string
   yield message;
 }
 
+interface RateLimitRecord {
+  count: number;
+  resetAt: number;
+}
+const rateLimitMap = new Map<string, RateLimitRecord>();
+
+function isRateLimited(ip: string, limit = 25, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+  if (!record || now > record.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
+    if (rateLimitMap.size > 1000) {
+      for (const [key, val] of rateLimitMap.entries()) {
+        if (now > val.resetAt) rateLimitMap.delete(key);
+      }
+    }
+    return false;
+  }
+  if (record.count >= limit) {
+    return true;
+  }
+  record.count += 1;
+  return false;
+}
+
 /** One turn of conversation as sent to a model. */
 type ChatTurn = { role: "user" | "assistant"; content: string };
 
@@ -29,10 +54,12 @@ function sanitizeMessagesForLLM(messages: unknown): ChatTurn[] {
     const m = item as { role?: unknown; content?: unknown } | null;
     if (!m || typeof m !== "object" || !m.content) continue;
     const role: "user" | "assistant" = m.role === "assistant" ? "assistant" : "user";
-    // Strip action tokens so previous internal directives don't clutter the LLM context
+    // Strip action tokens so previous internal directives don't clutter the LLM context,
+    // and cap content to 3,000 characters to prevent prompt bloat / denial-of-wallet.
     const cleanContent = String(m.content)
       .replace(/<<<ACTION:[\s\S]*?>>>/g, "")
-      .trim();
+      .trim()
+      .slice(0, 3000);
 
     if (!cleanContent) continue;
 
@@ -231,8 +258,35 @@ async function getWorkingStream(
 
 export async function POST(req: Request) {
   try {
+    const forwarded = req.headers.get("x-forwarded-for");
+    const ip = forwarded ? forwarded.split(",")[0].trim() : req.headers.get("x-real-ip") || "127.0.0.1";
+
+    if (isRateLimited(ip)) {
+      return new Response(
+        JSON.stringify({
+          error: "Too Many Requests",
+          detail: "Rate limit exceeded. Please wait a minute before sending more messages.",
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Retry-After": "60",
+          },
+        }
+      );
+    }
+
     const body: unknown = await req.json();
     const messages = (body && typeof body === "object" && "messages" in body ? body.messages : []) ?? [];
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "Bad Request", detail: "A non-empty messages array is required." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const systemPrompt = buildSystemPrompt();
 
     const providers: ProviderCandidate[] = [];

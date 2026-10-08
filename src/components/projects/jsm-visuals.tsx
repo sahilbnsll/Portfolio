@@ -1,5 +1,9 @@
-import type { CSSProperties } from "react";
 import { Check, ChevronRight } from "lucide-react";
+import { vars } from "@/components/projects/visual-kit";
+
+const Illustration = () => (
+  <span className="absolute right-2.5 top-1.5 font-mono text-micro tracking-widest text-muted-foreground/80">illustration</span>
+);
 
 /**
  * Pictures for the Jira Service Management project (BnyPay): the two things that were built, a
@@ -9,12 +13,6 @@ import { Check, ChevronRight } from "lucide-react";
  * (`aria-hidden` on the wrapper), use theme tokens, animate transform and opacity only from CSS
  * (`.ph-*` in `globals.css`) while the wrapper has `data-play="true"`, and rest in their final state.
  */
-
-const vars = (v: Record<string, string | number>) => v as CSSProperties;
-
-const Illustration = () => (
-  <span className="absolute right-2.5 top-1.5 font-mono text-micro tracking-widest text-muted-foreground/80">illustration</span>
-);
 
 /** A request comes in through the service desk and becomes a ticket in the queue. */
 function Ticketing() {
@@ -124,9 +122,7 @@ function Board() {
   );
 }
 
-export type ProjectVisualId = "ticketing" | "board";
-
-export const PROJECT_VISUALS: Record<ProjectVisualId, () => JSX.Element> = {
+export const JSM_VISUALS: Record<string, () => JSX.Element> = {
   ticketing: Ticketing,
   board: Board,
 };

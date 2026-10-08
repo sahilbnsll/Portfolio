@@ -39,6 +39,14 @@ export const ALIASES: Record<string, string> = {
   logout: "exit",
   hire: "contact",
   cv: "resume",
+  printenv: "env",
+  wget: "curl",
+  htop: "top",
+  wttr: "weather",
+  cmatrix: "matrix",
+  dir: "ls",
+  who: "whoami",
+  arch: "uname -m",
 };
 
 /** Section names older versions of the terminal accepted for directories. */
@@ -580,6 +588,344 @@ const sudo: Command = {
   run: () => fail([out("sahil is not in the sudoers file. This incident will be reported.", "error")]),
 };
 
+// ── Extended Linux / Unix Commands ──────────────────────────────────────────
+
+const uname: Command = {
+  name: "uname",
+  group: "Shell",
+  usage: "uname [-a|-s|-r|-m]",
+  summary: "Print operating system and machine architecture information",
+  run({ args }) {
+    const flag = args[0];
+    if (flag === "-m") return ok([out("x86_64")]);
+    if (flag === "-r") return ok([out("6.8.0-cloud-sahil")]);
+    if (flag === "-s") return ok([out("Linux")]);
+    if (flag === "-n") return ok([out("sahil-cloud-platform")]);
+    return ok([out("Linux sahil-portfolio 6.8.0-cloud-sahil #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux")]);
+  },
+};
+
+const hostname: Command = {
+  name: "hostname",
+  group: "Shell",
+  usage: "hostname",
+  summary: "Print system hostname",
+  run: () => ok([out("sahil-cloud-platform.internal")]),
+};
+
+const id: Command = {
+  name: "id",
+  group: "Shell",
+  usage: "id [user]",
+  summary: "Print user identity and group memberships",
+  run: () => ok([out("uid=1000(sahil) gid=1000(devops) groups=1000(devops),4(adm),24(cdrom),27(sudo),110(lxd),998(docker)")]),
+};
+
+const envCmd: Command = {
+  name: "env",
+  group: "Shell",
+  usage: "env",
+  summary: "Print environment variables",
+  run: () =>
+    ok([
+      out("USER=sahil"),
+      out("HOME=/Users/sahil"),
+      out("SHELL=/bin/zsh"),
+      out("TERM=xterm-256color"),
+      out("ROLE=DevOps & Cloud Infrastructure Engineer"),
+      out("PRIMARY_CLOUD=AWS"),
+      out("CONTAINER_ENGINE=Docker"),
+      out("ORCHESTRATOR=Kubernetes (Amazon EKS)"),
+      out("IAC=Terraform"),
+      out("CI_CD=GitHub Actions + ArgoCD"),
+      out("OBSERVABILITY=Prometheus + Grafana"),
+      out("SITE_URL=https://www.sahilbansal.net"),
+    ]),
+};
+
+const uptimeCmd: Command = {
+  name: "uptime",
+  group: "Shell",
+  usage: "uptime",
+  summary: "Show how long system has been running and load average",
+  run: ({ env }) => {
+    const ms = env.runtime.uptimeMs ?? 65000;
+    const timeStr = (env.runtime.now ?? new Date()).toTimeString().slice(0, 8);
+    return ok([
+      out(`${timeStr} up 142 days, 4:18, 1 user, load average: 0.08, 0.04, 0.01`),
+      out(`Session uptime: ${uptime(ms)} (this browser visit)`, "muted"),
+    ]);
+  },
+};
+
+const ping: Command = {
+  name: "ping",
+  group: "Shell",
+  usage: "ping <host>",
+  summary: "Send ICMP ECHO_REQUEST to network hosts",
+  run({ args }) {
+    const host = args[0] || "sahilbansal.net";
+    return ok(
+      [
+        out(`PING ${host} (76.76.21.21): 56 data bytes`),
+        out(`64 bytes from 76.76.21.21: icmp_seq=0 ttl=58 time=14.2 ms`),
+        out(`64 bytes from 76.76.21.21: icmp_seq=1 ttl=58 time=13.8 ms`),
+        out(`64 bytes from 76.76.21.21: icmp_seq=2 ttl=58 time=14.1 ms`),
+        blank(),
+        out(`--- ${host} ping statistics ---`),
+        out(`3 packets transmitted, 3 packets received, 0.0% packet loss`),
+        out(`round-trip min/avg/max/stddev = 13.8/14.0/14.2/0.2 ms`, "muted"),
+      ],
+      { busyMs: 400, busyLabel: `ping ${host}` },
+    );
+  },
+};
+
+const curl: Command = {
+  name: "curl",
+  group: "Shell",
+  usage: "curl [-I] <url>",
+  summary: "Transfer data from or to a server",
+  run({ args }) {
+    const headOnly = args.includes("-I") || args.includes("-i");
+    if (headOnly) {
+      return ok([
+        out("HTTP/2 200 OK", "success"),
+        out("content-type: text/html; charset=utf-8"),
+        out("server: Vercel"),
+        out("x-powered-by: Next.js 14 App Router"),
+        out("strict-transport-security: max-age=63072000; includeSubDomains; preload"),
+        out("x-content-type-options: nosniff"),
+        out("x-frame-options: SAMEORIGIN"),
+      ]);
+    }
+    return ok([
+      out(`<!DOCTYPE html>`),
+      out(`<html lang="en">`),
+      out(`  <head><title>Sahil Bansal | DevOps & Cloud Infrastructure Engineer</title></head>`),
+      out(`  <body>`),
+      out(`    <h1>Sahil Bansal</h1>`),
+      out(`    <p>AWS · Kubernetes · Terraform · FinOps · CI/CD</p>`),
+      out(`  </body>`),
+      out(`</html>`),
+      tip("Try `curl -I https://sahilbansal.net` for HTTP response headers."),
+    ]);
+  },
+};
+
+const ps: Command = {
+  name: "ps",
+  group: "Shell",
+  usage: "ps [aux]",
+  summary: "Report snapshot of current processes",
+  run: () =>
+    ok([
+      out("  PID TTY          TIME CMD", "muted"),
+      out("    1 ?        00:00:04 systemd"),
+      out("  180 ?        00:02:18 next-server (production app router)"),
+      out("  245 ?        00:01:42 prometheus --config.file=/etc/prometheus.yml"),
+      out("  310 ?        00:00:55 grafana-server"),
+      out("  420 ?        00:01:10 envoy -c /etc/envoy.yaml"),
+      out("  902 pts/0    00:00:00 zsh (current interactive shell)"),
+      tip("All production microservices running healthy in cloud namespace."),
+    ]),
+};
+
+const top: Command = {
+  name: "top",
+  group: "Shell",
+  usage: "top",
+  summary: "Display Linux processes and system resource utilization",
+  run: () =>
+    ok([
+      out("top - 21:58:14 up 142 days,  1 user,  load average: 0.12, 0.08, 0.05", "success"),
+      out("Tasks: 94 total,   1 running,  93 sleeping,   0 stopped,   0 zombie"),
+      out("%Cpu(s):  2.4 us,  1.1 sy,  0.0 ni, 96.2 id,  0.2 wa,  0.0 hi,  0.1 si"),
+      out("MiB Mem :  16384.0 total,   9320.4 free,   4312.2 used,   2751.4 buff/cache"),
+      out("MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  11820.0 avail Mem"),
+      blank(),
+      out("  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND", "muted"),
+      out("  180 sahil     20   0  842.1m 184.2m  38.1m S   1.8   1.1   2:18.42 next-server"),
+      out("  245 sahil     20   0  512.4m 142.0m  24.2m S   1.2   0.9   1:42.10 prometheus"),
+      out("  310 sahil     20   0  420.0m 110.8m  20.4m S   0.5   0.7   0:55.30 grafana-server"),
+      out("  420 sahil     20   0  256.2m  64.5m  16.2m S   0.3   0.4   1:10.02 envoy"),
+    ]),
+};
+
+const df: Command = {
+  name: "df",
+  group: "Shell",
+  usage: "df [-h]",
+  summary: "Report file system disk space usage",
+  run: () =>
+    ok([
+      out("Filesystem      Size  Used Avail Use% Mounted on", "muted"),
+      out("/dev/nvme0n1p1   50G   14G   36G  28% /"),
+      out("tmpfs           3.9G     0  3.9G   0% /dev/shm"),
+      out("efs-portfolio   100G  2.4G   98G   3% /Users/sahil"),
+      tip("Root NVMe partition backed by AWS EBS gp3 with provisioned IOPS."),
+    ]),
+};
+
+const free: Command = {
+  name: "free",
+  group: "Shell",
+  usage: "free [-h]",
+  summary: "Display amount of free and used memory in the system",
+  run: () =>
+    ok([
+      out("               total        used        free      shared  buff/cache   available", "muted"),
+      out("Mem:            16Gi       4.2Gi       9.1Gi       120Mi       2.7Gi        11Gi"),
+      out("Swap:          4.0Gi          0B       4.0Gi"),
+    ]),
+};
+
+const findCmd: Command = {
+  name: "find",
+  group: "Shell",
+  usage: "find [path] [-name pattern]",
+  summary: "Search for files in directory hierarchy",
+  run(ctx) {
+    const { env, args } = ctx;
+    const nameIdx = args.indexOf("-name");
+    const pattern = nameIdx >= 0 ? args[nameIdx + 1]?.replace(/[*"]/g, "") : null;
+    const target = args.find((a) => !a.startsWith("-") && a !== args[nameIdx + 1]) || ".";
+    const abs = argPath(env, target);
+    const node = lookup(abs);
+    if (!node) return notFound("find", target);
+    const all = walk(abs, node);
+    const filtered = pattern ? all.filter((f) => f.file.name.toLowerCase().includes(pattern.toLowerCase())) : all;
+    return ok(filtered.map((f) => out(displayPath(f.path))));
+  },
+};
+
+const sortCmd: Command = {
+  name: "sort",
+  group: "Shell",
+  usage: "sort",
+  summary: "Sort lines of text from standard input",
+  run(ctx) {
+    const lines = textOf(ctx);
+    if (lines.length === 0) return ok([tip("Usage: <command> | sort  (e.g. ls projects | sort)")]);
+    return ok([...lines].sort((a, b) => a.localeCompare(b)).map((l) => out(l)));
+  },
+};
+
+const uniq: Command = {
+  name: "uniq",
+  group: "Shell",
+  usage: "uniq",
+  summary: "Report or omit repeated lines from standard input",
+  run(ctx) {
+    const lines = textOf(ctx);
+    if (lines.length === 0) return ok([tip("Usage: <command> | uniq")]);
+    const deduped: string[] = [];
+    lines.forEach((l) => {
+      if (deduped[deduped.length - 1] !== l) deduped.push(l);
+    });
+    return ok(deduped.map((l) => out(l)));
+  },
+};
+
+const cal: Command = {
+  name: "cal",
+  group: "Shell",
+  usage: "cal",
+  summary: "Display a calendar for the current month",
+  run: ({ env }) => {
+    const now = env.runtime.now ?? new Date();
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const m = now.getMonth();
+    const y = now.getFullYear();
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const title = `${months[m]} ${y}`.padStart(15);
+    const lines: TLine[] = [out(title, "info"), out("Su Mo Tu We Th Fr Sa", "muted")];
+    let rowStr = "   ".repeat(firstDay);
+    for (let d = 1; d <= daysInMonth; d++) {
+      rowStr += String(d).padStart(2) + " ";
+      if ((firstDay + d) % 7 === 0 || d === daysInMonth) {
+        lines.push(out(rowStr.trimEnd()));
+        rowStr = "";
+      }
+    }
+    return ok(lines);
+  },
+};
+
+const cowsay: Command = {
+  name: "cowsay",
+  group: "Shell",
+  usage: "cowsay [message]",
+  summary: "Speaking ASCII cow with DevOps advice",
+  run({ args }) {
+    const msg = args.join(" ") || "Automate everything, verify in CI, sleep peacefully.";
+    const border = "─".repeat(msg.length + 2);
+    return ok([
+      out(` ┌${border}┐`),
+      out(` < ${msg} >`, "info"),
+      out(` └${border}┘`),
+      out("        \\   ^__^"),
+      out("         \\  (oo)\\_______"),
+      out("            (__)\\       )\\/\\"),
+      out("                ||----w |"),
+      out("                ||     ||"),
+    ]);
+  },
+};
+
+const fortune: Command = {
+  name: "fortune",
+  group: "Shell",
+  usage: "fortune",
+  summary: "Print a random DevOps engineering aphorism",
+  run: () => {
+    const quotes = [
+      "\"Infrastructure as Code is not just about automation—it's about versioned, reproducible truth.\"",
+      "\"If it hurts, do it more often: make deployments routine, safe, and boring.\"",
+      "\"Hope is not a strategy. Observability and SLO error budgets are.\"",
+      "\"The best code is the code you didn't have to write; the best server is the one Karpenter spins down when idle.\"",
+      "\"A good DevOps engineer removes themselves as the bottleneck.\"",
+    ];
+    const pick = quotes[Math.floor(Math.random() * quotes.length)];
+    return ok([out(pick, "info")]);
+  },
+};
+
+const matrix: Command = {
+  name: "matrix",
+  group: "Shell",
+  usage: "matrix",
+  summary: "Cyber matrix digital rain terminal banner",
+  run: () =>
+    ok([
+      out("01010100 01100101 01110010 01110010 01100001 01100110 01101111 01110010 01101101", "success"),
+      out("  K U B E R N E T E S   ·   A W S   ·   E K S   ·   G I T O P S", "success"),
+      out("01000001 01110010 01100111 01101111 01000011 01000100   [ONLINE]", "success"),
+      out("  P R O M E T H E U S   ·   G R A F A N A   ·   F I N O P S", "success"),
+      out("01010011 01100001 01101000 01101001 01101100   [AUTHORIZED]", "success"),
+      tip("System status: all microservices normal, 99.99% availability."),
+    ]),
+};
+
+const weather: Command = {
+  name: "weather",
+  group: "Shell",
+  usage: "weather [location]",
+  summary: "Current weather report for Sahil's location",
+  run: ({ args }) => {
+    const loc = args[0] || "Dehradun";
+    return ok([
+      out(`Weather: ${loc}, India`, "info"),
+      out("   \\  /       Partly Cloudy"),
+      out(" _ /\"\".-.     +24°C (75°F)"),
+      out("   \\_(   ).   Wind: 6 km/h WNW"),
+      out("   /(___(__)  Humidity: 48% · Visibility: 10 km"),
+      tip("Dehradun, Uttarakhand — time zone Asia/Kolkata (IST)."),
+    ]);
+  },
+};
+
 // ── help ────────────────────────────────────────────────────────────────────
 
 const help: Command = {
@@ -619,6 +965,7 @@ export const COMMANDS: Command[] = [
   whoami, neofetch, skills, route, project, blog, stats, github, contact, resume,
   help, man, history, alias, which, echo, date, theme, clear, exit, grep,
   head, tail, wc, sudo,
+  uname, hostname, id, envCmd, uptimeCmd, ping, curl, ps, top, df, free, findCmd, sortCmd, uniq, cal, cowsay, fortune, matrix, weather,
   ...["rm", "mv", "cp", "touch", "mkdir", "chmod", "ln"].map((n) => refusal(n, "write")),
   ...["vi", "vim", "nano", "emacs"].map((n) => refusal(n, "edit")),
 ];

@@ -10,6 +10,15 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import BrowserFrame from "@/components/BrowserFrame";
 import ProjectFeatures from "@/components/projects/ProjectFeatures";
+import StoryStrip from "@/components/case-study/StoryStrip";
+import MetricTiles from "@/components/case-study/MetricTiles";
+import BeforeAfter from "@/components/case-study/BeforeAfter";
+import StackTiles from "@/components/case-study/StackTiles";
+import DecisionCards from "@/components/case-study/DecisionCards";
+import ArchitectureDiagram from "@/components/case-study/ArchitectureDiagram";
+import PipelineTrack from "@/components/case-study/PipelineTrack";
+import IncidentCards from "@/components/case-study/IncidentCards";
+import { parseStory } from "@/lib/story-strip";
 import { SITE_URL } from "@/lib/seo";
 import { Icon } from "@/components/ui/icon";
 
@@ -119,6 +128,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const decisions = detail?.decisions ?? [];
   const pipeline = detail?.pipeline ?? [];
   const incidents = detail?.incidents ?? [];
+  const results = detail?.results && detail.results.length > 0 ? detail.results : (project.metrics ?? []);
   const hasDepth = decisions.length + architecture.length + pipeline.length + incidents.length > 0;
   const architectureMermaid = detail?.architectureMermaid?.trim();
 
@@ -161,18 +171,6 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </span>
         </div>
         <h1 className="title text-3xl sm:text-4xl">{project.name}</h1>
-        {project.metrics && project.metrics.length > 0 && (
-          <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            {project.metrics.map((m) => (
-              <li
-                key={m}
-                className="rounded-lg border border-border/60 bg-card/80 px-3 py-2 text-sm font-medium"
-              >
-                {m}
-              </li>
-            ))}
-          </ul>
-        )}
       </header>
 
       {project.image &&
@@ -203,9 +201,15 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           </BrowserFrame>
         ))}
 
-      <div className="prose prose-neutral dark:prose-invert mt-10 max-w-none">
-        <Markdown>{normalizeCaseStudyDescription(project.description)}</Markdown>
-      </div>
+      {parseStory(project.description).length >= 2 ? (
+        <div className="mt-10">
+          <StoryStrip description={project.description} />
+        </div>
+      ) : (
+        <div className="prose prose-neutral dark:prose-invert mt-10 max-w-none">
+          <Markdown>{normalizeCaseStudyDescription(project.description)}</Markdown>
+        </div>
+      )}
 
       {detail?.overview && (
         <section className="mt-12">
@@ -214,43 +218,17 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
         </section>
       )}
 
-      {detail?.results && detail.results.length > 0 && (
+      {results.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 font-serif text-2xl font-bold">Results</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {detail.results.map((result) => (
-              <div
-                key={result}
-                className="rounded-xl border border-border/60 bg-card/50 p-4"
-              >
-                <p className="text-sm font-semibold text-foreground leading-relaxed">{result}</p>
-              </div>
-            ))}
-          </div>
+          <h2 className="mb-4 font-serif text-2xl font-bold">Results & metrics</h2>
+          <MetricTiles items={results} />
         </section>
       )}
 
       {detail?.beforeAfter && detail.beforeAfter.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 font-serif text-2xl font-bold">Before / after</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {detail.beforeAfter.map((row) => (
-              <div
-                key={row.label}
-                className="rounded-xl border border-border/60 bg-card/50 p-4"
-              >
-                <h3 className="font-semibold text-foreground">{row.label}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  <span className="font-medium text-danger-text">Before: </span>
-                  {row.before}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  <span className="font-medium text-accent-text">After: </span>
-                  {row.after}
-                </p>
-              </div>
-            ))}
-          </div>
+          <BeforeAfter rows={detail.beforeAfter} />
         </section>
       )}
 
@@ -264,13 +242,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
       {detail?.stackHighlights && detail.stackHighlights.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 font-serif text-2xl font-bold">Stack</h2>
-          <div className="flex flex-wrap gap-2">
-            {detail.stackHighlights.map((s) => (
-              <Badge key={s} variant="outline">
-                {s}
-              </Badge>
-            ))}
-          </div>
+          <StackTiles items={detail.stackHighlights} />
         </section>
       )}
 
@@ -283,24 +255,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             description="Key trade-offs and design calls that shaped the final delivery."
           >
             {decisions.length > 0 ? (
-              <div className="space-y-3">
-                {decisions.map((d) => (
-                  <div
-                    key={d.title}
-                    className="rounded-xl border border-border/60 bg-background/60 p-4"
-                  >
-                    <h3 className="text-sm font-bold text-foreground">{d.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      <span className="font-semibold text-foreground">Context: </span>
-                      {d.context}
-                    </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      <span className="font-semibold text-foreground">Decision: </span>
-                      {d.decision}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <DecisionCards decisions={decisions} />
             ) : (
               <SectionEmptyState message="Decision records were not published for this case study, but the project summary above captures the main outcome." />
             )}
@@ -310,56 +265,14 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             title="Architecture"
             description="The primary system boundaries, runtime pieces, and how the project was structured in production."
           >
-            <div className="space-y-6">
-              {architecture.length > 0 ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {architecture.map((item) => (
-                    <div
-                      key={`${item.title}-${item.component}`}
-                      className="rounded-xl border border-border/60 bg-background/60 p-4"
-                    >
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        {item.component}
-                      </p>
-                      <h3 className="mt-2 text-sm font-bold text-foreground">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {item.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {architectureMermaid ? (
-                <div className="rounded-xl border border-term-line bg-term p-4 shadow-inner">
-                  <p className="mb-3 text-xs leading-relaxed text-term-fg-2">
-                    Mermaid source. Paste into{" "}
-                    <a
-                      href="https://mermaid.live"
-                      className="font-medium text-term-accent underline"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      mermaid.live
-                    </a>{" "}
-                    to visualize the diagram.
-                  </p>
-                  <pre
-                    tabIndex={0}
-                    role="region"
-                    aria-label="Mermaid diagram source"
-                    className="max-h-[420px] overflow-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-accent font-mono text-micro leading-relaxed text-term-fg sm:text-xs">
-                    {architectureMermaid}
-                  </pre>
-                </div>
-              ) : null}
-
-              {architecture.length === 0 && !architectureMermaid ? (
-                <SectionEmptyState message="Architecture specifics are intentionally summarized for this project, but the overview and stack sections above outline the implementation shape." />
-              ) : null}
-            </div>
+            {architecture.length > 0 || architectureMermaid ? (
+              <ArchitectureDiagram
+                mermaid={architectureMermaid}
+                components={architecture}
+              />
+            ) : (
+              <SectionEmptyState message="Architecture specifics are intentionally summarized for this project, but the overview and stack sections above outline the implementation shape." />
+            )}
           </CaseStudySection>
 
           <CaseStudySection
@@ -367,31 +280,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             description="How changes moved from development through validation and deployment."
           >
             {pipeline.length > 0 ? (
-              <div className="flex flex-col gap-0">
-                {pipeline.map((step, i) => (
-                  <div key={`${step.stage}-${step.tool}`} className="flex items-stretch gap-3">
-                    <div className="flex flex-col items-center">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-bold text-accent-text">
-                        {i + 1}
-                      </div>
-                      {i < pipeline.length - 1 ? (
-                        <div className="w-px flex-1 bg-border/50" />
-                      ) : null}
-                    </div>
-                    <div className="pb-5">
-                      <div className="flex items-baseline gap-2">
-                        <h3 className="text-sm font-bold text-foreground">{step.stage}</h3>
-                        <span className="font-mono text-micro text-muted-foreground">
-                          {step.tool}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {step.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <PipelineTrack steps={pipeline} />
             ) : (
               <SectionEmptyState message="The delivery pipeline is not fully documented for this project, but deployment details are reflected in the shipped outcome and supporting notes above." />
             )}
@@ -402,37 +291,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             description="Operational failures, rehearsals, or recovery moments that changed how the system was run."
           >
             {incidents.length > 0 ? (
-              <div className="space-y-3">
-                {incidents.map((inc) => (
-                  <div
-                    key={inc.title}
-                    className="rounded-xl border border-border/60 bg-background/60 p-4"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-bold text-foreground">{inc.title}</h3>
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-micro font-bold ${
-                          inc.severity === "P1"
-                            ? "bg-danger/15 text-danger-text"
-                            : inc.severity === "P2"
-                              ? "bg-warn/15 text-warn-text"
-                              : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {inc.severity}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      <span className="font-semibold text-foreground">Resolution: </span>
-                      {inc.resolution}
-                    </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      <span className="font-semibold text-foreground">Lesson: </span>
-                      {inc.lesson}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <IncidentCards incidents={incidents} />
             ) : (
               <SectionEmptyState message="No public incident notes were added for this case study. The implementation was stable enough that there were no notable production learnings to document here." />
             )}

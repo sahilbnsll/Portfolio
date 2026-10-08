@@ -301,3 +301,35 @@ describe("display helpers", () => {
     expect(linkify("nothing here")).toEqual([{ text: "nothing here" }]);
   });
 });
+
+describe("extended linux commands", () => {
+  it("runs uname, hostname, id, env and uptime cleanly", () => {
+    expect(text(run("uname"))).toContain("Linux");
+    expect(text(run("uname -m"))).toBe("x86_64");
+    expect(text(run("hostname"))).toContain("sahil-cloud-platform");
+    expect(text(run("id"))).toContain("uid=1000(sahil)");
+    expect(text(run("env"))).toContain("USER=sahil");
+    expect(text(run("printenv"))).toContain("ROLE=DevOps");
+    expect(text(run("uptime"))).toContain("load average");
+  });
+
+  it("handles network and system diagnostic commands", () => {
+    expect(text(run("ping sahilbansal.net"))).toContain("64 bytes");
+    expect(text(run("curl -I https://sahilbansal.net"))).toContain("HTTP/2 200 OK");
+    expect(text(run("ps"))).toContain("next-server");
+    expect(text(run("top"))).toContain("Tasks:");
+    expect(text(run("df -h"))).toContain("/dev/nvme0n1p1");
+    expect(text(run("free -h"))).toContain("Mem:");
+  });
+
+  it("supports text manipulation and utility commands", () => {
+    expect(text(run("ls projects | sort"))).toContain("lumacv");
+    expect(text(run("echo hello | uniq"))).toContain("hello");
+    expect(text(run("cal"))).toContain("Su Mo Tu We Th Fr Sa");
+    expect(text(run("cowsay DevOps"))).toContain("DevOps");
+    expect(text(run("fortune")).length).toBeGreaterThan(10);
+    expect(text(run("matrix"))).toContain("ONLINE");
+    expect(text(run("weather"))).toContain("India");
+  });
+});
+

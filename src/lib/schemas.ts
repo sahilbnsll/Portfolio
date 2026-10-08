@@ -57,8 +57,8 @@ const projectDetail = z.object({
     )
     .optional(),
   stackHighlights: z.array(z.string()).optional(),
-  /** Short animated pictures with a title and a sentence ("What I built"); each `visual` is drawn by components/projects/jsm-visuals.tsx. */
-  features: z.array(z.object({ visual: z.enum(["ticketing", "board"]), title: z.string(), body: z.string() })).optional(),
+  /** Short animated pictures with a title and a sentence ("What I built"); each `visual` is an id in components/projects/visuals.ts. */
+  features: z.array(z.object({ visual: z.string(), title: z.string(), body: z.string() })).optional(),
   architecture: z.array(z.object({
     title: z.string(),
     component: z.string(),

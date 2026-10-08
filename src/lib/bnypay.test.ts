@@ -11,8 +11,8 @@ import { plain } from "@/lib/terminal/lines";
 import { execute } from "@/lib/terminal/shell";
 import type { Env, Result } from "@/lib/terminal/types";
 
-// The Jira Service Management entry for BnyPay. The owner gave a short brief (built from scratch for a
-// friend's business: a ticketing tool and a Jira board), so these tests also guard against the entry
+// The Jira Service Management entry for BnyPay. The owner gave a short brief (built from scratch: a
+// ticketing tool and a Jira board), so these tests also guard against the entry
 // growing facts nobody supplied, and against code that assumed every skill has a level.
 
 const SLUG = "bnypay-jira-service-desk";
