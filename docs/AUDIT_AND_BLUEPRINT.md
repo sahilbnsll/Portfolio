@@ -315,6 +315,9 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
 - P3-21: `data-slot` on primitive roots.
 - Not done by choice: P2-44 git hooks (would add a dependency for local-only checks; say if you want them), P1-23 removing per-component reduced-motion branches (they change content, not just motion, so they stay).
 
+**Map data credit, added 2026-10-08**
+- The hero map showed no attribution (`attributionControl: false`), which OpenStreetMap’s ODbL and OpenFreeMap require, including for the static map picture. `HeroMap.tsx` now has a compact ⓘ (`<details>`) in the top-left that opens to “OpenFreeMap © OpenMapTiles Data from OpenStreetMap” (OpenFreeMap’s own attribution string), covering both the static picture and the live map. Tested in `e2e/loading.spec.ts`; axe clean.
+
 ### Open decisions for you
 - Default theme: keep **dark** or follow **system** (RR default)?
 - Map: static image + live-on-interaction (recommended), or keep live map but defer to idle?

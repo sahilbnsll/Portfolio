@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // serious or critical violations; minor/moderate ones are printed for follow-up.
 // Axe catches roughly a third of real issues: keyboard and screen-reader passes still matter.
 
-const ROUTES = ["/", "/projects", "/projects/lumacv", "/blog", "/blog/frontend-is-not-a-security-boundary", "/contact", "/resume"];
+const ROUTES = ["/", "/projects", "/projects/lumacv", "/blog", "/blog/frontend-is-not-a-security-boundary", "/blog/your-pipeline-has-more-access-than-your-engineers", "/contact", "/resume"];
 
 for (const theme of ["light", "dark"] as const) {
   for (const route of ROUTES) {

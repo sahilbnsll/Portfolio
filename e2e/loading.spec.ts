@@ -13,6 +13,17 @@ test("hero map paints a static picture first, then the live map takes over", asy
   await expect(still).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
 });
 
+test("the map credits its data (OpenStreetMap licence), compact until opened", async ({ page }) => {
+  await page.goto("/");
+  const credit = page.locator("details").filter({ has: page.locator("summary", { hasText: "Map data credits" }) });
+  const osm = credit.getByRole("link", { name: "OpenStreetMap" });
+  await expect(osm).toBeHidden();
+  await credit.locator("summary").click();
+  await expect(osm).toBeVisible();
+  await expect(osm).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+  await expect(credit.getByRole("link", { name: "OpenFreeMap" })).toBeVisible();
+});
+
 test("the static map matches the theme", async ({ page }) => {
   await page.goto("/");
   const still = page.locator("[data-ready]").first();

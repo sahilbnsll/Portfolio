@@ -2,6 +2,26 @@
   "intro": "Sometimes I write about things that I've worked on, and sometimes I write about things that I've learned.",
   "posts": [
     {
+      "title": "Your pipeline has more access than any engineer on your team",
+      "description": "A 60-second check of your GitHub Actions workflows for the patterns CI supply-chain attacks rely on: pull_request_target, movable tags, long-lived keys and default token permissions.",
+      "date": "2026-10-08",
+      "topic": "security",
+      "tags": [
+        "GitHub Actions",
+        "Supply chain security",
+        "CI/CD"
+      ],
+      "readingTime": 2,
+      "source": "LinkedIn",
+      "cover": [
+        "GitHub Actions",
+        "lucide:KeyRound",
+        "lucide:Lock"
+      ],
+      "comingSoon": false,
+      "href": "/blog/your-pipeline-has-more-access-than-your-engineers"
+    },
+    {
       "title": "The frontend is not a security boundary",
       "description": "Notes on AWS Builder Center’s frontend security article: enforcement belongs behind the frontend, not in it.",
       "date": "2026-08-21",

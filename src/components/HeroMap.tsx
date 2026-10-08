@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
 // The live MapLibre map (~200 KB of JS, a WebGL context and remote vector tiles) is not
@@ -99,6 +100,26 @@ export default function HeroMap() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-16"
         style={{ background: "linear-gradient(transparent, hsl(var(--background) / 0.65) 55%, hsl(var(--background)))" }}
       />
+
+      {/* Map data credit, required by OpenStreetMap's licence (ODbL) and OpenFreeMap. Compact:
+          an ⓘ that opens to the credit line. Here rather than MapLibre's own control so it also
+          covers the static picture (a screenshot of the same data). Top-left, because the hero
+          photo cards overlap the banner's bottom-right corner. */}
+      <details className="group/credit absolute left-2.5 top-2.5 z-[6] sm:left-3 sm:top-3">
+        <summary
+          title="Map data credits"
+          className="touch-target grid size-7 cursor-pointer list-none place-items-center rounded-md border border-border/40 bg-background/80 text-muted-foreground shadow-sm backdrop-blur-md transition-colors duration-quick hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+        >
+          <Icon name="info" size={16} />
+          <span className="sr-only">Map data credits</span>
+        </summary>
+        <p className="absolute left-full top-0 ml-1.5 w-max max-w-[min(26rem,calc(100vw-6rem))] rounded-md border border-border/40 bg-background/90 px-2.5 py-1 text-micro leading-relaxed text-muted-foreground shadow-sm backdrop-blur-md [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-foreground">
+          <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
+          <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
+          Data from{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+        </p>
+      </details>
 
       {time && (
         <div className="pointer-events-none absolute right-0 top-0 z-[5] p-2.5 sm:p-3">
