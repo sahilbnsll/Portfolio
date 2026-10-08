@@ -385,6 +385,25 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
   - 0 ESLint warnings or errors (`npm run lint`).
   - Production build cleanly generated 41/41 routes with SSG.
 
+**Phase 8: Interactive Resume Redesign & Aceternity Glowing Beam Timeline, 2026-10-08**
+- **Non-Persistent Filter & Search Bar**:
+  - Removed `sticky top-16 z-40` persistence so the filter chips and search bar scroll naturally with document flow, eliminating sticky obstruction during resume review.
+  - Implemented crisp keyword matching (`Search skills (e.g. Kafka, Python, EKS...)`) and quick-toggle chips (`AWS`, `Terraform`, `Kubernetes`, `Docker`, `GitHub Actions`, `Prometheus`, `CI/CD`, `Auth0`).
+- **Aceternity-Inspired Glowing Beam Timeline Integration**:
+  - Created `src/components/ui/timeline.tsx` conforming to shadcn UI conventions and the project's strict design system.
+  - Dynamically calculates container height with `ResizeObserver` and drives an illuminated gradient beam (`bg-gradient-to-t from-primary via-accent-text to-transparent`) synced to container `scrollYProgress`.
+  - Replaced generic demo text with Sahil's verified DevOps career journey (Buyogo AG, ZabeSync, Capgemini, Qapita, Xebia) and UPES education.
+- **Executive Profile & KPI Bento**:
+  - Added executive profile header with availability badge, direct PDF download, Cal.com scheduling, email, and social links.
+  - Added 4-tile KPI bento highlighting verified outcomes: 40% AWS spend reduction ($40K+/yr), 15m $\rightarrow$ 6m CI/CD velocity, 99.9% uptime, and 1,000+ zero-downtime SSO migration.
+- **Core Competencies & Case Study Integration**:
+  - Grouped technical skill chips with real-time active glow/dimming on filter selection.
+  - Connected 6 production case study cards directly into the resume experience with live filter dimming.
+- **Verification**:
+  - 347 unit & integration tests passing across 20 test suites (`npx vitest run`).
+  - 0 TypeScript compiler errors (`npx tsc --noEmit`).
+  - 4/4 Design guard tests passed (`src/lib/design-guard.test.ts`).
+
 ### Open decisions for you
 - Default theme: keep **dark** or follow **system** (RR default)?
 - Map: static image + live-on-interaction (recommended), or keep live map but defer to idle?
