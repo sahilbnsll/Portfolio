@@ -217,6 +217,10 @@
                     "name": "LinkedIn API",
                     "level": 80,
                     "description": "Content publishing, OAuth flows, profile integration. Automated draft-to-publish pipeline."
+                },
+                {
+                    "name": "Jira Service Management",
+                    "description": "Set up from scratch for BnyPay: a ticketing tool (service desk) and a Jira board."
                 }
             ]
         },

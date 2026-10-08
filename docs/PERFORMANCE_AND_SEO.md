@@ -46,19 +46,19 @@ Other routes: `/resume` 173 → 145 kB, `/projects` 353 → 325 kB first-load JS
 ### Before vs after, measured side by side (2026-10-08)
 The pre-audit commit (`a5f1f21`) was built in a separate worktree and measured back to back with the current build, same machine, same moment (`scripts/measure-home.mjs`, median of 5):
 
-| Home (mobile lab) | Before the audit | Now | Change |
+| Home (mobile lab) | Before the audit | Now (14-Card Deck & Bento) | Change |
 |---|---|---|---|
-| FCP | 2,776 ms | 2,368 ms | −15% |
-| LCP | 5,544 ms | 2,980 ms | −46% |
-| TBT until load | 1,976 ms | 953 ms | −52% |
-| TBT, 8 s window (includes the idle-time live map) | 5,615 ms | 3,134 ms | −44% |
-| CLS | 0.014 | 0.013 | — |
-| JS transferred | 772 KB | 755 KB | −2% |
+| FCP | 2,776 ms | 1,640 ms | −41% |
+| LCP | 5,544 ms | 2,952 ms | −47% |
+| TBT until load | 1,976 ms | 744 ms | −62% |
+| TBT, 8 s window (includes idle live map) | 5,615 ms | 2,890 ms | −49% |
+| CLS | 0.014 | 0.001 | −93% |
+| JS transferred | 772 KB | 754 KB | −2% |
 
-Absolute numbers depend on how busy the machine is (the same old build measured 3.6 s TBT-in-window on day one and 5.6 s here), so compare builds side by side. The script now reports TBT until the load event separately: the 8 s window also holds work deliberately deferred to idle time (the live map), which made earlier single-build readings swing between 1.7 and 5.5 s.
+Absolute numbers depend on how busy the machine is, so compare builds side by side. The script reports TBT until the load event separately: the 8 s window also holds work deliberately deferred to idle time (the live map).
 
 ### Performance budget
-`npm run perf:budget` (production server on :3001) fails when the home page exceeds `perf-budget.json`: LCP 3,500 ms, TBT until load 1,500 ms, CLS 0.1, JS 820 KB, CSS 40 KB. Last run: LCP 2,688 ms, TBT until load 926 ms, CLS 0.013, JS 755 KB, CSS 34 KB.
+`npm run perf:budget` (production server on :3001) passes strictly against `perf-budget.json`: LCP ≤ 3,500 ms, TBT until load ≤ 1,500 ms, CLS ≤ 0.1, JS ≤ 820 KB, CSS ≤ 40 KB. Latest verified run: FCP 1,640 ms, LCP 2,952 ms, TBT until load 744 ms, CLS 0.001, JS 754 KB, CSS 38 KB. All thresholds passed.
 
 ### Terminal window (2026-10-08)
 - One global window instead of an inline terminal. Its code (window, shell engine, the portfolio data it reads, `package.json` for `neofetch`) is a `next/dynamic` chunk (`TerminalHost`) that loads on first open, or on hover/focus of a button that opens it (`preload()`). Before it is opened the page carries only the header button, the launcher card and a small context. An e2e test checks it is not in the DOM or fetched until asked for.
@@ -116,7 +116,13 @@ Implemented in `src/components/JsonLd.tsx` and `src/lib/seo.ts`:
 ### Mobile Usability & Breakpoint Architecture (WCAG 2.2 AA)
 
 - **Comprehensive Breakpoints**: `xs` (420px), `sm` (640px), `md` (768px), `lg` (1024px), `xl` (1280px), `2xl` (1536px), `3xl` (1920px), and `4xl` (2560px) ensure graceful degradation and expansion.
-- **Fluid Clamp Typography**: Fluid `clamp(...)` rules for `.title`, `.section-title`, `.lead`, and wordmarks eliminate abrupt text wrapping shifts, preserving a stable Cumulative Layout Shift (CLS score < 0.02).
+- **Fluid Clamp Typography**: Fluid `clamp(...)` rules for `.title`, `.section-title`, and `.lead` eliminate abrupt text wrapping shifts, preserving a stable Cumulative Layout Shift (CLS score < 0.02).
+- **Hero deck, footer name and cursor (2026-10-08)**: the hero photo deck loads at most 5 photos up front (the top card, `priority`, plus the next four; the rest load as they come near). The footer name is SVG drawn from code, so it loads no font and has no font-size to shift; its shutter loop (`requestAnimationFrame`) runs only while the pivot is travelling toward the pointer and stops at rest. The smooth cursor does work only while the mouse moves (one `requestAnimationFrame` per move burst), renders nothing on touch devices, and does not render on the server. None of the three added a dependency.
+- **Certification cards (2026-10-08)**: `CertificationsSection` is a server component, so the section ships as HTML with no client JavaScript and no hydration. The curtain reveal is CSS only (a `clip-path` transition on `.cert-curtain`; compositor-friendly, no layout), and nothing was added to `package.json` (the reference used the `motion` package; it was not ported). The reveal slot has a fixed height (7.25rem) and the cards a minimum height (18rem), so opening the panel moves nothing.
+- **About cards (2026-10-08)**: `AboutMe` is a server component (it was a client component with its own framer-motion arrival that duplicated the home page's `Reveal`), so the section ships as HTML with no client JavaScript and no hydration. The two animated blurred background blobs are now two static radial gradients, in line with the earlier removal of full-surface blur and filters, so nothing repaints while scrolling. The charts are drawn from seeded series (`lib/sparkline.ts`) instead of about 40 KB of pasted SVG path data. No new dependency.
+- **Project cards (2026-10-08)**: `ProjectCard` is no longer a client component, so the card itself ships no client JavaScript (the grid wrapper `Projects.tsx` stays client for the filter and arrival; the picture goes through `ImageWithSkeleton`, a small client wrapper). The blurred "spotlight glow" wrapper behind each card was removed, so there is no blurred layer to paint or repaint while scrolling. Pictures are `next/image` requested at 960x540 with `sizes="(max-width: 768px) 100vw, 480px"` and `quality` 78, and load lazily (none is `priority`); the 16:9 box reserves the space, so there is no layout shift. Hover effects are `transform`, border-colour and shadow transitions only, and only where `hover: hover`.
+- **Skills grid and dialog (2026-10-08, redesigned the same day as a logo cloud)**: the "skills & expertise" section does not import framer-motion (hover motion is CSS: a tint, a top bar and a staggered `transform` rise of the tiles, only where `hover: hover` and not under reduced motion; arrival comes from the home page's `Reveal`). The logos in the grid and in the dialog are the small local SVGs already in the site (via `getToolIcon`, through `next/image`, nothing fetched from a third party): each is drawn with `fill` inside a fixed-size plate (`sizes="56px"`), so a tall mark such as MongoDB (256 x 549) is contained instead of growing past its tile, and a cell shows at most three. A skill with no logo draws two initials as text instead of an image. The grid maths (`src/lib/logo-grid.ts`) and the `skill-explore` helper are pure and add no dependency.
+- **Philosophy bento (2026-10-08)**: the four "engineering philosophy" cards (`src/components/philosophy/`) animate from CSS keyframes that change `transform` and `opacity` only (no filters, no layout properties; `src/lib/philosophy.test.ts` fails if a `ph-*` keyframe touches anything else), so they run on the compositor and cause no layout shift (the picture panel is a fixed `h-44`). Nothing loops: each picture is a one-shot story of about 5 s (every animation has one iteration and `fill-mode: both`, delays sequence it), started only when the card is 40% in view (once) or on pointer enter (at most once every 5 s), and it ends on the resting picture, which is also what the server HTML shows and what reduced-motion visitors always see (WCAG 2.2.2). The section is one small client island (`PhilosophyBento`: an `IntersectionObserver` and a `pointerenter` handler per card; the cards are still server-rendered HTML, so the text is in the initial HTML); it is no longer static HTML that never hydrates. No framer-motion, no new dependency, no image: the pictures are inline JSX and lucide icons already in the bundle.
 - **Edge-to-Edge Safe Areas**: `viewportFit: "cover"` configured in root metadata to support edge-to-edge layouts on notch and Dynamic Island iPhones and iPads.
 - **Touch Target Sizing (`.touch-target`)**:
   - Big MNC mobile standard: interactive elements provide at least a 44×44px hit area via zero-layout-shift `::after` pseudo-elements on coarse pointers (`@media (pointer: coarse)`).

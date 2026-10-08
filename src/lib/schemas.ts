@@ -57,6 +57,8 @@ const projectDetail = z.object({
     )
     .optional(),
   stackHighlights: z.array(z.string()).optional(),
+  /** Short animated pictures with a title and a sentence ("What I built"); each `visual` is drawn by components/projects/jsm-visuals.tsx. */
+  features: z.array(z.object({ visual: z.enum(["ticketing", "board"]), title: z.string(), body: z.string() })).optional(),
   architecture: z.array(z.object({
     title: z.string(),
     component: z.string(),
@@ -86,6 +88,8 @@ const project = z.object({
   /** Short impact line for cards (rendered on the project grid). */
   summary: z.string().optional(),
   image: z.string().optional(),
+  /** "contain" shows the picture whole on white (logos); the default fills the 16:9 box (screenshots, diagrams). */
+  imageFit: z.enum(["cover", "contain"]).optional(),
   tags: z.array(z.string()),
   category: z
     .enum([

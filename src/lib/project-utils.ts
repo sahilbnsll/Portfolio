@@ -2,10 +2,10 @@ import type { Project } from "@/lib/schemas";
 
 /** What a project card needs. Pages pass this shape to client components, so the full
  * case-study text (detail, metrics) never reaches the client bundle or the RSC payload. */
-export type CardProject = Pick<Project, "name" | "description" | "summary" | "image" | "tags" | "category" | "href" | "slug" | "links">;
+export type CardProject = Pick<Project, "name" | "description" | "summary" | "image" | "imageFit" | "tags" | "category" | "href" | "slug" | "links">;
 
-export function toCardProject({ name, description, summary, image, tags, category, href, slug, links }: Project): CardProject {
-  return { name, description, summary, image, tags, category, href, slug, links };
+export function toCardProject({ name, description, summary, image, imageFit, tags, category, href, slug, links }: Project): CardProject {
+  return { name, description, summary, image, imageFit, tags, category, href, slug, links };
 }
 
 /** Slug from explicit field or href path. */

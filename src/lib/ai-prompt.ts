@@ -44,7 +44,7 @@ ${decisions ? `  Key Architectural Decisions:\n${decisions}` : ""}`;
 
   // 3. Skills by category
   const skillsEntries = (skillsData.categories ?? []).map((cat) => {
-    const list = (cat.skills ?? []).map((s) => `${s.name} (${s.level}/100 - ${s.description})`).join("\n    • ");
+    const list = (cat.skills ?? []).map((s) => `${s.name} (${typeof s.level === "number" ? `${s.level}/100 - ` : ""}${s.description})`).join("\n    • ");
     return `* ${cat.name}:\n    • ${list}`;
   }).join("\n\n");
 

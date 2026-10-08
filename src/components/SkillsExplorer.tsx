@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Icon } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SectionHeader } from "@/components/ui/section-header";
 import SkillNavigator from "./SkillNavigator";
-import { START_ID } from "@/lib/skill-graph";
+import { START_ID, nodeById } from "@/lib/skill-graph";
+import { SKILL_EXPLORE_EVENT } from "@/lib/skill-explore";
 
 // d3 is only fetched if someone switches to the force graph.
 const SkillDependenciesGraph = dynamic(() => import("./SkillDependenciesGraph"), {
@@ -31,6 +32,16 @@ export default function SkillsExplorer() {
     setTrail(id === START_ID ? [START_ID] : [START_ID, id]);
     setMode("explore");
   };
+
+  // A skill in the "skills & expertise" dialogs can ask for the map to start from it.
+  useEffect(() => {
+    const onExplore = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (typeof id === "string" && nodeById(id)) exploreFrom(id);
+    };
+    window.addEventListener(SKILL_EXPLORE_EVENT, onExplore);
+    return () => window.removeEventListener(SKILL_EXPLORE_EVENT, onExplore);
+  }, []);
 
   return (
     <section id="skill-graph" className="flex scroll-mt-28 flex-col gap-5 sm:gap-6">

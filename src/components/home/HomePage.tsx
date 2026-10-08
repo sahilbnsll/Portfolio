@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Box, GitPullRequestArrow, ScanSearch, ShieldAlert } from "lucide-react";
 import AboutMe from "@/components/AboutMe";
 import AvailableForWorkBadge from "@/components/AvailableForWorkBadge";
 import CertificationsSection from "@/components/CertificationsSection";
@@ -12,7 +11,6 @@ import ProfileLinks from "@/components/ProfileLinks";
 import Projects from "@/components/Projects";
 import SkillsExplorer from "@/components/SkillsExplorer";
 import SkillsSection from "@/components/SkillsSection";
-import StatsOverview from "@/components/StatsOverview";
 import SwipeCards from "@/components/SwipeCards";
 import SystemWalkthrough from "@/components/SystemWalkthrough";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -25,12 +23,14 @@ import { isExternalBlogPost } from "@/lib/blog-utils";
 import { CARD_PROJECTS } from "@/lib/projects";
 import type { GitHubContributions } from "@/lib/github-contributions";
 import { ContributionsProvider } from "@/contexts/ContributionsContext";
+import PhilosophyBento from "@/components/philosophy/PhilosophyBento";
 import TerminalLauncher from "@/components/terminal/TerminalLauncher";
 import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
 
 /**
- * The home page, server-rendered (Phase 4, P1-5). Copy, layout, recent posts and the
- * engineering philosophy are plain server HTML that never hydrates; interactive parts are
+ * The home page, server-rendered (Phase 4, P1-5). Copy, layout and recent posts
+ * are plain server HTML that never hydrates (the engineering philosophy cards are server HTML too,
+ * with a small client island that only plays their pictures); interactive parts are
  * client islands (hero cards, map, segmented sections, walkthrough, terminal, …) and the
  * section arrival motion is a thin client wrapper (`Reveal`). Only the two recent posts
  * reach the page, not the whole blog index.
@@ -38,13 +38,6 @@ import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
 
 type BlogPost = { title: string; date: string; comingSoon?: boolean; href?: string; external?: boolean };
 const RECENT_POSTS = ((blogData.posts ?? []) as BlogPost[]).slice(0, 2);
-
-const PHILOSOPHY = [
-  { title: "Stateless by Default", body: "Push state to databases, caches, object stores. Compute is cheap; state is a liability.", Icon: Box },
-  { title: "Design for Failure", body: "Retries, circuit breakers, graceful degradation. If it can't survive a node down at 3 AM, it's not prod-ready.", Icon: ShieldAlert },
-  { title: "Observability > Monitoring", body: "Monitoring says it's broken. Observability says why. Structured logs, traces, SLI-driven alerts.", Icon: ScanSearch },
-  { title: "IaC or It Didn't Happen", body: "Not in version control? Doesn't exist. Terraform for infra, Actions for pipelines, PRs for changes.", Icon: GitPullRequestArrow },
-] as const;
 
 const CURRENT_STACK = ["AWS", "Terraform", "Kubernetes", "GitHub Actions", "Prometheus"];
 
@@ -133,9 +126,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           <SkillsSection />
         </Reveal>
 
-        <Reveal id="about" className="scroll-mt-28 space-y-6 sm:space-y-8">
+        <Reveal id="about" className="scroll-mt-28">
           <AboutMe />
-          <StatsOverview />
         </Reveal>
 
         <Reveal id="experience" className="scroll-mt-28">
@@ -230,17 +222,7 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
 
         <Reveal id="philosophy" className="scroll-mt-28">
           <SectionHeader title="engineering philosophy" description="Defaults I reach for until the problem demands otherwise." />
-          <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-            {PHILOSOPHY.map((p) => (
-              <div key={p.title} className="flex gap-3 rounded-lg border border-border/50 bg-card/40 p-3.5">
-                <p.Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <div>
-                  <h3 className="text-small font-bold text-foreground">{p.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{p.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PhilosophyBento />
         </Reveal>
 
         <section id="terminal" className="scroll-mt-28 space-y-4">

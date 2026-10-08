@@ -4,6 +4,7 @@ import { ChatProvider } from "@/contexts/ChatContext";
 import { ViewModeProvider } from "@/contexts/ViewModeContext";
 import { TerminalProvider } from "@/contexts/TerminalContext";
 import TerminalHost from "./terminal/TerminalHost";
+import SmoothCursor from "./SmoothCursor";
 import { ThemeProvider, useTheme } from "next-themes";
 import { LazyMotion, MotionConfig } from "framer-motion";
 import React, { useEffect } from "react";
@@ -38,6 +39,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                   <ClientOnly>
                     <Chat />
                     <TerminalHost />
+                    <SmoothCursor />
                   </ClientOnly>
                 </TerminalProvider>
               </ViewModeProvider>

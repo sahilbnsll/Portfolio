@@ -1,306 +1,244 @@
 "use client";
 
+import { animate, m, motionValue, useTransform, type MotionValue, type PanInfo } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { cn } from "@/lib/utils";
-import { animate, m, useDragControls, useMotionValue, useTransform } from "framer-motion";
-import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
-import ImageWithSkeleton from "./ImageWithSkeleton";
 import { Icon } from "@/components/ui/icon";
+import ImageWithSkeleton from "@/components/ImageWithSkeleton";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { PHOTOS, type Photo } from "@/data/photos";
+import { VISIBLE_BEHIND, deckPose, flyTarget, isThrow, pad2, tiltFor, wrap } from "@/lib/deck";
+import { ARRIVE, ARRIVED, ARRIVE_TRANSITION, EASE_OUT_STRONG } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-interface SwipeCardsProps {
-  className?: string;
-}
+/**
+ * The hero photo deck: a loose pile of prints. Throw the top one in any direction (drag and let
+ * go) and it flies off, then tucks in at the bottom, so the deck never runs out. The buttons and
+ * the arrow keys do the same throw; "previous" pulls the last card back on top.
+ *
+ * Adapted from a card-deck carousel reference. Rules (pose, tilt, what counts as a throw) live in
+ * `lib/deck.ts` and are unit-tested; the photos and their descriptions are `data/photos.ts`.
+ * No autoplay: it is a hero, and moving content the visitor did not ask for needs a pause control.
+ */
 
-const SwipeCards = ({ className }: SwipeCardsProps) => {
-  const [cards, setCards] = useState<Card[]>(cardData);
-  const [viewportWidth, setViewportWidth] = useState(1024);
-  const prefersReducedMotion = usePrefersReducedMotion();
+const SCATTER = 6; // largest tilt (degrees) of a card behind the top one
+const FLY = { duration: 0.42, ease: EASE_OUT_STRONG } as const;
+const SNAP_BACK = { type: "spring", stiffness: 430, damping: 34, mass: 0.3 } as const;
+/** Cards this far down get their photo loaded ahead of time; the rest wait. */
+const PRELOAD_DEPTH = VISIBLE_BEHIND + 1;
 
-  useEffect(() => {
-    const syncViewport = () => setViewportWidth(window.innerWidth);
+export default function SwipeCards({ className }: { className?: string }) {
+  const n = PHOTOS.length;
+  const reduce = usePrefersReducedMotion();
+  const [top, setTop] = useState(0);
+  const [locked, setLocked] = useState(false); // a throw is in flight
+  const deckRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef(0);
+  const lockedRef = useRef(false);
+  const moved = useRef(false); // false until the first change, so the label does not animate on load
+  topRef.current = top;
 
-    syncViewport();
-    window.addEventListener("resize", syncViewport);
-    return () => window.removeEventListener("resize", syncViewport);
+  // One pair of motion values per card: where its drag layer sits relative to the pile.
+  const xs = useMemo(() => PHOTOS.map(() => motionValue(0)), []);
+  const ys = useMemo(() => PHOTOS.map(() => motionValue(0)), []);
+  const tilts = useMemo(() => PHOTOS.map((_, i) => tiltFor(i, SCATTER)), []);
+
+  const lock = useCallback((on: boolean) => {
+    lockedRef.current = on;
+    setLocked(on);
   }, []);
+  const width = () => deckRef.current?.offsetWidth || 196;
 
-  const isMobile = viewportWidth < 640;
-  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
-
-  const deckConfig = useMemo(() => {
-    if (isMobile) {
-      return {
-        height: 212,
-        visibleCount: 4,
-        swipeDistance: 220,
-        swipeThreshold: 72,
-        width: 156,
+  // Fly the top card off in the direction it was released, then tuck it under the pile.
+  const throwTop = useCallback(
+    (dx = 0, dy = 0) => {
+      if (lockedRef.current || n < 2) return;
+      lock(true);
+      moved.current = true;
+      const i = topRef.current;
+      const done = () => {
+        xs[i].set(0);
+        ys[i].set(0);
+        setTop(wrap(i + 1, n));
+        lock(false);
       };
+      if (reduce) return done();
+      const to = flyTarget(dx, dy, width());
+      animate(xs[i], to.x, FLY);
+      animate(ys[i], to.y, { ...FLY, onComplete: done });
+    },
+    [lock, n, reduce, xs, ys],
+  );
+
+  // Pull the card that was thrown last back on top, sliding in from the left.
+  const pullBack = useCallback(() => {
+    if (lockedRef.current || n < 2) return;
+    lock(true);
+    moved.current = true;
+    const i = wrap(topRef.current - 1, n);
+    setTop(i);
+    if (reduce) return lock(false);
+    xs[i].set(-width() * 1.3);
+    ys[i].set(-24);
+    animate(xs[i], 0, FLY);
+    animate(ys[i], 0, { ...FLY, onComplete: () => lock(false) });
+  }, [lock, n, reduce, xs, ys]);
+
+  const release = (info: PanInfo) => {
+    const i = topRef.current;
+    const { x, y } = info.offset;
+    if (isThrow(x, y, info.velocity.x / 1000, info.velocity.y / 1000, width())) throwTop(x, y);
+    else {
+      animate(xs[i], 0, SNAP_BACK);
+      animate(ys[i], 0, SNAP_BACK);
     }
-
-    if (isTablet) {
-      return {
-        height: 224,
-        visibleCount: 5,
-        swipeDistance: 260,
-        swipeThreshold: 88,
-        width: 168,
-      };
-    }
-
-    return {
-      height: 233,
-      visibleCount: 8,
-      swipeDistance: 280,
-      swipeThreshold: 100,
-      width: 175,
-    };
-  }, [isMobile, isTablet]);
-
-  const visibleCards = cards.slice(-deckConfig.visibleCount);
-  const hiddenCardsCount = Math.max(0, cards.length - visibleCards.length);
-
-  const resetCards = () => {
-    setCards(cardData);
   };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowRight") throwTop();
+    else if (e.key === "ArrowLeft") pullBack();
+    else return;
+    e.preventDefault();
+  };
+
+  const photo = PHOTOS[top];
 
   return (
     <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Photos of Sahil"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
       className={cn(
-        "relative grid place-items-center select-none",
+        "flex select-none flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-8 focus-visible:ring-offset-background",
         className,
       )}
-      style={{
-        height: deckConfig.height,
-        width: deckConfig.width,
-      }}
     >
-      <div className="pointer-events-none absolute inset-x-3 bottom-0 top-6 rounded-[28px] bg-gradient-to-b from-background/10 via-background/10 to-background/0 blur-2xl" />
-      {hiddenCardsCount > 0 && (
-        <div className="pointer-events-none absolute -top-3 right-0 z-30 rounded-full border border-border/60 bg-background/85 px-2.5 py-1 text-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground shadow-sm backdrop-blur-sm">
-          +{hiddenCardsCount} more
+      {/* The pile. The top padding is where the cards behind peek out above the front one. */}
+      <div className="pt-6">
+        <div ref={deckRef} className="relative h-[214px] w-40 sm:h-[262px] sm:w-[196px]">
+          {PHOTOS.map((p, i) => (
+            <DeckCard
+              key={p.src}
+              photo={p}
+              index={i}
+              depth={wrap(i - top, n)}
+              count={n}
+              tilt={tilts[i]}
+              x={xs[i]}
+              y={ys[i]}
+              locked={locked}
+              reduce={reduce}
+              onRelease={release}
+            />
+          ))}
         </div>
-      )}
-      {cards.length === 0 && (
-        <div style={{ gridRow: 1, gridColumn: 1 }} className="z-20">
-          <Button onClick={resetCards} variant={"outline"}>
-            <Icon name="refresh" size={16} />
-            Again
-          </Button>
+      </div>
+
+      <div className="mt-3.5 flex w-40 items-center justify-between gap-1.5 sm:w-[196px]">
+        <Button variant="outline" size="icon" className="size-8 shrink-0 rounded-full" aria-label="Previous photo" onClick={pullBack}>
+          <Icon name="chevron_left" size={18} />
+        </Button>
+        <div className="min-w-0 text-center">
+          <m.p
+            key={photo.src}
+            initial={moved.current ? ARRIVE : false}
+            animate={ARRIVED}
+            transition={ARRIVE_TRANSITION}
+            className="truncate text-caption font-medium text-foreground"
+          >
+            {photo.title}
+          </m.p>
+          <p aria-hidden="true" className="font-mono text-micro tracking-widest text-muted-foreground">
+            <span className="text-foreground">{pad2(top + 1)}</span> / {pad2(n)}
+          </p>
         </div>
-      )}
-      {visibleCards.map((card, index) => {
-        const depth = visibleCards.length - 1 - index;
-        return (
-          <Card
-            key={card.id}
-            cards={cards}
-            cardHeight={deckConfig.height}
-            cardWidth={deckConfig.width}
-            depth={depth}
-            isCompact={isMobile}
-            prefersReducedMotion={prefersReducedMotion}
-            setCards={setCards}
-            swipeDistance={deckConfig.swipeDistance}
-            swipeThreshold={deckConfig.swipeThreshold}
-            {...card}
-          />
-        );
-      })}
+        <Button variant="outline" size="icon" className="size-8 shrink-0 rounded-full" aria-label="Next photo" onClick={() => throwTop()}>
+          <Icon name="chevron_right" size={18} />
+        </Button>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {`Photo ${top + 1} of ${n}: ${photo.alt}`}
+      </p>
     </div>
   );
+}
+
+type DeckCardProps = {
+  photo: Photo;
+  index: number;
+  depth: number;
+  count: number;
+  tilt: number;
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  locked: boolean;
+  reduce: boolean;
+  onRelease: (info: PanInfo) => void;
 };
 
-const Card = ({
-  id,
-  url,
-  setCards,
-  cards,
-  cardHeight,
-  cardWidth,
-  depth,
-  isCompact,
-  prefersReducedMotion,
-  swipeDistance,
-  swipeThreshold,
-}: {
-  id: number;
-  url: string;
-  setCards: Dispatch<SetStateAction<Card[]>>;
-  cards: Card[];
-  cardHeight: number;
-  cardWidth: number;
-  depth: number;
-  isCompact: boolean;
-  prefersReducedMotion: boolean;
-  swipeDistance: number;
-  swipeThreshold: number;
-}) => {
-  const x = useMotionValue(0);
-  const dragControls = useDragControls();
+function DeckCard({ photo, index, depth, count, tilt, x, y, locked, reduce, onRelease }: DeckCardProps) {
+  const isTop = depth === 0;
+  const pose = deckPose(depth, tilt, reduce);
 
-  const rotateRaw = useTransform(
-    x,
-    [-swipeDistance, swipeDistance],
-    [-14, 14],
-  );
-  const opacity = useTransform(
-    x,
-    [-swipeThreshold, 0, swipeThreshold],
-    [0.2, 1, 0.2],
-  );
+  // Load a card's photo shortly before it can be seen, and keep it once loaded.
+  const near = depth <= PRELOAD_DEPTH;
+  const [shown, setShown] = useState(near);
+  useEffect(() => {
+    if (near) setShown(true);
+  }, [near]);
 
-  const isFront = id === cards[cards.length - 1]?.id;
-
-  const rotate = useTransform(() => {
-    const offset = isFront ? 0 : id % 2 ? 4.5 : -4.5;
-    return `${rotateRaw.get() + offset}deg`;
-  });
-
-  const handleDragEnd = (_event: PointerEvent, info: { offset: { x: number }, velocity: { x: number } }) => {
-    const shouldDismiss =
-      Math.abs(info.offset.x) > swipeThreshold || Math.abs(info.velocity.x) > 520;
-
-    if (shouldDismiss) {
-      const direction = info.offset.x >= 0 ? 1 : -1;
-
-      animate(x, direction * swipeDistance, {
-        type: "spring",
-        stiffness: 260,
-        damping: 26,
-        mass: 0.32,
-        onComplete: () => {
-          setCards((pv) => pv.filter((v) => v.id !== id));
-        },
-      });
-    } else {
-      animate(x, 0, {
-        type: "spring",
-        stiffness: 430,
-        damping: 34,
-        mass: 0.3,
-      });
-    }
-  };
+  // The drag layer leans into the throw, pivoting about its bottom edge like a hand would.
+  const lean = useTransform(x, [-260, 260], [-18, 18]);
 
   return (
     <m.div
       initial={false}
-      className="group absolute origin-bottom overflow-hidden rounded-[20px] bg-white ring-1 ring-black/5 transition-shadow duration-300 ease-out will-change-transform hover:cursor-grab active:cursor-grabbing"
-      style={{
-        gridRow: 1,
-        gridColumn: 1,
-        height: cardHeight,
-        width: cardWidth,
-        x,
-        opacity,
-        rotate,
-        boxShadow: isFront
-          ? "0 16px 30px -18px rgb(15 23 42 / 0.55), 0 10px 24px -18px rgb(15 23 42 / 0.45)"
-          : "0 10px 20px -18px rgb(15 23 42 / 0.4)",
-        touchAction: isFront ? "pan-y" : "auto",
-      }}
-      animate={{
-        scale: isFront ? 1 : Math.max(0.88, 0.96 - depth * 0.035),
-        y: isFront ? 0 : Math.min(depth * 5, 14),
-      }}
-      whileHover={
-        isFront && !isCompact && !prefersReducedMotion
-          ? {
-            scale: 1.035,
-            boxShadow:
-              "0 26px 38px -18px rgb(15 23 42 / 0.55), 0 18px 30px -22px rgb(15 23 42 / 0.48)",
-            transition: { duration: 0.24, ease: "easeOut" },
-          }
-          : undefined
-      }
-      whileTap={isFront ? { scale: 1.01 } : undefined}
-      drag={isFront ? "x" : false}
-      dragControls={dragControls}
-      dragElastic={0.08}
-      dragListener={false}
-      dragMomentum={false}
-      onPointerDown={(e) => { if (isFront) dragControls.start(e); }}
-      dragConstraints={{
-        left: -swipeDistance,
-        right: swipeDistance,
-        top: 0,
-        bottom: 0,
-      }}
-      onDragEnd={handleDragEnd}
+      animate={{ y: pose.y, scale: pose.scale, rotate: pose.rotate, opacity: pose.opacity }}
+      // A card tucked under the pile disappears at once, so it does not show through the cards above it.
+      transition={{ duration: 0.5, ease: EASE_OUT_STRONG, opacity: { duration: depth > VISIBLE_BEHIND ? 0 : 0.3 } }}
+      className="absolute inset-0"
+      style={{ zIndex: count - depth }}
+      aria-hidden={isTop ? undefined : true}
     >
-      {isFront ? (
-        <ImageWithSkeleton
-          src={url}
-          alt="Photo of Sahil"
-          width={cardWidth}
-          height={cardHeight}
-          sizes={`${cardWidth}px`}
-          quality={isCompact ? 68 : 75}
-          draggable={false}
-          containerClassName="h-full w-full pointer-events-none"
-          className="h-full w-full select-none object-cover"
-          fetchPriority="high"
-          priority
+      <m.div
+        drag={isTop && !locked}
+        dragMomentum={false}
+        dragSnapToOrigin={false}
+        onDragEnd={(_, info) => onRelease(info)}
+        style={{ x, y, rotate: reduce ? 0 : lean, touchAction: isTop ? "pan-y" : "auto" }}
+        className={cn(
+          "relative size-full origin-bottom overflow-hidden rounded-[20px] bg-card shadow-e2 ring-1 ring-border",
+          isTop ? "cursor-grab active:cursor-grabbing" : "pointer-events-none",
+        )}
+      >
+        {shown && (
+          <ImageWithSkeleton
+            src={photo.src}
+            alt={isTop ? photo.alt : ""}
+            width={196}
+            height={262}
+            sizes="(min-width: 640px) 196px, 160px"
+            quality={72}
+            draggable={false}
+            priority={index === 0}
+            fetchPriority={index === 0 ? "high" : "low"}
+            loading={index === 0 ? undefined : "lazy"}
+            containerClassName="size-full pointer-events-none"
+            className="size-full select-none object-cover"
+          />
+        )}
+        {/* Cards further down the pile sit in shadow. */}
+        <m.span
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: pose.shade }}
+          transition={{ duration: 0.4, ease: EASE_OUT_STRONG }}
+          className="pointer-events-none absolute inset-0 bg-black"
         />
-      ) : (
-        <ImageWithSkeleton
-          src={url}
-          alt=""
-          width={cardWidth}
-          height={cardHeight}
-          sizes={`${cardWidth}px`}
-          quality={isCompact ? 60 : 68}
-          draggable={false}
-          containerClassName="h-full w-full pointer-events-none"
-          className="h-full w-full select-none object-cover"
-          fetchPriority="low"
-          loading="lazy"
-        />
-      )}
+      </m.div>
     </m.div>
   );
-};
-
-export default SwipeCards;
-
-type Card = {
-  id: number;
-  url: string;
-};
-
-const cardData: Card[] = [
-  {
-    id: 1,
-    url: "/img/sahil8.jpeg",
-  },
-  {
-    id: 2,
-    url: "/img/sahil7.jpeg",
-  },
-  {
-    id: 3,
-    url: "/img/sahil6.jpeg",
-  },
-  {
-    id: 4,
-    url: "/img/sahil5.jpeg",
-  },
-  {
-    id: 5,
-    url: "/img/sahil4.jpeg",
-  },
-  {
-    id: 6,
-    url: "/img/sahil3.jpeg",
-  },
-  {
-    id: 7,
-    url: "/img/sahil2.jpeg",
-  },
-  {
-    id: 8,
-    url: "/img/sahil1.jpeg",
-  }
-];
+}

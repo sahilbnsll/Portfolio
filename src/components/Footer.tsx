@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Globe, Github, Linkedin, Coffee } from "lucide-react";
 import SystemStatus from "./SystemStatus";
 import ReportIssueDialog from "./ReportIssueDialog";
 import { Icon } from "@/components/ui/icon";
-import { enteringProgress, useScrollProgress } from "@/lib/scroll-progress";
+import FooterWordmark from "@/components/footer/FooterWordmark";
 
 const portfolioUrl = "https://www.sahilbansal.net/";
 
@@ -62,57 +62,6 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
   const [reportOpen, setReportOpen] = useState(false);
-  const wordmarkAreaRef = useRef<HTMLDivElement>(null);
-  const wordmarkGlowRef = useRef<HTMLParagraphElement>(null);
-  const wordmarkRafRef = useRef<number | null>(null);
-  // Reactive Resume's footer: the wordmark rises into place as the footer enters (--p 0 → 1).
-  const wordmarkRiseRef = useRef<HTMLDivElement>(null);
-  useScrollProgress(wordmarkAreaRef, enteringProgress, wordmarkRiseRef);
-
-  const handleWordmarkMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const area = wordmarkAreaRef.current;
-    const glow = wordmarkGlowRef.current;
-    if (!area || !glow) return;
-
-    const { clientX, clientY } = e;
-    if (wordmarkRafRef.current !== null) {
-      window.cancelAnimationFrame(wordmarkRafRef.current);
-    }
-
-    wordmarkRafRef.current = window.requestAnimationFrame(() => {
-      const rect = area.getBoundingClientRect();
-      const x = Math.round(((clientX - rect.left) / rect.width) * 100);
-      const y = Math.round(((clientY - rect.top) / rect.height) * 100);
-
-      const mask = `radial-gradient(240px circle at ${x}% ${y}%, #fff 0%, #fff 40%, transparent 75%)`;
-      glow.style.webkitMaskImage = mask;
-      glow.style.maskImage = mask;
-      glow.style.opacity = "1";
-    });
-  };
-
-  const handleWordmarkMouseEnter = () => {
-    if (wordmarkGlowRef.current) {
-      wordmarkGlowRef.current.style.opacity = "1";
-    }
-  };
-
-  const handleWordmarkMouseLeave = () => {
-    if (wordmarkRafRef.current !== null) {
-      window.cancelAnimationFrame(wordmarkRafRef.current);
-      wordmarkRafRef.current = null;
-    }
-    if (wordmarkGlowRef.current) {
-      wordmarkGlowRef.current.style.opacity = "0";
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (wordmarkRafRef.current !== null) window.cancelAnimationFrame(wordmarkRafRef.current);
-    };
-  }, []);
-
   return (
     <footer id="footer" className="relative isolate z-1 mt-20 overflow-clip border-t border-border/40 bg-transparent text-foreground">
       {/* ─── Warm light pooling under the wordmark (LumaCV Signature Glow) ─── */}
@@ -242,43 +191,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ─── Oversized Wordmark Watermark with Pixel-Perfect Glowing Reveal ─── */}
-      <div className="mx-auto mt-10 max-w-6xl px-6 pb-4 max-[540px]:mt-7">
-        <div
-          ref={wordmarkAreaRef}
-          onMouseMove={handleWordmarkMouseMove}
-          onMouseEnter={handleWordmarkMouseEnter}
-          onMouseLeave={handleWordmarkMouseLeave}
-          className="group relative inline-block w-full select-none overflow-hidden cursor-default"
-        >
-          <div ref={wordmarkRiseRef} className="wordmark-rise relative">
-          {/* Base watermark typography */}
-          <p
-            aria-hidden="true"
-            className="select-none bg-gradient-to-b from-foreground/20 from-30% to-foreground/[0.02] bg-clip-text text-[clamp(36px,13.8vw,175px)] font-bold leading-[0.78] tracking-[-0.07em] text-transparent dark:from-[#f1f0eb] dark:from-40% dark:to-[rgb(241_240_235/4%)]"
-          >
-            Sahil Bansal
-          </p>
-
-          {/* Glowing cursor-reactive gradient watermark */}
-          <p
-            ref={wordmarkGlowRef}
-            aria-hidden="true"
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #f43f5e 0%, #fb7185 28%, #c084fc 52%, #818cf8 76%, #38bdf8 100%)",
-              WebkitMaskImage:
-                "radial-gradient(240px circle at 50% 50%, #fff 0%, #fff 40%, transparent 75%)",
-              maskImage:
-                "radial-gradient(240px circle at 50% 50%, #fff 0%, #fff 40%, transparent 75%)",
-            }}
-            className="pointer-events-none absolute inset-0 select-none bg-clip-text text-[clamp(36px,13.8vw,175px)] font-bold leading-[0.78] tracking-[-0.07em] text-transparent opacity-0 transition-opacity duration-200 ease-out"
-          >
-            Sahil Bansal
-          </p>
-          </div>
-        </div>
-      </div>
+      {/* ─── The name, drawn large: rises in, slices and lights up on hover, with a pivoting shutter ─── */}
+      <FooterWordmark />
 
       {/* ─── In-App Issue / Feedback Reporting Dialog Modal ─── */}
       <ReportIssueDialog open={reportOpen} onOpenChange={setReportOpen} />

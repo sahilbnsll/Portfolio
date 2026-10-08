@@ -55,7 +55,7 @@ export default function Projects({ projects: allProjects, showFilters = true, co
 
   const gridClasses = compact
     ? "grid grid-cols-1 gap-6 md:grid-cols-2"
-    : "grid grid-cols-1 gap-10 xl:grid-cols-2 xl:gap-10";
+    : "grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8";
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,10 +115,8 @@ export default function Projects({ projects: allProjects, showFilters = true, co
                 animate={ARRIVED}
                 exit={{ ...ARRIVE, transition: { duration: D3 * EXIT, ease: EASE } }}
                 transition={{ ...ARRIVE_TRANSITION, delay: staggerDelay(idx) }}
-                className="group relative"
+                className="h-full"
               >
-                {/* Spotlight glow effect on hover */}
-                <div className="pointer-events-none absolute -inset-0.5 -z-10 rounded-lg bg-gradient-to-r from-primary/0 via-primary/20 to-primary/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
                 <ProjectCard project={project} />
               </m.div>
             ))

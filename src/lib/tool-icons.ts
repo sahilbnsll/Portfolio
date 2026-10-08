@@ -114,6 +114,10 @@ export const TOOL_ICONS: Record<string, ToolIconDef> = {
     name: "YAML",
     url: `${LOCAL}/Yaml.svg`,
   },
+  "Jira Service Management": {
+    name: "Jira",
+    url: `${LOCAL}/Jira.svg`,
+  },
   n8n: {
     name: "n8n",
     url: `${LOCAL}/n8n.svg`,

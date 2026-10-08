@@ -112,7 +112,7 @@ export function neighborsOf(id: string, max = 8): SkillNode[] {
     .sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || a.id.localeCompare(b.id));
 }
 
-const SKILL_INFO = new Map<string, { level: number; description: string }>();
+const SKILL_INFO = new Map<string, { level?: number; description: string }>();
 for (const c of skills.categories) {
   for (const s of c.skills) SKILL_INFO.set(s.name, { level: s.level, description: s.description });
 }

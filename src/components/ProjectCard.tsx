@@ -1,114 +1,136 @@
-"use client";
-
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { getProjectSlug, type CardProject } from "@/lib/project-utils";
 import Icon from "./Icon";
 import ImageWithSkeleton from "./ImageWithSkeleton";
-import BrowserFrame from "./BrowserFrame";
 import { Icon as Glyph } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
 
 interface Props {
   project: CardProject;
+  className?: string;
 }
 
-export function ProjectCard({ project }: Props) {
-  const { name, description, image, tags, category, links, summary } = project;
+/** How many stack tags fit on a card before "+N". */
+const MAX_TAGS = 4;
+
+/**
+ * A project card, adapted from a "project card" reference: a 16:9 picture that zooms on hover, a
+ * card that lifts, a title that turns to the accent colour and a call to action whose arrow
+ * walks forward. What is specific to this site:
+ *
+ * - The whole card is one link to the case study (a stretched link on the title, so it is a single
+ *   tab stop with a clear name), and the project's own links (GitHub, live site) sit above it.
+ * - The picture is shown whole at 16:9. The case-study images are architecture diagrams at that
+ *   ratio, which the old card cropped to a thin strip inside a fake browser frame.
+ * - Category, stack tags and links come from `projects.json`, so the card shows what the project
+ *   is made of, not just a title and a sentence.
+ * - Lift and zoom only where there is a hover (not on a touch tap), and not under reduced motion.
+ */
+export function ProjectCard({ project, className }: Props) {
+  const { name, description, image, imageFit, tags, category, links, summary } = project;
   const slug = getProjectSlug(project);
-  // Prefer the explicit href stored in `projects.json` (most reliable) but
-  // fall back to the derived slug path.
+  // Prefer the explicit href stored in `projects.json`, fall back to the slug path.
   const detailUrl = project.href?.trim() ?? (slug ? `/projects/${slug}` : null);
-  const safeTags = tags ?? [];
+  const stack = [...(tags ?? [])].sort();
+  const text = (summary || description).replace(/\*\*/g, "").replace(/\n/g, " ");
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter hover:border-input hover:shadow-e2">
-      {/* Image with gradient overlay */}
-      {image && (
-        <BrowserFrame
-          url={name.toLowerCase().replace(/\s+/g, "-").slice(0, 28)}
-          className="rounded-b-none border-0 shadow-none ring-0"
-        >
-          <div className="relative overflow-hidden">
-            <div
-              className="absolute inset-0 z-10 bg-gradient-to-t from-foreground/15 via-foreground/5 to-transparent transition-opacity duration-500 group-hover:opacity-60"
-            />
-            <ImageWithSkeleton
-              src={image}
-              alt={name}
-              fallbackText={`${name} preview unavailable`}
-              width={960}
-              height={420}
-              sizes="(max-width: 1024px) 100vw, 448px"
-              quality={78}
-              containerClassName="h-44 w-full sm:h-48"
-              className="h-44 w-full object-cover object-center transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.02] sm:h-48"
-            />
-          </div>
-        </BrowserFrame>
+    <article
+      data-slot="project-card"
+      className={cn(
+        "group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-e1 transition-[transform,border-color,box-shadow] duration-emphasized ease-out-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background motion-safe:[@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-input [@media(hover:hover)]:hover:shadow-e3",
+        className,
       )}
+    >
+      {/* Picture: always 16:9, so a diagram is never cropped. */}
+      <div className={cn("relative aspect-video overflow-hidden border-b border-border/60", imageFit === "contain" ? "bg-white" : "bg-secondary")}>
+        {image ? (
+          <ImageWithSkeleton
+            src={image}
+            alt={`${name}: project preview`}
+            fallbackText={`${name} preview unavailable`}
+            width={960}
+            height={540}
+            sizes="(max-width: 768px) 100vw, 480px"
+            quality={78}
+            containerClassName="size-full"
+            className={cn(imageFit === "contain" ? "size-full object-contain p-8" : "size-full object-cover object-top", "transition-transform [transition-duration:600ms] ease-out-strong motion-safe:[@media(hover:hover)]:group-hover/card:scale-[1.04]")}
+          />
+        ) : (
+          <div className="grid size-full place-items-center text-muted-foreground">
+            <Glyph name="code" size={32} />
+          </div>
+        )}
+      </div>
 
-      {/* Content */}
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
-            {name}
-          </h3>
+        <div className="flex flex-col gap-1.5">
           {category && (
-            <Badge variant="neutral" className="shrink-0">
-              {category}
-            </Badge>
+            <p className="text-micro font-semibold uppercase tracking-widest text-muted-foreground">{category}</p>
           )}
+          <h3 className="text-heading font-semibold text-foreground transition-colors duration-standard ease-enter group-hover/card:text-accent-text">
+            {detailUrl ? (
+              <Link
+                href={detailUrl}
+                // The link covers the whole card; the project's own links below sit above it.
+                className="outline-none after:absolute after:inset-0 after:z-0 after:content-['']"
+              >
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </h3>
         </div>
 
-        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-          {(summary || description)
-            .replace(/\*\*/g, "")
-            .replace(/\n/g, " ")}
-        </p>
+        <p className="line-clamp-3 text-small leading-relaxed text-muted-foreground">{text}</p>
 
-        {safeTags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {[...safeTags]
-              .sort()
-              .slice(0, 5)
-              .map((tag) => (
-                <Badge key={tag} variant="neutral">
-                  {tag}
-                </Badge>
-              ))}
-            {safeTags.length > 5 && (
-              <Badge variant="neutral">
-                +{safeTags.length - 5}
-              </Badge>
+        {stack.length > 0 && (
+          <ul className="mt-auto flex flex-wrap gap-1 pt-1" aria-label="Stack">
+            {stack.slice(0, MAX_TAGS).map((tag) => (
+              <li key={tag}>
+                <Badge variant="neutral">{tag}</Badge>
+              </li>
+            ))}
+            {stack.length > MAX_TAGS && (
+              <li>
+                <Badge variant="neutral">+{stack.length - MAX_TAGS}</Badge>
+              </li>
             )}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-border/60 px-5 py-3.5">
+        {detailUrl && (
+          <span className="inline-flex items-center gap-1.5 text-small font-semibold text-accent-text" aria-hidden="true">
+            View case study
+            <Glyph
+              name="arrow_forward"
+              size={16}
+              className="transition-transform duration-standard ease-enter motion-safe:group-hover/card:translate-x-1"
+            />
+          </span>
+        )}
+        {links && links.length > 0 && (
+          <div className="relative z-10 ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+            {links.map((linkItem) => (
+              <a
+                key={linkItem.href}
+                href={linkItem.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-sm text-caption text-muted-foreground transition-colors duration-quick ease-enter hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon name={linkItem.icon} className="size-3.5" />
+                {linkItem.name}
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ))}
           </div>
         )}
       </div>
-
-      {/* Actions */}
-      <div className="flex flex-wrap items-center gap-3 border-t border-border/30 px-5 py-3">
-        {detailUrl && (
-          <Link
-            href={detailUrl}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Case study
-            <Glyph name="arrow_outward" size={14} />
-          </Link>
-        )}
-        {links?.map((linkItem, idx) => (
-          <a
-            href={linkItem.href}
-            key={idx}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Icon name={linkItem.icon} className="size-3.5" />
-            {linkItem.name}
-          </a>
-        ))}
-      </div>
-    </div>
+    </article>
   );
 }

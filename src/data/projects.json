@@ -1291,6 +1291,49 @@
           }
         ]
       }
+    },
+    {
+      "name": "Jira Service Management for BnyPay",
+      "slug": "bnypay-jira-service-desk",
+      "description": "**Solution:** Set up Jira Service Management from scratch for BnyPay, a friend's business: a ticketing tool (service desk) and a Jira board.",
+      "summary": "Jira Service Management set up from scratch for BnyPay: a ticketing tool and a Jira board.",
+      "image": "/img/jsm-service-desk.png",
+      "category": "Infrastructure & DevOps",
+      "tags": [
+        "Jira Service Management",
+        "Jira",
+        "Atlassian",
+        "Service Desk",
+        "Ticketing"
+      ],
+      "href": "/projects/bnypay-jira-service-desk",
+      "links": [
+        {
+          "name": "BnyPay",
+          "href": "https://bnypay.in",
+          "icon": "external-link"
+        }
+      ],
+      "detail": {
+        "overview": "Set up Jira Service Management from scratch for BnyPay, a friend's business: a ticketing tool (service desk) and a Jira board.",
+        "solution": "Built the Jira Service Management project from scratch: the ticketing tool, the Jira board and the rest of the setup.",
+        "stackHighlights": [
+          "Jira Service Management",
+          "Jira (board)"
+        ],
+        "features": [
+          {
+            "visual": "ticketing",
+            "title": "Ticketing tool",
+            "body": "The service desk, set up from scratch in Jira Service Management."
+          },
+          {
+            "visual": "board",
+            "title": "Jira board",
+            "body": "The board, set up from scratch alongside it."
+          }
+        ]
+      }
     }
   ]
 }
