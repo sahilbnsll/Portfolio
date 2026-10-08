@@ -46,6 +46,7 @@ export interface Post {
   comingSoon?: boolean;
   external?: boolean;
   href?: string;
+  canonicalUrl?: string;
 }
 
 export interface Topic {

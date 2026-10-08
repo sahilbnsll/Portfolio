@@ -91,28 +91,43 @@ function ActionBar({ post, url, className }: { post: Post; url: string; classNam
         <span className="size-1.5 rounded-full" style={{ background: topic.color }} aria-hidden="true" />
         {topic.label}
       </Link>
-      <div className="flex items-center gap-0.5">
-        <a
-          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share on LinkedIn"
-          title="Share on LinkedIn"
-          className={iconBtn}
-        >
-          <Linkedin className="size-[17px]" aria-hidden="true" />
-        </a>
-        <a
-          href={`https://x.com/intent/post?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share on X"
-          title="Share on X"
-          className={iconBtn}
-        >
-          <BrandIcon path={siX.path} className="size-[15px]" />
-        </a>
-        <CopyLinkButton iconOnly />
+      <div className="flex items-center gap-2">
+        {post.canonicalUrl && (
+          <a
+            href={post.canonicalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Read original story on ${post.source}`}
+            title={`Read original story on ${post.source}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>Read on {post.source}</span>
+            <Icon name="arrow_outward" size={13} />
+          </a>
+        )}
+        <div className="flex items-center gap-0.5">
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on LinkedIn"
+            title="Share on LinkedIn"
+            className={iconBtn}
+          >
+            <Linkedin className="size-[17px]" aria-hidden="true" />
+          </a>
+          <a
+            href={`https://x.com/intent/post?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on X"
+            title="Share on X"
+            className={iconBtn}
+          >
+            <BrandIcon path={siX.path} className="size-[15px]" />
+          </a>
+          <CopyLinkButton iconOnly />
+        </div>
       </div>
     </div>
   );
@@ -122,7 +137,6 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = findPost(slug);
   if (!post) notFound();
-  if (post.href && isExternal(post)) redirect(post.href);
 
   const content = postContents.find((p) => p.slug === slug);
   const more = relatedPosts(post, 4);
@@ -201,6 +215,12 @@ export default async function BlogPostPage({ params }: Props) {
                     <span>From LinkedIn</span>
                   </>
                 )}
+                {post.source === "Medium" && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span>Originally on Medium</span>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -231,6 +251,33 @@ export default async function BlogPostPage({ params }: Props) {
             </Markdown>
           )}
         </div>
+
+        {post.canonicalUrl && (
+          <aside
+            className="my-10 rounded-2xl border border-border/70 bg-muted/30 p-5 sm:p-6"
+            aria-label="Original publication notice"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">
+                  Originally published on {post.source}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Prefer reading on {post.source} or want to join the discussion? You can open the original story anytime.
+                </p>
+              </div>
+              <a
+                href={post.canonicalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span>Open on {post.source}</span>
+                <Icon name="arrow_outward" size={14} />
+              </a>
+            </div>
+          </aside>
+        )}
 
         <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags">
           {post.tags.map((tag) => (

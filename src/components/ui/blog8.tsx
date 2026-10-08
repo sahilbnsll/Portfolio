@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { Card } from "@/components/ui/Card";
 import PostCover from "@/components/blog/PostCover";
@@ -33,17 +34,33 @@ export function ReadButton({ post, className }: { post: Post; className?: string
     "relative z-20 inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     className,
   );
-  return external ? (
-    <a href={hrefOf(post)} target="_blank" rel="noopener noreferrer" className={cls}>
-      {label}
-      <Icon name="arrow_outward" size={16} />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  ) : (
-    <a href={hrefOf(post)} className={cls}>
-      {label}
-      <Icon name="arrow_forward" size={16} />
-    </a>
+  if (external) {
+    return (
+      <a href={hrefOf(post)} target="_blank" rel="noopener noreferrer" className={cls}>
+        {label}
+        <Icon name="arrow_outward" size={16} />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Link href={hrefOf(post)} className={cls}>
+        {label}
+        <Icon name="arrow_forward" size={16} />
+      </Link>
+      {post.canonicalUrl && (
+        <a
+          href={post.canonicalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative z-20 inline-flex h-10 items-center gap-1.5 rounded-full border border-border/80 bg-background px-4 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/40 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Read on {post.source}
+          <Icon name="arrow_outward" size={14} />
+        </a>
+      )}
+    </div>
   );
 }
 

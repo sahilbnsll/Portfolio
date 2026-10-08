@@ -60,8 +60,9 @@
       ],
       "featured": true,
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/terragrunt-is-not-a-silver-bullet-the-real-operational-trade-offs-of-scaling-terraform-across-2c932a024160"
+      "external": false,
+      "href": "/blog/terragrunt-is-not-a-silver-bullet",
+      "canonicalUrl": "https://sahilbansal24.medium.com/terragrunt-is-not-a-silver-bullet-the-real-operational-trade-offs-of-scaling-terraform-across-2c932a024160"
     },
     {
       "title": "Zero-Downtime Database Migrations Are Usually a Lie",
@@ -81,8 +82,9 @@
         "MySQL"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/zero-downtime-database-migrations-are-usually-a-lie-e34b553f7276"
+      "external": false,
+      "href": "/blog/zero-downtime-database-migrations-are-usually-a-lie",
+      "canonicalUrl": "https://sahilbansal24.medium.com/zero-downtime-database-migrations-are-usually-a-lie-e34b553f7276"
     },
     {
       "title": "Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts",
@@ -102,8 +104,9 @@
         "Python"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/dynamic-lora-swapping-enables-multi-tenant-llm-serving-without-cold-starts-5ebcffb51f5b"
+      "external": false,
+      "href": "/blog/dynamic-lora-swapping-enables-multi-tenant-llm-serving",
+      "canonicalUrl": "https://sahilbansal24.medium.com/dynamic-lora-swapping-enables-multi-tenant-llm-serving-without-cold-starts-5ebcffb51f5b"
     },
     {
       "title": "The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026",
@@ -123,8 +126,9 @@
         "Kubernetes"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026-1e31f59e644d"
+      "external": false,
+      "href": "/blog/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026",
+      "canonicalUrl": "https://sahilbansal24.medium.com/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026-1e31f59e644d"
     },
     {
       "title": "The Free API Stack That Quietly Changed AI Side Projects",
@@ -144,8 +148,9 @@
         "Python"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/the-free-api-stack-that-quietly-changed-ai-side-projects-9ca2881f61cd"
+      "external": false,
+      "href": "/blog/the-free-api-stack-that-quietly-changed-ai-side-projects",
+      "canonicalUrl": "https://sahilbansal24.medium.com/the-free-api-stack-that-quietly-changed-ai-side-projects-9ca2881f61cd"
     },
     {
       "title": "Stop treating SSH as just a remote terminal; it’s actually the most versatile encrypted transport layer in your stack",
@@ -165,8 +170,9 @@
         "lucide:Network"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/stop-treating-ssh-as-just-a-remote-terminal-its-actually-the-most-versatile-encrypted-transport-d719cfcb6b21"
+      "external": false,
+      "href": "/blog/stop-treating-ssh-as-just-a-remote-terminal",
+      "canonicalUrl": "https://sahilbansal24.medium.com/stop-treating-ssh-as-just-a-remote-terminal-its-actually-the-most-versatile-encrypted-transport-d719cfcb6b21"
     },
     {
       "title": "The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database",
@@ -186,8 +192,9 @@
         "lucide:Scaling"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database-6a44500ac6f4"
+      "external": false,
+      "href": "/blog/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database",
+      "canonicalUrl": "https://sahilbansal24.medium.com/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database-6a44500ac6f4"
     },
     {
       "title": "You Don’t Need DynamoDB for Terraform State Locking Anymore",
@@ -207,8 +214,9 @@
         "lucide:Lock"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/you-dont-need-dynamodb-for-terraform-state-locking-anymore-859e949b8725"
+      "external": false,
+      "href": "/blog/you-dont-need-dynamodb-for-terraform-state-locking-anymore",
+      "canonicalUrl": "https://sahilbansal24.medium.com/you-dont-need-dynamodb-for-terraform-state-locking-anymore-859e949b8725"
     },
     {
       "title": "Everything Docker!!",
@@ -228,8 +236,9 @@
         "Kubernetes"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://sahilbansal24.medium.com/everything-docker-from-basic-containers-to-multi-stage-builds-bf14948a38ab"
+      "external": false,
+      "href": "/blog/everything-docker-from-basic-containers-to-multi-stage-builds",
+      "canonicalUrl": "https://sahilbansal24.medium.com/everything-docker-from-basic-containers-to-multi-stage-builds-bf14948a38ab"
     },
     {
       "title": "From ClickOps to Terraform: what we measured",
@@ -310,8 +319,9 @@
         "lucide:Mail"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://medium.com/@sahil.bansal24/setting-up-seq-logging-alerts-across-multiple-channels-c3e4a0e2dd17"
+      "external": false,
+      "href": "/blog/setting-up-seq-logging-alerts-across-multiple-channels",
+      "canonicalUrl": "https://medium.com/@sahil.bansal24/setting-up-seq-logging-alerts-across-multiple-channels-c3e4a0e2dd17"
     },
     {
       "title": "Access Jenkins running on EC2 with only private IP on web",
@@ -331,8 +341,9 @@
         "lucide:Network"
       ],
       "comingSoon": false,
-      "external": true,
-      "href": "https://medium.com/@sahil.bansal24/access-jenkins-running-on-ec2-with-only-private-ip-on-web-a-step-by-step-guide-12c6560309b1"
+      "external": false,
+      "href": "/blog/access-jenkins-running-on-ec2-with-only-private-ip-on-web",
+      "canonicalUrl": "https://medium.com/@sahil.bansal24/access-jenkins-running-on-ec2-with-only-private-ip-on-web-a-step-by-step-guide-12c6560309b1"
     }
   ]
 }

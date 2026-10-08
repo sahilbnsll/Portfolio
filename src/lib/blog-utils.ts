@@ -5,6 +5,7 @@ export type BlogPost = {
   comingSoon?: boolean;
   href?: string;
   external?: boolean;
+  canonicalUrl?: string;
 };
 
 export function getBlogSlug(post: BlogPost): string | null {
