@@ -55,7 +55,7 @@ export default memo(function ChatMessages({
 
       {/* error */}
       {error && (
-        <div className="px-3 py-2 text-center text-xs text-rose-500 bg-rose-500/10 rounded-md my-2 border border-rose-500/20">
+        <div className="px-3 py-2 text-center text-xs text-danger-text bg-danger/10 rounded-md my-2 border border-danger/20">
           {error.message && !error.message.includes("<") && error.message.length < 120
             ? error.message
             : "The AI assistant encountered a temporary connection issue. Please try asking again!"}

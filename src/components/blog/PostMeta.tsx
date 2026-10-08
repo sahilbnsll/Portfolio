@@ -1,6 +1,6 @@
-import { ArrowUpRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate, isExternal, readingLabel, sourceLabel, type Post } from "@/lib/blog";
+import { Icon } from "@/components/ui/icon";
 
 /** Date, read time and where the post lives. Spacing separates them, no dot glyphs. */
 export default function PostMeta({ post, className }: { post: Post; className?: string }) {
@@ -12,13 +12,13 @@ export default function PostMeta({ post, className }: { post: Post; className?: 
       </time>
       {reading && (
         <span className="inline-flex items-center gap-1">
-          <Clock className="size-3.5" aria-hidden="true" />
+          <Icon name="schedule" size={14} />
           {reading}
         </span>
       )}
-      <span className="inline-flex items-center gap-1 rounded-full border border-border/80 px-2 py-0.5 text-[11px] font-medium text-foreground/70">
+      <span className="inline-flex items-center gap-1 rounded-full border border-border/80 px-2 py-0.5 text-micro font-medium text-foreground/70">
         {sourceLabel(post)}
-        {isExternal(post) && <ArrowUpRight className="size-3" aria-hidden="true" />}
+        {isExternal(post) && <Icon name="arrow_outward" size={12} />}
       </span>
     </div>
   );

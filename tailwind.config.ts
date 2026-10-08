@@ -6,6 +6,8 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    // Class strings exported from helpers (e.g. POP_CLASS in src/lib/motion.ts).
+    "./src/lib/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -54,6 +56,41 @@ const config: Config = {
         "ink-3": "hsl(var(--ink-3))",
         "accent-soft": "hsl(var(--accent-soft))",
         "accent-text": "hsl(var(--accent-text))",
+        "forest-deep": "hsl(var(--forest-deep))",
+        "accent-card": {
+          DEFAULT: "hsl(var(--accent-card-bg))",
+          foreground: "hsl(var(--accent-card-fg))",
+          border: "hsl(var(--accent-card-border))",
+          muted: "hsl(var(--accent-card-muted))",
+        },
+        warn: {
+          DEFAULT: "hsl(var(--warn))",
+          soft: "hsl(var(--warn-soft))",
+          text: "hsl(var(--warn-text))",
+        },
+        danger: {
+          DEFAULT: "hsl(var(--danger))",
+          soft: "hsl(var(--danger-soft))",
+          text: "hsl(var(--danger-text))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          soft: "hsl(var(--info-soft))",
+          text: "hsl(var(--info-text))",
+        },
+        // Terminal and code surfaces: always dark, in the dark theme's warm ink tones,
+        // whatever the page theme (InteractiveTerminal, case-study config blocks).
+        term: {
+          DEFAULT: "hsl(var(--term-bg))",
+          chrome: "hsl(var(--term-chrome))",
+          key: "hsl(var(--term-key))",
+          line: "hsl(var(--term-line))",
+          fg: "hsl(var(--term-fg))",
+          "fg-2": "hsl(var(--term-fg-2))",
+          muted: "hsl(var(--term-muted))",
+          accent: "hsl(var(--term-accent))",
+          warn: "hsl(var(--term-warn))",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
@@ -61,6 +98,22 @@ const config: Config = {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+      },
+      // Type scale from Reactive Resume's DESIGN.md. Display sizes are Newsreader (font-serif),
+      // everything from heading down is Hanken Grotesk. `micro` is this site's one addition:
+      // dense chips and eyebrow labels, which used to be a mix of 10 px and 11 px.
+      fontSize: {
+        display: ["2.75rem", { lineHeight: "3rem" }], // 44/48
+        title: ["1.875rem", { lineHeight: "2.25rem" }], // 30/36
+        "sheet-title": ["1.375rem", { lineHeight: "1.75rem" }], // 22/28
+        heading: ["1.25rem", { lineHeight: "1.75rem" }], // 20/28
+        "section-heading": ["1.0625rem", { lineHeight: "1.5rem" }], // 17/24
+        label: ["0.9375rem", { lineHeight: "1.375rem" }], // 15/22
+        body: ["0.9375rem", { lineHeight: "1.5rem" }], // 15/24
+        ui: ["0.875rem", { lineHeight: "1.25rem" }], // 14/20
+        small: ["0.8125rem", { lineHeight: "1.125rem" }], // 13/18
+        caption: ["0.75rem", { lineHeight: "1rem" }], // 12/16
+        micro: ["0.6875rem", { lineHeight: "0.875rem" }], // 11/14
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
@@ -70,15 +123,18 @@ const config: Config = {
         e1: "var(--shadow-1)",
         e2: "var(--shadow-2)",
         e3: "var(--shadow-3)",
+        page: "var(--shadow-page)",
       },
       transitionDuration: {
         quick: "var(--d1)",
         standard: "var(--d2)",
         emphasized: "var(--d3)",
+        exit: "calc(var(--d2) * 0.7)",
       },
       transitionTimingFunction: {
         enter: "var(--ease)",
         "out-strong": "var(--ease-out-strong)",
+        "in-out-strong": "var(--ease-in-out-strong)",
       },
       keyframes: {
         "accordion-down": {
@@ -175,13 +231,23 @@ const config: Config = {
         'flip-in': 'flip-in 0.5s ease-out',
         'flip-out': 'flip-out 0.5s ease-in',
       },
+      screens: {
+        xs: "420px",
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
+        "2xl": "1536px",
+        "3xl": "1920px",
+        "4xl": "2560px",
+      },
     },
   },
   plugins: [
     require("tailwindcss-animate"),
     require("@tailwindcss/typography"),
-    // Custom plugin for iOS-specific improvements
-    function ({ addUtilities, addVariant }: { addUtilities: any, addVariant: any }) {
+    // Custom plugin for iOS-specific improvements and state variants
+    function ({ addUtilities, addVariant }: { addUtilities: any; addVariant: any }) {
       addUtilities({
         ".ios-prevent-zoom": {
           "@media (max-width: 639px)": {
@@ -191,17 +257,9 @@ const config: Config = {
             "font-size": "0.875rem !important",
           },
         },
-        ".touch-target": {
-          "min-height": "36px",
-          "min-width": "36px",
-          "@media (min-width: 640px)": {
-            "min-height": "40px",
-            "min-width": "40px",
-          },
-        },
       });
-      addVariant('state-open', '&[data-state="open"]');
-      addVariant('state-closed', '&[data-state="closed"]');
+      addVariant("state-open", '&[data-state="open"]');
+      addVariant("state-closed", '&[data-state="closed"]');
     },
   ],
 };

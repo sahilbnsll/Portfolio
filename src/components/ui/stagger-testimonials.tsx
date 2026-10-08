@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -148,10 +149,10 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
     <div
       onClick={() => handleMove(position)}
       className={cn(
-        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-8 transition-all duration-500 ease-in-out",
+        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-8 transition duration-500 ease-in-out",
         isCenter
-          ? "z-10 bg-foreground text-background border-foreground"
-          : "z-0 bg-card text-card-foreground border-border hover:border-foreground/50"
+          ? "z-10 bg-accent-card text-accent-card-foreground border-accent-card-border shadow-lg dark:shadow-[0_8px_32px_-8px_rgba(104,186,127,0.25)]"
+          : "z-0 bg-card text-card-foreground border-border hover:border-primary/40"
       )}
       style={{
         width: cardSize,
@@ -163,11 +164,11 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           translateY(${isCenter ? -65 : position % 2 ? 15 : -15}px)
           rotate(${isCenter ? 0 : position % 2 ? 2.5 : -2.5}deg)
         `,
-        boxShadow: isCenter ? "0px 8px 0px 4px hsl(var(--border))" : "0px 0px 0px 0px transparent"
+        boxShadow: isCenter ? "0px 8px 0px 4px hsl(var(--accent-card-border) / 0.3)" : "0px 0px 0px 0px transparent"
       }}
     >
       <span
-        className="absolute block origin-top-right rotate-45 bg-border"
+        className={cn("absolute block origin-top-right rotate-45", isCenter ? "bg-accent-card-foreground/30" : "bg-border")}
         style={{
           right: -2,
           top: 48,
@@ -175,9 +176,11 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           height: 2
         }}
       />
-      <img
+      <Image
         src={testimonial.imgSrc}
         alt={`${testimonial.by.split(',')[0]}`}
+        width={48}
+        height={56}
         className="mb-4 h-14 w-12 bg-muted object-cover object-top"
         style={{
           boxShadow: "3px 3px 0px hsl(var(--background))"
@@ -185,13 +188,13 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       />
       <h3 className={cn(
         "text-base sm:text-xl font-medium",
-        isCenter ? "text-background" : "text-foreground"
+        isCenter ? "text-accent-card-foreground" : "text-foreground"
       )}>
         &quot;{testimonial.testimonial}&quot;
       </h3>
       <p className={cn(
         "absolute bottom-8 left-8 right-8 mt-2 text-sm italic",
-        isCenter ? "text-background/80" : "text-muted-foreground"
+        isCenter ? "text-accent-card-muted font-medium" : "text-muted-foreground"
       )}>
         - {testimonial.by}
       </p>
@@ -256,7 +259,7 @@ export const StaggerTestimonials: React.FC = () => {
           onClick={() => handleMove(-1)}
           className={cn(
             "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
-            "bg-background border-2 border-border hover:bg-foreground hover:text-background",
+            "bg-background border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           )}
           aria-label="Previous testimonial"
@@ -267,7 +270,7 @@ export const StaggerTestimonials: React.FC = () => {
           onClick={() => handleMove(1)}
           className={cn(
             "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
-            "bg-background border-2 border-border hover:bg-foreground hover:text-background",
+            "bg-background border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           )}
           aria-label="Next testimonial"

@@ -2,37 +2,15 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { Project } from "@/lib/schemas";
-import { getProjectSlug } from "@/lib/project-utils";
+import { getProjectSlug, type CardProject } from "@/lib/project-utils";
 import Icon from "./Icon";
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import BrowserFrame from "./BrowserFrame";
-import { ArrowUpRight } from "lucide-react";
+import { Icon as Glyph } from "@/components/ui/icon";
 
 interface Props {
-  project: Project;
+  project: CardProject;
 }
-
-const categoryGradients: Record<string, string> = {
-  "Infrastructure & DevOps":
-    "from-blue-500/20 via-blue-400/10 to-transparent",
-  "CI/CD": "from-green-500/20 via-green-400/10 to-transparent",
-  Security: "from-red-500/20 via-red-400/10 to-transparent",
-  "Data & Analytics":
-    "from-purple-500/20 via-purple-400/10 to-transparent",
-  "Automation & AI":
-    "from-amber-500/20 via-amber-400/10 to-transparent",
-};
-
-const categoryColors: Record<string, string> = {
-  "Infrastructure & DevOps": "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  "CI/CD": "bg-green-500/10 text-green-600 dark:text-green-400",
-  Security: "bg-red-500/10 text-red-600 dark:text-red-400",
-  "Data & Analytics":
-    "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-  "Automation & AI":
-    "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-};
 
 export function ProjectCard({ project }: Props) {
   const { name, description, image, tags, category, links, summary } = project;
@@ -41,9 +19,6 @@ export function ProjectCard({ project }: Props) {
   // fall back to the derived slug path.
   const detailUrl = project.href?.trim() ?? (slug ? `/projects/${slug}` : null);
   const safeTags = tags ?? [];
-  const gradient =
-    categoryGradients[category ?? ""] ??
-    "from-gray-500/20 via-gray-400/10 to-transparent";
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter hover:border-input hover:shadow-e2">
@@ -55,7 +30,7 @@ export function ProjectCard({ project }: Props) {
         >
           <div className="relative overflow-hidden">
             <div
-              className={`absolute inset-0 z-10 bg-gradient-to-t ${gradient} transition-opacity duration-500 group-hover:opacity-60`}
+              className="absolute inset-0 z-10 bg-gradient-to-t from-foreground/15 via-foreground/5 to-transparent transition-opacity duration-500 group-hover:opacity-60"
             />
             <ImageWithSkeleton
               src={image}
@@ -79,13 +54,7 @@ export function ProjectCard({ project }: Props) {
             {name}
           </h3>
           {category && (
-            <Badge
-              className={`shrink-0 whitespace-nowrap px-2 py-0.5 text-[10px] ${
-                categoryColors[category] ??
-                "bg-muted text-muted-foreground"
-              }`}
-              variant="secondary"
-            >
+            <Badge variant="neutral" className="shrink-0">
               {category}
             </Badge>
           )}
@@ -103,19 +72,12 @@ export function ProjectCard({ project }: Props) {
               .sort()
               .slice(0, 5)
               .map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="px-1.5 py-0.5 text-[10px]"
-                >
+                <Badge key={tag} variant="neutral">
                   {tag}
                 </Badge>
               ))}
             {safeTags.length > 5 && (
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0.5 text-[10px]"
-              >
+              <Badge variant="neutral">
                 +{safeTags.length - 5}
               </Badge>
             )}
@@ -131,7 +93,7 @@ export function ProjectCard({ project }: Props) {
             className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
             Case study
-            <ArrowUpRight className="size-3.5" aria-hidden />
+            <Glyph name="arrow_outward" size={14} />
           </Link>
         )}
         {links?.map((linkItem, idx) => (

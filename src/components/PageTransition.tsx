@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { D2, EASE } from "@/lib/motion";
 
@@ -30,13 +30,13 @@ export default function PageTransition({
   if (pathname !== firstPath.current) navigated.current = true;
 
   return (
-    <motion.div
+    <m.div
       key={pathname}
       initial={navigated.current ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: D2, ease: EASE }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

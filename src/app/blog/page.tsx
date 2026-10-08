@@ -1,9 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import BlogIndex from "@/components/blog/BlogIndex";
 import { BLOG_INTRO, MEDIUM_PROFILE, POSTS, featuredPost, formatDate, hrefOf, isExternal } from "@/lib/blog";
 import socials from "@/data/socials.json";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
+import { Icon } from "@/components/ui/icon";
+
+export const metadata: Metadata = {
+  title: "Blog & Notes",
+  description:
+    "Engineering essays and technical deep dives on AWS infrastructure, Terraform automation, Kubernetes, observability, and dev tools by Sahil Bansal.",
+  alternates: {
+    canonical: absoluteUrl("/blog"),
+  },
+  openGraph: {
+    title: "Blog & Notes | Sahil Bansal",
+    description:
+      "Engineering essays and technical deep dives on AWS infrastructure, Terraform automation, Kubernetes, observability, and dev tools.",
+    url: absoluteUrl("/blog"),
+    siteName: SITE_NAME,
+    type: "website",
+  },
+};
 
 const LINKEDIN = socials.socials.find((s) => s.name === "LinkedIn")?.href ?? "https://linkedin.com";
 
@@ -68,7 +86,7 @@ export default function BlogPage() {
             <h2 className="font-serif text-2xl tracking-wide text-foreground sm:text-[1.75rem]">
               New articles land on Medium first.
             </h2>
-            <p className="mt-2 max-w-[50ch] text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+            <p className="mt-2 max-w-[50ch] text-sm leading-relaxed text-muted-foreground sm:text-body">
               Follow along there, or say hello on LinkedIn if one of these saved you a late night.
             </p>
           </div>
@@ -80,7 +98,7 @@ export default function BlogPage() {
               className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Follow on Medium
-              <ArrowUpRight className="size-4" aria-hidden="true" />
+              <Icon name="arrow_outward" size={16} />
             </a>
             <a
               href={LINKEDIN}
@@ -89,7 +107,7 @@ export default function BlogPage() {
               className="inline-flex h-10 items-center gap-2 rounded-full border border-border/80 bg-background/60 px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Connect on LinkedIn
-              <ArrowUpRight className="size-4" aria-hidden="true" />
+              <Icon name="arrow_outward" size={16} />
             </a>
           </div>
         </div>
@@ -101,16 +119,15 @@ export default function BlogPage() {
 function NewPill({ href, external, title, date }: { href: string; external: boolean; title: string; date: string }) {
   const inner = (
     <>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2 py-0.5 text-micro font-semibold text-accent-text">
         <span className="relative flex size-1.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
-          <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+          <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
         </span>
         Latest
       </span>
-      <span className="min-w-0 truncate text-[13px] text-foreground/85">{title}</span>
-      <span className="hidden shrink-0 text-[12px] text-muted-foreground sm:inline">{date}</span>
-      <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      <span className="min-w-0 truncate text-small text-foreground/85">{title}</span>
+      <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{date}</span>
+      <Icon name="arrow_forward" size={14} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
     </>
   );
   const cls =

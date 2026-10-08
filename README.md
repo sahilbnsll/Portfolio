@@ -28,22 +28,26 @@ This project is not a static profile page. It is a portfolio application designe
 - **Skill dependencies** section with two views of one skill map: an **Explore** card where you start at DevOps, hover a neighbour to preview it and select it to move there (the text and case studies follow), and a **Graph** view where hovering any node traces its whole route back to the centre. Both read `src/data/skill-graph.json`, which is built from the resume.
 - Visitor statistics dashboard backed by Vercel Web Analytics: inspectable daily chart (visitors / page views), week-over-week comparison, pages per visit and busiest day.
 - Contact page with reach-me cards, an accessible contact form (Formspree) and a full-width Cal.com booking calendar.
-- Home hero contact row: copy email in place, plus GitHub, LinkedIn and Medium icons with hover cards styled like each platform's profile card.
-- Contact form wired to Formspree.
-- **UI refresh after Reactive Resume's design system**: warm "Desk & Paper" palette (paper/ink neutrals, one green accent, elevation shadows), Hanken Grotesk for UI and reading, Newsreader for display headings and articles, Material Symbols Rounded icons (self-hosted 52 KB subset, `src/components/ui/icon.tsx`), button press feedback (scale 0.97) and a header that slides away while scrolling down and returns on scroll up.
-- **Pull-cord theme switch** in the header: a sun/moon icon chip (Reactive Resume's `light_mode` / `dark_mode` icons) on a cord. Pull and let go, or click / press Enter (the cord gives a short tug). The page switches in a single frame with transitions suppressed for that frame, the icon turns in, and a switch-on / switch-off click plays.
+- Home hero contact row: copy email in place, plus GitHub, LinkedIn, X and Medium icons with hover cards styled like each platform's profile card.
+- Contact form wired to Formspree, enhanced with semantic status tokens (`danger-soft`, `danger-text`), accessible field validation, and button loading state.
+- **Enterprise Design System after Reactive Resume**: warm "Desk & Paper" palette (paper/ink neutrals, emerald primary accent, `shadow-e1`/`shadow-e2`/`shadow-page` elevation), Hanken Grotesk for UI and reading, Newsreader for display headings (both self-hosted from `src/fonts/`, no Google Fonts request), self-hosted Material Symbols Rounded icons (52 KB subset, `src/components/ui/icon.tsx`), and full semantic status tokens (`warn`, `danger`, `info`). See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+- **Responsive Architecture & Multi-Device Scaling**: Extended breakpoints (`xs: 420px`, `sm: 640px`, `md: 768px`, `lg: 1024px`, `xl: 1280px`, `2xl: 1536px`, `3xl: 1920px`, `4xl: 2560px`) guarantee fluid layouts from compact mobile phones (320px) to ultrawide / 4K displays. Fluid clamp typography (`clamp()` for `.title`, `.section-title`, `.lead`, and watermark) prevents layout shifts and awkward word wraps.
+- **Mobile Touch Standards (MNC Grade)**: Zero-layout-shift `.touch-target` guarantees a minimum 44×44px interactive hit area on touch devices (`pointer: coarse`). Notch safe-areas are handled with `viewportFit: "cover"`, and iOS auto-zoom on input focus is prevented via coarse pointer font-size normalization. Mobile navigation includes an in-drawer View Mode switcher.
+- **Micro-Interactions & Jitter-Free Transitions**: `Swap` component (`src/components/ui/swap.tsx`) utilizes stacked CSS grid layout with scale and blur transitions, completely eliminating layout jumps when toggling states (e.g., copying links, sending messages).
+- **Pull-cord theme switch** in the header: a sun/moon icon chip on a cord. Pull and let go, or click / press Enter (the cord gives a short tug). The page switches in a single frame with transitions suppressed for that frame, the icon turns in, and a switch-on / switch-off click plays.
 - **No flicker by construction**: no full-screen animated backgrounds; internal links use `next/link` (no full page reloads); page transitions only enter (no exit/re-enter double flash); hover lifts move an inner element so the hover target never slides out from under the cursor; framer-animated elements only CSS-transition colour and shadow.
-- **Shared motion tokens** (`src/lib/motion.ts`, `--d1/--d2/--d3/--ease` in `globals.css`): 120 / 200 / 320ms and `cubic-bezier(0.2, 0.8, 0.2, 1)`, used by page transitions (old page fades out in 140ms, new one fades up 6px over 200ms), section reveals and the theme switch.
-- **Smooth scrolling by design**: the decorative background (drifting lines, particles, map clouds) pauses while you scroll and resumes after; the line animation is pure CSS; the map's WebGL clouds stop rendering off screen; large cards use solid tints instead of `backdrop-filter`, which is kept for the header, dialogs and small floating pills.
+- **Shared motion tokens** (`src/lib/motion.ts`, `--d1/--d2/--d3/--ease` in `globals.css`): 120 / 200 / 320ms, `EXIT = 0.7`, `TAB_SPRING` (`stiffness: 420, damping: 32`), and `METRIC_SPRING`, used by page transitions, tab pills, section reveals, and metric counters.
+- **Smooth scrolling by design**: the decorative background pauses while scrolling and resumes after; WebGL clouds stop rendering off-screen; large cards use solid tints instead of `backdrop-filter`.
+- **Complete SEO & Metadata Architecture**: Server-rendered metadata across `/`, `/projects`, `/blog`, `/contact`, and `/resume` with canonical URLs, OpenGraph/Twitter previews, and JSON-LD schemas. See [docs/PERFORMANCE_AND_SEO.md](docs/PERFORMANCE_AND_SEO.md).
 - Privacy page and blog support.
 
 ## Architecture Overview
 
 ### Rendering model
 
-- `src/app/layout.tsx` provides the global shell, fonts, metadata defaults, analytics, and providers.
+- `src/app/layout.tsx` provides the global shell, fonts (`next/font/local`, files and licences in `src/fonts/README.md`), metadata defaults, analytics, and providers. Feature styles live with their feature: the MapLibre stylesheet is imported by `ui/expand-map.tsx`, so only the home page loads it.
 - `src/app/page.tsx` is server-rendered and owns home-page metadata plus Person JSON-LD. It also fetches the GitHub contribution calendar (`src/lib/github-contributions.ts`, revalidated every 6 hours) and passes it to the client.
-- `src/components/HomePageClient.tsx` contains the interactive client-side home experience.
+- `src/components/home/HomePage.tsx` is the home page, a **server component**: copy, layout, recent posts and the philosophy cards are static HTML that never hydrates, and interactive parts are client islands (`src/components/home/islands.tsx`: `Reveal` arrival wrapper, `ViewSwitch` for the recruiter view, `HeroAge`, `Wave`, `HashScroll`, `TerminalIsland`, plus the existing section components). Project data is parsed on the server (`src/lib/projects.ts`) and passed to cards trimmed (`CardProject`), so `projects.json` and zod stay out of the client bundle. Loading strategy (measured in `docs/PERFORMANCE_AND_SEO.md`): the hero map paints a static, theme-matched picture (`HeroMap.tsx`, `public/img/map-{light,dark}.webp`) and the live MapLibre map loads once the page is idle or on first pointer; the terminal and the GitHub skyline mount through `LazyMount` as they near the viewport; the recruiter-view resume is a separate chunk; framer-motion's features load async via `LazyMotion` (components use `m.*`).
 - Project pages are generated from structured JSON content in `src/data/projects.json`.
 
 ### State and providers
@@ -151,9 +155,14 @@ Open `http://localhost:3000`.
 ### Production Checks
 
 ```bash
+npm run typecheck   # tsc --noEmit
 npm run lint
+npm test
 npm run build
+npm run test:e2e    # needs the dev server on :3000 (or starts one)
 ```
+
+There is no CI by choice: Vercel's build already runs the typecheck and lint on every push, and the tests above are run locally before pushing.
 
 ## Folder Structure
 
@@ -185,8 +194,10 @@ src/
     layout.tsx
     page.tsx
   components/
-    ui/                      # Shared primitives (Button, Card, Tabs, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + light-pull-theme-switcher.tsx (header theme switch) + segmented-control.tsx (sliding-pill tabs) + timeline-01.tsx (career timeline) + icon.tsx (Material Symbols) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
-    HomePageClient.tsx
+    ui/                      # Shared primitives (Button, Card, Badge, dialog, section-header, icon-button, collapsible, empty-state, Sonner toaster, ...) + blog8.tsx (featured-post layout) + contact-cards.tsx (copy email + morphing profile cards) + advanced-stats.tsx (visitor stats dashboard) + light-pull-theme-switcher.tsx (header theme switch) + segmented-control.tsx (sliding-pill tabs) + timeline-01.tsx (career timeline) + icon.tsx (Material Symbols) + contribution-skyline.tsx (canvas heat map / 3D skyline) + integration-card.tsx (hub-and-spoke card with animated beams)
+    home/                     # HomePage.tsx (server) + islands.tsx (client islands)
+    HeroMap.tsx               # Hero map: static picture first, live MapLibre map (ui/expand-map.tsx) on idle/interaction, IST clock
+    LazyMount.tsx             # Mounts a heavy below-the-fold child as it nears the viewport, reserving its height until then
     InteractiveResume.tsx
     InteractiveTerminal.tsx
     ViewModeToggle.tsx
@@ -203,9 +214,7 @@ src/
     GitHubActivitySection.tsx # "shipping cadence" section (#github)
     CertificationsSection.tsx
     TestimonialsSection.tsx
-    BlogSection.tsx
     blog/                     # Blog index and article UI: PostCard, PostCover (generated cover art), PostMeta, BlogIndex (search + topics), CopyLinkButton
-    CurrentlyBuildingSection.tsx
     AvailableForWorkBadge.tsx
     ContactForm.tsx            # Accessible single-column form: topic, name, email, message (Formspree)
     ProfileLinks.tsx           # Home hero contact row: copy email + GitHub/LinkedIn/Medium hover cards
@@ -214,8 +223,9 @@ src/
     Header.tsx / Footer.tsx
     Providers.tsx
     JsonLd.tsx
-    StatsOverview.tsx / ViewCounter.tsx
-    AboutMe.tsx / WhatIDoGrid.tsx
+    StatsOverview.tsx
+    AboutMe.tsx
+    CharacterReveal.tsx       # Hero greeting: letters drawn from a pseudo-element, full string once in an sr-only span
     ThemeToggle.tsx / ErrorBoundary.tsx / PageTransition.tsx   # ThemeToggle = pull-cord light + circular reveal
   contexts/
     ChatContext.tsx
@@ -340,7 +350,7 @@ Update `src/data/certifications.json` with `name`, `organization`, `issueDate`, 
 
 - Replace remaining internal anchor tags with `next/link` for client-side navigation consistency.
 - Add schema validation for `skills.json`, `education.json`, and `testimonials.json`.
-- Replace remaining `<img>` usage for local assets with `next/image` or a documented optimized exception.
+- [Completed] Replaced unoptimized `<img>` usage across core skills and testimonials with `next/image` and CDN remote patterns.
 - Reduce client bundle size by splitting large interactive surfaces such as the terminal. (The stats dashboard already loads on open, and `styled-components` was removed in Oct 2026.)
 - Move AI-assistant biography content from the hardcoded system prompt into shared structured data.
 - Add view mode persistence to localStorage for cross-session preference retention.
@@ -355,13 +365,13 @@ npm test            # Vitest: src/**/*.test.ts (e.g. src/lib/experience.test.ts)
 npm run test:e2e    # Playwright (Chromium): e2e/*.spec.ts; reuses the dev server on :3000 or starts one
 ```
 
-The e2e suite covers the experience timeline (roles, durations, expand/collapse, keyboard tabs, dynamic heading, badges only naming tools from each role's text), the architecture walkthrough, the home page section order with unique ids, and a no-console-errors check.
+`src/lib/design-guard.test.ts` (Vitest) keeps the design system honest: it fails on raw Tailwind palette classes, Tailwind 4-only syntax, arbitrary pixel font sizes and `transition-all` (rules in `docs/DESIGN_SYSTEM.md`). `e2e/shell.spec.ts` covers the site shell (labelled `Primary`/`Mobile` nav landmarks, `aria-current`, the hero name present once, the menu button's expanded state, MapLibre CSS only on `/`). The experience suite covers the experience timeline (roles, durations, expand/collapse, keyboard tabs, dynamic heading, badges only naming tools from each role's text), the architecture walkthrough, the home page section order with unique ids, and a no-console-errors check.
 
 ## Credits
 
 - Design system (palette, typography choices, motion tokens, interaction patterns), theme-switch approach, the Material Symbols subset and `public/sounds/switch-on.mp3` / `switch-off.mp3`: [Reactive Resume](https://github.com/AmruthPillai/Reactive-Resume) by Amruth Pillai, MIT License.
 - Icons: [Material Symbols](https://fonts.google.com/icons) by Google, Apache License 2.0.
-- Fonts: Hanken Grotesk and Newsreader (Google Fonts, SIL Open Font License).
+- Fonts: Hanken Grotesk and Newsreader (from Google Fonts, self-hosted, SIL Open Font License 1.1).
 - Pull-cord mechanics adapted from 21st.dev "LightPullThemeSwitcher".
 
 ## License

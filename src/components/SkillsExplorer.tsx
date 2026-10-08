@@ -4,14 +4,14 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Icon } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import SectionHeader from "./SectionHeader";
+import { SectionHeader } from "@/components/ui/section-header";
 import SkillNavigator from "./SkillNavigator";
 import { START_ID } from "@/lib/skill-graph";
 
 // d3 is only fetched if someone switches to the force graph.
 const SkillDependenciesGraph = dynamic(() => import("./SkillDependenciesGraph"), {
   ssr: false,
-  loading: () => <div className="h-[28rem] w-full animate-pulse rounded-2xl border border-border/50 bg-card/50" />,
+  loading: () => <div className="h-[28rem] w-full rounded-2xl border border-border/50 bg-card/50" />,
 });
 
 type Mode = "explore" | "graph";

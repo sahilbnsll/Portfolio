@@ -1,52 +1,73 @@
 "use client";
 
-import ContributionSkyline from "@/components/ui/contribution-skyline";
-import type { GitHubContributions } from "@/lib/github-contributions";
+import dynamic from "next/dynamic";
+import LazyMount from "@/components/LazyMount";
+import { GITHUB_LOGIN } from "@/lib/github-contributions";
+import { useContributions } from "@/contexts/ContributionsContext";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionHeader } from "@/components/ui/section-header";
 
-type Props = {
-  contributions: GitHubContributions;
-};
+// The skyline is a ~55 KB canvas engine near the bottom of the page: fetched only as the
+// section approaches the viewport. Placeholder heights are the rendered card measured at
+// 320-1920 px (its canvas height is computed in JS, so they are close, not exact).
+const SKYLINE_SLOT = "h-[540px] sm:h-[600px] lg:h-[654px]";
+const ContributionSkyline = dynamic(
+  () => import("@/components/ui/contribution-skyline"),
+  {
+    ssr: false,
+    loading: () => <div aria-hidden="true" className={SKYLINE_SLOT} />,
+  },
+);
 
-export default function GitHubActivitySection({ contributions }: Props) {
-  const { login, days, total } = contributions;
+/** Reads the calendar from ContributionsProvider (null when GitHub did not return it;
+ * fetched at build time, revalidated every 6 h). */
+export default function GitHubActivitySection() {
+  const contributions = useContributions();
+  const login = contributions?.login ?? GITHUB_LOGIN;
   const profileUrl = `https://github.com/${login}`;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-1 font-mono text-[11px] tracking-widest text-emerald-600 dark:text-emerald-400">
-            $ git log --since=&quot;1 year ago&quot;
-          </p>
-          <h2 className="title text-2xl sm:text-3xl">shipping cadence</h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-            A year of GitHub activity, live from my profile. Flip it flat for
-            the classic heat map, or drag the skyline to orbit.
-          </p>
-        </div>
-        <a
-          href={profileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
-        >
-          @{login} on GitHub →
-        </a>
-      </div>
-
-      <ContributionSkyline
-        data={days}
-        palette="emerald"
-        lastStat="active-days"
-        title={
-          <>
-            <span className="font-semibold tabular-nums">
-              {total.toLocaleString("en-US")}
-            </span>{" "}
-            {total === 1 ? "contribution" : "contributions"} in the last year
-          </>
+      <SectionHeader
+        eyebrow={<>$ git log --since=&quot;1 year ago&quot;</>}
+        title="shipping cadence"
+        description="A year of GitHub activity, live from my profile. Flip it flat for the classic heat map, or drag the skyline to orbit."
+        action={
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-xs font-medium text-accent-text hover:underline"
+          >
+            @{login} on GitHub →
+          </a>
         }
       />
+
+      {contributions ? (
+        <LazyMount placeholderClassName={SKYLINE_SLOT}>
+          <ContributionSkyline
+            data={contributions.days}
+            palette="emerald"
+            lastStat="active-days"
+            title={
+              <>
+                <span className="font-semibold tabular-nums">
+                  {contributions.total.toLocaleString("en-US")}
+                </span>{" "}
+                {contributions.total === 1 ? "contribution" : "contributions"}{" "}
+                in the last year
+              </>
+            }
+          />
+        </LazyMount>
+      ) : (
+        <EmptyState icon="cloud_off" title="Activity is unavailable right now">
+          GitHub did not return the contribution calendar on the last refresh
+          (every 6 hours). The profile linked above has everything in the
+          meantime.
+        </EmptyState>
+      )}
     </div>
   );
 }

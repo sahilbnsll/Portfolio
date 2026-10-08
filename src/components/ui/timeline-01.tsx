@@ -4,6 +4,10 @@ import { useState } from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/icon";
+import {
+  CollapsibleChevron,
+  CollapsiblePanel,
+} from "@/components/ui/collapsible";
 import type { TextPart } from "@/lib/experience";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +43,13 @@ function Rich({ parts }: { parts: TextPart[] }) {
   );
 }
 
-function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: boolean }) {
+function Entry({
+  entry,
+  defaultOpen,
+}: {
+  entry: TimelineEntry;
+  defaultOpen: boolean;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   const [first, ...rest] = entry.highlights;
   const panelId = `timeline-more-${entry.id}`;
@@ -60,7 +70,13 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
         <div className="flex items-center gap-2.5">
           <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white shadow-e1">
             {entry.logo ? (
-              <Image src={entry.logo} alt="" width={72} height={72} className="size-full object-contain p-1" />
+              <Image
+                src={entry.logo}
+                alt=""
+                width={72}
+                height={72}
+                className="size-full object-contain p-1"
+              />
             ) : (
               <Icon name="work" size={18} className="text-muted-foreground" />
             )}
@@ -70,27 +86,31 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
               href={entry.href}
               target="_blank"
               rel="noreferrer"
-              className="text-[15px] font-medium text-foreground underline-offset-4 transition-colors duration-quick hover:underline"
+              className="text-body font-medium text-foreground underline-offset-4 transition-colors duration-quick hover:underline"
             >
               {entry.org}
             </a>
           ) : (
-            <span className="text-[15px] font-medium text-foreground">{entry.org}</span>
+            <span className="text-body font-medium text-foreground">
+              {entry.org}
+            </span>
           )}
         </div>
 
         <div>
-          <h3 className="font-serif text-xl leading-snug tracking-[-0.01em] text-foreground">{entry.title}</h3>
+          <h3 className="font-serif text-xl leading-snug tracking-[-0.01em] text-foreground">
+            {entry.title}
+          </h3>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
             <Icon name="calendar_today" size={16} className="text-ink-3" />
             <span className="tabular-nums">{entry.period}</span>
             {entry.duration && (
-              <span className="inline-flex h-5 items-center rounded-full bg-secondary px-2 text-[11px] font-medium tabular-nums">
+              <span className="inline-flex h-5 items-center rounded-full bg-secondary px-2 text-micro font-medium tabular-nums">
                 {entry.duration}
               </span>
             )}
             {entry.current && (
-              <span className="inline-flex h-5 items-center rounded-full bg-accent-soft px-2 text-[11px] font-medium text-accent-text">
+              <span className="inline-flex h-5 items-center rounded-full bg-accent-soft px-2 text-micro font-medium text-accent-text">
                 Current
               </span>
             )}
@@ -98,36 +118,32 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
         </div>
 
         {first && (
-          <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+          <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-body">
             <Rich parts={first} />
           </p>
         )}
 
         {rest.length > 0 && (
           <div>
-            {/* Reactive Resume-style collapsible: grid rows animate the height, no measuring */}
-            <div
-              id={panelId}
-              className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-standard ease-enter",
-                open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-              )}
-            >
-              <ul className="flex min-h-0 flex-col gap-2 overflow-hidden" aria-hidden={!open}>
+            <CollapsiblePanel open={open} id={panelId}>
+              <ul className="flex flex-col gap-2">
                 {rest.map((parts, i) => (
                   <li
                     key={i}
                     className={cn(
-                      "relative text-pretty pl-4 text-sm leading-relaxed text-muted-foreground sm:text-[15px]",
+                      "relative text-pretty pl-4 text-sm leading-relaxed text-muted-foreground sm:text-body",
                       i === rest.length - 1 && "pb-1",
                     )}
                   >
-                    <span aria-hidden="true" className="absolute left-0 top-[0.65em] size-1.5 rounded-full bg-input" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-[0.65em] size-1.5 rounded-full bg-input"
+                    />
                     <Rich parts={parts} />
                   </li>
                 ))}
               </ul>
-            </div>
+            </CollapsiblePanel>
             <button
               type="button"
               aria-expanded={open}
@@ -135,12 +151,10 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
               onClick={() => setOpen((v) => !v)}
               className="-ml-1.5 mt-1 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-quick ease-enter hover:bg-hover active:scale-[0.97]"
             >
-              {open ? "Show less" : `${rest.length} more highlight${rest.length > 1 ? "s" : ""}`}
-              <Icon
-                name="expand_more"
-                size={18}
-                className={cn("transition-transform duration-standard ease-enter", open && "rotate-180")}
-              />
+              {open
+                ? "Show less"
+                : `${rest.length} more highlight${rest.length > 1 ? "s" : ""}`}
+              <CollapsibleChevron open={open} />
             </button>
           </div>
         )}
@@ -149,7 +163,10 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
           <ul className="flex flex-wrap gap-2" aria-label="Technologies">
             {entry.technologies.map((tech) => (
               <li key={tech}>
-                <Badge variant="secondary" className="rounded-full border-transparent font-medium text-muted-foreground shadow-none hover:bg-secondary">
+                <Badge
+                  variant="secondary"
+                  className="rounded-full border-transparent font-medium text-muted-foreground shadow-none hover:bg-secondary"
+                >
                   {tech}
                 </Badge>
               </li>
@@ -167,11 +184,20 @@ function Entry({ entry, defaultOpen }: { entry: TimelineEntry; defaultOpen: bool
  * this site: real logos, Material Symbols, duration and "Current" chips, emphasised metrics,
  * and extra highlights behind a Reactive Resume-style collapsible. The first entry starts open.
  */
-export default function Timeline({ entries, className }: { entries: TimelineEntry[]; className?: string }) {
+export default function Timeline({
+  entries,
+  className,
+}: {
+  entries: TimelineEntry[];
+  className?: string;
+}) {
   return (
     <div className={cn("relative ml-3", className)}>
       {/* Timeline line */}
-      <span aria-hidden="true" className="absolute bottom-0 left-0 top-4 border-l-2 border-border" />
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 top-4 border-l-2 border-border"
+      />
       <ol>
         {entries.map((entry, i) => (
           <Entry key={entry.id} entry={entry} defaultOpen={i === 0} />

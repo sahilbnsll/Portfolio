@@ -1,9 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ExternalLink, Cloud, Zap, GitBranch } from "lucide-react";
+import { m } from "framer-motion";
+import { ARRIVE, ARRIVED, ARRIVE_TRANSITION, staggerDelay } from "@/lib/motion";
+import { Cloud, Zap, GitBranch } from "lucide-react";
 import certificationsData from "@/data/certifications.json";
-import SectionHeader from "./SectionHeader";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Icon } from "@/components/ui/icon";
 
 // Unique configuration for each certification
 const certConfig: Record<string, { icon: any; colors: { from: string; via: string; to: string } }> = {
@@ -37,20 +39,14 @@ export default function CertificationsSection() {
                     const { from, via, to } = config.colors;
 
                     return (
-                        <motion.a
+                        <m.a
                             key={cert.credentialId}
                             href={cert.credentialUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                                duration: 0.4,
-                                delay: index * 0.1,
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 25
-                            }}
+                            initial={ARRIVE}
+                            animate={ARRIVED}
+                            transition={{ ...ARRIVE_TRANSITION, delay: staggerDelay(index) }}
                             whileTap={{ scale: 0.99 }}
                             className="group relative overflow-hidden rounded-xl border border-border/60 bg-card/60 p-4 transition-colors duration-300 ease-out"
                             style={
@@ -60,26 +56,26 @@ export default function CertificationsSection() {
                             }
                         >
                             <div className="flex items-start gap-3">
-                                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-[color:var(--cert-color)]/25 bg-[color:var(--cert-color)]/10 transition-all duration-300 ease-out group-hover:bg-[color:var(--cert-color)]/25 group-hover:border-[color:var(--cert-color)]/60">
+                                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-[color:var(--cert-color)]/25 bg-[color:var(--cert-color)]/10 transition duration-300 ease-out group-hover:bg-[color:var(--cert-color)]/25 group-hover:border-[color:var(--cert-color)]/60">
                                     <Icon
-                                      className="size-6 transition-all duration-300 ease-out group-hover:scale-125 group-hover:drop-shadow-[0_0_14px_rgba(255,255,255,0.25)]"
+                                      className="size-6 transition duration-300 ease-out group-hover:scale-125 group-hover:drop-shadow-[0_0_14px_rgba(255,255,255,0.25)]"
                                       style={{ color: "var(--cert-color)" }}
                                     />
                                 </div>
 
                                 <div className="flex-1 space-y-1">
-                                    <h3 className="text-sm font-semibold leading-tight transition-all duration-300 ease-out group-hover:text-[color:var(--cert-color)] group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.16)]">
+                                    <h3 className="text-sm font-semibold leading-tight transition duration-300 ease-out group-hover:text-[color:var(--cert-color)] group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.16)]">
                                         {cert.name}
                                     </h3>
-                                    <p className="text-xs text-muted-foreground transition-all duration-300 group-hover:text-[color:var(--cert-color)]/70">
+                                    <p className="text-xs text-muted-foreground transition duration-300 group-hover:text-[color:var(--cert-color)]/70">
                                         {cert.organization}
                                     </p>
-                                    <p className="text-xs text-muted-foreground transition-all duration-300 group-hover:text-foreground/60">
+                                    <p className="text-xs text-muted-foreground transition duration-300 group-hover:text-foreground/60">
                                         {cert.issueDate}
                                     </p>
                                 </div>
 
-                                <ExternalLink className="size-4 shrink-0 text-muted-foreground transition-all duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-foreground/80" />
+                                <Icon name="open_in_new" size={16} className="shrink-0 text-muted-foreground transition duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-foreground/80" />
                             </div>
 
                             <div className="mt-3 rounded bg-muted/50 px-2 py-1">
@@ -87,7 +83,7 @@ export default function CertificationsSection() {
                                     ID: {cert.credentialId}
                                 </p>
                             </div>
-                        </motion.a>
+                        </m.a>
                     );
                 })}
             </div>

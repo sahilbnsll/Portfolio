@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Icon } from "@/components/ui/icon";
 import ChatToggle from "./ChatToggle";
 import ThemeToggle from "./ThemeToggle";
@@ -11,6 +11,7 @@ import VisitStats from "./VisitStats";
 import ViewModeToggle from "./ViewModeToggle";
 
 import routesData from "@/data/routes.json";
+import { TAB_SPRING } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 type NavLink = {
@@ -40,6 +41,12 @@ function isNavActive(pathname: string, hash: string, href: string): boolean {
     return pathname === "/" && hash === href.slice(1);
   }
   return pathname === href || pathname.startsWith(href + "/");
+}
+
+/** State not by colour alone: routes are the current "page", home sections the current "location". */
+function currentFor(href: string, active: boolean): "page" | "location" | undefined {
+  if (!active) return undefined;
+  return href.startsWith("/#") ? "location" : "page";
 }
 
 export default function Header() {
@@ -94,11 +101,10 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto max-w-5xl px-4 py-3 sm:px-6 sm:py-4 md:px-8 lg:px-10">
-        <nav className="flex items-center justify-between gap-3">
+        <nav aria-label="Primary" className="flex items-center justify-between gap-3">
           <ul className="hidden flex-wrap items-center gap-x-5 gap-y-1 lg:flex xl:gap-x-7">
             {navLinks.map((nav, id) => {
               const active = isNavActive(currentPathname, hash, nav.href);
-              const isHashLink = nav.href.startsWith("/#");
               const linkClass = `relative inline-block py-1 text-sm font-medium tracking-wide transition-colors duration-300 ${
                 active
                   ? "text-foreground"
@@ -106,38 +112,33 @@ export default function Header() {
               }`;
               return (
                 <li key={id} className="relative">
-                  {isHashLink ? (
-                    <Link href={nav.href} title={nav.title} className={linkClass}>
-                      {nav.name}
-                      {active && (
-                        <motion.span
-                          layoutId="activeNav"
-                          className="absolute -bottom-[21px] left-0 right-0 h-[2px] bg-foreground"
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        />
-                      )}
-                    </Link>
-                  ) : (
-                    <Link href={nav.href} title={nav.title} className={linkClass}>
-                      {nav.name}
-                      {active && (
-                        <motion.span
-                          layoutId="activeNav"
-                          className="absolute -bottom-[21px] left-0 right-0 h-[2px] bg-foreground"
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        />
-                      )}
-                    </Link>
-                  )}
+                  <Link
+                    href={nav.href}
+                    title={nav.title}
+                    aria-current={currentFor(nav.href, active)}
+                    className={linkClass}
+                  >
+                    {nav.name}
+                    {active && (
+                      <m.span
+                        layoutId="activeNav"
+                        aria-hidden="true"
+                        className="absolute -bottom-[21px] left-0 right-0 h-[2px] bg-foreground"
+                        transition={TAB_SPRING}
+                      />
+                    )}
+                  </Link>
                 </li>
               );
             })}
           </ul>
 
           <button
-            className="rounded-full border border-border/60 bg-background/70 p-2.5 text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground lg:hidden"
+            className="touch-target rounded-full border border-border/60 bg-background/70 p-2.5 text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-foreground lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             <Icon name={mobileMenuOpen ? "close" : "menu"} size={20} />
           </button>
@@ -161,7 +162,9 @@ export default function Header() {
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
+          <m.nav
+            id="mobile-menu"
+            aria-label="Mobile"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -170,41 +173,36 @@ export default function Header() {
           >
             <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 md:px-8 lg:px-10">
               <ul className="flex flex-col gap-2 rounded-2xl border border-border/50 bg-card/60 p-2 shadow-lg">
+                {showViewToggle && (
+                  <li className="flex items-center justify-between border-b border-border/40 px-3 py-2">
+                    <span className="text-xs font-medium text-muted-foreground">Portfolio View</span>
+                    <ViewModeToggle />
+                  </li>
+                )}
                 {navLinks.map((nav, id) => {
                   const active = isNavActive(currentPathname, hash, nav.href);
-                  const isHashLink = nav.href.startsWith("/#");
-                  const mobileClass = `block rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                  const mobileClass = `block rounded-lg px-4 py-3 text-sm font-medium transition duration-200 ${
                     active
                       ? "bg-accent text-foreground"
                       : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                   }`;
                   return (
                     <li key={id}>
-                      {isHashLink ? (
-                        <Link
-                          href={nav.href}
-                          title={nav.title}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className={mobileClass}
-                        >
-                          {nav.name}
-                        </Link>
-                      ) : (
-                        <Link
-                          href={nav.href}
-                          title={nav.title}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className={mobileClass}
-                        >
-                          {nav.name}
-                        </Link>
-                      )}
+                      <Link
+                        href={nav.href}
+                        title={nav.title}
+                        aria-current={currentFor(nav.href, active)}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={mobileClass}
+                      >
+                        {nav.name}
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
             </div>
-          </motion.div>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

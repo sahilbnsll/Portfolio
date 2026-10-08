@@ -70,8 +70,8 @@ function Delta({ value, className }: { value: number | null; className?: string 
       className={cn(
         "rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
         up
-          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-          : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
+          ? "bg-primary/10 text-accent-text"
+          : "bg-danger/10 text-danger-text",
         className,
       )}
     >
@@ -143,8 +143,8 @@ export default function AdvancedStats({ stats }: { stats: VisitorStats }) {
                   aria-pressed={metric === key}
                   onClick={() => setMetric(key)}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    metric === key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-small font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    metric === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span className="size-1.5 rounded-full" style={{ background: METRICS[key].color }} aria-hidden="true" />
@@ -169,30 +169,30 @@ export default function AdvancedStats({ stats }: { stats: VisitorStats }) {
           <TimelineAnimation
             animationNum={2}
             timelineRef={timelineRef}
-            className="flex flex-1 flex-col justify-between rounded-3xl bg-foreground p-6 text-background shadow-lg"
+            className="flex flex-1 flex-col justify-between rounded-3xl border border-accent-card-border bg-accent-card p-6 text-accent-card-foreground shadow-lg dark:shadow-[0_8px_32px_-8px_rgba(104,186,127,0.2)]"
           >
             <div>
-              <p className="text-sm text-background/60">This week</p>
-              <p className="mt-1 text-xl font-semibold tracking-tight">Visitors in the last 7 days</p>
+              <p className="text-sm font-medium text-accent-card-muted">This week</p>
+              <p className="mt-1 text-xl font-semibold tracking-tight text-accent-card-foreground">Visitors in the last 7 days</p>
             </div>
             <div className="mt-8">
               <div className="flex items-end justify-between gap-3">
-                <span className="text-4xl font-semibold tabular-nums tracking-tight">{fmt(thisWeek)}</span>
+                <span className="text-4xl font-semibold tabular-nums tracking-tight text-accent-card-foreground">{fmt(thisWeek)}</span>
                 {weekChange !== null && (
-                  <span className="mb-1 text-xs font-medium text-background/70">
+                  <span className="mb-1 text-xs font-medium text-accent-card-muted">
                     {weekChange > 0 ? "+" : ""}
                     {weekChange}% vs the 7 days before
                   </span>
                 )}
               </div>
               <div className="mt-4 flex flex-col gap-2">
-                <div className="h-1.5 overflow-hidden rounded-full bg-background/15">
-                  <div className="h-full rounded-full bg-background" style={{ width: `${(thisWeek / weekScale) * 100}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-accent-card-foreground/20">
+                  <div className="h-full rounded-full bg-accent-card-foreground" style={{ width: `${(thisWeek / weekScale) * 100}%` }} />
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-background/15">
-                  <div className="h-full rounded-full bg-background/45" style={{ width: `${(lastWeek / weekScale) * 100}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-accent-card-foreground/20">
+                  <div className="h-full rounded-full bg-accent-card-foreground/50" style={{ width: `${(lastWeek / weekScale) * 100}%` }} />
                 </div>
-                <p className="text-xs text-background/60">Previous 7 days: {fmt(lastWeek)}</p>
+                <p className="text-xs text-accent-card-muted">Previous 7 days: {fmt(lastWeek)}</p>
               </div>
             </div>
           </TimelineAnimation>
@@ -252,11 +252,11 @@ export default function AdvancedStats({ stats }: { stats: VisitorStats }) {
               kpi.delta === null || kpi.delta === 0
                 ? "hover:border-foreground/20"
                 : kpi.delta > 0
-                  ? "hover:border-emerald-500/50 hover:bg-emerald-500/[0.06]"
-                  : "hover:border-rose-500/50 hover:bg-rose-500/[0.06]",
+                  ? "hover:border-primary/50 hover:bg-primary/[0.06]"
+                  : "hover:border-danger/50 hover:bg-danger/[0.06]",
             )}
           >
-            <p className="text-[13px] text-muted-foreground">{kpi.label}</p>
+            <p className="text-small text-muted-foreground">{kpi.label}</p>
             <div className="mt-2 flex items-baseline justify-between gap-2">
               <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">{kpi.value}</p>
               <Delta value={kpi.delta} />

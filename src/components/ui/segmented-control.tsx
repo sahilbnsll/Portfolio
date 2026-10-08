@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { D2 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -87,13 +87,13 @@ export function SegmentedControl<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative inline-flex min-w-fit items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-[13px] font-medium outline-none transition-colors duration-quick ease-enter focus-visible:ring-2 focus-visible:ring-ring",
+              "relative inline-flex min-w-fit items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-small font-medium outline-none transition-colors duration-quick ease-enter focus-visible:ring-2 focus-visible:ring-ring",
               stretch && "flex-1",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {active && (
-              <motion.span
+              <m.span
                 layoutId={pillId}
                 transition={SLIDE}
                 aria-hidden="true"
@@ -104,7 +104,7 @@ export function SegmentedControl<T extends string>({
               {o.icon}
               {o.label}
               {o.count != null && (
-                <span className="rounded-full bg-foreground/[0.07] px-1.5 text-[11px] tabular-nums text-muted-foreground">
+                <span className="rounded-full bg-foreground/[0.07] px-1.5 text-micro tabular-nums text-muted-foreground">
                   {o.count}
                 </span>
               )}

@@ -1,67 +1,38 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import type { CSSProperties } from "react";
 
 interface CharacterRevealProps {
   text: string;
   className?: string;
+  /** Seconds before the first letter starts. */
   delay?: number;
 }
 
-export default function CharacterReveal({
-  text,
-  className = "",
-  delay = 0,
-}: CharacterRevealProps) {
-  const characters = text.split("");
-  const prefersReducedMotion = usePrefersReducedMotion();
+/** Seconds between consecutive letters. */
+const STEP = 0.05;
 
-  if (prefersReducedMotion) {
-    return <span className={className}>{text}</span>;
-  }
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: delay,
-      },
-    },
-  };
-
-  const charVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring" as const,
-        damping: 12,
-        stiffness: 200,
-      },
-    },
-  };
-
+/**
+ * Letter-by-letter reveal for the hero greeting, in pure CSS (`.char-in` in globals.css):
+ * it plays from the server-rendered HTML, before any JavaScript loads, and needs no client
+ * component. Each letter rises 0.4em with a slight overshoot, 50 ms after the previous one.
+ *
+ * The full string is in the DOM once (sr-only) for assistive technology and crawlers; the
+ * letters are `aria-hidden` and drawn from a pseudo-element, so they never become duplicate
+ * text. Under reduced motion the letters are simply shown.
+ */
+export default function CharacterReveal({ text, className = "", delay = 0 }: CharacterRevealProps) {
   return (
-    <motion.span
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className={className}
-    >
-      {characters.map((char, index) => (
-        <motion.span
-          key={index}
-          variants={charVariants}
-          className="inline-block"
-        >
-          {char === " " ? "\u00A0" : char}
-        </motion.span>
-      ))}
-    </motion.span>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split("").map((char, index) => (
+          <span
+            key={index}
+            data-char={char === " " ? " " : char}
+            className="char-in inline-block before:content-[attr(data-char)]"
+            style={{ animationDelay: `${delay + index * STEP}s` } as CSSProperties}
+          />
+        ))}
+      </span>
+    </span>
   );
 }

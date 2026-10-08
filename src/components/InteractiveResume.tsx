@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import Image from "next/image";
 import careerData from "@/data/career.json";
 import educationData from "@/data/education.json";
 import skillsData from "@/data/skills.json";
 import projectsData from "@/data/projects.json";
-import { FileDown, Search, Cloud, GitBranch, Container, Shield, Terminal, Activity, Workflow } from "lucide-react";
+import { Search, Cloud, GitBranch, Container, Shield, Terminal, Activity, Workflow } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 
 const filterTags = [
   { label: "AWS", icon: Cloud },
@@ -109,9 +110,9 @@ export default function InteractiveResume() {
   };
 
   return (
-    <motion.div className="space-y-8" initial="hidden" animate="show" variants={stagger}>
+    <m.div className="space-y-8" initial="hidden" animate="show" variants={stagger}>
       {/* ── Header ── */}
-      <motion.div variants={fadeUp} className="flex items-start gap-5">
+      <m.div variants={fadeUp} className="flex items-start gap-5">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border/60">
           <Image src="/img/sahil1.jpeg" alt="Sahil Bansal" fill className="object-cover" sizes="80px" />
         </div>
@@ -121,13 +122,13 @@ export default function InteractiveResume() {
             <a
               href="/Sahil_Bansal_Resume.pdf"
               download="Sahil_Bansal_Resume.pdf"
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-zinc-900 transition-colors hover:bg-emerald-400"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground transition-[filter] hover:brightness-95"
             >
-              <FileDown className="size-3.5" />
+              <Icon name="download" size={14} />
               PDF
             </a>
           </div>
-          <p className="mt-0.5 text-sm font-medium text-emerald-500 dark:text-emerald-400">
+          <p className="mt-0.5 text-sm font-medium text-accent-text">
             DevOps &amp; Cloud Infrastructure Engineer
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -135,13 +136,13 @@ export default function InteractiveResume() {
             Terraform IaC, CI/CD automation, and production observability.
           </p>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* ── Filter bar with search ── */}
-      <motion.div variants={fadeUp} className="sticky top-16 z-40">
+      <m.div variants={fadeUp} className="sticky top-16 z-40">
         <div className="rounded-lg border border-border/60 bg-background/90 p-3 backdrop-blur-md">
           <div className="mb-2 flex items-center gap-2 rounded-md border border-border/40 bg-card/60 px-3 py-1.5">
-            <Search className="size-3.5 text-muted-foreground" />
+            <Icon name="search" size={14} className="text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
@@ -162,9 +163,9 @@ export default function InteractiveResume() {
                 <button
                   key={label}
                   onClick={() => toggleFilter(label)}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                  className={`touch-target flex items-center gap-1 rounded-full px-2.5 py-1 text-micro font-semibold transition active:scale-[0.98] ${
                     isActive
-                      ? "bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 ring-1 ring-emerald-500/40"
+                      ? "bg-primary/20 text-accent-text ring-1 ring-primary/40"
                       : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"
                   }`}
                 >
@@ -176,17 +177,17 @@ export default function InteractiveResume() {
             {hasFilters && (
               <button
                 onClick={() => { setActiveFilters([]); setSearchQuery(""); }}
-                className="rounded-full px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+                className="touch-target rounded-full px-2.5 py-1 text-micro text-muted-foreground transition hover:text-foreground active:scale-[0.98]"
               >
                 Clear
               </button>
             )}
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* ── Core Skills ── */}
-      <motion.section variants={fadeUp}>
+      <m.section variants={fadeUp}>
         <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Core Skills
         </h3>
@@ -196,9 +197,9 @@ export default function InteractiveResume() {
             return (
               <span
                 key={skill}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                   isHighlighted
-                    ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
+                    ? "border-primary/50 bg-primary/10 text-accent-text"
                     : hasFilters
                       ? "border-border/30 bg-card/30 text-muted-foreground/40"
                       : "border-border/50 bg-card/50 text-foreground"
@@ -209,10 +210,10 @@ export default function InteractiveResume() {
             );
           })}
         </div>
-      </motion.section>
+      </m.section>
 
       {/* ── Experience (waterfall timeline) ── */}
-      <motion.section variants={fadeUp}>
+      <m.section variants={fadeUp}>
         <h3 className="mb-6 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Experience
         </h3>
@@ -228,7 +229,7 @@ export default function InteractiveResume() {
               return (
                 <div
                   key={`${pos.org}-${pos.title}`}
-                  className={`relative flex items-start gap-4 transition-all ${!hasMatches ? "opacity-25" : ""} ${
+                  className={`relative flex items-start gap-4 transition ${!hasMatches ? "opacity-25" : ""} ${
                     isLeft ? "sm:flex-row" : "sm:flex-row-reverse"
                   }`}
                 >
@@ -248,7 +249,7 @@ export default function InteractiveResume() {
                         <h4 className="text-sm font-bold text-foreground">{pos.title}</h4>
                         <p className="text-xs text-muted-foreground">{pos.org}</p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 font-mono text-micro text-muted-foreground">
                         {pos.start}{pos.end ? ` – ${pos.end}` : " – Now"}
                       </span>
                     </div>
@@ -256,11 +257,11 @@ export default function InteractiveResume() {
                       {pos.bullets.map((bullet, i) => {
                         const isMatch = !hasFilters || allFilters.some((f) => textMatchesFilter(bullet, f));
                         return (
-                          <li key={i} className={`flex items-start gap-2 text-[13px] leading-relaxed transition-all ${
+                          <li key={i} className={`flex items-start gap-2 text-small leading-relaxed transition ${
                             isMatch ? "text-foreground" : "text-muted-foreground/30"
                           }`}>
                             <span className={`mt-1.5 h-1 w-1 shrink-0 rounded-full ${
-                              isMatch && hasFilters ? "bg-emerald-500" : "bg-muted-foreground/40"
+                              isMatch && hasFilters ? "bg-primary" : "bg-muted-foreground/40"
                             }`} />
                             {bullet}
                           </li>
@@ -273,10 +274,10 @@ export default function InteractiveResume() {
             })}
           </div>
         </div>
-      </motion.section>
+      </m.section>
 
       {/* ── Education ── */}
-      <motion.section variants={fadeUp}>
+      <m.section variants={fadeUp}>
         <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Education
         </h3>
@@ -292,11 +293,11 @@ export default function InteractiveResume() {
                   <p className="text-xs text-muted-foreground">{edu.org}</p>
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{edu.start} – {edu.end}</span>
+              <span className="shrink-0 font-mono text-micro text-muted-foreground">{edu.start} – {edu.end}</span>
             </div>
             <ul className="mt-3 space-y-1">
               {edu.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-2 text-[13px] leading-relaxed text-muted-foreground">
+                <li key={i} className="flex items-start gap-2 text-small leading-relaxed text-muted-foreground">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40" />
                   {b}
                 </li>
@@ -304,10 +305,10 @@ export default function InteractiveResume() {
             </ul>
           </div>
         ))}
-      </motion.section>
+      </m.section>
 
       {/* ── Key Projects with thumbnails ── */}
-      <motion.section variants={fadeUp}>
+      <m.section variants={fadeUp}>
         <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Key Projects
         </h3>
@@ -321,7 +322,7 @@ export default function InteractiveResume() {
               <Link
                 key={proj.slug}
                 href={`/projects/${proj.slug}`}
-                className={`group block overflow-hidden rounded-lg border border-border/50 bg-card/40 transition-all hover:border-emerald-500/30 ${
+                className={`group block overflow-hidden rounded-lg border border-border/50 bg-card/40 transition hover:border-primary/30 ${
                   dimmed ? "opacity-25" : ""
                 }`}
               >
@@ -334,14 +335,14 @@ export default function InteractiveResume() {
                   <h4 className="text-sm font-bold text-foreground">{proj.name}</h4>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2">{proj.summary}</p>
                   {proj.metrics.length > 0 && (
-                    <p className="mt-2 font-mono text-[11px] font-medium text-emerald-500 dark:text-emerald-400">{proj.metrics[0]}</p>
+                    <p className="mt-2 font-mono text-micro font-medium text-accent-text">{proj.metrics[0]}</p>
                   )}
                 </div>
               </Link>
             );
           })}
         </div>
-      </motion.section>
-    </motion.div>
+      </m.section>
+    </m.div>
   );
 }

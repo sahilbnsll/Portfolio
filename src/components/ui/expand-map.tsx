@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { MapCloudscape } from "@/components/ui/cloudscape";
+// Map styles live with the map. This module is only reached through HeroMap's dynamic
+// import, so no other route (and no first paint) pays for the 70 KB stylesheet.
+import "maplibre-gl/dist/maplibre-gl.css";
 
 export interface LocationMapProps {
-  location?: string;
   className?: string;
+  /** Called once the map has rendered its first complete frame (MapLibre `load`). */
+  onReady?: () => void;
 }
 
 // Sector 24, DLF Phase 3, Gurugram [lng, lat]
@@ -15,38 +19,17 @@ const SECTOR24_COORDS: [number, number] = [77.0516, 28.4725];
 const STYLE_DARK  = "https://tiles.openfreemap.org/styles/dark";
 const STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron";
 
-export function LocationMap({ className = "" }: LocationMapProps) {
+/**
+ * The live map layer: MapLibre canvas + WebGL clouds, filling its positioned parent.
+ * Framing (size, border, clock, fade, static placeholder) lives in src/components/HeroMap.tsx.
+ */
+export function LocationMap({ className = "", onReady }: LocationMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef          = useRef<any>(null);
   const initializedRef  = useRef(false);
-  const [localTime, setLocalTime] = useState("");
+  const onReadyRef      = useRef(onReady);
+  onReadyRef.current    = onReady;
   const { resolvedTheme } = useTheme();
-
-  /* ── Live IST Clock ──────────────────────────────────────── */
-  useEffect(() => {
-    const tick = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        }).format(new Date());
-        setLocalTime(`${formatted} IST`);
-      } catch {
-        const now = new Date();
-        const h = now.getHours();
-        const m = now.getMinutes().toString().padStart(2, "0");
-        const s = now.getSeconds().toString().padStart(2, "0");
-        const ampm = h >= 12 ? "PM" : "AM";
-        setLocalTime(`${h % 12 || 12}:${m}:${s} ${ampm} IST`);
-      }
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   /* ── Map init — runs ONCE on mount, fly-in included ─────── */
   useEffect(() => {
@@ -54,9 +37,12 @@ export function LocationMap({ className = "" }: LocationMapProps) {
     initializedRef.current = true;
 
     const styleUrl = resolvedTheme === "dark" ? STYLE_DARK : STYLE_LIGHT;
+    // The import is async: if this effect is cleaned up first (unmount, or React's dev
+    // double-mount), the late resolution must not create a second, orphaned map.
+    let cancelled = false;
 
     import("maplibre-gl").then((mod) => {
-      if (!mapContainerRef.current) return;
+      if (cancelled || !mapContainerRef.current) return;
       const mgl = (mod as any).default || mod;
 
       const map = new mgl.Map({
@@ -88,6 +74,7 @@ export function LocationMap({ className = "" }: LocationMapProps) {
 
       /* Fly-in on first load only */
       map.on("load", () => {
+        onReadyRef.current?.();
         setTimeout(() => {
           if (!mapRef.current) return;
           mapRef.current.flyTo({
@@ -102,6 +89,7 @@ export function LocationMap({ className = "" }: LocationMapProps) {
     });
 
     return () => {
+      cancelled = true;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -128,7 +116,7 @@ export function LocationMap({ className = "" }: LocationMapProps) {
   const cloudOpacity = resolvedTheme === "dark" ? 0.54      : 0.38;
 
   return (
-    <div className={`relative w-full select-none ${className}`}>
+    <div className={`absolute inset-0 ${className}`}>
       {/* Marker ping keyframe only */}
       <style>{`
         .map-ping-ring {
@@ -146,43 +134,21 @@ export function LocationMap({ className = "" }: LocationMapProps) {
         }
       `}</style>
 
-      <div className="group relative h-48 sm:h-56 md:h-64 w-full overflow-hidden rounded-2xl border border-border/60 bg-muted/20">
+      {/* MapLibre canvas */}
+      <div
+        ref={mapContainerRef}
+        className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+      />
 
-        {/* MapLibre canvas */}
-        <div
-          ref={mapContainerRef}
-          className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
-        />
-
-        {/* WebGL cloud overlay — geo-anchored, reads mapRef every frame */}
-        <MapCloudscape
-          mapInstance={mapRef}
-          cloudBase={cloudBase}
-          cloudPeak={cloudPeak}
-          opacity={cloudOpacity}
-          speed={0.32}
-          className="z-[2]"
-        />
-
-        {/* Bottom fade into page background */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-[4]"
-          style={{
-            background:
-              "linear-gradient(transparent, hsl(var(--background) / 0.65) 55%, hsl(var(--background)))",
-          }}
-          aria-hidden="true"
-        />
-
-        {/* IST time pill */}
-        {localTime && (
-          <div className="absolute top-0 right-0 p-2.5 sm:p-3 pointer-events-none z-[5]">
-            <div className="rounded-md border border-border/40 bg-background/80 px-2.5 py-1 font-mono text-xs text-muted-foreground shadow-sm backdrop-blur-md tabular-nums">
-              {localTime}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* WebGL cloud overlay — geo-anchored, reads mapRef every frame */}
+      <MapCloudscape
+        mapInstance={mapRef}
+        cloudBase={cloudBase}
+        cloudPeak={cloudPeak}
+        opacity={cloudOpacity}
+        speed={0.32}
+        className="z-[2]"
+      />
     </div>
   );
 }

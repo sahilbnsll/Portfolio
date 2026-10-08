@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { Swap } from "@/components/ui/swap";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
-/** Copies the current page URL; confirms in place for two seconds. */
+/** Copies the current page URL; confirms in place using the enterprise Swap micro-interaction. */
 export default function CopyLinkButton({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const [copied, setCopied] = useState(false);
 
@@ -23,12 +24,6 @@ export default function CopyLinkButton({ className, iconOnly = false }: { classN
     }
   };
 
-  const icon = copied ? (
-    <Check className="size-[18px] text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-  ) : (
-    <Link2 className="size-[18px]" aria-hidden="true" />
-  );
-
   if (iconOnly) {
     return (
       <button
@@ -37,11 +32,15 @@ export default function CopyLinkButton({ className, iconOnly = false }: { classN
         aria-label={copied ? "Link copied" : "Copy link"}
         title={copied ? "Link copied" : "Copy link"}
         className={cn(
-          "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "touch-target inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >
-        {icon}
+        <Swap
+          swapped={copied}
+          from={<Icon name="link" size={16} />}
+          to={<Icon name="check" size={16} className="text-accent-text" />}
+        />
         <span className="sr-only" aria-live="polite">
           {copied ? "Link copied" : ""}
         </span>
@@ -54,12 +53,25 @@ export default function CopyLinkButton({ className, iconOnly = false }: { classN
       type="button"
       onClick={copy}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3.5 text-[13px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "touch-target inline-flex h-9 items-center justify-center rounded-full border border-border/80 bg-card/60 px-3.5 text-small font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      {icon}
-      <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+      <Swap
+        swapped={copied}
+        from={
+          <span className="inline-flex items-center gap-1.5">
+            <Icon name="link" size={16} />
+            <span>Copy link</span>
+          </span>
+        }
+        to={
+          <span className="inline-flex items-center gap-1.5 text-accent-text">
+            <Icon name="check" size={16} />
+            <span>Link copied</span>
+          </span>
+        }
+      />
     </button>
   );
 }

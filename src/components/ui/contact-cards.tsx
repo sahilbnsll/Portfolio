@@ -30,8 +30,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Check, Mail } from "lucide-react";
+import { Swap } from "@/components/ui/swap";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 export type ContributionDay = {
   /** ISO date, `YYYY-MM-DD`. */
@@ -322,29 +323,25 @@ export function CopyEmailButton({
       onClick={copy}
       title={email}
       className={cn(
-        "relative inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-[background-color,transform] hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "touch-target relative inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-[background-color,border-color,transform] duration-quick ease-enter hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <span
-        className={cn(
-          "inline-flex items-center gap-2 transition-[opacity,filter] duration-500",
-          state === "idle" ? "" : "opacity-0 blur-[2px]",
-        )}
-      >
-        <Mail className="size-4" aria-hidden="true" />
-        {label}
-      </span>
-      <span
-        aria-live="polite"
-        className={cn(
-          "absolute inset-0 inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 transition-[opacity,filter] duration-500",
-          state === "idle" ? "pointer-events-none opacity-0 blur-[2px]" : "",
-        )}
-      >
-        {state === "copied" && <Check className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />}
-        {state === "manual" ? <span className="select-all">{email}</span> : state === "copied" ? copiedLabel : ""}
-      </span>
+      <Swap
+        swapped={state !== "idle"}
+        from={
+          <span className="inline-flex items-center gap-2">
+            <Icon name="mail" size={16} />
+            {label}
+          </span>
+        }
+        to={
+          <span aria-live="polite" className="inline-flex items-center gap-2 text-accent-text">
+            {state === "copied" && <Icon name="check" size={16} className="text-accent-text" />}
+            {state === "manual" ? <span className="select-all">{email}</span> : copiedLabel}
+          </span>
+        }
+      />
     </button>
   );
 }
@@ -373,7 +370,7 @@ function GithubCard({
     >
       <div className="flex items-start gap-3">
         {github.avatar ?? (
-          <span className="block size-12 shrink-0 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-600" />
+          <span className="block size-12 shrink-0 rounded-full bg-gradient-to-br from-accent-soft to-primary" />
         )}
         <div className="flex min-w-0 flex-col">
           {github.name && <span className="text-base font-semibold leading-tight text-foreground">{github.name}</span>}
@@ -384,11 +381,11 @@ function GithubCard({
 
       {days.length > 0 ? (
         <div className="mt-4 border-t border-border/70 pt-3">
-          <p className="mb-2.5 text-[13px] text-foreground/90">
+          <p className="mb-2.5 text-small text-foreground/90">
             <span className="font-semibold">{total.toLocaleString(locale)}</span> {contributionsLabel}
           </p>
           <ContributionGraph days={days} locale={locale} />
-          <div className="mt-2 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-end gap-1 text-micro text-muted-foreground">
             <span className="mr-1">Less</span>
             {LEVELS.map((level) => (
               <span key={level} className={cn("size-2.5 rounded-[2px]", level)} aria-hidden="true" />
@@ -522,6 +519,14 @@ export function MediumIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true">
       <path d="M4.21 0A4.201 4.201 0 0 0 0 4.21v15.58A4.201 4.201 0 0 0 4.21 24h15.58A4.201 4.201 0 0 0 24 19.79v-1.093c-.137.013-.278.02-.422.02-2.577 0-4.027-2.146-4.09-4.832a7.592 7.592 0 0 1 .022-.708c.093-1.186.475-2.241 1.105-3.022a3.885 3.885 0 0 1 1.395-1.1c.468-.237 1.127-.367 1.664-.367h.023c.101 0 .202.004.303.01V4.211A4.201 4.201 0 0 0 19.79 0Zm.198 5.583h4.165l3.588 8.435 3.59-8.435h3.864v.146l-.019.004c-.705.16-1.063.397-1.063 1.254h-.003l.003 10.274c.06.676.424.885 1.063 1.03l.02.004v.145h-4.923v-.145l.019-.005c.639-.144.994-.353 1.054-1.03V7.267l-4.745 11.15h-.261L6.15 7.569v9.445c0 .857.358 1.094 1.063 1.253l.02.004v.147H4.405v-.147l.019-.004c.705-.16 1.065-.397 1.065-1.253V6.987c0-.857-.358-1.094-1.064-1.254l-.018-.004zm19.25 3.668c-1.086.023-1.733 1.323-1.813 3.124H24V9.298a1.378 1.378 0 0 0-.342-.047Zm-1.862 3.632c-.1 1.756.86 3.239 2.204 3.634v-3.634z" />
+    </svg>
+  );
+}
+
+export function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }

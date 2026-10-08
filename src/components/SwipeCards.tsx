@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/Button";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
-import { animate, motion, useDragControls, useMotionValue, useTransform } from "framer-motion";
-import { RefreshCw } from "lucide-react";
+import { animate, m, useDragControls, useMotionValue, useTransform } from "framer-motion";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import ImageWithSkeleton from "./ImageWithSkeleton";
+import { Icon } from "@/components/ui/icon";
 
 interface SwipeCardsProps {
   className?: string;
@@ -78,14 +78,14 @@ const SwipeCards = ({ className }: SwipeCardsProps) => {
     >
       <div className="pointer-events-none absolute inset-x-3 bottom-0 top-6 rounded-[28px] bg-gradient-to-b from-background/10 via-background/10 to-background/0 blur-2xl" />
       {hiddenCardsCount > 0 && (
-        <div className="pointer-events-none absolute -top-3 right-0 z-30 rounded-full border border-border/60 bg-background/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-none absolute -top-3 right-0 z-30 rounded-full border border-border/60 bg-background/85 px-2.5 py-1 text-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground shadow-sm backdrop-blur-sm">
           +{hiddenCardsCount} more
         </div>
       )}
       {cards.length === 0 && (
         <div style={{ gridRow: 1, gridColumn: 1 }} className="z-20">
           <Button onClick={resetCards} variant={"outline"}>
-            <RefreshCw className="size-4" />
+            <Icon name="refresh" size={16} />
             Again
           </Button>
         </div>
@@ -185,7 +185,8 @@ const Card = ({
   };
 
   return (
-    <motion.div
+    <m.div
+      initial={false}
       className="group absolute origin-bottom overflow-hidden rounded-[20px] bg-white ring-1 ring-black/5 transition-shadow duration-300 ease-out will-change-transform hover:cursor-grab active:cursor-grabbing"
       style={{
         gridRow: 1,
@@ -258,7 +259,7 @@ const Card = ({
           loading="lazy"
         />
       )}
-    </motion.div>
+    </m.div>
   );
 };
 

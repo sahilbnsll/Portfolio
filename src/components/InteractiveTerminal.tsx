@@ -367,6 +367,7 @@ function getResponseForCmd(cmd: string): { lines: string[]; tip?: string } {
         "Email:    connect@sahilbansal.net",
         `Call:     15-min chat → ${CAL_URL.replace("https://", "")}`,
         "LinkedIn: linkedin.com/in/sahilbansal24",
+        "X:        x.com/sahilbansalll",
         "GitHub:   github.com/sahilbnsll",
         "Medium:   sahilbansal24.medium.com",
       ]),
@@ -811,31 +812,31 @@ export default function InteractiveTerminal({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border/70 bg-zinc-950 text-zinc-100 shadow-xl ring-1 ring-white/10",
+        "overflow-hidden rounded-xl border border-border/70 bg-term text-term-fg shadow-xl ring-1 ring-term-line",
         className,
       )}
       onMouseDown={() => inputRef.current?.focus()}
     >
-      <div className="border-b border-white/10 bg-zinc-900/90 px-3 py-2 text-[11px] font-mono text-zinc-400">
+      <div className="border-b border-term-line bg-term-chrome px-3 py-2 text-micro font-mono text-term-muted">
         Sahil Terminal
       </div>
-      <div className="relative max-h-[280px] min-h-[220px] overflow-y-auto p-3 font-mono text-[11px] leading-relaxed sm:max-h-[320px] sm:text-xs">
+      <div className="relative max-h-[280px] min-h-[220px] overflow-y-auto p-3 font-mono text-micro leading-relaxed sm:max-h-[320px] sm:text-xs">
         {lines.map((line, idx) => (
           <div
             key={`${idx}-${line.text.slice(0, 24)}`}
             className={cn(
               "whitespace-pre-wrap break-words",
-              line.kind === "cmd" && "text-emerald-300",
+              line.kind === "cmd" && "text-term-accent",
               line.kind === "out" &&
                 (line.text.startsWith("===")
-                  ? "my-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 font-semibold text-zinc-100"
+                  ? "my-1 rounded-md border border-term-line bg-term-key px-2 py-1 font-semibold text-term-fg"
                   : line.text.startsWith("- ")
-                    ? "pl-2 text-zinc-200"
+                    ? "pl-2 text-term-fg"
                     : line.text.startsWith("Try:")
-                      ? "text-zinc-100"
-                      : "text-zinc-300"),
+                      ? "text-term-fg"
+                      : "text-term-fg-2"),
               line.kind === "tip" &&
-                "mt-1 border-l-2 border-amber-400/90 pl-2 text-amber-200/95",
+                "mt-1 border-l-2 border-term-warn pl-2 text-term-warn",
             )}
           >
             {line.text}
@@ -844,7 +845,7 @@ export default function InteractiveTerminal({
         <div ref={endRef} />
       </div>
       <div
-        className="border-t border-white/10 bg-zinc-900/80 px-2 py-2"
+        className="border-t border-term-line bg-term-chrome px-2 py-2"
         onMouseDown={() => inputRef.current?.focus()}
       >
         <div className="mb-2 flex flex-wrap gap-1.5">
@@ -854,7 +855,7 @@ export default function InteractiveTerminal({
               type="button"
               disabled={busy}
               onClick={() => run(c)}
-              className="rounded-md border border-white/10 bg-zinc-800/90 px-2 py-1 text-[10px] text-zinc-200 transition-colors hover:border-emerald-500/40 hover:text-white disabled:opacity-40"
+              className="touch-target rounded-md border border-term-line bg-term-key px-2 py-1 text-micro text-term-fg-2 transition-[border-color,color,transform] duration-quick hover:border-term-accent/40 hover:text-term-fg active:scale-[0.97] disabled:opacity-40"
             >
               {c}
             </button>
@@ -862,7 +863,7 @@ export default function InteractiveTerminal({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="shrink-0 font-mono text-[11px] text-emerald-300 animate-pulse">
+          <span className="shrink-0 font-mono text-micro text-term-accent">
             {PROMPT}
           </span>
           <input
@@ -878,7 +879,7 @@ export default function InteractiveTerminal({
             }}
             disabled={busy}
             style={{ caretColor: "#34d399" }}
-            className="min-w-0 flex-1 bg-transparent px-0 py-0.5 font-mono text-[11px] text-zinc-100 outline-none"
+            className="min-w-0 flex-1 bg-transparent px-0 py-0.5 font-mono text-micro text-term-fg caret-term-accent outline-none"
             aria-label="Terminal command input"
           />
         </div>

@@ -100,6 +100,8 @@ const project = z.object({
   href: z.string().optional(),
   /** Explicit slug; otherwise derived from href */
   slug: z.string().optional(),
+  /** Last meaningful change to the case study, YYYY-MM-DD (sitemap lastModified, JSON-LD dateModified). */
+  updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   /** Short impact lines for cards (legacy) */
   metrics: z.array(z.string()).optional(),
   detail: projectDetail.optional(),

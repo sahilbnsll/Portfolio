@@ -1,9 +1,10 @@
 import { ChatRequestOptions, Message } from "ai";
-import { SendHorizontal, Trash } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 import { HTMLAttributes } from "react";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 interface ChatInputProps extends HTMLAttributes<HTMLFormElement> {
   input: string;
@@ -54,7 +55,7 @@ export default function ChatInput({
         disabled={messages.length === 0}
         type="button"
       >
-        <Trash className="size-4 text-rose-500 sm:size-5" />
+        <Icon name="delete" size={16} className="text-danger-text sm:size-5" />
       </Button>
       <Input
         autoFocus

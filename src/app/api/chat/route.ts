@@ -14,14 +14,20 @@ async function* fallbackMessageGenerator(message: string): AsyncGenerator<string
   yield message;
 }
 
-// Helper: sanitizes message history for clean LLM conversational memory
-function sanitizeMessagesForLLM(messages: any[]): { role: "user" | "assistant"; content: string }[] {
-  // Retain the last 10 messages for focused multi-turn context
-  const sliced = messages.slice(-10);
-  const cleaned: { role: "user" | "assistant"; content: string }[] = [];
+/** One turn of conversation as sent to a model. */
+type ChatTurn = { role: "user" | "assistant"; content: string };
 
-  for (const m of sliced) {
-    if (!m || !m.content) continue;
+// Helper: sanitizes message history for clean LLM conversational memory. The request body is
+// untrusted, so anything that is not an array of { role, content } objects is ignored.
+function sanitizeMessagesForLLM(messages: unknown): ChatTurn[] {
+  if (!Array.isArray(messages)) return [];
+  // Retain the last 10 messages for focused multi-turn context
+  const sliced: unknown[] = messages.slice(-10);
+  const cleaned: ChatTurn[] = [];
+
+  for (const item of sliced) {
+    const m = item as { role?: unknown; content?: unknown } | null;
+    if (!m || typeof m !== "object" || !m.content) continue;
     const role: "user" | "assistant" = m.role === "assistant" ? "assistant" : "user";
     // Strip action tokens so previous internal directives don't clutter the LLM context
     const cleanContent = String(m.content)
@@ -47,7 +53,7 @@ function sanitizeMessagesForLLM(messages: any[]): { role: "user" | "assistant"; 
 }
 
 // 1. Groq Stream Generator
-async function* streamGroq(model: string, messages: any[], systemPrompt: string): AsyncGenerator<string> {
+async function* streamGroq(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error("Missing GROQ_API_KEY");
   const groq = new Groq({ apiKey });
@@ -69,7 +75,7 @@ async function* streamGroq(model: string, messages: any[], systemPrompt: string)
 }
 
 // 2. Google Gemini Stream Generator
-async function* streamGemini(modelName: string, messages: any[], systemPrompt: string): AsyncGenerator<string> {
+async function* streamGemini(modelName: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
   const genAI = new GoogleGenerativeAI(apiKey);
@@ -103,7 +109,7 @@ async function* streamGemini(modelName: string, messages: any[], systemPrompt: s
 }
 
 // 3. OpenRouter Stream Generator
-async function* streamOpenRouter(model: string, messages: any[], systemPrompt: string): AsyncGenerator<string> {
+async function* streamOpenRouter(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new Error("Missing OPENROUTER_API_KEY");
   const openai = new OpenAI({
@@ -132,7 +138,7 @@ async function* streamOpenRouter(model: string, messages: any[], systemPrompt: s
 }
 
 // 4. Mistral AI Stream Generator
-async function* streamMistral(model: string, messages: any[], systemPrompt: string): AsyncGenerator<string> {
+async function* streamMistral(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
   const apiKey = process.env.MISTRAL_API_KEY;
   if (!apiKey) throw new Error("Missing MISTRAL_API_KEY");
   const openai = new OpenAI({
@@ -157,7 +163,7 @@ async function* streamMistral(model: string, messages: any[], systemPrompt: stri
 }
 
 // 5. GitHub Models Stream Generator
-async function* streamGitHubModels(model: string, messages: any[], systemPrompt: string): AsyncGenerator<string> {
+async function* streamGitHubModels(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
   const apiKey = process.env.GITHUB_MODELS_TOKEN || process.env.GITHUB_TOKEN;
   if (!apiKey) throw new Error("Missing GITHUB_MODELS_TOKEN");
   const openai = new OpenAI({
@@ -184,12 +190,12 @@ async function* streamGitHubModels(model: string, messages: any[], systemPrompt:
 type ProviderCandidate = {
   providerName: string;
   models: string[];
-  createStream: (model: string, messages: any[], systemPrompt: string) => AsyncGenerator<string>;
+  createStream: (model: string, messages: unknown, systemPrompt: string) => AsyncGenerator<string>;
 };
 
 async function getWorkingStream(
   providers: ProviderCandidate[],
-  messages: any[],
+  messages: unknown,
   systemPrompt: string,
   reqId: string
 ): Promise<{
@@ -213,9 +219,9 @@ async function getWorkingStream(
             model,
           };
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.warn(
-          `[REQ-${reqId}] Failover: ${provider.providerName} (${model}) failed: ${err?.message || err}. Trying next...`
+          `[REQ-${reqId}] Failover: ${provider.providerName} (${model}) failed: ${err instanceof Error ? err.message : String(err)}. Trying next...`
         );
       }
     }
@@ -225,7 +231,8 @@ async function getWorkingStream(
 
 export async function POST(req: Request) {
   try {
-    const { messages = [] } = await req.json();
+    const body: unknown = await req.json();
+    const messages = (body && typeof body === "object" && "messages" in body ? body.messages : []) ?? [];
     const systemPrompt = buildSystemPrompt();
 
     const providers: ProviderCandidate[] = [];

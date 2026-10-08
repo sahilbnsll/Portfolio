@@ -1,8 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, Lock, RotateCw, Plus } from "lucide-react";
+import { Lock, RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 
 type BrowserFrameProps = {
   children: ReactNode;
@@ -64,14 +65,14 @@ export default function BrowserFrame({
 
         {/* Back / forward — decorative, matches real browser chrome */}
         <div className="hidden shrink-0 items-center gap-1 text-muted-foreground/50 min-[420px]:flex">
-          <ChevronLeft className="size-3.5" aria-hidden />
-          <ChevronRight className="size-3.5" aria-hidden />
+          <Icon name="chevron_left" size={14} />
+          <Icon name="chevron_right" size={14} />
         </div>
 
         {/* Address pill */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-border/50 bg-background/90 px-2.5 py-[5px] shadow-[inset_0_1px_1px_rgba(0,0,0,0.03)]">
           <Lock className="size-2.5 shrink-0 text-muted-foreground/60" aria-hidden />
-          <span className="truncate font-mono text-[10px] text-muted-foreground sm:text-[11px]">
+          <span className="truncate font-mono text-micro text-muted-foreground sm:text-micro">
             {displayUrl}
           </span>
           <RotateCw className="ml-auto size-2.5 shrink-0 text-muted-foreground/40" aria-hidden />
@@ -79,7 +80,7 @@ export default function BrowserFrame({
 
         {/* New-tab affordance — decorative */}
         <div className="hidden shrink-0 text-muted-foreground/40 min-[420px]:block">
-          <Plus className="size-3.5" aria-hidden />
+          <Icon name="add" size={14} />
         </div>
       </div>
       <div className="relative bg-background">{children}</div>

@@ -1,31 +1,33 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useTheme } from "next-themes";
 import { Toaster as Sonner } from "sonner";
 
-type ToasterProps = React.ComponentProps<typeof Sonner>;
-
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
-
+/**
+ * The site's one toaster (mounted in Providers.tsx), configured like Reactive Resume's:
+ * one toast at a time, bottom-centre, 6 s, ink background. "Ink" is the foreground token
+ * used as the surface, so the toast is dark on the light theme and light on the dark one.
+ * Toasts are announced politely by Sonner (`aria-live="polite"`).
+ */
+export function Toaster() {
+  const { resolvedTheme } = useTheme();
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
-      {...props}
+      position="bottom-center"
+      visibleToasts={1}
+      duration={6000}
+      offset={24}
+      // Inverted on purpose: Sonner picks secondary text and close-button colours from this.
+      theme={resolvedTheme === "dark" ? "light" : "dark"}
+      style={
+        {
+          "--normal-bg": "hsl(var(--foreground))",
+          "--normal-text": "hsl(var(--background))",
+          "--normal-border": "hsl(var(--foreground))",
+        } as CSSProperties
+      }
+      toastOptions={{ classNames: { toast: "font-sans text-ui shadow-e3", description: "text-small opacity-80" } }}
     />
   );
-};
-
-export { Toaster };
+}

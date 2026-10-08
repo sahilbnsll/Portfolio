@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Card } from "@/components/ui/Card";
 import PostCover from "@/components/blog/PostCover";
@@ -7,6 +6,7 @@ import PostMeta from "@/components/blog/PostMeta";
 import { PostLink, TopicLabel } from "@/components/blog/PostCard";
 import { cn } from "@/lib/utils";
 import { hrefOf, isExternal, type Post } from "@/lib/blog";
+import { Icon } from "@/components/ui/icon";
 
 /**
  * Blog8 (shadcnblocks), adapted for this portfolio as the featured-post layout:
@@ -36,13 +36,13 @@ export function ReadButton({ post, className }: { post: Post; className?: string
   return external ? (
     <a href={hrefOf(post)} target="_blank" rel="noopener noreferrer" className={cls}>
       {label}
-      <ArrowUpRight className="size-4" aria-hidden="true" />
+      <Icon name="arrow_outward" size={16} />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   ) : (
     <a href={hrefOf(post)} className={cls}>
       {label}
-      <ArrowRight className="size-4" aria-hidden="true" />
+      <Icon name="arrow_forward" size={16} />
     </a>
   );
 }
@@ -70,7 +70,7 @@ const Blog8 = ({ heading, description, posts, className }: Blog8Props) => {
 
             <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:text-emerald-400">
+                <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-accent-text ring-1 ring-inset ring-primary/20">
                   Featured
                 </span>
                 <TopicLabel post={post} />
@@ -84,7 +84,7 @@ const Blog8 = ({ heading, description, posts, className }: Blog8Props) => {
                   {post.title}
                 </PostLink>
               </h3>
-              <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">{post.description}</p>
+              <p className="mt-4 max-w-[52ch] text-body leading-relaxed text-muted-foreground">{post.description}</p>
 
               <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
                 <div className="flex items-center gap-3">

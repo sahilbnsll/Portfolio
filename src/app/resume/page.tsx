@@ -28,7 +28,7 @@ export default function ResumePage() {
   return (
     <div className="pb-16 pt-8">
       <header className="mb-8">
-        <div className="mb-2 font-mono text-[11px] tracking-widest text-emerald-500">
+        <div className="mb-2 font-mono text-micro tracking-widest text-muted-foreground">
           $ cat ~/resume.yaml | grep -i &quot;impact&quot;
         </div>
         <h1 className="font-serif text-2xl font-bold sm:text-3xl">

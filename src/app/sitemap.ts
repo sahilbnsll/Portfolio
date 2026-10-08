@@ -30,11 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
+  // lastModified only where a project records `updated` (no invented dates).
   const projectRoutes: MetadataRoute.Sitemap = parsedProjects.projects
-    .map((p) => getProjectSlug(p))
-    .filter((slug): slug is string => Boolean(slug))
-    .map((slug) => ({
+    .map((p) => ({ slug: getProjectSlug(p), updated: p.updated }))
+    .filter((p): p is { slug: string; updated: string | undefined } => Boolean(p.slug))
+    .map(({ slug, updated }) => ({
       url: `${SITE_URL}/projects/${slug}`,
+      ...(updated ? { lastModified: new Date(updated) } : {}),
       changeFrequency: "monthly",
       priority: 0.7,
     }));

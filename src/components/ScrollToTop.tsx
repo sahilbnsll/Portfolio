@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowUp } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
+import { Icon } from "@/components/ui/icon";
 
 export default function ScrollToTop() {
     const [isVisible, setIsVisible] = useState(false);
@@ -30,7 +30,7 @@ export default function ScrollToTop() {
     return (
         <AnimatePresence>
             {isVisible && (
-                <motion.button
+                <m.button
                     initial={{ opacity: 0, scale: 0.5 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.5 }}
@@ -40,8 +40,8 @@ export default function ScrollToTop() {
                     className="group fixed bottom-8 left-8 z-50 flex size-12 items-center justify-center rounded-full border border-border bg-background/80 shadow-lg backdrop-blur-sm transition-shadow duration-300 hover:shadow-e2"
                     aria-label="Scroll to top"
                 >
-                    <ArrowUp className="size-5 text-muted-foreground transition-all duration-300 group-hover:text-primary group-hover:drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]" />
-                </motion.button>
+                    <Icon name="arrow_upward" size={20} className="text-muted-foreground transition duration-300 group-hover:text-primary group-hover:drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]" />
+                </m.button>
             )}
         </AnimatePresence>
     );

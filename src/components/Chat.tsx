@@ -74,7 +74,7 @@ export default function Chat() {
       >
         <AccordionItem
           value="item-1"
-          className={`fixed bottom-4 right-4 z-50 overflow-hidden transition-all duration-500 ease-in-out
+          className={`fixed bottom-4 right-4 z-50 overflow-hidden transition-[width,height,border-radius,background-color,border-color,box-shadow,opacity] duration-500 ease-in-out
             state-open:w-[420px] max-[460px]:state-open:w-[calc(100vw-2rem)] state-open:rounded-2xl state-open:border state-open:border-border state-open:bg-background state-open:opacity-100 state-open:shadow-2xl
             state-closed:w-16 state-closed:h-16 state-closed:rounded-full state-closed:border state-closed:border-border/50 state-closed:bg-background/50 state-closed:hover:bg-accent/10 state-closed:hover:shadow-lg state-closed:cursor-pointer
             animate-in state-open:fade-in state-open:zoom-in-95
@@ -82,7 +82,7 @@ export default function Chat() {
           `}
         >
           <AccordionTrigger
-            className={`group flex items-center justify-center transition-all duration-500 ${
+            className={`group flex items-center justify-center transition-[width,height,padding,background-color] duration-500 ${
               isExpanded
                 ? "border-b px-6 py-4 text-left hover:bg-secondary/30 w-full"
                 : "p-0 h-16 w-16 rounded-full"

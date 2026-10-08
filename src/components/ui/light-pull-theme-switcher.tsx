@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { animate, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { animate, m, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 import { Icon } from "./icon";
@@ -97,12 +97,12 @@ export function LightPullThemeSwitcher({
       onPointerLeave={() => setHovered(false)}
     >
       {/* Hover nudge ("pull me"), off while the cord is being pulled. */}
-      <motion.div
+      <m.div
         animate={{ y: hovered && !dragging ? 3 : 0 }}
         transition={HOVER_SPRING}
         className="relative"
       >
-        <motion.button
+        <m.button
           ref={chipRef}
           type="button"
           aria-label={label}
@@ -143,7 +143,7 @@ export function LightPullThemeSwitcher({
             className="pointer-events-none absolute bottom-full left-1/2 h-40 w-px -translate-x-1/2 bg-gradient-to-t from-foreground/40 to-foreground/10"
           />
           {/* Pull ring: grows in the accent as the cord nears the switch point */}
-          <motion.span
+          <m.span
             aria-hidden="true"
             style={{ opacity: pull, scale: ringScale }}
             className="pointer-events-none absolute -inset-1 rounded-full border-2 border-primary/50"
@@ -160,14 +160,14 @@ export function LightPullThemeSwitcher({
             <Icon name="light_mode" size={20} className="dark:hidden" />
             <Icon name="dark_mode" size={20} className="hidden dark:inline-block" />
           </span>
-        </motion.button>
-      </motion.div>
+        </m.button>
+      </m.div>
 
       {/* Hint while pulled far enough: letting go now switches */}
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute left-1/2 top-[calc(100%+2.4rem)] -translate-x-1/2 whitespace-nowrap rounded-full border border-border/70 bg-background/95 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-sm transition-[opacity,transform] [transition-duration:var(--d2)] [transition-timing-function:var(--ease)]",
+          "pointer-events-none absolute left-1/2 top-[calc(100%+2.4rem)] -translate-x-1/2 whitespace-nowrap rounded-full border border-border/70 bg-background/95 px-2 py-0.5 text-micro font-medium text-muted-foreground shadow-sm transition-[opacity,transform] [transition-duration:var(--d2)] [transition-timing-function:var(--ease)]",
           armed ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
         )}
       >

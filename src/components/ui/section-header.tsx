@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+interface SectionHeaderProps {
+  title: ReactNode;
+  /** One line under the title. */
+  description?: ReactNode;
+  /** Small mono line above the title (e.g. a shell command). Decorative ink, not accent. */
+  eyebrow?: ReactNode;
+  /** A link or control aligned to the right on wide screens (e.g. "Read the case study →"). */
+  action?: ReactNode;
+  /** id for the heading, for `aria-labelledby` on the section. */
+  headingId?: string;
+  className?: string;
+}
+
+/**
+ * The one way a home or page section is introduced: Newsreader title (24 px, 30 px from
+ * `sm`), a muted one-line description, optional eyebrow and action. Static and
+ * server-renderable; the section around it owns the arrival motion, so the header never
+ * animates twice.
+ */
+export function SectionHeader({ title, description, eyebrow, action, headingId, className }: SectionHeaderProps) {
+  return (
+    <div
+      data-slot="section-header"
+      className={cn(action && "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}
+    >
+      <div>
+        {eyebrow ? <p className="mb-1 font-mono text-micro tracking-widest text-muted-foreground">{eyebrow}</p> : null}
+        <h2 id={headingId} className="title text-2xl sm:text-title">
+          {title}
+        </h2>
+        {description ? <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  );
+}

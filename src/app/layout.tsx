@@ -7,19 +7,21 @@ import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, OG_IMAGE_PATH } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import "maplibre-gl/dist/maplibre-gl.css";
 import MainContentProvider from "@/components/MainContentProvider";
 
 // Typography from Reactive Resume's design system: Hanken Grotesk for UI and reading,
 // Newsreader (variable, with optical sizes) for display headings and lead paragraphs.
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
+// Both are self-hosted (latin subsets of the Google Fonts variable files, SIL OFL 1.1, see
+// src/fonts/README.md) so dev, build and CI never depend on fonts.googleapis.com.
+const hanken = localFont({
+  src: "../fonts/hanken-grotesk-latin.woff2",
   variable: "--font-sans",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
 });
 // Material Symbols Rounded subset (150 glyphs, 52 KB). `block` so a glyph never flashes
@@ -30,13 +32,14 @@ const icons = localFont({
   weight: "300",
   display: "block",
 });
-const newsreader = Newsreader({
-  subsets: ["latin"],
+const newsreader = localFont({
+  src: [
+    { path: "../fonts/newsreader-latin.woff2", weight: "200 800", style: "normal" },
+    { path: "../fonts/newsreader-italic-latin.woff2", weight: "200 800", style: "italic" },
+  ],
   variable: "--font-serif",
-  style: ["normal", "italic"],
-  axes: ["opsz"],
   display: "swap",
-  // Next has no metric overrides for Newsreader; Georgia is a close serif fallback.
+  // Georgia is a close serif fallback, used as-is (no size-adjusted fallback face).
   adjustFontFallback: false,
   fallback: ["Georgia", "serif"],
 });
@@ -96,6 +99,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f8f7f3" },
     { media: "(prefers-color-scheme: dark)", color: "#100f0c" },

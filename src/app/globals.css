@@ -11,9 +11,8 @@
     --card: 30 50% 99.2%; /* #FEFDFC surface */
     --card-foreground: 51.4 14.3% 9.6%;
     --popover: 0 0% 100%; /* raised */
-    --popover-foreground: 51.4 14.3% 9.6%;
-    --primary: 135.9 38.6% 32.5%; /* #337344 accent */
-    --primary-foreground: 128.6 77.8% 98.2%;
+    --primary: 136.6 41.4% 30.8%; /* #2E6F40 Lush Forest accent */
+    --primary-foreground: 135 100% 98.2%;
     --secondary: 48 14.3% 93.1%; /* #F0EFEB sunken */
     --secondary-foreground: 51.4 14.3% 9.6%;
     --muted: 48 14.3% 93.1%;
@@ -24,11 +23,16 @@
     --destructive-foreground: 0 0% 100%;
     --border: 48 7.2% 86.5%; /* #DFDEDA line */
     --input: 51.4 5.7% 75.9%; /* #C5C4BE line-2 */
-    --ring: 135.9 38.6% 32.5%;
+    --ring: 136.6 41.4% 30.8%;
     --radius: 0.625rem;
     --ink-3: 52.5 3.8% 41.2%; /* meta text */
-    --accent-soft: 128.2 45.8% 90.6%;
-    --accent-text: 138.8 57.3% 22.9%;
+    --accent-soft: 136.3 100% 90.6%; /* #CFFFDC Lush Forest soft mint */
+    --accent-text: 137.5 45% 20%; /* #1C482A deep forest text on mint (WCAG AAA) */
+    --forest-deep: 137.5 24.5% 19.2%; /* #253D2C Lush Forest deep pine */
+    --accent-card-bg: 136.6 41.4% 30.8%; /* #2E6F40 deep forest green */
+    --accent-card-fg: 135 100% 98.2%; /* #F7FCF8 crisp white */
+    --accent-card-border: 136.6 41.4% 38%; /* subtle green outline */
+    --accent-card-muted: 136 60% 88%; /* readable light subtitle */
     --hover: 51.4 14.3% 9.6% / 0.05;
     --press: 51.4 14.3% 9.6% / 0.09;
     --shadow-1: 0 1px 2px rgb(28 27 21 / 0.07);
@@ -39,6 +43,28 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+
+    --warn: 41.1 95.8% 47.1%;
+    --warn-soft: 42.6 92.5% 89.6%;
+    --warn-text: 36.7 85.7% 27.5%;
+    --danger: 2.6 59% 45.9%;
+    --danger-soft: 5.7 100% 94.7%;
+    --danger-text: 1.2 67.2% 39.8%;
+    --info: 208.3 66.9% 44%;
+    --info-soft: 207.8 100% 93.9%;
+    --info-text: 208.3 66.9% 34.3%;
+
+    /* Terminal / code surfaces: always dark (the dark theme's warm inks), in both themes. */
+    --term-bg: 45 14.3% 5.5%;
+    --term-chrome: 45 9.5% 8.2%;
+    --term-key: 48 8.8% 11.2%;
+    --term-line: 48 6% 16.3%;
+    --term-fg: 45 11.1% 92.9%;
+    --term-fg-2: 42.9 5% 72.4%;
+    --term-muted: 42.9 3.3% 57.8%;
+    --term-accent: 132.3 48.3% 70.4%;
+    --term-warn: 41.2 80% 72.5%;
+    --shadow-page: 0 1px 2px rgb(28 27 21 / 0.08), 0 12px 36px -12px rgb(28 27 21 / 0.25);
 
     --sh-identifier: #354150;
     --sh-keyword: #f47067;
@@ -56,6 +82,7 @@
     --d3: 320ms;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   }
 
   .dark {
@@ -65,8 +92,8 @@
     --card-foreground: 45 11.1% 92.9%;
     --popover: 48 8.8% 11.2%; /* #1F1E1A */
     --popover-foreground: 45 11.1% 92.9%;
-    --primary: 134.1 39.1% 59.4%; /* #6FC082 */
-    --primary-foreground: 132.9 50% 5.5%;
+    --primary: 134.1 39.1% 59.4%; /* #6FC082 Reactive Resume dark accent */
+    --primary-foreground: 132.9 50% 5.5%; /* #07150A Reactive Resume on-accent */
     --secondary: 48 8.8% 11.2%;
     --secondary-foreground: 45 11.1% 92.9%;
     --muted: 48 8.8% 11.2%;
@@ -79,13 +106,28 @@
     --input: 50 4.3% 27.5%; /* #494843 */
     --ring: 134.1 39.1% 59.4%;
     --ink-3: 42.9 3.3% 57.8%;
-    --accent-soft: 133.3 34.2% 15.5%;
-    --accent-text: 132.3 48.3% 70.4%;
+    --accent-soft: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume dark green surface */
+    --accent-text: 132.3 48.3% 70.4%; /* #8FD89E Reactive Resume dark green text */
+    --forest-deep: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume deep green */
+    --accent-card-bg: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume dark green card */
+    --accent-card-fg: 45 11.1% 94%; /* #F2F1EE high-contrast light ink */
+    --accent-card-border: 134.1 39.1% 32%; /* #2B5735 subtle green border */
+    --accent-card-muted: 132.3 48.3% 70.4%; /* #8FD89E Reactive Resume green text */
+    --warn: 41.6 86.8% 60.4%;
+    --warn-soft: 39.1 59% 15.3%;
+    --warn-text: 41.2 80% 72.5%;
+    --danger: 3.8 65.1% 57.3%;
+    --danger-soft: 5.8 41.5% 19.4%;
+    --danger-text: 5.6 96.6% 79%;
+    --info: 211.8 70% 62%;
+    --info-soft: 211.5 47.7% 18.8%;
+    --info-text: 211.8 89.7% 79.4%;
     --hover: 0 0% 100% / 0.06;
     --press: 0 0% 100% / 0.1;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.55);
     --shadow-3: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px -12px rgb(0 0 0 / 0.7);
+    --shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -12px rgb(0 0 0 / 0.6);
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -112,6 +154,11 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    /* Spinners are status indicators, not decoration: freezing them makes a loading app look hung */
+    .animate-spin {
+      animation-duration: 1.5s !important;
+      animation-iteration-count: infinite !important;
     }
   }
 }
@@ -163,9 +210,18 @@ html {
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
   }
+  /* Prevent iOS automatic page zoom on focus on touch screens */
+  @media (pointer: coarse) {
+    input, select, textarea {
+      font-size: max(16px, 1rem);
+    }
+  }
   body {
     @apply bg-background text-foreground overflow-x-hidden antialiased;
     font-variant-numeric: proportional-nums;
+    overflow-x: clip;
+    width: 100%;
+    max-width: 100vw;
   }
   h1,
   h2,
@@ -177,14 +233,18 @@ html {
     text-wrap: pretty;
   }
   .title {
-    @apply font-serif text-4xl font-normal leading-[1.05] tracking-[-0.025em] decoration-border/75 decoration-2 sm:text-5xl;
+    @apply font-serif font-normal tracking-[-0.025em] decoration-border/75 decoration-2;
+    font-size: clamp(2rem, 5.2vw + 0.5rem, 3.25rem);
+    line-height: 1.08;
   }
   .section-title {
-    @apply font-serif text-2xl font-medium tracking-[-0.015em];
+    @apply font-serif font-medium tracking-[-0.015em];
+    font-size: clamp(1.35rem, 2.4vw + 0.3rem, 1.875rem);
+    line-height: 1.2;
   }
   /* Lead paragraph: the display serif at reading size, like RR's section intros. */
   .lead {
-    @apply font-serif text-[clamp(17px,1.4vw,21px)] leading-normal text-muted-foreground;
+    @apply font-serif text-[clamp(1.0625rem,1.4vw,1.3125rem)] leading-relaxed text-muted-foreground;
   }
   /* One focus treatment everywhere: a 2px accent ring with a 2px gap. */
   :focus-visible {
@@ -287,6 +347,45 @@ html {
   }
 }
 
+@layer utilities {
+  /* Touch screens: a control's hit area grows to at least 44×44, centred on it,
+     without changing desktop dimensions or layout (from Reactive Resume). */
+  .touch-target {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .touch-target::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      min-width: 44px;
+      min-height: 44px;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Something popping into place (icon swap, status arriving): scale .9 → 1 and fade over D1.
+     Exposed to TS as POP_CLASS in src/lib/motion.ts. Reduced motion collapses --d1 to 1ms. */
+  .pop-in {
+    animation: pop-in var(--d1) var(--ease) both;
+  }
+
+  /* Hero greeting letters (CharacterReveal): rise 0.4em and fade in with a slight overshoot.
+     Per-letter animation-delay is set inline. Reduced motion: no animation, letters shown
+     (the global rule shortens durations but not delays, so opt out explicitly). */
+  .char-in {
+    animation: char-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .char-in {
+      animation: none;
+    }
+  }
+}
+
 /* Small ambient loops, all transform/opacity so they run on the compositor. */
 @keyframes blob-drift-a {
   0%, 100% { transform: translate3d(0, 0, 0); }
@@ -343,6 +442,12 @@ html {
 }
 @keyframes flow-dash-rev {
   to { stroke-dashoffset: 24; }
+}
+@keyframes char-in {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.9); }
 }
 @keyframes fade-in-soft {
   from { opacity: 0; }

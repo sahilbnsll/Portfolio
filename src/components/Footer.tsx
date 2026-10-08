@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Globe, Github, Linkedin, Coffee } from "lucide-react";
+import { Globe, Github, Linkedin, Coffee } from "lucide-react";
 import SystemStatus from "./SystemStatus";
 import ReportIssueDialog from "./ReportIssueDialog";
+import { Icon } from "@/components/ui/icon";
 
 const portfolioUrl = "https://www.sahilbansal.net/";
 
@@ -119,7 +120,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1.7fr)_repeat(2,minmax(0,1fr))] gap-x-12 gap-y-12 px-6 pt-[76px] max-[850px]:grid-cols-2 max-[850px]:gap-y-10 max-[540px]:grid-cols-1 max-[540px]:pt-[52px]">
         {/* ─── Brand Column ─── */}
         <div className="max-[850px]:col-span-full">
-          <Link href="/" className="inline-flex items-center gap-[11px] text-[17px] font-semibold tracking-[-0.04em] text-foreground">
+          <Link href="/" className="inline-flex items-center gap-[11px] text-section-heading font-semibold tracking-[-0.04em] text-foreground">
             {/* Avatar / Logo */}
             <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border/80 bg-muted/40 shadow-sm transition-transform duration-300 hover:scale-105">
               <Image
@@ -134,7 +135,7 @@ export default function Footer() {
             <span className="font-bold tracking-tight">Sahil Bansal</span>
           </Link>
 
-          <p className="mt-[18px] max-w-[310px] text-[14px] leading-[1.7] text-muted-foreground">
+          <p className="mt-[18px] max-w-[310px] text-ui leading-[1.7] text-muted-foreground">
             DevOps & Cloud Infrastructure Engineer. Designing resilient cloud architectures, Kubernetes clusters, and automated developer platforms.
           </p>
 
@@ -162,7 +163,7 @@ export default function Footer() {
         {/* ─── 4 Nav Columns (Customized for Portfolio) ─── */}
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-[15px] font-semibold tracking-[-0.03em] text-foreground">
+            <h2 className="text-body font-semibold tracking-[-0.03em] text-foreground">
               {column.title}
             </h2>
             <ul className="mt-[18px] space-y-0.5">
@@ -172,7 +173,7 @@ export default function Footer() {
                     <button
                       type="button"
                       onClick={() => setReportOpen(true)}
-                      className="group/link flex min-h-9 w-full items-center justify-start text-left text-[14px] leading-snug text-muted-foreground transition-colors hover:text-foreground"
+                      className="group/link flex min-h-9 w-full items-center justify-start text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <span className="text-left">{link.label}</span>
                     </button>
@@ -181,18 +182,15 @@ export default function Footer() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-[14px] leading-snug text-muted-foreground transition-colors hover:text-foreground"
+                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <span>{link.label}</span>
-                      <ArrowUpRight
-                        className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-60"
-                        aria-hidden="true"
-                      />
+                      <Icon name="arrow_outward" size={14} className="shrink-0 opacity-0 transition-[opacity,transform] duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-60" />
                     </a>
                   ) : (
                     <Link
                       href={link.href}
-                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-[14px] leading-snug text-muted-foreground transition-colors hover:text-foreground"
+                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <span>{link.label}</span>
                     </Link>
@@ -205,7 +203,7 @@ export default function Footer() {
       </div>
 
       {/* ─── Sub-Footer Line ─── */}
-      <div className="mx-auto mt-[68px] flex max-w-6xl items-center justify-between gap-x-8 gap-y-3 border-t border-border/50 px-6 pt-6 text-[12px] text-muted-foreground max-[700px]:flex-col max-[700px]:items-start max-[540px]:mt-12">
+      <div className="mx-auto mt-[68px] flex max-w-6xl items-center justify-between gap-x-8 gap-y-3 border-t border-border/50 px-6 pt-6 text-caption text-muted-foreground max-[700px]:flex-col max-[700px]:items-start max-[540px]:mt-12">
         <p>
           Engineered with Next.js, Tailwind CSS & TypeScript.
           <br />

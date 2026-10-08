@@ -1,33 +1,25 @@
-"use client";
+import type { Metadata } from "next";
+import { SITE_NAME, absoluteUrl } from "@/lib/seo";
+import ProjectsClient from "./ProjectsClient";
+import { CARD_PROJECTS } from "@/lib/projects";
 
-import Projects from "@/components/Projects";
-import { motion } from "framer-motion";
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Production DevOps case studies, AWS cloud architectures, Terraform modules, Kubernetes deployments, and automated pipelines architected and deployed by Sahil Bansal.",
+  alternates: {
+    canonical: absoluteUrl("/projects"),
+  },
+  openGraph: {
+    title: "Projects | Sahil Bansal",
+    description:
+      "Production DevOps case studies, AWS cloud architectures, Terraform modules, Kubernetes deployments, and automated pipelines.",
+    url: absoluteUrl("/projects"),
+    siteName: SITE_NAME,
+    type: "website",
+  },
+};
 
 export default function ProjectPage() {
-  return (
-    <article className="mt-8 flex flex-col gap-8 pb-16">
-      <div className="flex flex-col gap-4">
-        <motion.h1
-          className="title"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          infrastructure projects.
-        </motion.h1>
-        <motion.p
-          className="text-sm leading-relaxed text-muted-foreground sm:text-base"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
-          A selection of systems I&apos;ve architected and problems I&apos;ve
-          solved. From zero-downtime migrations to cost optimizations that saved
-          $40k+ annually. Here&apos;s what I&apos;ve shipped.
-        </motion.p>
-      </div>
-
-      <Projects />
-    </article>
-  );
+  return <ProjectsClient projects={CARD_PROJECTS} />;
 }

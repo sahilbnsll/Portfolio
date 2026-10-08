@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Integration, IntegrationCard, type IntegrationNode } from "@/components/ui/integration-card";
 import {
   CAT_COLOR,
@@ -24,9 +24,6 @@ import { cn } from "@/lib/utils";
 const MAX_TRAIL = 12;
 
 /** Reactive Resume's ghost icon button (size-8, hover surface, press scale). */
-const ICON_BUTTON =
-  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-[background-color,color,transform] duration-quick ease-enter hover:bg-hover hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
-
 function toTile(n: SkillNode): IntegrationNode {
   const Icon = n.lucide ? LUCIDE_ICONS[n.lucide] : undefined;
   const url = iconUrlOf(n);
@@ -123,7 +120,7 @@ export default function SkillNavigator({
                 const last = idx === trail.length - 1;
                 return (
                   <li key={`${id}-${idx}`} className="flex items-center gap-0.5">
-                    {(k > 0 || crumbOffset > 0) && <ChevronRight className="size-3 opacity-50" aria-hidden="true" />}
+                    {(k > 0 || crumbOffset > 0) && <Icon name="chevron_right" size={12} className="opacity-50" />}
                     <button
                       type="button"
                       disabled={last}
@@ -141,32 +138,24 @@ export default function SkillNavigator({
             </ol>
           </nav>
           <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
+            <IconButton
+              label="Back"
+              icon="arrow_back"
               onClick={() => onTrailChange(trail.slice(0, -1))}
               disabled={trail.length <= 1}
-              aria-label="Back"
-              title="Back"
-              className={ICON_BUTTON}
-            >
-              <Icon name="arrow_back" size={18} />
-            </button>
-            <button
-              type="button"
+            />
+            <IconButton
+              label="Start over"
+              icon="restart_alt"
               onClick={() => onTrailChange([START_ID])}
               disabled={trail.length <= 1}
-              aria-label="Start over"
-              title="Start over"
-              className={ICON_BUTTON}
-            >
-              <Icon name="restart_alt" size={18} />
-            </button>
+            />
           </div>
         </div>
 
         {/* The node being looked at: follows hover, falls back to the centre node */}
         <div key={shown.id} className="flex flex-col gap-3" style={{ animation: "panel-in 0.18s ease-out both" }}>
-          <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          <p className="flex items-center gap-2 text-small text-muted-foreground">
             <span className="size-2 rounded-full" style={{ background: CAT_COLOR[shown.cat] }} aria-hidden="true" />
             {CAT_LABEL[shown.cat]}
           </p>
@@ -184,7 +173,7 @@ export default function SkillNavigator({
             </div>
           )}
 
-          {info.text && <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{info.text}</p>}
+          {info.text && <p className="text-sm leading-relaxed text-muted-foreground sm:text-body">{info.text}</p>}
 
           {/* Always takes up its line, so previewing never changes the panel's height */}
           <p
@@ -232,10 +221,7 @@ export default function SkillNavigator({
                       <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
                       {p.metric && <span className="block truncate text-xs text-muted-foreground">{p.metric}</span>}
                     </span>
-                    <ChevronRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-                      aria-hidden="true"
-                    />
+                    <Icon name="chevron_right" size={16} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                   </Link>
                 </li>
               ))}

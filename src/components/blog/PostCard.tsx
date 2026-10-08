@@ -15,7 +15,7 @@ export function Highlight({ text, query }: { text: string; query?: string }) {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <mark key={i} className="rounded-[3px] bg-emerald-500/20 px-0.5 text-inherit dark:bg-emerald-400/25">
+          <mark key={i} className="rounded-[3px] bg-primary/20 px-0.5 text-inherit dark:bg-primary/25">
             {part}
           </mark>
         ) : (
@@ -58,7 +58,7 @@ export function PostLink({
 export function TopicLabel({ post, className }: { post: Post; className?: string }) {
   const topic = topicOf(post);
   return (
-    <p className={cn("flex items-center gap-2 text-[13px] font-medium text-foreground/70", className)}>
+    <p className={cn("flex items-center gap-2 text-small font-medium text-foreground/70", className)}>
       <span
         className="size-2 rounded-full ring-2 ring-background"
         style={{ background: topic.color, boxShadow: `0 0 0 3px ${topic.color}26` }}

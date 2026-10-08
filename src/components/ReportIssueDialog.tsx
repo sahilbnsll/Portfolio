@@ -102,7 +102,7 @@ export function ReportIssueDialog({ trigger, open, onOpenChange }: ReportIssueDi
 
         {isSubmitted ? (
           <div className="flex flex-col items-center justify-center py-6 text-center">
-            <CheckCircle2 className="size-12 text-emerald-500 animate-in zoom-in-50 duration-300" />
+            <CheckCircle2 className="size-12 text-accent-text animate-in zoom-in-50 duration-300" />
             <p className="mt-3 text-sm font-medium text-foreground">Delivered straight to my inbox</p>
             <p className="mt-1 text-xs text-muted-foreground">
               I review all notes and make updates to the portfolio continuously.
@@ -144,7 +144,7 @@ export function ReportIssueDialog({ trigger, open, onOpenChange }: ReportIssueDi
             {/* Message Area */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="report-message" className="text-xs font-medium text-foreground">
-                What happened or what&apos;s on your mind? <span className="text-rose-500">*</span>
+                What happened or what&apos;s on your mind? <span className="text-danger-text">*</span>
               </label>
               <Textarea
                 id="report-message"

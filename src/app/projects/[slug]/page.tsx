@@ -6,11 +6,11 @@ import data from "@/data/projects.json";
 import { projectSchema } from "@/lib/schemas";
 import { getProjectSlug } from "@/lib/project-utils";
 import { Badge } from "@/components/ui/Badge";
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import BrowserFrame from "@/components/BrowserFrame";
-import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo";
+import { Icon } from "@/components/ui/icon";
 
 const parsed = projectSchema.parse(data);
 
@@ -67,10 +67,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = project.name;
   const description = project.description.replace(/\*\*/g, "").slice(0, 160);
   const url = `${SITE_URL}/projects/${slug}`;
-  // Project screenshots are 16:9 and several MB — unsuitable as raw OG images
-  // (wrong aspect ratio, slow for social crawlers to fetch). Use the site's
-  // dedicated 1200x630 share image instead.
-  const ogImage = new URL(OG_IMAGE_PATH, SITE_URL).toString();
+  // The share image is ./opengraph-image.tsx (a 1200x630 card per case study, generated at
+  // build); Next adds it to og:image and twitter:image, so none is set here.
 
   return {
     title: { absolute: `${title} | Sahil Bansal` },
@@ -81,13 +79,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url,
       type: "article",
-      images: [{ url: ogImage, width: 1200, height: 630, alt: `${title} case study` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
     },
   };
 }
@@ -124,13 +120,32 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
   const incidents = detail?.incidents ?? [];
   const architectureMermaid = detail?.architectureMermaid?.trim();
 
+  // Structured data (P3-38): a case study is a TechArticle about the tools it names.
+  // `<` is escaped so content can never close the script tag.
+  const caseStudyUrl = `${SITE_URL}/projects/${caseStudySlug}`;
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: project.name,
+    description: (project.summary ?? project.description).replace(/\*\*/g, "").slice(0, 300),
+    url: caseStudyUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": caseStudyUrl },
+    image: `${caseStudyUrl}/opengraph-image`,
+    ...(project.category ? { articleSection: project.category } : {}),
+    keywords: project.tags.join(", "),
+    about: project.tags.map((name) => ({ "@type": "Thing", name })),
+    ...(project.updated ? { dateModified: project.updated } : {}),
+    author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+  }).replace(/</g, "\\u003c");
+
   return (
     <article className="mx-auto max-w-3xl pb-16 pt-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Link
         href="/projects"
         className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden />
+        <Icon name="arrow_back" size={16} />
         All projects
       </Link>
 
@@ -211,11 +226,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               >
                 <h3 className="font-semibold text-foreground">{row.label}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  <span className="font-medium text-rose-600 dark:text-rose-400">Before: </span>
+                  <span className="font-medium text-danger-text">Before: </span>
                   {row.before}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">After: </span>
+                  <span className="font-medium text-accent-text">After: </span>
                   {row.after}
                 </p>
               </div>
@@ -292,12 +307,12 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           ) : null}
 
           {architectureMermaid ? (
-            <div className="rounded-xl border border-border/60 bg-zinc-950 p-4 shadow-inner">
-              <p className="mb-3 text-xs leading-relaxed text-zinc-300">
+            <div className="rounded-xl border border-term-line bg-term p-4 shadow-inner">
+              <p className="mb-3 text-xs leading-relaxed text-term-fg-2">
                 Mermaid source. Paste into{" "}
                 <a
                   href="https://mermaid.live"
-                  className="font-medium text-emerald-300 underline"
+                  className="font-medium text-term-accent underline"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -305,7 +320,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 </a>{" "}
                 to visualize the diagram.
               </p>
-              <pre className="max-h-[420px] overflow-auto font-mono text-[11px] leading-relaxed text-zinc-100 sm:text-xs">
+              <pre className="max-h-[420px] overflow-auto font-mono text-micro leading-relaxed text-term-fg sm:text-xs">
                 {architectureMermaid}
               </pre>
             </div>
@@ -326,7 +341,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             {pipeline.map((step, i) => (
               <div key={`${step.stage}-${step.tool}`} className="flex items-stretch gap-3">
                 <div className="flex flex-col items-center">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/10 text-xs font-bold text-emerald-500">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-bold text-accent-text">
                     {i + 1}
                   </div>
                   {i < pipeline.length - 1 ? (
@@ -336,7 +351,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 <div className="pb-5">
                   <div className="flex items-baseline gap-2">
                     <h3 className="text-sm font-bold text-foreground">{step.stage}</h3>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-micro text-muted-foreground">
                       {step.tool}
                     </span>
                   </div>
@@ -366,11 +381,11 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-bold text-foreground">{inc.title}</h3>
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 font-mono text-micro font-bold ${
                       inc.severity === "P1"
-                        ? "bg-rose-500/15 text-rose-500"
+                        ? "bg-danger/15 text-danger-text"
                         : inc.severity === "P2"
-                          ? "bg-amber-500/15 text-amber-500"
+                          ? "bg-warn/15 text-warn-text"
                           : "bg-muted text-muted-foreground"
                     }`}
                   >

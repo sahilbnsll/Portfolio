@@ -1,15 +1,16 @@
 "use client";
 
-import data from "@/data/projects.json";
-import { projectSchema } from "@/lib/schemas";
 import { ProjectCard } from "./ProjectCard";
-import { motion, AnimatePresence } from "framer-motion";
+import type { CardProject } from "@/lib/project-utils";
+import { m, AnimatePresence } from "framer-motion";
 import { useState, useMemo, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { X } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
+import { ARRIVE, ARRIVED, ARRIVE_TRANSITION, D3, EASE, EXIT, staggerDelay } from "@/lib/motion";
 
 interface Props {
-  limit?: number;
+  /** Already sliced by the caller (server), e.g. CARD_PROJECTS.slice(0, 2). */
+  projects: CardProject[];
   showFilters?: boolean;
   compact?: boolean;
 }
@@ -27,22 +28,11 @@ function SearchParamSync({ onCategorySelect }: { onCategorySelect: (cat: string)
   return null;
 }
 
-export default function Projects({ limit, showFilters = true, compact = false }: Props) {
-  const [mounted, setMounted] = useState(false);
+export default function Projects({ projects: allProjects, showFilters = true, compact = false }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  // Mount effect for hydration
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const allProjects = useMemo(() => {
-    let p = projectSchema.parse(data).projects;
-    return limit ? p.slice(0, limit) : p;
-  }, [limit]);
-
   const categories = useMemo(() => {
-    const cats = new Set(allProjects.map((p) => (p as any).category).filter(Boolean));
+    const cats = new Set(allProjects.map((p) => p.category).filter((c): c is NonNullable<typeof c> => Boolean(c)));
     return ["All", ...Array.from(cats)];
   }, [allProjects]);
 
@@ -50,7 +40,7 @@ export default function Projects({ limit, showFilters = true, compact = false }:
     if (!selectedCategory || selectedCategory === "All") {
       return allProjects;
     }
-    return allProjects.filter((p) => (p as any).category === selectedCategory);
+    return allProjects.filter((p) => p.category === selectedCategory);
   }, [allProjects, selectedCategory]);
 
   const handleCategoryClick = (cat: string | null) => {
@@ -62,31 +52,6 @@ export default function Projects({ limit, showFilters = true, compact = false }:
       setSelectedCategory(param);
     }
   }, [categories]);
-
-  if (!mounted) {
-    return (
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-2 md:gap-3">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground md:text-sm">
-            Filter:
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {["All", "Infrastructure & DevOps", "CI/CD", "Security", "Data & Analytics", "Automation & AI"].map((cat) => (
-              <div
-                key={cat}
-                className="px-3 py-1.5 text-xs font-medium rounded-full border border-border bg-background text-foreground animate-pulse"
-              />
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-10 xl:grid-cols-2 xl:gap-10">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-64 rounded-lg border border-border bg-card animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   const gridClasses = compact
     ? "grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -132,7 +97,7 @@ export default function Projects({ limit, showFilters = true, compact = false }:
               className="ml-auto flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground transition-[background-color,border-color,color,transform] duration-quick ease-enter hover:border-input hover:text-foreground active:scale-[0.97] md:ml-0"
               title="Clear filter"
             >
-              <X className="size-3" />
+              <Icon name="close" size={12} />
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
@@ -141,24 +106,24 @@ export default function Projects({ limit, showFilters = true, compact = false }:
 
       {/* Projects Grid */}
       <div className={gridClasses}>
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {filteredProjects.length > 0 ? (
             filteredProjects.map((project, idx) => (
-              <motion.div
+              <m.div
                 key={`${project.name}-${idx}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                initial={ARRIVE}
+                animate={ARRIVED}
+                exit={{ ...ARRIVE, transition: { duration: D3 * EXIT, ease: EASE } }}
+                transition={{ ...ARRIVE_TRANSITION, delay: staggerDelay(idx) }}
                 className="group relative"
               >
                 {/* Spotlight glow effect on hover */}
                 <div className="pointer-events-none absolute -inset-0.5 -z-10 rounded-lg bg-gradient-to-r from-primary/0 via-primary/20 to-primary/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
                 <ProjectCard project={project} />
-              </motion.div>
+              </m.div>
             ))
           ) : (
-            <motion.div
+            <m.div
               key="no-projects"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -166,7 +131,7 @@ export default function Projects({ limit, showFilters = true, compact = false }:
               className="col-span-full py-8 text-center text-muted-foreground"
             >
               <p className="text-sm">No projects found in this category.</p>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

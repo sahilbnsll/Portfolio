@@ -222,7 +222,7 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
                 strokeWidth={hot ? 1.75 : 1.25}
                 className={cn(
                   "transition-[stroke,stroke-width,stroke-opacity] duration-300",
-                  hot ? "stroke-emerald-500" : "stroke-foreground/20",
+                  hot ? "stroke-primary" : "stroke-foreground/20",
                 )}
                 style={{ strokeDasharray: "3 5", animation: `fade-in-soft 0.5s ease-out 0.35s both` }}
               />
@@ -281,7 +281,7 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
                     strokeWidth={hot ? 2 : 1.25}
                     className={cn(
                       "transition-[stroke-width,stroke] duration-300",
-                      hot ? "stroke-emerald-500" : "stroke-foreground/15",
+                      hot ? "stroke-primary" : "stroke-foreground/15",
                     )}
                     style={{
                       strokeDasharray: 100,
@@ -395,7 +395,7 @@ export function Integration({ focus, neighbors, previewId, onPreview, onSelect, 
               {!isFocus && (
                 <span
                   className={cn(
-                    "pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium leading-none text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground",
+                    "pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-micro font-medium leading-none text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground",
                     labelAbove ? "bottom-full mb-1.5" : "top-full mt-1.5",
                     hovered && "text-foreground",
                   )}

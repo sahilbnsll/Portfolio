@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Linkedin } from "lucide-react";
 import testimonialsData from "@/data/testimonials.json";
-import SectionHeader from "./SectionHeader";
+import { SectionHeader } from "@/components/ui/section-header";
 import { cn } from "@/lib/utils";
 
 const SQRT_5000 = Math.sqrt(5000);
@@ -36,10 +36,10 @@ function TestimonialCard({
     <div
       onClick={() => handleMove(position)}
       className={cn(
-        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-6 transition-all duration-500 ease-in-out sm:p-8",
+        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-6 transition duration-500 ease-in-out sm:p-8",
         isCenter
-          ? "z-10 border-foreground bg-foreground text-background"
-          : "z-0 border-border bg-card text-card-foreground hover:border-foreground/50",
+          ? "z-10 border-accent-card-border bg-accent-card text-accent-card-foreground shadow-lg dark:shadow-[0_8px_32px_-8px_rgba(104,186,127,0.25)]"
+          : "z-0 border-border bg-card text-card-foreground hover:border-primary/40",
       )}
       style={{
         width: cardSize,
@@ -53,12 +53,15 @@ function TestimonialCard({
           rotate(${isCenter ? 0 : position % 2 ? 2.5 : -2.5}deg)
         `,
         boxShadow: isCenter
-          ? "0px 8px 0px 4px hsl(var(--border))"
+          ? "0px 8px 0px 4px hsl(var(--accent-card-border) / 0.3)"
           : "0px 0px 0px 0px transparent",
       }}
     >
       <span
-        className="absolute block origin-top-right rotate-45 bg-border"
+        className={cn(
+          "absolute block origin-top-right rotate-45",
+          isCenter ? "bg-accent-card-foreground/30" : "bg-border",
+        )}
         style={{ right: -2, top: 48, width: SQRT_5000, height: 2 }}
       />
 
@@ -67,7 +70,7 @@ function TestimonialCard({
           className={cn(
             "flex size-12 items-center justify-center rounded-full text-sm font-semibold ring-1",
             isCenter
-              ? "bg-background/15 text-background ring-background/30"
+              ? "bg-accent-card-foreground/15 text-accent-card-foreground ring-accent-card-foreground/30"
               : "bg-foreground/10 text-foreground ring-foreground/20",
           )}
         >
@@ -83,7 +86,7 @@ function TestimonialCard({
             className={cn(
               "shrink-0 rounded-lg p-1.5 transition-colors",
               isCenter
-                ? "text-background/70 hover:bg-background/10 hover:text-background"
+                ? "text-accent-card-foreground/80 hover:bg-accent-card-foreground/15 hover:text-accent-card-foreground"
                 : "text-muted-foreground/60 hover:bg-[#0077b5]/10 hover:text-[#0077b5]",
             )}
           >
@@ -95,7 +98,7 @@ function TestimonialCard({
       <h3
         className={cn(
           "line-clamp-5 text-sm font-medium leading-relaxed sm:text-base",
-          isCenter ? "text-background" : "text-foreground",
+          isCenter ? "text-accent-card-foreground" : "text-foreground",
         )}
       >
         &ldquo;{testimonial.quote}&rdquo;
@@ -105,10 +108,17 @@ function TestimonialCard({
         className={cn(
           "absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8",
           "text-sm italic",
-          isCenter ? "text-background/80" : "text-muted-foreground",
+          isCenter ? "text-accent-card-muted" : "text-muted-foreground",
         )}
       >
-        <span className="block truncate font-medium not-italic">{testimonial.name}</span>
+        <span
+          className={cn(
+            "block truncate not-italic",
+            isCenter ? "font-semibold text-accent-card-foreground" : "font-medium text-foreground",
+          )}
+        >
+          {testimonial.name}
+        </span>
         <span className="block truncate text-xs">{testimonial.title}</span>
       </p>
     </div>
@@ -144,8 +154,13 @@ export default function TestimonialsSection() {
 
   useEffect(() => {
     const updateSize = () => {
-      const { matches } = window.matchMedia("(min-width: 640px)");
-      setCardSize(matches ? 365 : 290);
+      const w = window.innerWidth;
+      if (w >= 640) {
+        setCardSize(365);
+      } else {
+        // Guarantee card fits within viewport on compact mobile (320px - 420px)
+        setCardSize(Math.min(290, Math.max(250, w - 48)));
+      }
     };
 
     updateSize();
@@ -181,7 +196,7 @@ export default function TestimonialsSection() {
             onClick={() => handleMove(-1)}
             className={cn(
               "flex h-12 w-12 items-center justify-center transition-colors sm:h-14 sm:w-14",
-              "border-2 border-border bg-background hover:bg-foreground hover:text-background",
+              "border-2 border-border bg-background hover:border-primary hover:bg-primary hover:text-primary-foreground",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             )}
             aria-label="Previous testimonial"
@@ -192,7 +207,7 @@ export default function TestimonialsSection() {
             onClick={() => handleMove(1)}
             className={cn(
               "flex h-12 w-12 items-center justify-center transition-colors sm:h-14 sm:w-14",
-              "border-2 border-border bg-background hover:bg-foreground hover:text-background",
+              "border-2 border-border bg-background hover:border-primary hover:bg-primary hover:text-primary-foreground",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             )}
             aria-label="Next testimonial"

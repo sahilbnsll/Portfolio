@@ -7,6 +7,7 @@ import { careerSchema, educationSchema, type Experience as Org } from "@/lib/sch
 import { duration, metricParts, techMentioned } from "@/lib/experience";
 import Timeline, { type TimelineEntry } from "@/components/ui/timeline-01";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SectionHeader } from "@/components/ui/section-header";
 
 type Kind = "work" | "education";
 
@@ -51,10 +52,7 @@ export default function Experience() {
     <section aria-labelledby="experience-heading" className="space-y-4">
       {/* Re-keyed so the new title fades in when the tab changes. */}
       <div key={`heading-${kind}`} style={{ animation: "fade-in-soft var(--d2) var(--ease) both" }}>
-        <h2 id="experience-heading" className="title text-2xl sm:text-3xl">
-          {HEADINGS[kind].title}
-        </h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{HEADINGS[kind].description}</p>
+        <SectionHeader headingId="experience-heading" title={HEADINGS[kind].title} description={HEADINGS[kind].description} />
       </div>
       <SegmentedControl
         value={kind}

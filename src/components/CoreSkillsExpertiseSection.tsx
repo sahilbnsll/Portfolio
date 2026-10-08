@@ -1,7 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { m } from "framer-motion";
 import skillsData from "@/data/skills.json";
 import { getToolIcon } from "@/lib/tool-icons";
 import {
@@ -23,6 +24,8 @@ import {
   Shield,
   Layers,
 } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
+import { ARRIVE, ARRIVED, ARRIVE_TRANSITION, staggerDelay } from "@/lib/motion";
 
 const CORE_SKILL_CATEGORIES = [
   "Cloud & Infrastructure",
@@ -72,12 +75,7 @@ export default function CoreSkillsExpertiseSection({
       id="skills-expertise"
       className={className}
     >
-      <div>
-        <h2 className="title text-2xl sm:text-3xl">skills & expertise</h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-          Technologies and tools I work with, by area.
-        </p>
-      </div>
+      <SectionHeader title="skills & expertise" description="Technologies and tools I work with, by area." />
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {items.map((item, idx) => {
@@ -86,11 +84,11 @@ export default function CoreSkillsExpertiseSection({
           return (
             <Dialog key={key}>
               <DialogTrigger asChild>
-                <motion.button
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                <m.button
+                  initial={ARRIVE}
+                  whileInView={ARRIVED}
                   viewport={{ once: true, margin: "-30px" }}
-                  transition={{ duration: 0.35, delay: idx * 0.04 }}
+                  transition={{ ...ARRIVE_TRANSITION, delay: staggerDelay(idx) }}
                   className="group relative rounded-xl border border-border/50 bg-card/60 p-3.5 cursor-pointer"
                   whileHover={{ scale: 1.02 }}
                   type="button"
@@ -102,10 +100,10 @@ export default function CoreSkillsExpertiseSection({
                   }
                 >
                   <div className="flex flex-col gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--skill-color)]/30 bg-background/30 transition-all duration-300 group-hover:bg-[color:var(--skill-color)]/20 group-hover:border-[color:var(--skill-color)]/60">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--skill-color)]/30 bg-background/30 transition duration-300 group-hover:bg-[color:var(--skill-color)]/20 group-hover:border-[color:var(--skill-color)]/60">
                       <Icon
                         style={{ color: "var(--skill-color)" }}
-                        className="size-5 opacity-70 transition-all duration-300 group-hover:opacity-100 group-hover:drop-shadow-[0_0_14px_rgba(255,255,255,0.22)] group-hover:scale-110"
+                        className="size-5 opacity-70 transition duration-300 group-hover:opacity-100 group-hover:drop-shadow-[0_0_14px_rgba(255,255,255,0.22)] group-hover:scale-110"
                         aria-hidden
                       />
                     </div>
@@ -113,12 +111,12 @@ export default function CoreSkillsExpertiseSection({
                       <div className="truncate text-sm font-semibold text-foreground">
                         {item.name}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="mt-0.5 text-micro text-muted-foreground">
                         {item.count} skills
                       </div>
                     </div>
                   </div>
-                </motion.button>
+                </m.button>
               </DialogTrigger>
               <DialogContent
                 style={
@@ -126,7 +124,7 @@ export default function CoreSkillsExpertiseSection({
                     ["--skill-color" as any]: color,
                   } as CSSProperties
                 }
-                className="border-border/60 bg-card/80"
+                className="border-border/60 bg-card/80 max-h-[85vh] overflow-y-auto sm:max-h-[90vh]"
               >
                 <DialogHeader>
                   <DialogTitle>{item.name}</DialogTitle>
@@ -135,7 +133,7 @@ export default function CoreSkillsExpertiseSection({
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(category?.skills ?? []).map((s) => (
                     <div
                       key={s.name}
@@ -146,19 +144,20 @@ export default function CoreSkillsExpertiseSection({
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="flex size-5 items-center justify-center rounded-md border border-[color:var(--skill-color)]/35 bg-[color:var(--skill-color)]/10">
                             {getToolIcon(s.name) ? (
-                              <img
+                              <Image
                                 src={getToolIcon(s.name)!.url}
                                 alt={`${s.name} icon`}
+                                width={14}
+                                height={14}
                                 className="size-3.5 object-contain"
-                                loading="lazy"
                               />
                             ) : (
-                              <span className="text-[10px]">•</span>
+                              <span className="text-micro">•</span>
                             )}
                           </span>
                           <span className="truncate font-medium">{s.name}</span>
                         </div>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                        <span className="shrink-0 text-micro text-muted-foreground">
                           {s.level}%
                         </span>
                       </div>
@@ -171,7 +170,7 @@ export default function CoreSkillsExpertiseSection({
                           }}
                         />
                       </div>
-                      <p className="mt-2 line-clamp-2 text-[10px] leading-relaxed text-muted-foreground">
+                      <p className="mt-2 line-clamp-2 text-micro leading-relaxed text-muted-foreground">
                         {s.description}
                       </p>
                     </div>

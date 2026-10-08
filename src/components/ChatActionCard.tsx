@@ -5,52 +5,14 @@ import { useRouter } from "next/navigation";
 import { useViewMode } from "@/contexts/ViewModeContext";
 import { sendEmail } from "@/lib/actions";
 import { toast } from "sonner";
-import {
-  ArrowRight,
-  Briefcase,
-  FileDown,
-  Mail,
-  CheckCircle2,
-  Loader2,
-  ExternalLink,
-  Sparkles,
-  ArrowDownCircle,
-  Zap,
-  Calendar,
-  Clock,
-  Send,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { Briefcase, Loader2, ArrowDownCircle, Calendar, Clock, Send, ChevronDown, ChevronUp } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 
-export interface ActionDirective {
-  type:
-    | "navigate"
-    | "scroll_to"
-    | "view_mode"
-    | "download_resume"
-    | "hire_inquiry"
-    | "filter_projects"
-    | "send_lead"
-    | "book_call"
-    | "send_email"
-    | "compose_email";
-  path?: string;
-  target?: string;
-  label?: string;
-  mode?: "recruiter" | "engineer";
-  category?: string;
-  company?: string;
-  role?: string;
-  name?: string;
-  email?: string;
-  message?: string;
-  calLink?: string;
-  subject?: string;
-}
+import type { ChatAction } from "@/lib/chat-actions";
 
 interface Props {
-  actions: ActionDirective[];
+  /** Validated by parseActions (src/lib/chat-actions.ts) before they get here. */
+  actions: ChatAction[];
   isLatest?: boolean;
 }
 
@@ -145,14 +107,14 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
         handleScrollTo(targetId);
         setExecutedKeys((prev) => ({ ...prev, [`scroll_${targetId}`]: true }));
         toast.info(`Scrolled to ${targetAction.label ?? targetId}`, {
-          icon: <Zap className="size-4 text-primary" />,
+          icon: <Icon name="bolt" size={16} className="text-primary" />,
         });
       } else if (targetAction.type === "navigate" && targetAction.path) {
         const targetPath = normalizePath(targetAction.path);
         router.push(targetPath);
         setExecutedKeys((prev) => ({ ...prev, [`nav_${targetPath}`]: true }));
         toast.info(`Navigated to ${targetAction.label ?? targetPath}`, {
-          icon: <Zap className="size-4 text-primary" />,
+          icon: <Icon name="bolt" size={16} className="text-primary" />,
         });
       }
     }, 750);
@@ -176,26 +138,26 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
                 handleScrollTo(targetId);
                 setExecutedKeys((prev) => ({ ...prev, [`scroll_${targetId}`]: true }));
               }}
-              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all hover:shadow-sm ${
+              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition hover:shadow-sm ${
                 isExecuted
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                  ? "border-primary/40 bg-primary/10 text-accent-text"
                   : "border-primary/30 bg-primary/10 text-primary hover:border-primary/50 hover:bg-primary/20"
               }`}
             >
               <span className="flex items-center gap-1.5 truncate">
                 {isExecuted ? (
-                  <Zap className="size-3.5 shrink-0 text-emerald-400" />
+                  <Icon name="bolt" size={14} className="shrink-0 text-accent-text" />
                 ) : (
                   <ArrowDownCircle className="size-3.5 shrink-0 text-primary" />
                 )}
                 <span className="truncate">{act.label ?? `Scroll to ${targetId}`}</span>
               </span>
               {isExecuted ? (
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400 font-mono">
+                <span className="rounded bg-primary/20 px-1.5 py-0.5 text-micro text-accent-text font-mono">
                   Scrolled
                 </span>
               ) : (
-                <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                <Icon name="arrow_forward" size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               )}
             </button>
           );
@@ -212,26 +174,26 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
                 router.push(target);
                 setExecutedKeys((prev) => ({ ...prev, [`nav_${target}`]: true }));
               }}
-              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all hover:shadow-sm ${
+              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition hover:shadow-sm ${
                 isExecuted
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                  ? "border-primary/40 bg-primary/10 text-accent-text"
                   : "border-primary/30 bg-primary/10 text-primary hover:border-primary/50 hover:bg-primary/20"
               }`}
             >
               <span className="flex items-center gap-1.5 truncate">
                 {isExecuted ? (
-                  <Zap className="size-3.5 shrink-0 text-emerald-400" />
+                  <Icon name="bolt" size={14} className="shrink-0 text-accent-text" />
                 ) : (
-                  <Sparkles className="size-3.5 shrink-0 text-primary animate-pulse" />
+                  <Icon name="auto_awesome" size={14} className="shrink-0 text-primary" />
                 )}
                 <span className="truncate">{act.label ?? `Go to ${target}`}</span>
               </span>
               {isExecuted ? (
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400 font-mono">
+                <span className="rounded bg-primary/20 px-1.5 py-0.5 text-micro text-accent-text font-mono">
                   Opened
                 </span>
               ) : (
-                <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                <Icon name="arrow_forward" size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               )}
             </button>
           );
@@ -248,22 +210,22 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
                 setMode(targetMode);
                 toast.success(`Switched to ${targetMode === "recruiter" ? "Recruiter" : "Engineer"} mode!`);
               }}
-              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all ${
+              className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
                 isActive
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                  ? "border-primary/40 bg-primary/10 text-accent-text"
                   : "border-border/60 bg-card/60 text-foreground hover:border-primary/40 hover:bg-primary/5"
               }`}
             >
               <span className="flex items-center gap-1.5 truncate">
-                <Briefcase className="size-3.5 shrink-0 text-emerald-500" />
+                <Briefcase className="size-3.5 shrink-0 text-accent-text" />
                 <span>{act.label ?? `Switch to ${targetMode} mode`}</span>
               </span>
               {isActive ? (
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400">
+                <span className="rounded bg-primary/20 px-1.5 py-0.5 text-micro text-accent-text">
                   Active
                 </span>
               ) : (
-                <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                <Icon name="arrow_forward" size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
               )}
             </button>
           );
@@ -299,13 +261,13 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
               key={i}
               href="/Sahil_Bansal_Resume.pdf"
               download="Sahil_Bansal_Resume.pdf"
-              className="group flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-left text-xs font-semibold text-emerald-400 transition-all hover:border-emerald-500/50 hover:bg-emerald-500/20 hover:shadow-sm"
+              className="group flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-left text-xs font-semibold text-accent-text transition hover:border-primary/50 hover:bg-primary/20 hover:shadow-sm"
             >
               <span className="flex items-center gap-1.5 truncate">
-                <FileDown className="size-3.5 shrink-0 text-emerald-500" />
+                <Icon name="download" size={14} className="shrink-0 text-accent-text" />
                 <span>{act.label ?? "Download Sahil's Resume (PDF)"}</span>
               </span>
-              <ExternalLink className="size-3 shrink-0 opacity-70 transition-transform group-hover:scale-110" />
+              <Icon name="open_in_new" size={12} className="shrink-0 opacity-70 transition-transform group-hover:scale-110" />
             </a>
           );
         }
@@ -314,7 +276,7 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
           return (
             <CalBookingCard
               key={i}
-              calLink={act.calLink || act.path}
+              calLink={act.calLink}
               label={act.label}
             />
           );
@@ -425,7 +387,7 @@ function AutoSendLeadCard({
         <Loader2 className="size-4 animate-spin text-primary shrink-0" />
         <div>
           <p className="font-semibold">Transmitting inquiry to Sahil...</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Sending to <span className="font-mono text-primary">connect@sahilbansal.net</span>
           </p>
         </div>
@@ -435,11 +397,11 @@ function AutoSendLeadCard({
 
   if (status === "sent") {
     return (
-      <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300">
-        <CheckCircle2 className="size-4 shrink-0 text-emerald-400 mt-0.5" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-primary/40 bg-primary/10 p-3 text-xs text-accent-text">
+        <Icon name="check_circle" size={16} className="shrink-0 text-accent-text mt-0.5" />
         <div>
-          <p className="font-semibold text-emerald-300">Delivered to Sahil&apos;s Inbox</p>
-          <p className="mt-0.5 text-[11px] text-emerald-400/90 leading-relaxed">
+          <p className="font-semibold text-accent-text">Delivered to Sahil&apos;s Inbox</p>
+          <p className="mt-0.5 text-micro text-accent-text/90 leading-relaxed">
             Inquiry dispatched to <span className="font-mono underline">connect@sahilbansal.net</span>. Sahil will reply directly to <span className="font-mono font-semibold">{email}</span>.
           </p>
         </div>
@@ -449,13 +411,13 @@ function AutoSendLeadCard({
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+      <div className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-danger-text">
         <p className="font-semibold">Unable to dispatch automatically</p>
-        <p className="mt-0.5 text-[11px] text-rose-400/90 leading-relaxed">
+        <p className="mt-0.5 text-micro text-danger-text/90 leading-relaxed">
           {errorMsg || "Delivery failed"}. Please email Sahil directly at{" "}
           <a
             href={`mailto:connect@sahilbansal.net?subject=Inquiry from ${encodeURIComponent(name || "Portfolio")}&body=${encodeURIComponent(message || "")}`}
-            className="font-mono underline text-rose-200"
+            className="font-mono underline text-danger-text"
           >
             connect@sahilbansal.net
           </a>
@@ -541,15 +503,15 @@ function RecruiterLeadCard({
 
   if (isSent) {
     return (
-      <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex flex-col gap-1.5">
+      <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-xs text-accent-text flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
+          <Icon name="check_circle" size={16} className="shrink-0 text-accent-text" />
           <span className="font-semibold">Inquiry delivered to Sahil! Expect a response within 24 hours.</span>
         </div>
         <button
           type="button"
           onClick={() => setIsSent(false)}
-          className="text-[11px] text-emerald-400 underline self-start hover:text-emerald-300"
+          className="text-micro text-accent-text underline self-start hover:text-accent-text"
         >
           Send another update or message
         </button>
@@ -561,7 +523,7 @@ function RecruiterLeadCard({
     <div className="rounded-xl border border-primary/30 bg-card/80 p-3 shadow-md backdrop-blur-sm">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Mail className="size-3.5 text-primary" />
+          <Icon name="mail" size={14} className="text-primary" />
           <span className="text-xs font-bold text-foreground">
             Direct Opportunity Intake
           </span>
@@ -569,20 +531,20 @@ function RecruiterLeadCard({
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="text-[11px] font-medium text-primary hover:underline"
+          className="text-micro font-medium text-primary hover:underline"
         >
           {isOpen ? "Close" : "Open Form →"}
         </button>
       </div>
 
-      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-1 text-micro leading-relaxed text-muted-foreground">
         Connect with Sahil directly at <span className="font-mono text-primary">connect@sahilbansal.net</span>
       </p>
 
       {isOpen && (
         <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2">
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
               Your Name & Company
             </label>
             <input
@@ -596,7 +558,7 @@ function RecruiterLeadCard({
           </div>
 
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
               Your Email / LinkedIn
             </label>
             <input
@@ -610,7 +572,7 @@ function RecruiterLeadCard({
           </div>
 
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
               Role & Details
             </label>
             <textarea
@@ -626,7 +588,7 @@ function RecruiterLeadCard({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-1 flex items-center justify-center gap-1.5 rounded bg-primary py-1.5 text-xs font-semibold text-primary-foreground shadow transition-all hover:bg-primary/90 disabled:opacity-50"
+            className="mt-1 flex items-center justify-center gap-1.5 rounded bg-primary py-1.5 text-xs font-semibold text-primary-foreground shadow transition hover:bg-primary/90 disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
@@ -658,7 +620,7 @@ function CalBookingCard({
   const fullUrl = `https://cal.com/${cleanLink}`;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-primary/35 bg-card/90 p-3.5 shadow-md backdrop-blur-sm transition-all hover:border-primary/50">
+    <div className="overflow-hidden rounded-xl border border-primary/35 bg-card/90 p-3.5 shadow-md backdrop-blur-sm transition hover:border-primary/50">
       <div className="flex items-start gap-3">
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Calendar className="size-4" />
@@ -666,11 +628,11 @@ function CalBookingCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-foreground">{label}</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-micro font-semibold text-accent-text">
               <Clock className="size-2.5" /> 30 min
             </span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-micro leading-relaxed text-muted-foreground">
             Schedule a 1-on-1 strategy call, architecture discussion, or consultation directly with Sahil on Cal.com.
           </p>
         </div>
@@ -694,7 +656,7 @@ function CalBookingCard({
           className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
         >
           <span>Open on Cal.com</span>
-          <ExternalLink className="size-3 text-muted-foreground" />
+          <Icon name="open_in_new" size={12} className="text-muted-foreground" />
         </a>
       </div>
 
@@ -772,12 +734,12 @@ function ComposeEmailCard({
 
   if (status === "sent") {
     return (
-      <div className="flex flex-col gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs text-emerald-300">
+      <div className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-primary/10 p-3.5 text-xs text-accent-text">
         <div className="flex items-start gap-2.5">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
+          <Icon name="check_circle" size={16} className="mt-0.5 shrink-0 text-accent-text" />
           <div>
-            <p className="font-semibold text-emerald-300">Email Delivered to Sahil&apos;s Inbox!</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-400/90">
+            <p className="font-semibold text-accent-text">Email Delivered to Sahil&apos;s Inbox!</p>
+            <p className="mt-0.5 text-micro leading-relaxed text-accent-text/90">
               Message dispatched to <span className="font-mono underline">connect@sahilbansal.net</span>. Sahil will reply directly to <span className="font-mono font-semibold">{email}</span> within 24 hours.
             </p>
           </div>
@@ -785,7 +747,7 @@ function ComposeEmailCard({
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="self-start text-[11px] text-emerald-400 underline hover:text-emerald-300"
+          className="self-start text-micro text-accent-text underline hover:text-accent-text"
         >
           Send another message
         </button>
@@ -797,11 +759,11 @@ function ComposeEmailCard({
     <div className="rounded-xl border border-primary/35 bg-card/90 p-3.5 shadow-md backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Mail className="size-3.5" />
+          <Icon name="mail" size={14} />
         </div>
         <div>
           <h4 className="text-xs font-bold text-foreground">Send Email to Sahil</h4>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Delivers straight to <span className="font-mono text-primary">connect@sahilbansal.net</span>
           </p>
         </div>
@@ -809,7 +771,7 @@ function ComposeEmailCard({
 
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2.5">
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
             Your Name
           </label>
           <input
@@ -823,7 +785,7 @@ function ComposeEmailCard({
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
             Your Email
           </label>
           <input
@@ -837,7 +799,7 @@ function ComposeEmailCard({
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
             Message
           </label>
           <textarea
@@ -851,7 +813,7 @@ function ComposeEmailCard({
         </div>
 
         {status === "error" && (
-          <p className="text-[11px] text-rose-400">
+          <p className="text-micro text-danger-text">
             {errorMsg || "Failed to send message. Please try again."}
           </p>
         )}

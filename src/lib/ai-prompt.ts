@@ -247,6 +247,7 @@ ${blogEntries}
 - Direct Email: connect@sahilbansal.net (dispatched in real-time via send_email / send_lead action)
 - LinkedIn: https://linkedin.com/in/sahilbansal24
 - GitHub: https://github.com/sahilbnsll
+- X (Twitter): https://x.com/sahilbansalll
 - Medium: https://sahilbansal24.medium.com
 - Website: https://sahilbansal.net
 - Issue & Feedback Reporting: Available directly via the "Report an Issue or Send Feedback" dialog in the footer or by asking in chat.

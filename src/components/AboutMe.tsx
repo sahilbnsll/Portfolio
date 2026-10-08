@@ -1,13 +1,16 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Zap, Target, TrendingUp } from "lucide-react";
+import { m } from "framer-motion";
+import { Target } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Icon } from "@/components/ui/icon";
+import { ARRIVE, ARRIVED, ARRIVE_TRANSITION } from "@/lib/motion";
 
 export default function AboutMe() {
   const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5 }
+    initial: ARRIVE,
+    animate: ARRIVED,
+    transition: ARRIVE_TRANSITION
   };
 
   const iconVariants = {
@@ -17,7 +20,7 @@ export default function AboutMe() {
   };
 
   return (
-    <motion.section
+    <m.section
       initial="initial"
       whileInView="animate"
       viewport={{ once: true, margin: "-100px" }}
@@ -38,23 +41,18 @@ export default function AboutMe() {
       </div>
 
       {/* Header */}
-      <div className="relative z-10 flex flex-col gap-2.5">
-        <h2 className="title text-2xl sm:text-3xl">why devops?</h2>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          My journey, philosophy, and what drives me
-        </p>
-      </div>
+      <SectionHeader className="relative z-10" title="why devops?" description="My journey, philosophy, and what drives me" />
 
       {/* Content Cards */}
       <div className="relative z-10 flex flex-col gap-3 text-sm leading-relaxed text-foreground/90 sm:gap-4 sm:text-base">
-        <motion.div 
+        <m.div 
           className="group/card rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] hover:border-input hover:shadow-e2"
         >
           {/* The card stays put (stable hover target); its content glides right on hover. */}
           <div className="flex gap-3 transition-transform [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] group-hover/card:translate-x-1.5 sm:gap-4">
-          <motion.div variants={iconVariants} className="flex-shrink-0">
-            <Zap className="size-6 text-amber-500" />
-          </motion.div>
+          <m.div variants={iconVariants} className="flex-shrink-0">
+            <Icon name="bolt" size={24} className="text-muted-foreground" />
+          </m.div>
           <div className="flex flex-col gap-2 flex-1">
             <h3 className="font-semibold text-foreground">My Journey</h3>
             <p>
@@ -62,16 +60,16 @@ export default function AboutMe() {
             </p>
           </div>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div 
+        <m.div 
           className="group/card rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] hover:border-input hover:shadow-e2"
         >
           {/* The card stays put (stable hover target); its content glides right on hover. */}
           <div className="flex gap-3 transition-transform [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] group-hover/card:translate-x-1.5 sm:gap-4">
-          <motion.div variants={iconVariants} className="flex-shrink-0">
-            <Target className="size-6 text-primary" />
-          </motion.div>
+          <m.div variants={iconVariants} className="flex-shrink-0">
+            <Target aria-hidden="true" className="size-6 text-muted-foreground" />
+          </m.div>
           <div className="flex flex-col gap-2 flex-1">
             <h3 className="font-semibold text-foreground">My Philosophy</h3>
             <p>
@@ -79,16 +77,16 @@ export default function AboutMe() {
             </p>
           </div>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div 
+        <m.div 
           className="group/card rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] hover:border-input hover:shadow-e2"
         >
           {/* The card stays put (stable hover target); its content glides right on hover. */}
           <div className="flex gap-3 transition-transform [transition-duration:var(--d3)] [transition-timing-function:var(--ease)] group-hover/card:translate-x-1.5 sm:gap-4">
-          <motion.div variants={iconVariants} className="flex-shrink-0">
-            <TrendingUp className="size-6 text-green-500" />
-          </motion.div>
+          <m.div variants={iconVariants} className="flex-shrink-0">
+            <Icon name="trending_up" size={24} className="text-muted-foreground" />
+          </m.div>
           <div className="flex flex-col gap-2 flex-1">
             <h3 className="font-semibold text-foreground">What I Value</h3>
             <p>
@@ -96,8 +94,8 @@ export default function AboutMe() {
             </p>
           </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
-    </motion.section>
+    </m.section>
   );
 }

@@ -4,6 +4,11 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { PIPELINE, TOPOLOGY, TOPOLOGY_ORDER } from "@/data/architecture";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  CollapsibleChevron,
+  CollapsiblePanel,
+} from "@/components/ui/collapsible";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +26,9 @@ type Step = {
   code?: { filename: string; code: string };
 };
 
-const REQUEST: Step[] = TOPOLOGY_ORDER.map((id) => TOPOLOGY.find((n) => n.id === id)!).map((n) => ({
+const REQUEST: Step[] = TOPOLOGY_ORDER.map(
+  (id) => TOPOLOGY.find((n) => n.id === id)!,
+).map((n) => ({
   id: n.id,
   label: n.label,
   caption: `${n.subtitle} · ${n.protocol}`,
@@ -53,19 +60,18 @@ const TOURS: Record<Mode, { steps: Step[]; start: number; summary: string }> = {
   request: {
     steps: REQUEST,
     start: 0,
-    summary: "Follow one merchant request from the edge to the metrics that watch it.",
+    summary:
+      "Follow one merchant request from the edge to the metrics that watch it.",
   },
   delivery: {
     steps: DELIVERY,
     start: 0,
-    summary: "Follow one change from pull request to production, and what stops a bad one.",
+    summary:
+      "Follow one change from pull request to production, and what stops a bad one.",
   },
 };
 
 /** Reactive Resume's ghost icon button. */
-const ICON_BUTTON =
-  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-[background-color,color,transform] duration-quick ease-enter hover:bg-hover hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35";
-
 /**
  * "Cloud architecture & systems", as a step-through walkthrough: pick a tour, then move along
  * the rail (click a stop, the arrows, or ← → keys). One stop is explained at a time: the problem,
@@ -88,7 +94,8 @@ export default function SystemWalkthrough() {
     const rail = railRef.current;
     const scroller = rail?.parentElement;
     const item = rail?.children[index + 2] as HTMLElement | undefined; // after the two line spans
-    if (!scroller || !item || scroller.scrollWidth <= scroller.clientWidth) return;
+    if (!scroller || !item || scroller.scrollWidth <= scroller.clientWidth)
+      return;
     const box = scroller.getBoundingClientRect();
     const it = item.getBoundingClientRect();
     const delta = it.left - box.left - (box.width - it.width) / 2;
@@ -119,15 +126,23 @@ export default function SystemWalkthrough() {
 
   const onRailKey = (e: KeyboardEvent<HTMLOListElement>) => {
     const next =
-      e.key === "ArrowRight" ? index + 1
-      : e.key === "ArrowLeft" ? index - 1
-      : e.key === "Home" ? 0
-      : e.key === "End" ? last
-      : null;
+      e.key === "ArrowRight"
+        ? index + 1
+        : e.key === "ArrowLeft"
+          ? index - 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : null;
     if (next == null) return;
     e.preventDefault();
     goTo(next);
-    (e.currentTarget.querySelectorAll("button")[Math.max(0, Math.min(last, next))] as HTMLButtonElement | undefined)?.focus();
+    (
+      e.currentTarget.querySelectorAll("button")[
+        Math.max(0, Math.min(last, next))
+      ] as HTMLButtonElement | undefined
+    )?.focus();
   };
 
   const StepIcon = step.icon;
@@ -142,8 +157,16 @@ export default function SystemWalkthrough() {
           label="Walkthrough"
           idBase="walkthrough"
           options={[
-            { value: "request", label: "Request path", icon: <Icon name="hub" size={16} /> },
-            { value: "delivery", label: "Delivery pipeline", icon: <Icon name="sync" size={16} /> },
+            {
+              value: "request",
+              label: "Request path",
+              icon: <Icon name="hub" size={16} />,
+            },
+            {
+              value: "delivery",
+              label: "Delivery pipeline",
+              icon: <Icon name="sync" size={16} />,
+            },
           ]}
         />
         <div className="flex items-center justify-between gap-3 sm:justify-end">
@@ -151,12 +174,20 @@ export default function SystemWalkthrough() {
             Step {index + 1} of {steps.length}
           </p>
           <div className="flex items-center gap-0.5">
-            <button type="button" className={ICON_BUTTON} onClick={() => move(-1)} disabled={index === 0} aria-label="Previous step" title="Previous">
-              <Icon name="chevron_left" size={20} />
-            </button>
-            <button type="button" className={ICON_BUTTON} onClick={() => move(1)} disabled={index === last} aria-label="Next step" title="Next">
-              <Icon name="chevron_right" size={20} />
-            </button>
+            <IconButton
+              label="Previous step"
+              icon="chevron_left"
+              iconSize={20}
+              onClick={() => move(-1)}
+              disabled={index === 0}
+            />
+            <IconButton
+              label="Next step"
+              icon="chevron_right"
+              iconSize={20}
+              onClick={() => move(1)}
+              disabled={index === last}
+            />
           </div>
         </div>
       </div>
@@ -173,16 +204,23 @@ export default function SystemWalkthrough() {
         <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] sm:-mx-5 sm:px-5">
           <ol
             ref={railRef}
-            aria-label={mode === "request" ? "Request path stops" : "Pipeline stages"}
+            aria-label={
+              mode === "request" ? "Request path stops" : "Pipeline stages"
+            }
             onKeyDown={onRailKey}
             className="relative grid min-w-[36rem]"
-            style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+            style={{
+              gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
+            }}
           >
             {/* Track and progress, through the centres of the first and last dots */}
             <span
               aria-hidden="true"
               className="absolute top-[15px] h-px bg-border"
-              style={{ left: `${50 / steps.length}%`, right: `${50 / steps.length}%` }}
+              style={{
+                left: `${50 / steps.length}%`,
+                right: `${50 / steps.length}%`,
+              }}
             />
             <span
               aria-hidden="true"
@@ -216,12 +254,18 @@ export default function SystemWalkthrough() {
                             : "border-border bg-popover text-muted-foreground group-hover:border-input group-hover:text-foreground",
                       )}
                     >
-                      <SIcon className="size-[15px]" strokeWidth={1.75} aria-hidden="true" />
+                      <SIcon
+                        className="size-[15px]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     </span>
                     <span
                       className={cn(
                         "line-clamp-2 text-center text-xs leading-tight transition-colors duration-quick",
-                        active ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground",
+                        active
+                          ? "font-semibold text-foreground"
+                          : "text-muted-foreground group-hover:text-foreground",
                       )}
                     >
                       {s.label}
@@ -242,24 +286,41 @@ export default function SystemWalkthrough() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-accent-text">
-                <StepIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                <StepIcon
+                  className="size-5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </span>
               <div className="min-w-0">
-                <h3 className="font-serif text-2xl leading-none tracking-[-0.02em] text-foreground">{step.label}</h3>
+                <h3 className="font-serif text-2xl leading-none tracking-[-0.02em] text-foreground">
+                  {step.label}
+                </h3>
                 <p className="mt-1.5 text-xs text-ink-3">{step.caption}</p>
               </div>
             </div>
             <div className="shrink-0 sm:text-right">
-              <p className="font-serif text-3xl leading-none tracking-[-0.02em] text-accent-text">{step.stat.value}</p>
+              <p className="font-serif text-3xl leading-none tracking-[-0.02em] text-accent-text">
+                {step.stat.value}
+              </p>
               <p className="mt-1 text-xs text-ink-3">{step.stat.label}</p>
             </div>
           </div>
 
-          <div className={cn("mt-5 grid gap-x-6 gap-y-4", step.points.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+          <div
+            className={cn(
+              "mt-5 grid gap-x-6 gap-y-4",
+              step.points.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2",
+            )}
+          >
             {step.points.map((p) => (
               <div key={p.title}>
-                <p className="text-xs font-semibold text-foreground">{p.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+                <p className="text-xs font-semibold text-foreground">
+                  {p.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {p.text}
+                </p>
               </div>
             ))}
           </div>
@@ -267,7 +328,10 @@ export default function SystemWalkthrough() {
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <ul className="flex flex-wrap gap-1.5" aria-label="Technology">
               {step.tech.map((t) => (
-                <li key={t} className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-medium text-muted-foreground">
+                <li
+                  key={t}
+                  className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-medium text-muted-foreground"
+                >
                   {t}
                 </li>
               ))}
@@ -282,28 +346,22 @@ export default function SystemWalkthrough() {
               >
                 <Icon name="code" size={16} />
                 {showCode ? "Hide config" : "View config"}
-                <Icon name="expand_more" size={16} className={cn("transition-transform duration-standard ease-enter", showCode && "rotate-180")} />
+                <CollapsibleChevron open={showCode} size={16} />
               </button>
             )}
           </div>
 
           {step.code && (
-            <div
-              id="walkthrough-code"
-              className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-standard ease-enter",
-                showCode ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-              )}
-            >
-              <div className="min-h-0 overflow-hidden" aria-hidden={!showCode}>
-                <div className="overflow-hidden rounded-lg border border-border bg-secondary">
-                  <p className="border-b border-border px-3 py-1.5 font-mono text-[11px] text-ink-3">{step.code.filename}</p>
-                  <pre className="overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-foreground">
-                    <code>{step.code.code}</code>
-                  </pre>
-                </div>
+            <CollapsiblePanel open={showCode} id="walkthrough-code">
+              <div className="mt-3 overflow-hidden rounded-lg border border-border bg-secondary">
+                <p className="border-b border-border px-3 py-1.5 font-mono text-micro text-ink-3">
+                  {step.code.filename}
+                </p>
+                <pre className="overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-foreground">
+                  <code>{step.code.code}</code>
+                </pre>
               </div>
-            </div>
+            </CollapsiblePanel>
           )}
         </article>
       </div>

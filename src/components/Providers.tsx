@@ -3,44 +3,45 @@
 import { ChatProvider } from "@/contexts/ChatContext";
 import { ViewModeProvider } from "@/contexts/ViewModeContext";
 import { ThemeProvider, useTheme } from "next-themes";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import React, { useEffect } from "react";
-import { Toaster } from "sonner";
+import { Toaster } from "./ui/Sonner";
 import Chat from "./Chat";
 import ErrorBoundary from "./ErrorBoundary"; // Import the ErrorBoundary
 import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
 
+// framer-motion's features arrive in their own chunk after first paint (Reactive Resume
+// uses the same LazyMotion setup). Components use `m.*`; `strict` throws if a full
+// `motion.*` component sneaks back in and re-bundles everything.
+const loadMotionFeatures = () =>
+  import("@/lib/motion-features").then((mod) => mod.default);
+
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="dark"
-      disableTransitionOnChange
-    >
-      {/* <ThemeColorUpdater /> */}
-      <ErrorBoundary>
-        <ChatProvider>
-          <ViewModeProvider>
-            {children}
-            <ClientOnly>
-              <Chat />
-            </ClientOnly>
-          </ViewModeProvider>
-        </ChatProvider>
-      </ErrorBoundary>
-      <ToastProvider />
-    </ThemeProvider>
-  );
-}
-
-function ToastProvider() {
-  const { resolvedTheme } = useTheme();
-
-  return (
-    <Toaster
-      className="mt-12"
-      position="top-right"
-      theme={resolvedTheme === "dark" ? "dark" : "light"}
-    />
+    <LazyMotion features={loadMotionFeatures} strict>
+      {/* Reduced motion everywhere: transforms and layout animations are skipped for
+        visitors who ask for less motion; opacity fades still run. */}
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          disableTransitionOnChange
+        >
+          {/* <ThemeColorUpdater /> */}
+          <ErrorBoundary>
+            <ChatProvider>
+              <ViewModeProvider>
+                {children}
+                <ClientOnly>
+                  <Chat />
+                </ClientOnly>
+              </ViewModeProvider>
+            </ChatProvider>
+          </ErrorBoundary>
+          <Toaster />
+        </ThemeProvider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

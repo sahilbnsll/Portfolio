@@ -137,7 +137,7 @@ export function ClippedAreaChart({
                 className="stroke-border"
                 strokeDasharray={t === 0 ? undefined : "3 4"}
               />
-              <text x={M.left - 8} y={geo.y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
+              <text x={M.left - 8} y={geo.y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-micro tabular-nums">
                 {t.toLocaleString("en-US")}
               </text>
             </g>
@@ -160,7 +160,7 @@ export function ClippedAreaChart({
               x={geo.x(i)}
               y={HEIGHT - 8}
               textAnchor={k === 0 ? "start" : k === labelIdx.length - 1 ? "end" : "middle"}
-              className="fill-muted-foreground text-[11px]"
+              className="fill-muted-foreground text-micro"
             >
               {formatDay(points[i].date)}
             </text>

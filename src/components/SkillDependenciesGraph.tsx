@@ -13,8 +13,8 @@ import {
   type SimulationLinkDatum,
   type SimulationNodeDatum,
 } from "d3";
-import { ChevronRight, Compass } from "lucide-react";
-import SectionHeader from "./SectionHeader";
+import { Compass } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
 import {
   CAT_COLOR,
   CAT_LABEL,
@@ -34,6 +34,7 @@ import {
   type SkillNode,
 } from "@/lib/skill-graph";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 interface GraphNode extends SimulationNodeDatum {
   id: string;
@@ -443,14 +444,14 @@ export default function SkillDependenciesGraph({
         {/* Reads the hovered / selected node: route from the centre, description, case studies */}
         <div
           aria-live="polite"
-          className="min-h-[14rem] rounded-xl border border-border/60 bg-background/60 px-3.5 py-3 text-xs sm:min-h-[8.5rem] sm:text-[13px]"
+          className="min-h-[14rem] rounded-xl border border-border/60 bg-background/60 px-3.5 py-3 text-xs sm:min-h-[8.5rem] sm:text-small"
         >
           {activeNode && info && route ? (
             <div className="flex flex-col gap-2">
-              <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px] text-muted-foreground">
+              <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-micro text-muted-foreground">
                 {route.chain.map((id, k) => (
                   <li key={id} className="flex items-center gap-1">
-                    {k > 0 && <ChevronRight className="size-3 opacity-60" aria-hidden="true" />}
+                    {k > 0 && <Icon name="chevron_right" size={12} className="opacity-60" />}
                     <span className={cn(id === activeNode.id && "font-semibold text-foreground")}>
                       {labelOf(nodeById(id) as SkillNode)}
                     </span>
@@ -464,9 +465,9 @@ export default function SkillDependenciesGraph({
                       <span className="size-2 rounded-full" style={{ background: CAT_COLOR[activeNode.cat] }} />
                       {activeNode.id}
                     </span>
-                    <span className="text-[11px] font-normal text-muted-foreground">{CAT_LABEL[activeNode.cat]}</span>
+                    <span className="text-micro font-normal text-muted-foreground">{CAT_LABEL[activeNode.cat]}</span>
                     {info.level != null && (
-                      <span className="font-mono text-[11px] font-normal text-muted-foreground">{info.level}/100</span>
+                      <span className="font-mono text-micro font-normal text-muted-foreground">{info.level}/100</span>
                     )}
                   </p>
                   {info.text && <p className="mt-0.5 line-clamp-2 leading-relaxed text-muted-foreground">{info.text}</p>}
@@ -476,7 +477,7 @@ export default function SkillDependenciesGraph({
                     <Link
                       key={p.slug}
                       href={`/projects/${p.slug}`}
-                      className="rounded-full border border-border/70 bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400"
+                      className="rounded-full border border-border/70 bg-card px-3 py-1.5 text-caption font-medium text-foreground transition-colors hover:border-primary/50 hover:text-accent-text"
                     >
                       {p.name}
                     </Link>
@@ -485,7 +486,7 @@ export default function SkillDependenciesGraph({
                     <button
                       type="button"
                       onClick={() => onExplore(activeNode.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-caption font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Compass className="size-3.5" aria-hidden="true" />
                       Explore from here

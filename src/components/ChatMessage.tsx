@@ -6,39 +6,12 @@ import { Bot } from "lucide-react";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { memo, useState, useEffect, useMemo } from "react";
-import ChatActionCard, { type ActionDirective } from "./ChatActionCard";
+import ChatActionCard from "./ChatActionCard";
+import { parseActions } from "@/lib/chat-actions";
 
 interface ChatMessageProps {
   message: Message;
   isLatest?: boolean;
-}
-
-const ACTION_REGEX = /<<<ACTION:([\s\S]*?)>>>/g;
-
-function parseActionsAndCleanText(raw: string): {
-  cleanText: string;
-  actions: ActionDirective[];
-} {
-  const actions: ActionDirective[] = [];
-  const cleanText = raw
-    .replace(ACTION_REGEX, (_, jsonStr) => {
-      try {
-        const parsed = JSON.parse(jsonStr.trim());
-        if (parsed && typeof parsed === "object") {
-          actions.push(parsed as ActionDirective);
-        }
-      } catch (e) {
-        console.warn("[AI Action Parser] Failed to parse directive:", jsonStr, e);
-      }
-      return "";
-    })
-    // Strip trailing incomplete action tag while streaming
-    .replace(/<<<ACTION:[\s\S]*$/, "")
-    // Strip empty code fences that may surround action tags
-    .replace(/```(?:json)?\s*```/g, "")
-    .trim();
-
-  return { cleanText, actions };
 }
 
 export default memo(function ChatMessage({
@@ -50,7 +23,7 @@ export default memo(function ChatMessage({
   const [isComplete, setIsComplete] = useState(false);
 
   const { cleanText, actions } = useMemo(
-    () => parseActionsAndCleanText(content),
+    () => parseActions(content),
     [content]
   );
 
@@ -95,7 +68,7 @@ export default memo(function ChatMessage({
       {isBot && <Bot className="mr-2 mt-0.5 size-4 text-primary shrink-0 sm:mr-2.5 sm:size-5" />}
       <div
         className={cn(
-          "min-w-0 break-words rounded-xl border px-3.5 py-2.5 text-sm shadow-sm sm:px-4 sm:py-3 sm:text-base transition-all",
+          "min-w-0 break-words rounded-xl border px-3.5 py-2.5 text-sm shadow-sm sm:px-4 sm:py-3 sm:text-base transition",
           isBot
             ? "bg-secondary/90 text-secondary-foreground border-border/60"
             : "bg-primary text-primary-foreground border-primary",

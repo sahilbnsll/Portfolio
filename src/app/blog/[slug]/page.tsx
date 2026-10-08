@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Metadata } from "next";
-import { ArrowLeft, Linkedin } from "lucide-react";
+import { Linkedin } from "lucide-react";
 import { siX } from "simple-icons";
 import blogContentData from "@/data/blog-content.json";
 import socials from "@/data/socials.json";
@@ -12,8 +12,9 @@ import PostCover from "@/components/blog/PostCover";
 import PostCard from "@/components/blog/PostCard";
 import CopyLinkButton from "@/components/blog/CopyLinkButton";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, topicOf, type Post } from "@/lib/blog";
-import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 /**
  * In-site articles, laid out like a Medium story: a 680px column, bold sans title,
@@ -57,13 +58,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       tags: post.tags,
-      images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: post.title }],
+      // og:image / twitter:image come from ./opengraph-image.tsx (per-article card).
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: [OG_IMAGE_PATH],
     },
   };
 }
@@ -85,7 +85,7 @@ function ActionBar({ post, url, className }: { post: Post; url: string; classNam
     <div className={cn("flex items-center justify-between gap-3 border-y border-border/70 px-1 py-1.5", className)}>
       <Link
         href={`/blog?topic=${topic.id}`}
-        className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-small text-muted-foreground transition-colors hover:text-foreground"
       >
         <span className="size-1.5 rounded-full" style={{ background: topic.color }} aria-hidden="true" />
         {topic.label}
@@ -139,7 +139,7 @@ export default async function BlogPostPage({ params }: Props) {
     articleSection: topicOf(post).label,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    image: `${SITE_URL}${OG_IMAGE_PATH}`,
+    image: `${url}/opengraph-image`,
     author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
     publisher: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
   }).replace(/</g, "\\u003c");
@@ -153,7 +153,7 @@ export default async function BlogPostPage({ params }: Props) {
           href="/blog"
           className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+          <Icon name="arrow_back" size={16} className="transition-transform group-hover:-translate-x-0.5" />
           All articles
         </Link>
 
@@ -184,7 +184,7 @@ export default async function BlogPostPage({ params }: Props) {
                   href={LINKEDIN}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-emerald-700 transition-colors hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                  className="font-medium text-accent-text transition-colors hover:underline"
                 >
                   Connect
                 </a>
@@ -254,7 +254,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold tracking-[-0.016em] text-foreground">Written by Sahil Bansal</h2>
-            <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 max-w-[48ch] text-body leading-relaxed text-muted-foreground">
               DevOps and platform engineer. I write about the infrastructure decisions I have had to live with.
             </p>
           </div>

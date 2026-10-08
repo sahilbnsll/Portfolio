@@ -34,10 +34,12 @@ test.describe("Experience timeline", () => {
 
     await toggle.click();
     await expect(second.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
-    await expect(second.locator("ul[aria-hidden='false'] li").first()).toBeVisible();
+    await expect(second.locator("[data-slot=collapsible-panel][data-state=open] li").first()).toBeVisible();
 
     await second.getByRole("button", { name: "Show less" }).click();
     await expect(second.getByRole("button", { name: /more highlight/ })).toHaveAttribute("aria-expanded", "false");
+    // Closed means gone: out of the tab order and the accessibility tree once the close ends.
+    await expect(second.locator("[data-slot=collapsible-panel]")).toBeHidden();
   });
 
   test("tech badges are only tools the role's own text names", async ({ page }) => {
