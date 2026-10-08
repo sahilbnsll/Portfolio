@@ -1,24 +1,68 @@
 "use client";
 
+import { useEffect } from "react";
 import Script from "next/script";
+import { useTheme } from "next-themes";
 
 const CAL_LINK = "sahilbansal/quick-chat-with-sahil";
 
 /**
  * Cal.com inline booking. The loader is Cal's official snippet; theme follows the
- * site's light/dark class when the embed starts, and the accent matches the site.
+ * site's light/dark class, and the accent matches the site.
+ *
+ * Mobile UI/UX optimizations:
+ * - Fluid height without inner scrolling (`overflow: visible` rather than `overflow: auto`)
+ *   to eliminate nested scroll-traps on touch devices.
+ * - `hideEventTypeDetails: isMobile` on mobile screens to suppress redundant event headers
+ *   already introduced by the section header above, letting the calendar month and time
+ *   slots display immediately without clipping or vertical bloat.
+ * - Dynamic theme and resize synchronization via `next-themes` and window events.
  */
 export default function CalEmbed() {
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    const syncCal = () => {
+      if (typeof window === "undefined") return;
+      const calFn = (window as unknown as { Cal?: Function }).Cal;
+      if (typeof calFn !== "function") return;
+
+      const container = document.getElementById("my-cal-inline");
+      const isMobile = window.innerWidth < 768;
+      const theme = resolvedTheme === "dark" ? "dark" : "light";
+
+      // If container exists but has no iframe yet (e.g. client route transition), re-attach inline embed
+      if (container && !container.querySelector("iframe")) {
+        calFn("inline", {
+          elementOrSelector: "#my-cal-inline",
+          calLink: CAL_LINK,
+          layout: "month_view",
+          theme,
+        });
+      }
+
+      calFn("ui", {
+        styles: { branding: { brandColor: "#10b981" } },
+        hideEventTypeDetails: isMobile,
+        showTimezoneWhenEventDetailsHidden: true,
+        theme,
+        layout: "month_view",
+      });
+    };
+
+    syncCal();
+    window.addEventListener("resize", syncCal);
+    return () => window.removeEventListener("resize", syncCal);
+  }, [resolvedTheme]);
+
   return (
     <>
-      <div className="cal-embed-container min-h-[520px] w-full">
+      <div className="cal-embed-container min-h-[580px] w-full sm:min-h-[520px]">
         <div
           id="my-cal-inline"
-          // Scrollable: focusable and named so keyboard users can reach and scroll it.
-          tabIndex={0}
           role="region"
           aria-label="Booking calendar"
-          style={{ width: "100%", height: "520px", overflow: "auto" }}
+          className="min-h-[580px] w-full sm:min-h-[520px]"
         />
       </div>
       <Script
@@ -55,6 +99,8 @@ export default function CalEmbed() {
 
             Cal("init", { origin: "https://cal.com" });
 
+            var isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
             Cal("inline", {
               elementOrSelector: "#my-cal-inline",
               calLink: "${CAL_LINK}",
@@ -64,7 +110,8 @@ export default function CalEmbed() {
 
             Cal("ui", {
               styles: { branding: { brandColor: "#10b981" } },
-              hideEventTypeDetails: false,
+              hideEventTypeDetails: isMobile,
+              showTimezoneWhenEventDetailsHidden: true,
               layout: "month_view",
             });
           `,

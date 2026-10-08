@@ -36,8 +36,10 @@
     --hover: 51.4 14.3% 9.6% / 0.05;
     --press: 51.4 14.3% 9.6% / 0.09;
     --shadow-1: 0 1px 2px rgb(28 27 21 / 0.07);
-    --shadow-2: 0 1px 2px rgb(28 27 21 / 0.06), 0 10px 28px -8px rgb(28 27 21 / 0.18);
-    --shadow-3: 0 2px 6px rgb(28 27 21 / 0.08), 0 28px 64px -16px rgb(28 27 21 / 0.3);
+    --shadow-2:
+      0 1px 2px rgb(28 27 21 / 0.06), 0 10px 28px -8px rgb(28 27 21 / 0.18);
+    --shadow-3:
+      0 2px 6px rgb(28 27 21 / 0.08), 0 28px 64px -16px rgb(28 27 21 / 0.3);
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -66,7 +68,8 @@
     --term-warn: 41.2 80% 72.5%;
     --term-info: 190 55% 70%;
     --term-error: 4 85% 72%;
-    --shadow-page: 0 1px 2px rgb(28 27 21 / 0.08), 0 12px 36px -12px rgb(28 27 21 / 0.25);
+    --shadow-page:
+      0 1px 2px rgb(28 27 21 / 0.08), 0 12px 36px -12px rgb(28 27 21 / 0.25);
 
     --sh-identifier: #354150;
     --sh-keyword: #f47067;
@@ -129,7 +132,8 @@
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.55);
     --shadow-3: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px -12px rgb(0 0 0 / 0.7);
-    --shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -12px rgb(0 0 0 / 0.6);
+    --shadow-page:
+      0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -12px rgb(0 0 0 / 0.6);
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -197,8 +201,14 @@ html {
 /* Theme switch: the new icon turns in (a keyframe, so it still plays while the one-frame
    theme swap has transitions turned off). */
 @keyframes icon-turn-in {
-  from { opacity: 0; transform: rotate(-60deg) scale(0.6); }
-  to { opacity: 1; transform: rotate(0deg) scale(1); }
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 @layer base {
@@ -214,12 +224,14 @@ html {
   }
   /* Prevent iOS automatic page zoom on focus on touch screens */
   @media (pointer: coarse) {
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       font-size: max(16px, 1rem);
     }
   }
   body {
-    @apply bg-background text-foreground overflow-x-hidden antialiased;
+    @apply overflow-x-hidden bg-background text-foreground antialiased;
     font-variant-numeric: proportional-nums;
     overflow-x: clip;
     width: 100%;
@@ -313,7 +325,6 @@ html {
   .prose table {
     @apply border-separate border-spacing-0 overflow-hidden rounded-lg border;
   }
-
 }
 
 /* Selection: the soft accent, like Reactive Resume */
@@ -459,9 +470,15 @@ html {
 }
 
 @keyframes fw-flip {
-  0% { transform: scaleY(1); }
-  45% { transform: scaleY(-1); }
-  100% { transform: scaleY(1); }
+  0% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(-1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
 }
 
 /* Smooth cursor (components/SmoothCursor.tsx). The native cursor is hidden only for fine
@@ -471,10 +488,23 @@ html {
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   html.has-smooth-cursor
     *:not(
-      input[type="text"], input[type="email"], input[type="search"], input[type="url"],
-      input[type="tel"], input[type="password"], input[type="number"], input:not([type]),
-      textarea, select, iframe, [contenteditable=""], [contenteditable="true"],
-      .maplibregl-map, .maplibregl-map *, [data-cursor="native"], [data-cursor="native"] *
+      input[type="text"],
+      input[type="email"],
+      input[type="search"],
+      input[type="url"],
+      input[type="tel"],
+      input[type="password"],
+      input[type="number"],
+      input:not([type]),
+      textarea,
+      select,
+      iframe,
+      [contenteditable=""],
+      [contenteditable="true"],
+      .maplibregl-map,
+      .maplibregl-map *,
+      [data-cursor="native"],
+      [data-cursor="native"] *
     ) {
     cursor: none !important;
   }
@@ -564,7 +594,9 @@ html {
   animation: ph-pod-out 0.5s ease-in-out calc(var(--i, 0) * 1.4s) 1 both;
 }
 .ph[data-play="true"] .ph-new {
-  animation: ph-pod-in 0.7s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--i, 0) * 1.4s + 0.25s) 1 both;
+  animation: ph-pod-in 0.7s
+    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    calc(var(--i, 0) * 1.4s + 0.25s) 1 both;
 }
 .ph[data-play="true"] .ph-ring {
   animation: ph-ring 1s ease-out calc(var(--i, 0) * 1.4s + 0.3s) 1 both;
@@ -605,19 +637,22 @@ html {
   animation: ph-cap-out 3.2s ease-in-out 0s 1 both;
 }
 .ph[data-play="true"] .ph-bar {
-  animation: ph-bar 0.6s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--i, 0) * 0.07s + 0.1s) 1 both;
+  animation: ph-bar 0.6s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    calc(var(--i, 0) * 0.07s + 0.1s) 1 both;
 }
 .ph[data-play="true"] .ph-trace {
   animation: ph-fade 0.6s ease-out 2.5s 1 both;
 }
 .ph[data-play="true"] .ph-grow {
-  animation: ph-grow 0.7s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(var(--g, 2.9s) + var(--i, 0) * 0.3s) 1 both;
+  animation: ph-grow 0.7s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    calc(var(--g, 2.9s) + var(--i, 0) * 0.3s) 1 both;
 }
 .ph[data-play="true"] .ph-glow {
   animation: ph-glow 1.3s ease-out 4.2s 1 both;
 }
 .ph[data-play="true"] .ph-pop {
-  animation: ph-pop 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) var(--d, 0s) 1 both;
+  animation: ph-pop 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    var(--d, 0s) 1 both;
 }
 
 /* IaC: the command is typed, its output follows, the chain lights up in order. */
@@ -625,7 +660,8 @@ html {
   animation: ph-type 0.9s steps(16, end) 0.25s 1 both;
 }
 .ph[data-play="true"] .ph-line {
-  animation: ph-line 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(1.4s + var(--i, 0) * 0.5s) 1 both;
+  animation: ph-line 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    calc(1.4s + var(--i, 0) * 0.5s) 1 both;
 }
 .ph[data-play="true"] .ph-lit {
   animation: ph-fade 0.5s ease-out calc(2.6s + var(--i, 0) * 0.55s) 1 both;
@@ -634,7 +670,9 @@ html {
 /* Ticketing: the request form fills and is submitted, a dot carries it to the queue, a new ticket lands.
    Board: a ticket moves To Do > In Progress > Done. (components/projects/jsm-visuals.tsx) */
 .ph[data-play="true"] .ph-field {
-  animation: ph-grow 0.55s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) calc(0.3s + var(--i, 0) * 0.4s) 1 both;
+  animation: ph-grow 0.55s
+    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
+    calc(0.3s + var(--i, 0) * 0.4s) 1 both;
 }
 .ph[data-play="true"] .ph-submit {
   animation: ph-press 0.5s ease-in-out 1.5s 1 both;
@@ -643,7 +681,8 @@ html {
   animation: ph-send 0.9s ease-in-out 1.9s 1 both;
 }
 .ph[data-play="true"] .ph-row {
-  animation: ph-row-in 0.55s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) 2.7s 1 both;
+  animation: ph-row-in 0.55s
+    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) 2.7s 1 both;
 }
 .ph[data-play="true"] .ph-hl {
   animation: ph-glow 1.2s ease-out 2.8s 1 both;
@@ -653,97 +692,238 @@ html {
 }
 
 @keyframes ph-press {
-  0%, 100% { transform: none; }
-  45% { transform: scale(0.93); }
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scale(0.93);
+  }
 }
 @keyframes ph-send {
-  0% { opacity: 0; transform: translateX(0); }
-  15%, 85% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(1.6rem); }
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(1.6rem);
+  }
 }
 @keyframes ph-row-in {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes ph-board {
-  0%, 12% { transform: none; }
-  40%, 56% { transform: translateX(calc(100% + 1.25rem)); }
-  84%, 100% { transform: translateX(calc(200% + 2.5rem)); }
+  0%,
+  12% {
+    transform: none;
+  }
+  40%,
+  56% {
+    transform: translateX(calc(100% + 1.25rem));
+  }
+  84%,
+  100% {
+    transform: translateX(calc(200% + 2.5rem));
+  }
 }
 @keyframes ph-pod-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(10px) scale(0.92); }
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
 }
 @keyframes ph-pod-in {
-  from { opacity: 0; transform: translateY(-12px) scale(0.92); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes ph-ring {
-  0% { opacity: 0.9; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.14, 1.3); }
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.14, 1.3);
+  }
 }
 @keyframes ph-flow {
-  0% { opacity: 0; transform: translateY(1.2rem); }
-  25%, 75% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-0.2rem); }
+  0% {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.2rem);
+  }
 }
 @keyframes ph-drop {
-  0% { opacity: 0; transform: translateY(0); }
-  15%, 80% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(1.7rem); }
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(1.7rem);
+  }
 }
 @keyframes ph-ok {
-  0%, 30% { opacity: 1; }
-  38%, 82% { opacity: 0; }
-  90%, 100% { opacity: 1; }
+  0%,
+  30% {
+    opacity: 1;
+  }
+  38%,
+  82% {
+    opacity: 0;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes ph-bad {
-  0%, 30% { opacity: 0; }
-  38%, 82% { opacity: 1; }
-  90%, 100% { opacity: 0; }
+  0%,
+  30% {
+    opacity: 0;
+  }
+  38%,
+  82% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes ph-dim {
-  0%, 30% { opacity: 1; }
-  38%, 82% { opacity: 0.4; }
-  90%, 100% { opacity: 1; }
+  0%,
+  30% {
+    opacity: 1;
+  }
+  38%,
+  82% {
+    opacity: 0.4;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes ph-cap-out {
-  0%, 75% { opacity: 1; }
-  100% { opacity: 0; }
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes ph-cap-blink {
-  0% { opacity: 0; }
-  14%, 86% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  14%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes ph-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes ph-bar {
-  from { transform: scaleY(0.06); }
-  to { transform: none; }
+  from {
+    transform: scaleY(0.06);
+  }
+  to {
+    transform: none;
+  }
 }
 @keyframes ph-grow {
-  from { transform: scaleX(0); }
-  to { transform: none; }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
 }
 @keyframes ph-glow {
-  0% { opacity: 0; transform: scale(0.97); }
-  30% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: scale(1.03); }
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
 }
 @keyframes ph-pop {
-  from { opacity: 0; transform: translateY(4px) scale(0.94); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes ph-type {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 @keyframes ph-line {
-  from { opacity: 0; transform: translateX(-6px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ph [class*="ph-"] {
@@ -753,73 +933,152 @@ html {
 
 /* Small ambient loops, all transform/opacity so they run on the compositor. */
 @keyframes blob-drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-20px, 30px, 0); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-20px, 30px, 0);
+  }
 }
 @keyframes blob-drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(20px, -30px, 0); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(20px, -30px, 0);
+  }
 }
 @keyframes bob {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -4px, 0); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
 }
 @keyframes soft-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 /* Integration card + skill graph motion (pure CSS so it runs without JS timers) */
 @keyframes beam-travel {
-  from { stroke-dashoffset: 14; }
-  to { stroke-dashoffset: -86; }
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: -86;
+  }
 }
 @keyframes line-draw {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 @keyframes tile-pop {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @keyframes tile-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 @keyframes hub-pulse {
-  0% { transform: scale(1); opacity: 0.55; }
-  100% { transform: scale(1.45); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
 }
 @keyframes node-pop {
-  from { opacity: 0; transform: scale(0.4); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @keyframes flow-dash {
-  to { stroke-dashoffset: -24; }
+  to {
+    stroke-dashoffset: -24;
+  }
 }
 @keyframes glow-in {
-  from { opacity: 0; transform: scale(0.8); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @keyframes panel-in {
-  from { opacity: 0.55; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes flow-dash-rev {
-  to { stroke-dashoffset: 24; }
+  to {
+    stroke-dashoffset: 24;
+  }
 }
 @keyframes char-in {
-  from { opacity: 0; transform: translateY(0.4em); }
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
 }
 @keyframes term-blink {
-  50% { opacity: 0; }
+  50% {
+    opacity: 0;
+  }
 }
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.9); }
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 @keyframes fade-in-soft {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* In-site articles: Medium-style reading column (see src/app/blog/[slug]/page.tsx) */
@@ -838,7 +1097,9 @@ html {
     line-height: 1.6;
   }
 }
-.medium-body > * + * { margin-top: 1.55em; }
+.medium-body > * + * {
+  margin-top: 1.55em;
+}
 .medium-body h2,
 .medium-body h3 {
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -846,12 +1107,27 @@ html {
   color: hsl(var(--foreground));
   letter-spacing: -0.016em;
 }
-.medium-body h2 { font-size: 1.4rem; line-height: 1.25; margin-top: 2.1em; }
-.medium-body h3 { font-size: 1.15rem; line-height: 1.3; margin-top: 1.8em; }
+.medium-body h2 {
+  font-size: 1.4rem;
+  line-height: 1.25;
+  margin-top: 2.1em;
+}
+.medium-body h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin-top: 1.8em;
+}
 .medium-body h2 + *,
-.medium-body h3 + * { margin-top: 0.55em; }
-.medium-body strong { font-weight: 600; color: hsl(var(--foreground)); }
-.medium-body em { font-style: italic; }
+.medium-body h3 + * {
+  margin-top: 0.55em;
+}
+.medium-body strong {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.medium-body em {
+  font-style: italic;
+}
 .medium-body a {
   color: inherit;
   text-decoration: underline;
@@ -859,7 +1135,9 @@ html {
   text-underline-offset: 0.18em;
   transition: color 0.15s;
 }
-.medium-body a:hover { color: hsl(var(--foreground)); }
+.medium-body a:hover {
+  color: hsl(var(--foreground));
+}
 .medium-body blockquote {
   border-left: 3px solid hsl(var(--foreground) / 0.9);
   padding-left: 1.2rem;
@@ -867,11 +1145,21 @@ html {
   color: hsl(var(--foreground) / 0.9);
 }
 .medium-body ul,
-.medium-body ol { padding-left: 1.5em; }
-.medium-body ul { list-style: disc; }
-.medium-body ol { list-style: decimal; }
-.medium-body li { padding-left: 0.3em; }
-.medium-body li + li { margin-top: 0.55em; }
+.medium-body ol {
+  padding-left: 1.5em;
+}
+.medium-body ul {
+  list-style: disc;
+}
+.medium-body ol {
+  list-style: decimal;
+}
+.medium-body li {
+  padding-left: 0.3em;
+}
+.medium-body li + li {
+  margin-top: 0.55em;
+}
 .medium-body code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82em;
@@ -887,7 +1175,11 @@ html {
   padding: 1.1rem 1.25rem;
   overflow-x: auto;
 }
-.medium-body pre code { background: none; padding: 0; font-size: inherit; }
+.medium-body pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
 .medium-body hr {
   border: 0;
   height: auto;
@@ -902,8 +1194,49 @@ html {
   line-height: 1;
   color: hsl(var(--foreground) / 0.6);
 }
-.medium-body img { border-radius: 6px; }
+.medium-body img {
+  border-radius: 6px;
+}
 @keyframes stats-in {
-  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Cal.com booking embed responsive layout: eliminate inner scrollbars and scroll trapping on mobile */
+.cal-embed-container {
+  width: 100%;
+  min-height: 580px;
+}
+@media (min-width: 640px) {
+  .cal-embed-container {
+    min-height: 520px;
+  }
+}
+.cal-embed-container #my-cal-inline {
+  width: 100%;
+  min-height: 580px;
+}
+@media (min-width: 640px) {
+  .cal-embed-container #my-cal-inline {
+    min-height: 520px;
+  }
+}
+.cal-embed-container iframe {
+  width: 100% !important;
+  min-height: 580px !important;
+  border: 0 !important;
+  color-scheme: unset !important;
+}
+@media (min-width: 640px) {
+  .cal-embed-container iframe {
+    min-height: 520px !important;
+  }
 }
