@@ -9,8 +9,10 @@ import educationData from "@/data/education.json";
 import skillsData from "@/data/skills.json";
 import projectsData from "@/data/projects.json";
 import certificationsData from "@/data/certifications.json";
+import socialsData from "@/data/socials.json";
 import { Timeline, type TimelineEntry } from "@/components/ui/timeline";
 import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/utils";
 import {
   Search,
   Cloud,
@@ -29,7 +31,31 @@ import {
   CheckCircle2,
   Award,
   Sparkles,
+  Github,
+  Linkedin,
 } from "lucide-react";
+
+function XLogo({ className = "size-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn("fill-current", className)}
+      aria-hidden="true"
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+const GITHUB_URL =
+  socialsData.socials.find((s) => s.name === "GitHub")?.href ??
+  "https://github.com/sahilbnsll";
+const LINKEDIN_URL =
+  socialsData.socials.find((s) => s.name === "LinkedIn")?.href ??
+  "https://linkedin.com/in/sahilbansal24";
+const X_URL =
+  socialsData.socials.find((s) => s.name === "X")?.href ??
+  "https://x.com/sahilbansalll";
 
 const filterTags = [
   { label: "AWS", icon: Cloud },
@@ -67,8 +93,22 @@ function textMatchesFilter(text: string, filter: string): boolean {
     kubernetes: ["k8s", "eks", "pod", "helm", "kubectl", "karpenter"],
     docker: ["container", "multi-stage", "compose"],
     "github actions": ["ci/cd", "workflow", "pipeline", "actions"],
-    prometheus: ["alertmanager", "observability", "monitoring", "metrics", "grafana"],
-    "ci/cd": ["pipeline", "deploy", "github actions", "codebuild", "devops", "jenkins", "azure devops"],
+    prometheus: [
+      "alertmanager",
+      "observability",
+      "monitoring",
+      "metrics",
+      "grafana",
+    ],
+    "ci/cd": [
+      "pipeline",
+      "deploy",
+      "github actions",
+      "codebuild",
+      "devops",
+      "jenkins",
+      "azure devops",
+    ],
     auth0: ["sso", "authentication", "identity", "security"],
   };
   const terms = aliases[filterLower] ?? [filterLower];
@@ -117,13 +157,16 @@ export default function InteractiveResume() {
         entries.push({
           title: periodStr,
           subtitle: company.name,
-          badge: endDate === "Present" || endDate.includes("2026") ? "Recent Role" : undefined,
+          badge:
+            endDate === "Present" || endDate.includes("2026")
+              ? "Recent Role"
+              : undefined,
           content: (
-            <div className="rounded-2xl border border-border/60 bg-card/50 p-5 shadow-xs transition-colors hover:border-border sm:p-6">
+            <div className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
               {/* Header row */}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-background p-1 shadow-xs">
+                  <div className="shadow-xs relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-background p-1">
                     <Image
                       src={company.logo}
                       alt={company.name}
@@ -167,7 +210,7 @@ export default function InteractiveResume() {
                       key={idx}
                       className={`flex items-start gap-2.5 text-xs leading-relaxed transition-opacity sm:text-sm ${
                         isMatch
-                          ? "text-foreground font-normal"
+                          ? "font-normal text-foreground"
                           : "text-muted-foreground/35"
                       }`}
                     >
@@ -186,7 +229,7 @@ export default function InteractiveResume() {
 
               {/* Contextual Case Study Link */}
               {company.name === "Buyogo AG" && (
-                <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-border/40">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/40 pt-3">
                   <Link
                     href="/projects/merchant-platform"
                     className="inline-flex items-center gap-1.5 text-micro font-medium text-accent-text hover:underline"
@@ -205,7 +248,7 @@ export default function InteractiveResume() {
                 </div>
               )}
               {company.name === "ZabeSync" && (
-                <div className="mt-4 pt-3 border-t border-border/40">
+                <div className="mt-4 border-t border-border/40 pt-3">
                   <Link
                     href="/projects/zabesync"
                     className="inline-flex items-center gap-1.5 text-micro font-medium text-accent-text hover:underline"
@@ -230,10 +273,10 @@ export default function InteractiveResume() {
           subtitle: edu.name,
           badge: "Education",
           content: (
-            <div className="rounded-2xl border border-border/60 bg-card/50 p-5 shadow-xs transition-colors hover:border-border sm:p-6">
+            <div className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-background p-1 shadow-xs">
+                  <div className="shadow-xs relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-background p-1">
                     <Image
                       src={edu.logo}
                       alt={edu.name}
@@ -290,7 +333,8 @@ export default function InteractiveResume() {
     return (projectsData.projects ?? []).slice(0, 6).map((p: any) => ({
       name: p.name,
       slug: p.slug ?? (p.href ? p.href.replace(/^\/projects\//, "") : ""),
-      summary: p.summary ?? p.description?.replace(/\*\*/g, "").slice(0, 160) ?? "",
+      summary:
+        p.summary ?? p.description?.replace(/\*\*/g, "").slice(0, 160) ?? "",
       tags: p.tags ?? [],
       metrics: p.metrics ?? [],
       image: p.image ?? null,
@@ -359,7 +403,7 @@ export default function InteractiveResume() {
                 </Badge>
               </div>
 
-              <p className="mt-1 font-medium text-accent-text text-sm sm:text-base">
+              <p className="mt-1 text-sm font-medium text-accent-text sm:text-base">
                 Software Engineer — DevOps &amp; Cloud Infrastructure
               </p>
 
@@ -371,6 +415,40 @@ export default function InteractiveResume() {
                 <span>•</span>
                 <span>3+ Years Production Experience</span>
               </div>
+
+              {/* Social profiles */}
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                >
+                  <Github className="size-3.5" />
+                  <span>GitHub</span>
+                  <ExternalLink className="size-2.5 opacity-50" />
+                </a>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                >
+                  <Linkedin className="size-3.5" />
+                  <span>LinkedIn</span>
+                  <ExternalLink className="size-2.5 opacity-50" />
+                </a>
+                <a
+                  href={X_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                >
+                  <XLogo className="size-3.5" />
+                  <span>@sahilbansalll</span>
+                  <ExternalLink className="size-2.5 opacity-50" />
+                </a>
+              </div>
             </div>
           </div>
 
@@ -379,7 +457,7 @@ export default function InteractiveResume() {
             <a
               href="/Sahil_Bansal_Resume.pdf"
               download="Sahil_Bansal_Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:brightness-105"
+              className="shadow-xs inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:brightness-105"
             >
               <Download className="size-3.5" />
               <span>Download PDF</span>
@@ -389,7 +467,7 @@ export default function InteractiveResume() {
               href="https://cal.com/sahilbansal/quick-chat-with-sahil"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 px-4 py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-accent"
+              className="shadow-xs inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
             >
               <Calendar className="size-3.5" />
               <span>Book Call</span>
@@ -397,7 +475,7 @@ export default function InteractiveResume() {
 
             <a
               href="mailto:connect@sahilbansal.net"
-              className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 px-4 py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-accent"
+              className="shadow-xs inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
             >
               <Mail className="size-3.5" />
               <span>Email</span>
@@ -407,11 +485,12 @@ export default function InteractiveResume() {
 
         {/* Executive summary paragraph */}
         <p className="mt-6 max-w-4xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          DevOps and Cloud Infrastructure Engineer specializing in AWS (EKS, ECS),
-          Kubernetes orchestration (Helm, ArgoCD, Karpenter), Terraform IaC, and
-          production FinOps. Proven track record cutting AWS spend by 40% ($40K+ annually),
-          accelerating deployment cycle times from 15 min to 6 min, and operating
-          resilient 20+ microservice environments with 99.9% uptime.
+          DevOps and Cloud Infrastructure Engineer specializing in AWS (EKS,
+          ECS), Kubernetes orchestration (Helm, ArgoCD, Karpenter), Terraform
+          IaC, and production FinOps. Proven track record cutting AWS spend by
+          40% ($40K+ annually), accelerating deployment cycle times from 15 min
+          to 6 min, and operating resilient 20+ microservice environments with
+          99.9% uptime.
         </p>
 
         {/* Four Key Impact Metrics Bento */}
@@ -453,9 +532,9 @@ export default function InteractiveResume() {
 
       {/* ── Search & Filter Controls (NON-STICKY, normal document flow) ── */}
       <m.section variants={fadeUp} className="relative">
-        <div className="rounded-2xl border border-border/70 bg-card/40 p-4 shadow-xs sm:p-5">
+        <div className="shadow-xs rounded-2xl border border-border/70 bg-card/40 p-4 sm:p-5">
           {/* Search bar input matching user screenshot */}
-          <div className="flex items-center gap-2.5 rounded-xl border border-border/60 bg-background/80 px-3.5 py-2.5 shadow-2xs">
+          <div className="shadow-2xs flex items-center gap-2.5 rounded-xl border border-border/60 bg-background/80 px-3.5 py-2.5">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               type="text"
@@ -596,7 +675,8 @@ export default function InteractiveResume() {
               Production Projects &amp; Case Studies
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              Deep architectural case studies matching the engineering roles above.
+              Deep architectural case studies matching the engineering roles
+              above.
             </p>
           </div>
           <Link
@@ -622,22 +702,22 @@ export default function InteractiveResume() {
                     src={proj.image}
                     alt={proj.name}
                     fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-103"
+                    className="group-hover:scale-103 object-cover transition-transform duration-300"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 </div>
               )}
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
-                  <h4 className="font-semibold text-foreground text-sm group-hover:text-accent-text transition-colors">
+                  <h4 className="text-sm font-semibold text-foreground transition-colors group-hover:text-accent-text">
                     {proj.name}
                   </h4>
-                  <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {proj.summary}
                   </p>
                 </div>
 
-                <div className="mt-3.5 pt-3 border-t border-border/40">
+                <div className="mt-3.5 border-t border-border/40 pt-3">
                   {proj.metrics.length > 0 && (
                     <span className="font-mono text-micro font-medium text-accent-text">
                       {proj.metrics[0]}
@@ -681,18 +761,18 @@ export default function InteractiveResume() {
                     {cert.issueDate}
                   </span>
                 </div>
-                <h4 className="mt-2 text-xs font-bold text-foreground group-hover:text-accent-text transition-colors">
+                <h4 className="mt-2 text-xs font-bold text-foreground transition-colors group-hover:text-accent-text">
                   {cert.name}
                 </h4>
                 <p className="mt-0.5 text-micro text-muted-foreground">
                   {cert.organization}
                 </p>
-                <p className="mt-2 text-micro leading-relaxed text-muted-foreground/80 line-clamp-2">
+                <p className="mt-2 line-clamp-2 text-micro leading-relaxed text-muted-foreground/80">
                   {cert.summary}
                 </p>
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-border/40 pt-2 text-micro font-mono text-muted-foreground">
+              <div className="mt-3 flex items-center justify-between border-t border-border/40 pt-2 font-mono text-micro text-muted-foreground">
                 <span>ID: {cert.credentialId.slice(0, 8)}...</span>
                 <span className="inline-flex items-center gap-1 text-accent-text group-hover:underline">
                   Verify <ExternalLink className="size-2.5" />
@@ -722,7 +802,7 @@ export default function InteractiveResume() {
             href="https://cal.com/sahilbansal/quick-chat-with-sahil"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:brightness-105"
+            className="shadow-xs inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:brightness-105"
           >
             <Calendar className="size-3.5" />
             <span>Schedule a 15-Minute Chat</span>
@@ -730,7 +810,7 @@ export default function InteractiveResume() {
 
           <a
             href="mailto:connect@sahilbansal.net"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-5 py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-accent"
+            className="shadow-xs inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
           >
             <Mail className="size-3.5" />
             <span>connect@sahilbansal.net</span>
@@ -739,10 +819,47 @@ export default function InteractiveResume() {
           <a
             href="/Sahil_Bansal_Resume.pdf"
             download="Sahil_Bansal_Resume.pdf"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-5 py-2.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-accent"
+            className="shadow-xs inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
           >
             <Download className="size-3.5" />
             <span>Download PDF</span>
+          </a>
+        </div>
+
+        {/* Social connections */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-t border-border/50 pt-5">
+          <span className="mr-1 text-xs font-medium text-muted-foreground">
+            Find me on:
+          </span>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            <Github className="size-3.5" />
+            <span>GitHub</span>
+            <ExternalLink className="size-2.5 opacity-50" />
+          </a>
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            <Linkedin className="size-3.5" />
+            <span>LinkedIn</span>
+            <ExternalLink className="size-2.5 opacity-50" />
+          </a>
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            <XLogo className="size-3.5" />
+            <span>X (Twitter)</span>
+            <ExternalLink className="size-2.5 opacity-50" />
           </a>
         </div>
       </m.section>
