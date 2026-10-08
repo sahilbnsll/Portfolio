@@ -90,6 +90,8 @@ const config: Config = {
           muted: "hsl(var(--term-muted))",
           accent: "hsl(var(--term-accent))",
           warn: "hsl(var(--term-warn))",
+          info: "hsl(var(--term-info))",
+          error: "hsl(var(--term-error))",
         },
         chart: {
           "1": "hsl(var(--chart-1))",

@@ -23,7 +23,7 @@ This project is not a static profile page. It is a portfolio application designe
 - **Recruiter/Engineer view modes** for tailored presentation of content.
 - **System status indicators** for operational visibility.
 - Embedded AI assistant backed by a multi-provider failover cascade (Google Gemini, Mistral AI, OpenRouter, Groq, and GitHub Models). Its system prompt is built from the same JSON as the site, including case-study routes and every article with its link, so it can only point at pages that exist.
-- Interactive terminal on the home page: `whoami`, `ls projects`, `ls blog`, `blog <keyword>`, `route <skill>` (path from DevOps through the skill map), `stats`, `github`, `contact`, and `open <project | article | page | section>`. All output is read from the data files.
+- **Terminal window**: the terminal icon in the header (or `` Ctrl+` ``, or the "explore by terminal" card on the home page) opens a macOS-style window that rises from the bottom of the screen: red hides it, yellow minimizes it into a chip, green toggles full screen, and double-clicking the title bar zooms. On phones it is a bottom sheet that follows the keyboard. Inside is a read-only zsh-style shell over the portfolio: a virtual filesystem (`cd`, `ls`, `cat`, `tree` over `~/projects`, `~/blog`, `~/experience`, `~/skills`, `~/certifications`), Tab completion, history (↑ ↓), `&&`, `;` and pipes (`ls blog | grep terraform`), `grep -r` over all content, `whoami`, `neofetch` (what this site is built with, read from `package.json`), `route <skill>`, `project`, `blog`, `stats`, `contact`, `open <project | article | page | section>`, `theme light|dark`, aliases (`alias`), and simulated `terraform`, `kubectl`, `aws`, `gh`, `docker`, `git` that print what the real tool would. All output is read from the data files. The chat assistant can open it too (`open_terminal` action).
 - **GitHub activity skyline**: a year of contributions from the public GitHub calendar, as a heat map that morphs into an orbitable 3D skyline (refreshed every 6 hours via ISR, hidden if the fetch fails).
 - **Skill dependencies** section with two views of one skill map: an **Explore** card where you start at DevOps, hover a neighbour to preview it and select it to move there (the text and case studies follow), and a **Graph** view where hovering any node traces its whole route back to the centre. Both read `src/data/skill-graph.json`, which is built from the resume.
 - Visitor statistics dashboard backed by Vercel Web Analytics: inspectable daily chart (visitors / page views), week-over-week comparison, pages per visit and busiest day.
@@ -47,7 +47,7 @@ This project is not a static profile page. It is a portfolio application designe
 
 - `src/app/layout.tsx` provides the global shell, fonts (`next/font/local`, files and licences in `src/fonts/README.md`), metadata defaults, analytics, and providers. Feature styles live with their feature: the MapLibre stylesheet is imported by `ui/expand-map.tsx`, so only the home page loads it.
 - `src/app/page.tsx` is server-rendered and owns home-page metadata plus Person JSON-LD. It also fetches the GitHub contribution calendar (`src/lib/github-contributions.ts`, revalidated every 6 hours) and passes it to the client.
-- `src/components/home/HomePage.tsx` is the home page, a **server component**: copy, layout, recent posts and the philosophy cards are static HTML that never hydrates, and interactive parts are client islands (`src/components/home/islands.tsx`: `Reveal` arrival wrapper, `ViewSwitch` for the recruiter view, `HeroAge`, `Wave`, `HashScroll`, `TerminalIsland`, plus the existing section components). Project data is parsed on the server (`src/lib/projects.ts`) and passed to cards trimmed (`CardProject`), so `projects.json` and zod stay out of the client bundle. Loading strategy (measured in `docs/PERFORMANCE_AND_SEO.md`): the hero map paints a static, theme-matched picture (`HeroMap.tsx`, `public/img/map-{light,dark}.webp`) and the live MapLibre map loads once the page is idle or on first pointer; the terminal and the GitHub skyline mount through `LazyMount` as they near the viewport; the recruiter-view resume is a separate chunk; framer-motion's features load async via `LazyMotion` (components use `m.*`).
+- `src/components/home/HomePage.tsx` is the home page, a **server component**: copy, layout, recent posts and the philosophy cards are static HTML that never hydrates, and interactive parts are client islands (`src/components/home/islands.tsx`: `Reveal` arrival wrapper, `ViewSwitch` for the recruiter view, `HeroAge`, `Wave`, `HashScroll`, plus the existing section components). Project data is parsed on the server (`src/lib/projects.ts`) and passed to cards trimmed (`CardProject`), so `projects.json` and zod stay out of the client bundle. Loading strategy (measured in `docs/PERFORMANCE_AND_SEO.md`): the hero map paints a static, theme-matched picture (`HeroMap.tsx`, `public/img/map-{light,dark}.webp`) and the live MapLibre map loads once the page is idle or on first pointer; the GitHub skyline mounts through `LazyMount` as it nears the viewport; the terminal window and its shell engine are a lazy chunk fetched on first open (or on hover/focus of a button that opens it); the recruiter-view resume is a separate chunk; framer-motion's features load async via `LazyMotion` (components use `m.*`).
 - Project pages are generated from structured JSON content in `src/data/projects.json`.
 
 ### State and providers
@@ -200,7 +200,8 @@ src/
     HeroMap.tsx               # Hero map: static picture first, live MapLibre map (ui/expand-map.tsx) on idle/interaction, IST clock
     LazyMount.tsx             # Mounts a heavy below-the-fold child as it nears the viewport, reserving its height until then
     InteractiveResume.tsx
-    InteractiveTerminal.tsx
+    terminal/                 # TerminalWindow (macOS window), TrafficLights, TerminalOutput, useTerminalSession, TerminalHost (lazy), TerminalLauncher (home card)
+    TerminalToggle.tsx        # Header button (icon only)
     ViewModeToggle.tsx
     SystemStatus.tsx
     SystemWalkthrough.tsx     # "cloud architecture & systems": step-through of the request path and delivery pipeline (content in src/data/architecture.ts)
@@ -268,6 +269,18 @@ public/
   sounds/
   Sahil_Bansal_Resume.pdf   # also served at /resume.pdf (rewrite in next.config.mjs)
 ```
+
+### Terminal engine (`src/lib/terminal/`)
+
+The shell is a pure module: `execute(line, env)` takes a command line and the working directory, history and browser facts, and returns lines to print plus effects for the UI (navigate, scroll, clear, close, theme). No DOM, no React, so every command is unit-tested in Node (`terminal.test.ts`).
+
+- `commands.ts`: the command registry. `help` is generated from it, so what help says and what runs cannot drift (a test checks it).
+- `fs.ts`: the virtual filesystem over the data files (home is `/Users/sahil`, names match case-insensitively like macOS).
+- `shell.ts`: parsing (quotes, `&&`, `;`, `|`), aliases, "did you mean", and `execute`. `complete.ts`: Tab completion. `tools.ts`: the simulated DevOps tools. `highlight.ts`: command colouring and links in output.
+- `src/components/terminal/useTerminalSession.ts` schedules it: paced output, simulated work with a spinner, Ctrl+C, history, and the auto-typed `neofetch` intro on first open.
+- `src/contexts/TerminalContext.tsx` holds the window state (`closed | open | minimized`, maximized) and the `` Ctrl+` `` shortcut. Closing hides the window; the session lasts until the page is left.
+
+To add a command: add it to `COMMANDS` in `commands.ts` (with `usage` and `summary`) and give it a test; `help` and Tab completion pick it up. To add a file to the filesystem, add a node in `fs.ts`.
 
 ## Key Design Decisions
 
@@ -352,7 +365,7 @@ Update `src/data/certifications.json` with `name`, `organization`, `issueDate`, 
 - Replace remaining internal anchor tags with `next/link` for client-side navigation consistency.
 - Add schema validation for `skills.json`, `education.json`, and `testimonials.json`.
 - [Completed] Replaced unoptimized `<img>` usage across core skills and testimonials with `next/image` and CDN remote patterns.
-- Reduce client bundle size by splitting large interactive surfaces such as the terminal. (The stats dashboard already loads on open, and `styled-components` was removed in Oct 2026.)
+- Reduce client bundle size by splitting large interactive surfaces. (The stats dashboard and the terminal window already load on open, and `styled-components` was removed in Oct 2026.)
 - Move AI-assistant biography content from the hardcoded system prompt into shared structured data.
 - Add view mode persistence to localStorage for cross-session preference retention.
 - Enhance case study pages with interactive architecture diagrams.
@@ -366,7 +379,7 @@ npm test            # Vitest: src/**/*.test.ts (e.g. src/lib/experience.test.ts)
 npm run test:e2e    # Playwright (Chromium): e2e/*.spec.ts; reuses the dev server on :3000 or starts one
 ```
 
-Also covered: `e2e/a11y.spec.ts` runs axe-core (WCAG 2.2 AA) on seven routes in both themes and fails on serious or critical violations; `e2e/scroll.spec.ts` checks the scroll-linked moments and the theme-cord hint; `src/lib/skill-graph.test.ts` checks every skill is reachable and routed along real connections.
+Terminal: `src/lib/terminal/terminal.test.ts` unit-tests the shell engine (commands, filesystem, completion, pipes, no help/command drift) and `e2e/terminal.spec.ts` drives the window in a real browser (traffic lights, focus return, keyboard, phone sheet, reduced motion, axe). Also covered: `e2e/a11y.spec.ts` runs axe-core (WCAG 2.2 AA) on seven routes in both themes and fails on serious or critical violations; `e2e/scroll.spec.ts` checks the scroll-linked moments and the theme-cord hint; `src/lib/skill-graph.test.ts` checks every skill is reachable and routed along real connections.
 
 `src/lib/design-guard.test.ts` (Vitest) keeps the design system honest: it fails on raw Tailwind palette classes, Tailwind 4-only syntax, arbitrary pixel font sizes and `transition-all` (rules in `docs/DESIGN_SYSTEM.md`). `e2e/shell.spec.ts` covers the site shell (labelled `Primary`/`Mobile` nav landmarks, `aria-current`, the hero name present once, the menu button's expanded state, MapLibre CSS only on `/`). The experience suite covers the experience timeline (roles, durations, expand/collapse, keyboard tabs, dynamic heading, badges only naming tools from each role's text), the architecture walkthrough, the home page section order with unique ids, and a no-console-errors check.
 

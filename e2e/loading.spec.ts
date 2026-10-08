@@ -24,25 +24,33 @@ test("the map credits its data (OpenStreetMap licence), compact until opened", a
   await expect(credit.getByRole("link", { name: "OpenFreeMap" })).toBeVisible();
 });
 
-test("the static map matches the theme", async ({ page }) => {
-  await page.goto("/");
-  const still = page.locator("[data-ready]").first();
+test("the static map matches the theme", async ({ browser }) => {
+  // The theme is chosen before the page loads (as a returning visitor's saved choice), not
+  // flipped by hand afterwards: a hand-set class can be reset by hydration finishing late.
   for (const theme of ["dark", "light"] as const) {
-    await page.evaluate((t) => {
-      document.documentElement.classList.remove("light", "dark");
-      document.documentElement.classList.add(t);
-    }, theme);
-    expect(await still.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(`map-${theme}.webp`);
+    const context = await browser.newContext();
+    await context.addInitScript((t) => localStorage.setItem("theme", t), theme);
+    const page = await context.newPage();
+    await page.goto("/");
+    const still = page.locator("[data-ready]").first();
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+    await expect.poll(() => still.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(`map-${theme}.webp`);
+    await context.close();
   }
 });
 
-test("the terminal is not loaded until its section approaches", async ({ page }) => {
+test("the terminal window and its shell are not loaded until it is opened", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("response", (r) => r.request().resourceType() === "script" && scripts.push(r.url()));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const terminal = page.locator("#terminal");
-  await expect(terminal.getByText("Sahil Terminal")).toHaveCount(0);
-  await terminal.scrollIntoViewIfNeeded();
-  await expect(terminal.getByText(/type .help./i)).toBeVisible({ timeout: 20_000 });
+  await page.mouse.wheel(0, 6000); // even with the whole page scrolled through
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#terminal-window")).toHaveCount(0);
+  const before = scripts.length;
+  await page.locator("#terminal-toggle").click();
+  await expect(page.locator("#terminal-window")).toBeVisible({ timeout: 30_000 });
+  expect(scripts.length).toBeGreaterThan(before); // its code arrived on demand
 });
 
 for (const path of ["/", "/projects", "/blog", "/contact", "/resume"]) {

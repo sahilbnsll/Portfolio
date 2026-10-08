@@ -29,6 +29,13 @@ describe("chat action protocol", () => {
     expect(isInternalPath("//x")).toBe(false);
   });
 
+  it("accepts the terminal action, which takes no arguments", () => {
+    expect(toChatAction({ type: "open_terminal", label: "Open the terminal", path: "https://evil.example" })).toEqual({
+      type: "open_terminal",
+      label: "Open the terminal",
+    });
+  });
+
   it("keeps booking links on cal.com handles only", () => {
     expect(toChatAction({ type: "book_call", calLink: "https://cal.com/sahilbansal/quick-chat-with-sahil" })).toEqual({
       type: "book_call",

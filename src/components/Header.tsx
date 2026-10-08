@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { Icon } from "@/components/ui/icon";
 import ChatToggle from "./ChatToggle";
+import TerminalToggle from "./TerminalToggle";
 import ThemeToggle from "./ThemeToggle";
 import VisitStats from "./VisitStats";
 import ViewModeToggle from "./ViewModeToggle";
@@ -152,6 +153,7 @@ export default function Header() {
                 </div>
               )}
               <VisitStats />
+              <TerminalToggle />
               <ChatToggle />
             </div>
             {/* Pull-cord light, hanging from the top of the screen beside the toolbar */}

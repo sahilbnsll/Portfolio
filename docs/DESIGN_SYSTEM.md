@@ -47,7 +47,24 @@ Tint recipe on a surface: `bg-primary/10 text-accent-text border-primary/30` (or
 
 ### Terminal / code surfaces (`term-*`)
 
-Always dark in both themes, in the dark theme's warm inks: `bg-term` (page), `bg-term-chrome` (title and input bars), `bg-term-key` (chips), `border-term-line`, `text-term-fg`, `text-term-fg-2`, `text-term-muted`, `text-term-accent` (prompt, links), `text-term-warn`. Used by `InteractiveTerminal` and the case-study Mermaid source block.
+Always dark in both themes, in the dark theme's warm inks: `bg-term` (page), `bg-term-chrome` (title and input bars), `bg-term-key` (chips), `border-term-line`, `text-term-fg`, `text-term-fg-2`, `text-term-muted`, `text-term-accent` (prompt, success), `text-term-warn`, `text-term-info` (directories, paths, links), `text-term-error`. Used by the terminal window and the case-study Mermaid source block.
+
+### Terminal window (`src/components/terminal/`)
+
+A macOS Terminal-style window, adapted from the reference component rather than copied: no glow, noise or backdrop blur (full-surface blur and filters were removed from this site for smoothness), no scripted Pause/Replay (it is an interactive shell), no sound sprite. Kept from the reference: syntax-coloured command echo, tone-coloured output, spinner, paced output reveal and the typed intro.
+
+| Aspect | Spec |
+|---|---|
+| Open | Rises from below the screen: `y 104% → 0`, scale .985 → 1, 420 ms `EASE_OUT_STRONG`. Close is quicker (240 ms) |
+| Minimize (yellow) | Folds toward the bottom centre (`y 34%`, scale .16, 400 ms `EASE_MOVE`); a "terminal" chip with the three dots fades in where it went. Click the chip, the header icon or `` Ctrl+` `` to restore |
+| Full screen (green) | Grows to the viewport (desktop: 12 px inset; phone: edge to edge) over D3 on the shared ease, animating width, height, bottom and radius only, never `transition-all`. `aria-pressed` reflects it. Double-clicking the title bar does the same |
+| Close (red) | Hides; the session (scrollback, history, directory) stays until the page is left; focus returns to the header button |
+| Traffic lights | macOS colours (literal on purpose, like brand colours), each dot in a 24 px button (WCAG 2.2 target size); glyphs on hover or focus; dots go grey when the window is not focused, like macOS |
+| Desktop | `min(60rem, 100vw − 2rem)` × `min(34rem, 72dvh)`, 16 px above the bottom, radius 12 px |
+| Phone | Bottom sheet: full width, `min(78dvh, 40rem)`, top radius 16 px, a scrim (tap = minimize), follows the on-screen keyboard through `visualViewport` (`--kb`). The prompt is not focused on open, so the keyboard does not cover the sheet. Text is 14 px, the input 16 px (stops iOS zooming on focus) |
+| Keyboard | `` Ctrl+` `` toggle · `Esc` close · `Enter` run · `↑ ↓` history · `Tab` complete (twice lists choices) · `Ctrl+L` clear · `Ctrl+C` cancel · `Ctrl+U` clear line · any key skips the typed intro |
+| Semantics | `role="dialog"` (non-modal) named "Terminal"; output is `role="log"`; the typed intro is `aria-hidden`; quick-command chips are a labelled group; reduced motion: no slide, intro and output instant, cursor static |
+| Z-order | Window and chip `z-[900]`, scrim 890: above the page and chat, below dialogs (1000+) |
 
 ### Colour rules (enforced by `src/lib/design-guard.test.ts`)
 

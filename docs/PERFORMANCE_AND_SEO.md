@@ -23,7 +23,7 @@ Comprehensive overview of performance optimizations, SEO infrastructure, and acc
 ### Home page loading strategy (Phase 2, 2026-10-07)
 - **Map credit**: a compact ⓘ in the banner’s top-left opens to the OpenFreeMap / OpenMapTiles / OpenStreetMap attribution (required by the data licence); it sits on the banner, so it also covers the static picture.
 - **Hero map**: `src/components/HeroMap.tsx` paints a static picture of the live map's opening view as a CSS background (`public/img/map-light.webp` 35 KB / `map-dark.webp` 37 KB, captured by `scripts/capture-map.mjs`; only the current theme's file downloads). The live MapLibre map (`ui/expand-map.tsx`, ~200 KB JS + WebGL + tiles) mounts on `requestIdleCallback` after `load` (1.5 s timeout fallback for Safari), or on the first pointer/touch over the map, and only while the map is on screen. When it has rendered, the picture fades out over D3 and the usual fly-in plays.
-- **Below the fold**: `src/components/LazyMount.tsx` mounts its child when it comes within 600 px of the viewport and reserves the measured height until then. Used for the GitHub skyline (`next/dynamic`, ~55 KB canvas engine) and the terminal (with the blog index and skill graph it searches). Opening the page on a `/#section` deep link mounts them immediately.
+- **Below the fold**: `src/components/LazyMount.tsx` mounts its child when it comes within 600 px of the viewport and reserves the measured height until then. Used for the GitHub skyline (`next/dynamic`, ~55 KB canvas engine) (the terminal is no longer mounted on the page at all: see below). Opening the page on a `/#section` deep link mounts it immediately.
 - **Kept server-rendered on purpose**: the architecture walkthrough and testimonials. Their text is the section content; lazy-mounting would remove it from the HTML.
 - **Recruiter view**: `InteractiveResume` is a `next/dynamic` chunk, loaded only when the view is switched.
 - **framer-motion**: `<LazyMotion features={() => import("@/lib/motion-features")} strict>` in `Providers.tsx`; every component uses `m.*` (`strict` throws on a stray `motion.*`). `domMax` because drag and `layoutId` are used. Elements whose resting state is defined only by `animate` carry `initial={false}` so the server HTML already shows that state before the features chunk arrives.
@@ -59,6 +59,12 @@ Absolute numbers depend on how busy the machine is (the same old build measured 
 
 ### Performance budget
 `npm run perf:budget` (production server on :3001) fails when the home page exceeds `perf-budget.json`: LCP 3,500 ms, TBT until load 1,500 ms, CLS 0.1, JS 820 KB, CSS 40 KB. Last run: LCP 2,688 ms, TBT until load 926 ms, CLS 0.013, JS 755 KB, CSS 34 KB.
+
+### Terminal window (2026-10-08)
+- One global window instead of an inline terminal. Its code (window, shell engine, the portfolio data it reads, `package.json` for `neofetch`) is a `next/dynamic` chunk (`TerminalHost`) that loads on first open, or on hover/focus of a button that opens it (`preload()`). Before it is opened the page carries only the header button, the launcher card and a small context. An e2e test checks it is not in the DOM or fetched until asked for.
+- The home page no longer ships the inline terminal's lazy chunk and `LazyMount` slot for it.
+- The window animates `transform` and `opacity` (framer-motion) and, for full screen, width, height, bottom and radius with CSS transitions on the same element (different properties, so they do not fight). Output arrives in at most ~16 bursts (a third of a second at most); simulated work shows a spinner and stops on Ctrl+C.
+- Build info for `neofetch` comes from `NEXT_PUBLIC_COMMIT_SHA` / `NEXT_PUBLIC_COMMIT_REF` (Vercel's `VERCEL_GIT_COMMIT_SHA` / `_REF`, set in `next.config.mjs`); empty locally, shown as "local build".
 
 ### Server-rendered home (Phase 4, 2026-10-08)
 - `src/components/home/HomePage.tsx` is a server component; interactive parts are client islands (`home/islands.tsx`). Project data is parsed on the server and passed to cards trimmed. The GitHub calendar is shared through `ContributionsContext` so it is serialized once.

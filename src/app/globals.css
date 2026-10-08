@@ -64,6 +64,8 @@
     --term-muted: 42.9 3.3% 57.8%;
     --term-accent: 132.3 48.3% 70.4%;
     --term-warn: 41.2 80% 72.5%;
+    --term-info: 190 55% 70%;
+    --term-error: 4 85% 72%;
     --shadow-page: 0 1px 2px rgb(28 27 21 / 0.08), 0 12px 36px -12px rgb(28 27 21 / 0.25);
 
     --sh-identifier: #354150;
@@ -385,6 +387,12 @@ html {
     }
   }
 
+  /* Terminal block cursor (intro typing, launcher picture): steps, not a fade, like a real
+     terminal. Reduced motion: the global rule stops the loop and it stays visible. */
+  .term-cursor {
+    animation: term-blink 1.05s steps(1, end) infinite;
+  }
+
   /* Footer wordmark rises from 60% below its slot as the footer enters (--p written by
      src/lib/scroll-progress.ts). Reduced motion: shown in place. */
   .wordmark-rise {
@@ -456,6 +464,9 @@ html {
 }
 @keyframes char-in {
   from { opacity: 0; transform: translateY(0.4em); }
+}
+@keyframes term-blink {
+  50% { opacity: 0; }
 }
 @keyframes pop-in {
   from { opacity: 0; transform: scale(0.9); }

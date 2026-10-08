@@ -13,6 +13,7 @@ export type ChatAction =
   | (Base & { type: "scroll_to"; target: string })
   | (Base & { type: "view_mode"; mode: "recruiter" | "engineer" })
   | (Base & { type: "download_resume" })
+  | (Base & { type: "open_terminal" })
   | (Base & { type: "filter_projects"; category: string })
   | (Base & { type: "book_call"; calLink?: string })
   | (Base & { type: "hire_inquiry"; name?: string; email?: string; company?: string; role?: string })
@@ -22,7 +23,7 @@ export type ChatAction =
 export type ChatActionType = ChatAction["type"];
 
 const TYPES: ReadonlySet<string> = new Set<ChatActionType>([
-  "navigate", "scroll_to", "view_mode", "download_resume", "filter_projects",
+  "navigate", "scroll_to", "view_mode", "download_resume", "open_terminal", "filter_projects",
   "book_call", "hire_inquiry", "send_lead", "send_email", "compose_email",
 ]);
 
@@ -61,6 +62,8 @@ export function toChatAction(value: unknown): ChatAction | null {
     }
     case "download_resume":
       return { ...base, type: "download_resume" };
+    case "open_terminal":
+      return { ...base, type: "open_terminal" };
     case "filter_projects": {
       const category = str(v.category, 80);
       return category ? { ...base, type: "filter_projects", category } : null;

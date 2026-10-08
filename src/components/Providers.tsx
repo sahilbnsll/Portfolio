@@ -2,6 +2,8 @@
 
 import { ChatProvider } from "@/contexts/ChatContext";
 import { ViewModeProvider } from "@/contexts/ViewModeContext";
+import { TerminalProvider } from "@/contexts/TerminalContext";
+import TerminalHost from "./terminal/TerminalHost";
 import { ThemeProvider, useTheme } from "next-themes";
 import { LazyMotion, MotionConfig } from "framer-motion";
 import React, { useEffect } from "react";
@@ -31,10 +33,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           <ErrorBoundary>
             <ChatProvider>
               <ViewModeProvider>
-                {children}
-                <ClientOnly>
-                  <Chat />
-                </ClientOnly>
+                <TerminalProvider>
+                  {children}
+                  <ClientOnly>
+                    <Chat />
+                    <TerminalHost />
+                  </ClientOnly>
+                </TerminalProvider>
               </ViewModeProvider>
             </ChatProvider>
           </ErrorBoundary>

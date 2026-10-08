@@ -318,6 +318,12 @@ P3-25 footer wordmark rise + article progress bar, P3-26 cord sway hint, P3-27 s
 **Map data credit, added 2026-10-08**
 - The hero map showed no attribution (`attributionControl: false`), which OpenStreetMap’s ODbL and OpenFreeMap require, including for the static map picture. `HeroMap.tsx` now has a compact ⓘ (`<details>`) in the top-left that opens to “OpenFreeMap © OpenMapTiles Data from OpenStreetMap” (OpenFreeMap’s own attribution string), covering both the static picture and the live map. Tested in `e2e/loading.spec.ts`; axe clean.
 
+**Terminal redesign, 2026-10-08**
+- From a reference scripted terminal component, adapted rather than copied: one global macOS-style window (header icon button, `` Ctrl+` ``, home launcher card, chat `open_terminal` action) with working traffic lights (red hides, yellow minimizes to a chip, green full screen), a desktop window and a phone bottom sheet. Replaced `InteractiveTerminal.tsx`; the home `#terminal` section is now a launcher card.
+- The shell is a pure, tested engine (`src/lib/terminal/`): virtual filesystem over the portfolio data, Tab completion, history, `&&` / `;` / pipes, aliases, "did you mean", `neofetch`, `grep -r`, and simulated tools built from the case studies. The old canned guidance for terraform, kubectl, aws, gh, docker and git (generic demo data) became honest simulations: the real error where there is no cluster, credentials or daemon, with a pointer to the matching case study.
+- Drift guard: `help` is generated from the command registry and a test checks it.
+- Chat: the old `scroll_to terminal` would only have scrolled to the launcher card, so `open_terminal` is a new validated action.
+
 ### Open decisions for you
 - Default theme: keep **dark** or follow **system** (RR default)?
 - Map: static image + live-on-interaction (recommended), or keep live map but defer to idle?

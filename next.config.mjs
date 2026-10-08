@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Which commit this build is, for the terminal's `neofetch` and `git log`. Set by Vercel
+  // at build time; empty in local development.
+  env: {
+    NEXT_PUBLIC_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    NEXT_PUBLIC_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF ?? "",
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useViewMode } from "@/contexts/ViewModeContext";
+import { useTerminal } from "@/contexts/TerminalContext";
 import { sendEmail } from "@/lib/actions";
 import { toast } from "sonner";
 import { Briefcase, Loader2, ArrowDownCircle, Calendar, Clock, Send, ChevronDown, ChevronUp } from "lucide-react";
@@ -73,6 +74,7 @@ function normalizePath(rawPath?: string): string {
 export default function ChatActionCard({ actions, isLatest = false }: Props) {
   const router = useRouter();
   const { mode, setMode } = useViewMode();
+  const { open: openTerminal, preload: preloadTerminal } = useTerminal();
   const [executedKeys, setExecutedKeys] = useState<Record<string, boolean>>({});
   const hasAutoRunRef = useRef(false);
 
@@ -252,6 +254,24 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
               message={act.message}
               isLatest={isLatest}
             />
+          );
+        }
+
+        if (act.type === "open_terminal") {
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={openTerminal}
+              onPointerEnter={preloadTerminal}
+              className="group flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-left text-xs font-semibold text-accent-text transition hover:border-primary/50 hover:bg-primary/20 hover:shadow-sm"
+            >
+              <span className="flex items-center gap-1.5 truncate">
+                <Icon name="code" size={14} className="shrink-0 text-accent-text" />
+                <span>{act.label ?? "Open the terminal"}</span>
+              </span>
+              <Icon name="arrow_outward" size={12} className="shrink-0 opacity-70 transition-transform group-hover:scale-110" />
+            </button>
           );
         }
 

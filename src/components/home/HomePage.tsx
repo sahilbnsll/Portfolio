@@ -25,7 +25,8 @@ import { isExternalBlogPost } from "@/lib/blog-utils";
 import { CARD_PROJECTS } from "@/lib/projects";
 import type { GitHubContributions } from "@/lib/github-contributions";
 import { ContributionsProvider } from "@/contexts/ContributionsContext";
-import { HashScroll, HeroAge, Reveal, TerminalIsland, ViewSwitch, Wave } from "./islands";
+import TerminalLauncher from "@/components/terminal/TerminalLauncher";
+import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
 
 /**
  * The home page, server-rendered (Phase 4, P1-5). Copy, layout, recent posts and the
@@ -247,14 +248,12 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
             title="explore by terminal"
             description={
               <>
-                Prefer a prompt? Try <code className={CODE}>help</code>, <code className={CODE}>whoami</code> or{" "}
+                Prefer a prompt? Open the terminal and try <code className={CODE}>help</code>, <code className={CODE}>whoami</code> or{" "}
                 <code className={CODE}>route argocd</code>.
               </>
             }
           />
-          <div className="relative rounded-2xl border border-border/40 bg-card/50 p-3 pb-4 sm:p-6">
-            <TerminalIsland />
-          </div>
+          <TerminalLauncher />
         </section>
       </article>
       </ContributionsProvider>

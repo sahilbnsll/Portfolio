@@ -8,7 +8,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { m } from "framer-motion";
 import AnimatedNumber from "@/components/AnimatedNumber";
-import LazyMount from "@/components/LazyMount";
 import { useViewMode } from "@/contexts/ViewModeContext";
 import { ARRIVE, ARRIVED, ARRIVE_TRANSITION } from "@/lib/motion";
 
@@ -109,21 +108,5 @@ export function Wave() {
     >
       👋
     </m.span>
-  );
-}
-
-// The terminal (with the blog index and skill graph it searches) loads as it nears the
-// viewport; the slot keeps its measured height until then.
-const TERMINAL_SLOT = "h-[357px] sm:h-[326px]";
-const InteractiveTerminal = dynamic(() => import("@/components/InteractiveTerminal"), {
-  ssr: false,
-  loading: () => <div aria-hidden="true" className={TERMINAL_SLOT} />,
-});
-
-export function TerminalIsland() {
-  return (
-    <LazyMount placeholderClassName={TERMINAL_SLOT}>
-      <InteractiveTerminal className="min-h-[240px] sm:min-h-[320px]" />
-    </LazyMount>
   );
 }
