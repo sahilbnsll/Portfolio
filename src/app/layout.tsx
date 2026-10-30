@@ -5,13 +5,22 @@ import ScrollToTop from "@/components/ScrollToTop";
 import PageTransition from "@/components/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, X_HANDLE } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import MainContentProvider from "@/components/MainContentProvider";
+import IntroGate from "@/components/intro/IntroGate";
+import MacbookIntro, { IntroTrack } from "@/components/intro/MacbookIntro";
+import { setIntroGeometry } from "@/lib/intro";
+
+// The intro is off (class "mb-off" on <html>, before the first paint) for:
+// - localStorage "mb-intro" = "off" (the end-to-end tests use it to test the page itself);
+// - crawlers and link-preview bots, and the very tall windows search engines render pages in, so
+//   search engines always see the page's content, never the laptop scene covering it.
+const INTRO_GEOMETRY_SCRIPT = `try{if(localStorage.getItem("mb-intro")==="off"||innerHeight>1800||/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram/i.test(navigator.userAgent))document.documentElement.classList.add("mb-off")}catch(e){}try{(${setIntroGeometry.toString()})()}catch(e){}`;
 
 // Typography from Reactive Resume's design system: Hanken Grotesk for UI and reading,
 // Newsreader (variable, with optical sizes) for display headings and lead paragraphs.
@@ -54,10 +63,14 @@ export const metadata: Metadata = {
   keywords: SITE_KEYWORDS,
   authors: [{ name: "Sahil Bansal", url: SITE_URL }],
   creator: "Sahil Bansal",
+  publisher: "Sahil Bansal",
+  category: "technology",
   manifest: "/manifest.json",
   alternates: {
     canonical: SITE_URL,
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: "Sahil Bansal: blog" }] },
   },
+  formatDetection: { telephone: false, address: false, email: false },
   icons: {
     icon: [
       { url: "/icon-32.png?v=6", type: "image/png", sizes: "32x32" },
@@ -74,20 +87,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: OG_IMAGE_PATH,
-        width: 1200,
-        height: 630,
-        alt: "Sahil Bansal — DevOps & Cloud Infrastructure Engineer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
+    site: X_HANDLE,
+    creator: X_HANDLE,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [OG_IMAGE_PATH],
   },
   robots: {
     index: true,
@@ -121,6 +127,8 @@ export default function RootLayout({
           icons.variable,
         )}
       >
+        {/* Sizes the home page's MacBook intro before the first paint (src/lib/intro.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_GEOMETRY_SCRIPT }} />
         <JsonLd />
         <a
           href="#main-content"
@@ -129,7 +137,13 @@ export default function RootLayout({
           Skip to main content
         </a>
         <Providers>
-          <div className="relative z-0 flex min-h-screen flex-col">
+          {/* Home page only: the MacBook intro (src/components/intro). It must sit before the page
+              column (its CSS reaches the column with `.mb-overlay ~ .mb-page`), and its scroll room
+              after it, so the column can stay sticky while the intro plays. */}
+          <IntroGate>
+            <MacbookIntro />
+          </IntroGate>
+          <div className="mb-page relative z-0 flex min-h-screen flex-col">
             <Header />
             <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 md:px-8 lg:px-10">
               <MainContentProvider>
@@ -138,6 +152,9 @@ export default function RootLayout({
             </div>
             <Footer />
           </div>
+          <IntroGate>
+            <IntroTrack />
+          </IntroGate>
           <ScrollToTop />
         </Providers>
         {process.env.NODE_ENV === "production" ? (

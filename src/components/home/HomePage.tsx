@@ -65,6 +65,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
               <h1 className="title text-balance text-[clamp(1.9rem,5.5vw,3rem)] leading-[1.08] sm:text-4xl lg:text-5xl">
                 <CharacterReveal text="hi, sahil here. " delay={0.1} />
                 <Wave />
+                {/* The full name and role, for screen readers and search engines; the greeting stays as drawn. */}
+                <span className="sr-only">Sahil Bansal, DevOps and Cloud Engineer</span>
               </h1>
               <div className="mt-2 flex items-center justify-center sm:justify-start">
                 <AvailableForWorkBadge />

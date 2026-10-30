@@ -10,7 +10,7 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const alt = "Article by Sahil Bansal";
 
-const POSTS = (blogData.posts ?? []) as (BlogPost & { readingTime?: number })[];
+const POSTS = (blogData.posts ?? []) as (BlogPost & { readingTime?: number; tags?: string[] })[];
 
 const formatDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -23,5 +23,6 @@ export default async function Image({ params }: { params: { slug: string } }) {
       : "Article",
     title: post?.title ?? "Article",
     body: post?.description ? clip(post.description, 150) : undefined,
+    chips: post?.tags?.slice(0, 4),
   });
 }

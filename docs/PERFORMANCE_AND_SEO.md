@@ -90,9 +90,9 @@ Every primary route exports structured, self-contained Next.js `Metadata`:
 
 | Route | Canonical URL | Title | OpenGraph / Twitter Cards |
 |---|---|---|---|
-| `/` | `https://sahilbansal.net` | Sahil Bansal — DevOps & Cloud Infrastructure Engineer | Enabled (`summary_large_image`) |
+| `/` | `https://www.sahilbansal.net` | Sahil Bansal \| DevOps & Cloud Engineer (AWS, Kubernetes, Terraform) | Enabled (`summary_large_image`) |
 | `/projects` | `https://sahilbansal.net/projects` | Projects & Case Studies — Sahil Bansal | Enabled (`summary_large_image`) |
-| `/projects/[slug]` | `https://sahilbansal.net/projects/[slug]` | `[Project Name] — Case Study` | Dynamic route metadata with project summary |
+| `/projects/[slug]` | `https://sahilbansal.net/projects/[slug]` | `[Project Name] \| Sahil Bansal` | Dynamic route metadata; description is the project `summary` |
 | `/blog` | `https://sahilbansal.net/blog` | Blog & Technical Writing — Sahil Bansal | Enabled (`summary_large_image`) |
 | `/blog/[slug]` | `https://sahilbansal.net/blog/[slug]` | `[Post Title] — Sahil Bansal` | Dynamic article metadata, author & date |
 | `/contact` | `https://sahilbansal.net/contact` | Contact — Sahil Bansal | Enabled (`summary_large_image`) |
@@ -102,10 +102,33 @@ Every primary route exports structured, self-contained Next.js `Metadata`:
 - `src/app/projects/[slug]/opengraph-image.tsx` and `src/app/blog/[slug]/opengraph-image.tsx` (+ `twitter-image.tsx` re-exports) render a 1200×630 card per case study and article with `next/og`, statically at build (`generateStaticParams`). Shared renderer: `src/lib/og.tsx` (Desk & Paper palette, Newsreader title, Hanken text, static TTFs in `src/fonts/og/`, used only at build). The two pages no longer set `openGraph.images`; other routes still use `/og-image.png`.
 - **Edge size limit (1 MB on the current Vercel plan).** The renderer alone (resvg WebAssembly + Satori) is about 0.75 MB compressed, so the image routes must stay lean: they read `src/data/*.json` directly with dependency-free helpers (`project-utils`, `blog-utils`) and must not import `src/lib/projects.ts` (zod) or `src/lib/blog.ts` (the whole icon library is bundled on the edge). The first deploy failed at 1.04 MB for that reason; now 873 KB (articles) and 888 KB (case studies) compressed. Check after a build with the per-function sizes in `.next/server/middleware-manifest.json`.
 
+### Share cards for every page (2026-10-30)
+Every page has its own Open Graph / X card from `src/lib/og.tsx` (Desk & Paper card, edge runtime): home (photo, "Open to work", stack chips), `/projects` (2x2 grid of project covers), `/blog`, `/resume` (photo, company chips), `/contact` (photo), `/privacy`, every case study (its cover + stack chips) and every article (date, reading time, tag chips). Files: `opengraph-image.tsx` + `twitter-image.tsx` in each segment.
+- Pictures come from `public/img/og/` (JPEG copies of each project cover and the avatar; Satori reads JPEG/PNG only). They are **fetched from the site at render time**, not bundled, to stay under the 1 MB edge limit; a failed fetch draws the card without the picture. To add a project's picture: put `public/img/og/<slug>.jpg` (720x450).
+- Page metadata no longer hard-codes `/og-image.png` (a page's `openGraph.images` would beat the segment's card file). `public/og-image.png` is now a copy of the home card, for anything that links it directly.
+- `twitter:site` / `twitter:creator` = `@sahilbansalll` (`X_HANDLE`) on every page: a page's `twitter` object replaces the layout's whole object, so each page repeats them.
+
+### Site files
+- `/feed.xml`: RSS 2.0 of all published posts (`src/app/feed.xml/route.ts`), announced in the head via `alternates.types`.
+- `/manifest.json`: site name, description, Desk palette colours, `id`, `scope`, `lang`, `categories`.
+- `/.well-known/security.txt`: contact and expiry (renew before 2027-10-30).
+- `/llms.txt`: who Sahil is, roles, experience and projects, for AI search tools.
+- `rel="me"` on the footer and profile-card social links (identity links to the profiles that `sameAs` lists).
+- Sitemap: home and `/projects` carry `lastModified` from the newest project `updated` / post date.
+
+### MacBook intro and crawlers
+The home page's MacBook intro (`src/components/intro/`) covers the page for the first 320vh of scroll. It is switched off before the first paint for crawlers and link-preview bots (user-agent match) and for very tall windows (`innerHeight > 1800`, how search engines render), so search engines always see the page's content.
+
 ### Structured Data (JSON-LD)
 Implemented in `src/components/JsonLd.tsx` and `src/lib/seo.ts`:
-- **Site-Wide**: `Person` schema with career profile, job title, and social links (`GitHub`, `LinkedIn`, `Medium`).
-- **WebSite**: Sitelinks searchbox definition and publisher schema.
+- **Site-Wide**: one `Person` (`@id` `https://www.sahilbansal.net/#person`) with given/family name, alternate names (Sahil, sahilbnsll), photo, Gurugram address, occupations (DevOps Engineer, Cloud Engineer), skills, school and profiles. Every author/publisher on the site points at this id via `personRef`.
+- **WebSite** (`#website`): alternate names, and the Person as author and publisher.
+- **Home**: `ProfilePage` (`#profile`) whose `mainEntity` is the Person, so name searches resolve to the home page (2026-10-30).
+- **Breadcrumbs**: `BreadcrumbList` (Home > Projects > case study) on every case study (`breadcrumbSchema()`).
+- **Projects index**: `CollectionPage` whose `mainEntity` is an `ItemList` of every case study, plus breadcrumbs.
+- **llms.txt**: `public/llms.txt` summarises who Sahil is, his roles and projects for AI search tools.
+- **Home H1**: keeps the drawn greeting and adds an `sr-only` "Sahil Bansal, DevOps and Cloud Engineer", so the main heading carries the full name and role.
+- **Photo alt text**: the hero photos name "Sahil Bansal" (image search for the name).
 - **Blog**: `Blog` collection schema on `/blog` and `BlogPosting` schema on each hosted article (image = its own share card).
 - **Case studies** (Phase 4): `TechArticle` on `/projects/[slug]` (headline, description, section, keywords, `about` = the tools, author; `dateModified` when the project records `updated`).
 - **Sitemap**: project URLs carry `lastModified` when `projects.json` has an `updated: "YYYY-MM-DD"` for that project (optional field in `src/lib/schemas.ts`; no dates are invented).

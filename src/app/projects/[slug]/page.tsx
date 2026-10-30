@@ -19,7 +19,7 @@ import ArchitectureDiagram from "@/components/case-study/ArchitectureDiagram";
 import PipelineTrack from "@/components/case-study/PipelineTrack";
 import IncidentCards from "@/components/case-study/IncidentCards";
 import { parseStory } from "@/lib/story-strip";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, WEBSITE_ID, breadcrumbSchema, personRef, X_HANDLE } from "@/lib/seo";
 import { Icon } from "@/components/ui/icon";
 
 const parsed = projectSchema.parse(data);
@@ -75,7 +75,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return { title: "Project" };
 
   const title = project.name;
-  const description = project.description.replace(/\*\*/g, "").slice(0, 160);
+  // The one-line summary reads better in a search result than the start of "Problem: ...".
+  const description = (project.summary ?? project.description.replace(/\*\*/g, "")).replace(/\s+/g, " ").slice(0, 160);
   const url = `${SITE_URL}/projects/${slug}`;
   // The share image is ./opengraph-image.tsx (a 1200x630 card per case study, generated at
   // build); Next adds it to og:image and twitter:image, so none is set here.
@@ -91,6 +92,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
     },
     twitter: {
+      site: X_HANDLE,
+      creator: X_HANDLE,
       card: "summary_large_image",
       title,
       description,
@@ -147,12 +150,21 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
     keywords: project.tags.join(", "),
     about: project.tags.map((name) => ({ "@type": "Thing", name })),
     ...(project.updated ? { dateModified: project.updated } : {}),
-    author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+    author: personRef,
+    publisher: personRef,
+    isPartOf: { "@id": WEBSITE_ID },
   }).replace(/</g, "\\u003c");
+  const breadcrumbLd = JSON.stringify(
+    breadcrumbSchema([
+      ["Projects", "/projects"],
+      [project.name, `/projects/${caseStudySlug}`],
+    ]),
+  ).replace(/</g, "\\u003c");
 
   return (
     <article className="mx-auto max-w-3xl pb-16 pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd }} />
       <Link
         href="/projects"
         className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"

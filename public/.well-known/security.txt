@@ -1,0 +1,4 @@
+Contact: mailto:connect@sahilbansal.net
+Expires: 2027-10-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.sahilbansal.net/.well-known/security.txt

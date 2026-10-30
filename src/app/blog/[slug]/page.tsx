@@ -13,7 +13,7 @@ import PostCard from "@/components/blog/PostCard";
 import CopyLinkButton from "@/components/blog/CopyLinkButton";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, topicOf, type Post } from "@/lib/blog";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, personRef, X_HANDLE } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 
@@ -62,6 +62,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // og:image / twitter:image come from ./opengraph-image.tsx (per-article card).
     },
     twitter: {
+      site: X_HANDLE,
+      creator: X_HANDLE,
       card: "summary_large_image",
       title: post.title,
       description: post.description,
@@ -155,8 +157,8 @@ export default async function BlogPostPage({ params }: Props) {
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: `${url}/opengraph-image`,
-    author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
-    publisher: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+    author: personRef,
+    publisher: personRef,
   }).replace(/</g, "\\u003c");
 
   return (

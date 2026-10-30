@@ -1,0 +1,39 @@
+# Sahil Bansal: DevOps & Cloud Engineer
+
+> Sahil Bansal (GitHub: sahilbnsll) is a DevOps and cloud infrastructure engineer based in Gurugram, India. He builds reliable, cost-efficient infrastructure with AWS, Terraform, Kubernetes (Amazon EKS), Helm, ArgoCD and GitOps, GitHub Actions CI/CD, Prometheus and Grafana observability, DevSecOps and FinOps. This is his official portfolio: https://www.sahilbansal.net
+
+## Key facts
+- Name: Sahil Bansal
+- Role: DevOps & Cloud Infrastructure Engineer (DevOps, platform engineering, SRE)
+- Location: Gurugram, Haryana, India
+- Status: open to new DevOps, platform and SRE roles
+- Education: B.Tech in Computer Science and Engineering, University of Petroleum and Energy Studies (UPES), 2019 to 2023
+- Contact: connect@sahilbansal.net
+
+## Experience
+- Buyogo AG: Software Engineer, DevOps & Cloud Infrastructure (Jun 2024 to Jun 2026)
+- ZabeSync: Workflow Automation Engineer, freelance (Mar 2026 to Apr 2026)
+- Capgemini: Analyst Trainee, Cloud & DevOps (Jan 2024 to Jun 2024)
+- Qapita Fintech: Software Engineer, DevSecOps (Jun 2023 to Nov 2023)
+- Xebia: Software Engineer Intern (Jun 2022 to Jul 2022)
+
+## Selected projects
+- [LumaCV](https://www.sahilbansal.net/projects/lumacv): open-source AI resume platform with fact validation, deterministic ATS scoring and Typst PDFs
+- [My Postcards](https://www.sahilbansal.net/projects/mypostcards): personal photo journal, live at https://mypostcards.sahilbansal.net
+- [IAAF 2026](https://www.sahilbansal.net/projects/iaaf-2026): freelance festival site with an e-pass and gate check-in system for Rays of Wisdom Society, live at https://iaaf26.raysofwisdomsociety.net
+- [Claude Superpack](https://www.sahilbansal.net/projects/claude-superpack): risk-tiered engineering skill pack for Claude Code, published to npm
+- [Multi-Tenant Merchant Platform](https://www.sahilbansal.net/projects/merchant-platform), [Infrastructure as Code Migration](https://www.sahilbansal.net/projects/iac-migration), [CI/CD Pipeline Optimization](https://www.sahilbansal.net/projects/cicd-optimization), [Observability & Monitoring Platform](https://www.sahilbansal.net/projects/observability-platform)
+- All projects: https://www.sahilbansal.net/projects
+
+## Pages
+- [Home](https://www.sahilbansal.net/): about, experience, skills and featured projects
+- [Projects](https://www.sahilbansal.net/projects): case studies
+- [Resume](https://www.sahilbansal.net/resume): interactive resume
+- [Blog](https://www.sahilbansal.net/blog): writing on DevOps, platform engineering and cloud
+- [Contact](https://www.sahilbansal.net/contact)
+
+## Profiles
+- LinkedIn: https://linkedin.com/in/sahilbansal24
+- GitHub: https://github.com/sahilbnsll
+- X: https://x.com/sahilbansalll
+- Medium: https://sahilbansal24.medium.com

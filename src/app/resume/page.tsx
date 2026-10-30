@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import InteractiveResume from "@/components/InteractiveResume";
-import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL, X_HANDLE } from "@/lib/seo";
 
 const title = "Interactive Resume";
 const description =
@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     title,
     description,
     url: `${SITE_URL}/resume`,
-    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: title }],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: "summary_large_image",
     title,
     description,
-    images: [OG_IMAGE_PATH],
   },
 };
 

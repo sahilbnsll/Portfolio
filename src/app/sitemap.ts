@@ -14,10 +14,26 @@ const newestPostDate = posts
   .sort()
   .pop();
 
+// The newest recorded project change: when the projects index (and the home page, which lists the
+// featured projects) last changed. No dates are invented: only `updated` fields and post dates.
+const newestProjectDate = parsedProjects.projects
+  .map((p) => p.updated)
+  .filter((d): d is string => Boolean(d))
+  .sort()
+  .pop();
+const newestOf = (...dates: (string | undefined)[]) =>
+  dates.filter((d): d is string => Boolean(d)).sort().pop();
+
 export default function sitemap(): MetadataRoute.Sitemap {
+  const homeDate = newestOf(newestProjectDate, newestPostDate);
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE_URL}/projects`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/`, ...(homeDate ? { lastModified: new Date(homeDate) } : {}), changeFrequency: "weekly", priority: 1 },
+    {
+      url: `${SITE_URL}/projects`,
+      ...(newestProjectDate ? { lastModified: new Date(newestProjectDate) } : {}),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     {
       url: `${SITE_URL}/blog`,
       // The newest post, wherever it is published, is when the index last changed.

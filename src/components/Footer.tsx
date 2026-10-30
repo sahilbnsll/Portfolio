@@ -101,7 +101,7 @@ export default function Footer() {
                   <a
                     href={s.url}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="me noopener noreferrer"
                     className="inline-grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
                     aria-label={s.label}
                   >
@@ -134,7 +134,7 @@ export default function Footer() {
                     <a
                       href={link.href}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="me noopener noreferrer"
                       className="group/link inline-flex min-h-9 items-center gap-1 text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <span>{link.label}</span>

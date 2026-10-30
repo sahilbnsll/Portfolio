@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL, OG_IMAGE_PATH } from "@/lib/seo";
+import { SITE_URL, X_HANDLE } from "@/lib/seo";
 
 const title = "Contact";
 const description =
@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     title,
     description,
     url: `${SITE_URL}/contact`,
-    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: title }],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: "summary_large_image",
     title,
     description,
-    images: [OG_IMAGE_PATH],
   },
 };
 

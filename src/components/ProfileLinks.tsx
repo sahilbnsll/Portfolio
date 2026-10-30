@@ -66,7 +66,7 @@ function LinkedInCard() {
   const p = PROFILE.linkedin;
   return (
     // Mirrors the LinkedIn profile top card. The whole card opens the profile.
-    <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" tabIndex={-1} className="block w-80">
+    <a href={LINKEDIN} target="_blank" rel="me noopener noreferrer" tabIndex={-1} className="block w-80">
       <div
         className="h-[4.5rem]"
         style={{ background: `linear-gradient(120deg, #1d2226 0%, #2c3a4a 55%, ${LINKEDIN_BLUE} 140%)` }}
@@ -107,7 +107,7 @@ function MediumCard() {
   const reading = LATEST_MEDIUM ? readingLabel(LATEST_MEDIUM) : null;
   return (
     // Mirrors Medium's author hovercard. The whole card opens the profile.
-    <a href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer" tabIndex={-1} className="flex w-80 flex-col p-4">
+    <a href={MEDIUM_PROFILE} target="_blank" rel="me noopener noreferrer" tabIndex={-1} className="flex w-80 flex-col p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Avatar size={44} className="shrink-0 rounded-full object-cover" />
@@ -146,7 +146,7 @@ function MediumCard() {
 function XCard() {
   return (
     // Mirrors X's author hovercard. The whole card opens the profile.
-    <a href={X_URL} target="_blank" rel="noopener noreferrer" tabIndex={-1} className="flex w-80 flex-col p-4">
+    <a href={X_URL} target="_blank" rel="me noopener noreferrer" tabIndex={-1} className="flex w-80 flex-col p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Avatar size={44} className="shrink-0 rounded-full object-cover" />
