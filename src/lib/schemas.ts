@@ -98,6 +98,7 @@ const project = z.object({
       "Security",
       "Data & Analytics",
       "Automation & AI",
+      "Web Apps",
     ])
     .optional(),
   /** Internal case-study path, e.g. /projects/zabesync */

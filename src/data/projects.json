@@ -166,6 +166,362 @@
       }
     },
     {
+      "name": "My Postcards: Personal Photo Journal",
+      "slug": "mypostcards",
+      "description": "**Problem:** Travel and café photos sit unsorted in a camera roll or get lost in a social feed, with no sense of where they were taken, which trip they belong to, or the story behind them.\n**Solution:** Built a photo-first journal where every postcard is a file in the repository: a build-time pipeline validates each entry, measures every photo, reads places from the photographs' own GPS, and generates a static site with trips, cafés, places, a WebGL globe, a live route map, search and a visitor guest book.\n**Impact:** 282 postcards (28 of them silent video clips), 3 trips, 11 cafés and 18 places, prerendered as 665 static pages with per-page share images, an image and video sitemap, an RSS feed and 0 npm audit vulnerabilities.",
+      "summary": "A photo-first travel and café journal: 282 postcards as files in the repo, validated at build, mapped from their own GPS and prerendered as 665 static pages.",
+      "image": "/img/project-mypostcards-share.jpg",
+      "category": "Web Apps",
+      "updated": "2026-10-30",
+      "metrics": [
+        "282 postcards, 28 video clips",
+        "665 prerendered static pages",
+        "Globe frame cost 14.3 ms -> 0.2 ms",
+        "0 npm audit vulnerabilities"
+      ],
+      "tags": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "CSS Modules",
+        "Supabase",
+        "MapLibre",
+        "WebGL",
+        "Vercel"
+      ],
+      "href": "/projects/mypostcards",
+      "links": [
+        {
+          "name": "Live",
+          "href": "https://mypostcards.sahilbansal.net/",
+          "icon": "external-link"
+        },
+        {
+          "name": "GitHub",
+          "href": "https://github.com/sahilbnsll/mypostcards",
+          "icon": "github"
+        }
+      ],
+      "detail": {
+        "overview": "My Postcards is my personal photo journal: travel, cafés, city streets, food and the odd random click, kept as digital postcards. Content is authored as JSON and Markdown in the repository, not in a CMS. A build script validates every entry, measures every photograph, derives each place from the photos' own GPS, and writes one journal file that the Next.js 16 App Router (Cache Components) slices into static pages. Trips get a day-by-day diary and a live route map, cafés get a guide card with a rating, places appear on a WebGL globe and a server-drawn map, and visitors can leave a card on a guest wall. Supabase holds only those visitor cards; everything else is static.",
+        "stackHighlights": [
+          "Next.js 16 App Router with Cache Components and Partial Prefetching",
+          "React 19 and strict TypeScript, CSS Modules with light and dark design tokens",
+          "Build-time content pipeline (Node + sharp) that validates entries and measures every photo",
+          "cobe WebGL globe, d3-geo SVG map rendered on the server, MapLibre route map loaded on demand",
+          "Supabase for visitor cards only, written through a security definer function behind RLS",
+          "Vercel hosting with AVIF/WebP images, a 31-day optimizer cache and Vercel Analytics"
+        ],
+        "architecture": [
+          {
+            "title": "Content Pipeline",
+            "component": "content/*.json + scripts/build-content.mjs",
+            "detail": "Validates slugs, references, alt text and unknown field names (with suggestions), checks every local photo exists, measures dimensions and average colour, and derives places from postcard cities. Any mistake stops the build with the file name and the fix."
+          },
+          {
+            "title": "Static Site",
+            "component": "Next.js 16 App Router + Cache Components",
+            "detail": "One generated journal file sliced by server components; every postcard, trip, place, café and story page is prerendered with generateStaticParams, and client JavaScript is kept to small islands (lightbox, search, globe, visitor composer)."
+          },
+          {
+            "title": "Maps and Globe",
+            "component": "cobe + d3-geo + MapLibre",
+            "detail": "The flat map is an SVG drawn on the server that ships no JavaScript; the trip route map loads MapLibre only when it scrolls near the screen; the globe pins every place from the photographs' own GPS."
+          },
+          {
+            "title": "Visitor Guest Book",
+            "component": "Supabase (Postgres + RLS)",
+            "detail": "The site holds only the anon key; cards are written through a security definer function, drawings are stored as stroke data and rendered as SVG paths, never HTML, and the owner hides cards instead of approving them."
+          }
+        ],
+        "beforeAfter": [
+          {
+            "label": "Adding a postcard",
+            "before": "Rows typed by hand into a Supabase dashboard",
+            "after": "A JSON entry and a photo in the repo, validated at build"
+          },
+          {
+            "label": "Places and pins",
+            "before": "Listed and positioned by hand",
+            "after": "Derived from each photograph's own GPS and OpenStreetMap"
+          },
+          {
+            "label": "Globe per-frame cost",
+            "before": "14.3 ms a frame re-styling the whole page",
+            "after": "0.2 ms a frame"
+          },
+          {
+            "label": "Search Console sitemap",
+            "before": "Couldn't fetch: invalid XML",
+            "after": "Valid image and video sitemap"
+          }
+        ],
+        "architectureMermaid": "flowchart LR\n  subgraph Authoring\n    C[Content JSON + Markdown]\n    P[Photos + video clips]\n  end\n  subgraph Build\n    V[Validate + measure]\n    J[(Generated journal)]\n  end\n  subgraph Site\n    N[Next.js static pages]\n    M[Globe + maps]\n  end\n  subgraph Runtime\n    S[(Supabase visitor cards)]\n  end\n  C --> V\n  P --> V\n  V --> J --> N\n  N --> M\n  N <--> S",
+        "decisions": [
+          {
+            "title": "Content as files in the repo instead of a Supabase CMS",
+            "context": "The first version kept postcards in Supabase, which meant typing rows into a dashboard, no review of changes, and a database round trip for a site whose content changes a few times a week",
+            "decision": "Moved all content into JSON and Markdown in the repository with a strict build-time validator; Supabase now holds only visitor cards, and a content change is a commit that Vercel redeploys"
+          },
+          {
+            "title": "Places from photo GPS, not a hand-kept list",
+            "context": "Hand-placed map pins drift from where the photos were actually taken, and every new trip meant updating a list",
+            "decision": "Places and pins are derived from the postcards themselves, using the photographs' own GPS and OpenStreetMap, so adding a postcard adds or extends its place automatically"
+          },
+          {
+            "title": "CSS and WAAPI over an animation library",
+            "context": "A photo site lives or dies on load time, and most of the motion is reveals, hovers and a few transitions",
+            "decision": "No framer-motion or Lenis: CSS, the Web Animations API and scroll-linked CSS animations, all respecting prefers-reduced-motion, with no scroll hijacking"
+          },
+          {
+            "title": "Visitor cards public at once, not an approval queue",
+            "context": "An approval queue needs an admin UI and leaves visitors waiting to see their card",
+            "decision": "Cards appear on the wall straight away and the owner hides one by ticking a flag; links are rejected and drawings are re-validated stroke data, which keeps the abuse surface small"
+          }
+        ],
+        "pipeline": [
+          {
+            "stage": "Validate",
+            "tool": "build-content.mjs",
+            "detail": "Runs before dev, typecheck and build; checks every entry and photo and stops with the file and the fix"
+          },
+          {
+            "stage": "Check",
+            "tool": "tsc + ESLint",
+            "detail": "Strict TypeScript and lint must pass before any change is called done"
+          },
+          {
+            "stage": "Build",
+            "tool": "next build",
+            "detail": "Prerenders 665 pages, share images, sitemap and RSS feed"
+          },
+          {
+            "stage": "Deploy",
+            "tool": "Vercel",
+            "detail": "Auto-deploy from GitHub with AVIF/WebP images and a 31-day image cache"
+          }
+        ],
+        "incidents": [
+          {
+            "title": "Search Console couldn't fetch the sitemap",
+            "severity": "P2",
+            "resolution": "A bare \"&\" in a video description (\"Skyhouse Bar & Kitchen\") made sitemap.xml invalid XML; video titles and descriptions are now escaped",
+            "lesson": "Any free text that reaches XML must be escaped, and a sitemap needs validating as XML, not just eyeballing in a browser"
+          },
+          {
+            "title": "A 5-second clip showed a 1:41 duration",
+            "severity": "P3",
+            "resolution": "The first re-encode was recorded while the browser wasn't painting, so the file held a few frames padded to a long duration; both affected clips were re-encoded from the originals with ffmpeg and every clip's length was checked against its source",
+            "lesson": "Verify media output against the source (duration, frames, audio track), not just that the file plays"
+          },
+          {
+            "title": "The globe re-styled the whole page every frame",
+            "severity": "P2",
+            "resolution": "The globe library attached a style element it read back on every frame; removing it cut the per-frame cost on the places page from 14.3 ms to 0.2 ms",
+            "lesson": "Measure the per-frame cost of a third-party animation in the page, not in isolation"
+          }
+        ],
+        "features": [
+          {
+            "visual": "mypostcards-validate",
+            "title": "Content checked at build",
+            "body": "Every postcard is a file; the build checks each entry and photo and stops with the fix."
+          },
+          {
+            "visual": "mypostcards-places",
+            "title": "Places from the photos",
+            "body": "Places and map pins come from each photograph's own GPS, so a new postcard adds its place."
+          },
+          {
+            "visual": "mypostcards-globe",
+            "title": "A lighter globe",
+            "body": "A WebGL globe pins every place; one fix cut its frame cost from 14.3 ms to 0.2 ms."
+          }
+        ],
+        "results": [
+          "282 postcards, 3 trips, 11 cafés and 18 places, all authored as files in the repo",
+          "665 static pages prerendered, with share images, an image and video sitemap and an RSS feed",
+          "Globe per-frame cost cut from 14.3 ms to 0.2 ms",
+          "0 npm audit vulnerabilities after the Next.js 16.4.3 security update"
+        ]
+      }
+    },
+    {
+      "name": "IAAF 2026: Festival Site with E-Pass and Gate Check-In",
+      "slug": "iaaf-2026",
+      "description": "**Problem:** Rays of Wisdom Society needed a page for the 9th International Ancient Arts Festival (two evenings at Kamani Auditorium, New Delhi) that could hand out free entry passes and let volunteers check guests in at the door, without paper lists or a ticketing platform.\n**Solution:** Designed and built, as a freelance client project, a Next.js event site with a live e-pass maker that issues a numbered pass with a QR code, and a PIN-protected gate console where staff scan passes with a phone camera and get one clear verdict per guest.\n**Impact:** One pass admits up to 4 people, check-ins are race-safe across gate phones, private pages stay out of search, and Lighthouse scores 100 for accessibility, best practices and SEO.",
+      "summary": "Freelance event site for Rays of Wisdom Society: a live e-pass maker with QR codes and a PIN-protected, race-safe gate check-in console.",
+      "image": "/img/project-iaaf-2026.jpg",
+      "category": "Web Apps",
+      "updated": "2026-10-30",
+      "metrics": [
+        "Lighthouse 100 accessibility, best practices, SEO",
+        "Up to 4 guests per e-pass",
+        "Race-safe check-in across gate phones",
+        "2 evenings, 1 gate console"
+      ],
+      "tags": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS",
+        "Supabase",
+        "QR Codes",
+        "Vercel"
+      ],
+      "href": "/projects/iaaf-2026",
+      "links": [
+        {
+          "name": "Live",
+          "href": "https://iaaf26.raysofwisdomsociety.net/",
+          "icon": "external-link"
+        },
+        {
+          "name": "GitHub",
+          "href": "https://github.com/sahilbnsll/raysofwisdomsociety",
+          "icon": "github"
+        }
+      ],
+      "detail": {
+        "overview": "A freelance build for Rays of Wisdom Society: the official page of IAAF26, the 9th International Ancient Arts Festival, held on 25 and 26 November 2026 at Kamani Auditorium, New Delhi. The page presents the programme, artists, the Ancient Arts Award and venue details, and runs a free e-pass system end to end. A guest types a name, picks the party size and evening, and watches the ticket redraw live; one tap issues a pass number and downloads the pass. At the venue, staff sign in to a gate console with a PIN and scan the pass's QR code with a phone camera to get a single verdict: valid, already checked in, not for tonight, or not found.",
+        "stackHighlights": [
+          "Next.js 16 App Router, React 19 and TypeScript",
+          "Tailwind CSS 4 with the festival poster's palette",
+          "Supabase Postgres for passes and check-ins, with a local JSON store for development",
+          "QR generation with qrcode and in-browser scanning with jsQR",
+          "Signed HttpOnly staff cookies and a rate-limited PIN sign-in",
+          "Vercel hosting with schema.org Event data, a build-time share image and llms.txt"
+        ],
+        "architecture": [
+          {
+            "title": "Event Page and E-Pass Maker",
+            "component": "Next.js App Router + canvas",
+            "detail": "The pass is drawn after the printed one and redraws as the visitor types; the e-pass picture and QR library load only when the section scrolls near. Passes stay on the phone in localStorage, so reopening the page shows them again and never counts twice."
+          },
+          {
+            "title": "Pass API",
+            "component": "Route handlers + Supabase",
+            "detail": "POST /api/epass validates the request, refuses cross-site POSTs, issues an RWS26 pass number from an alphabet without 0, O, 1 or I so it can be read aloud at the gate, and stores it."
+          },
+          {
+            "title": "Gate Console",
+            "component": "PIN sign-in + jsQR scanner",
+            "detail": "Staff sign in once for a 14-hour signed cookie. The QR opens a verdict card with undo; a pass for both evenings is checked in once per evening, and the console shows live numbers for who is inside tonight."
+          }
+        ],
+        "beforeAfter": [
+          {
+            "label": "Entry passes",
+            "before": "Paper lists or a third-party ticketing platform",
+            "after": "Free e-pass with a QR code, made on the festival page"
+          },
+          {
+            "label": "Door check-in",
+            "before": "Names ticked off a printed list",
+            "after": "Phone camera scan with one clear verdict and undo"
+          },
+          {
+            "label": "Two phones, one pass",
+            "before": "Both could admit the same guest",
+            "after": "A conditional update admits it exactly once"
+          },
+          {
+            "label": "Staff sign-in limit",
+            "before": "Correct PINs counted too, so a team on one Wi-Fi could lock itself out",
+            "after": "Only wrong PINs count: 10 per 10 minutes per client"
+          }
+        ],
+        "architectureMermaid": "flowchart LR\n  subgraph Guest\n    G[Event page + e-pass maker]\n    L[(Passes on the phone)]\n  end\n  subgraph Server\n    A[Pass API]\n    K[Gate API]\n  end\n  subgraph Data\n    D[(Supabase passes + check-ins)]\n  end\n  subgraph Venue\n    S[Gate console + QR scanner]\n  end\n  G --> A --> D\n  G --> L\n  S --> K --> D",
+        "decisions": [
+          {
+            "title": "Own e-pass system instead of a ticketing platform",
+            "context": "Entry is free and the society needed the pass to match the printed one, with no sign-up for guests and no fees",
+            "decision": "Built the pass maker and gate console into the event site: no accounts for guests, no e-mail addresses stored, and a QR that a guest can also scan to confirm the pass is genuine (with a masked name)"
+          },
+          {
+            "title": "Conditional update over read-then-write check-in",
+            "context": "Several volunteers scan at the same door, so two phones can scan one pass within the same second",
+            "decision": "Check-in is a single conditional update that only succeeds if the pass isn't already admitted for that evening, so the second phone gets \"Already checked in at 6:42 pm\" instead of admitting twice"
+          },
+          {
+            "title": "Safe error hints, not raw database errors",
+            "context": "Raw database errors can name tables or hosts, but the site owner still needs to know what to fix",
+            "decision": "Errors are mapped to a short hint (table missing, bad key, unreachable) shown to the owner, with the full error only in the server log; a counter that can't load is hidden rather than showing a wrong number"
+          },
+          {
+            "title": "noindex until sign-off, not a public draft",
+            "context": "The client was still sending copy, photos and sponsor artwork while the page was being built",
+            "decision": "One environment variable switched the site from noindex to indexable at launch with no code change; the gate, pass and API pages stay noindex permanently"
+          }
+        ],
+        "pipeline": [
+          {
+            "stage": "Prepare",
+            "tool": "sharp scripts",
+            "detail": "Artist photographs and gallery inbox resized to web sizes and listed in a generated file before dev and build"
+          },
+          {
+            "stage": "Check",
+            "tool": "tsc + ESLint",
+            "detail": "Typecheck and lint on every change"
+          },
+          {
+            "stage": "Build",
+            "tool": "next build",
+            "detail": "Static event page, a 1200 x 630 share image drawn at build time, sitemap and robots"
+          },
+          {
+            "stage": "Deploy",
+            "tool": "Vercel",
+            "detail": "Auto-deploy from GitHub; secrets for Supabase and the gate PIN live in Vercel settings"
+          }
+        ],
+        "incidents": [
+          {
+            "title": "Gate team could lock itself out",
+            "severity": "P1",
+            "resolution": "The PIN limiter counted every sign-in, and a gate team on the venue's shared Wi-Fi looks like a single client; it now counts only wrong PINs (10 per 10 minutes per client), and scanning and check-in have no limit",
+            "lesson": "Rate limits keyed on IP need to account for many real users behind one address, and should count failures, not successes"
+          },
+          {
+            "title": "Pass maker limit too tight for shared networks",
+            "severity": "P2",
+            "resolution": "Raised the pass limit from 5 to 40 per 10 minutes, since mobile carriers and the venue share addresses across many guests",
+            "lesson": "Pick limits from how the real audience connects, not from a single-user test"
+          },
+          {
+            "title": "Guest counter showed a misleading number when the database failed",
+            "severity": "P2",
+            "resolution": "The API now reports whether a count came from the database, the page hides a counter that can't load, and the owner sees a plain hint about what is wrong",
+            "lesson": "A missing number is better than a wrong one; make the failure visible to the person who can fix it"
+          }
+        ],
+        "features": [
+          {
+            "visual": "iaaf-epass",
+            "title": "Live e-pass",
+            "body": "The ticket redraws as a guest types; one tap issues a pass number and downloads it."
+          },
+          {
+            "visual": "iaaf-gate",
+            "title": "Gate check-in",
+            "body": "Staff scan the QR and get one verdict: valid, already in, not tonight, or not found."
+          },
+          {
+            "visual": "iaaf-once",
+            "title": "Admitted once",
+            "body": "Check-in is a conditional update, so two gate phones can't both admit one pass."
+          }
+        ],
+        "results": [
+          "Free e-pass for up to 4 guests per pass, with a QR code and add-to-calendar",
+          "Race-safe gate check-in across several phones, with undo and per-evening entry",
+          "Lighthouse 100 for accessibility, best practices and SEO",
+          "Private gate, pass and API pages kept out of search"
+        ]
+      }
+    },
+    {
       "name": "Claude Superpack",
       "slug": "claude-superpack",
       "description": "**Problem:** Skill packs for Claude Code fail in one of two directions—stay small and carry no real engineering judgment, or load so much always-on context that every turn pays for domain knowledge used once a month, with no mechanism to verify a claimed fix actually works.\n**Solution:** Rebuilt from a 33-skill always-loaded pack into a 9-skill risk-tiered engineering OS that sizes every task on two independent axes (scope and risk), pulls in 15 domain references only when a task needs them, and runs 4 deterministic Node scripts instead of asking the model to eyeball diffs, secrets, and build logs.\n**Impact:** Cut always-on context 73% (2,753 -> 742 tokens, cross-checked against Claude Code's own estimator) while adding capabilities v4 never had—a debugging skill, an evidence gate before any completion claim, and a high-precision credential scanner—then shipped it as a public npm package with GitHub Actions OIDC trusted publishing.",
@@ -1494,7 +1850,7 @@
       "description": "**Problem:** Tracking workouts and nutrition usually requires heavy apps with accounts, ads, and cloud dependencies.\n**Solution:** Built a professional-grade, zero-dependency PWA fitness dashboard that works entirely offline using localStorage.\n**Impact:** 100% private, instant-load fitness tracking with comprehensive analytics, diet plans, and progressive overload tracking.",
       "summary": "A professional-grade, zero-dependency PWA fitness dashboard built for serious athletes. One HTML file. No accounts. No cloud.",
       "image": "/img/project-fitpal.webp",
-      "category": "Automation & AI",
+      "category": "Web Apps",
       "metrics": [
         "100% private local storage",
         "Zero dependencies",

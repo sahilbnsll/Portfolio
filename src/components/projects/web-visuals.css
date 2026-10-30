@@ -1,0 +1,164 @@
+/* "What I built" pictures for the Web Apps projects My Postcards and IAAF 2026
+   (components/projects/web-visuals.tsx). Same contract as the .ph-* block in globals.css: each
+   picture plays its story once while its panel has data-play="true"; keyframes change transform
+   and opacity only; every element RESTS in its final state, so the static picture (server render,
+   before the first play, reduced motion) is the finished story. Elements that only exist
+   mid-story (a travelling dot, a scan line, a first caption, a flash ring) are hidden at rest.
+
+   Timing comes from custom properties set inline on the animated element itself: --d (delay),
+   --t (duration), and --dx, --dy for distances. --d and --t are reset on every pvw-element so that
+   a value set on an ancestor never leaks into a child's timing. */
+.ph [class*="pvw-"] {
+  --d: initial;
+  --t: initial;
+}
+
+/* Rest state of the transient elements: not part of the finished picture. */
+.pvw-out,
+.pvw-blink,
+.pvw-travel,
+.pvw-ring {
+  opacity: 0;
+}
+.pvw-grow,
+.pvw-type {
+  transform-origin: left;
+}
+
+/* Enter and stay: pop (rise and scale), fade, slide from the left, grow from the left, and grow in
+   key presses (type: a name being typed, a few characters at a time). */
+.ph[data-play="true"] .pvw-pop {
+  animation: pvw-pop var(--t, 0.5s) var(--d, 0s) var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.ph[data-play="true"] .pvw-fade {
+  animation: pvw-fade var(--t, 0.6s) var(--d, 0s) ease-out both;
+}
+.ph[data-play="true"] .pvw-slide {
+  animation: pvw-slide var(--t, 0.45s) var(--d, 0s) var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.ph[data-play="true"] .pvw-grow {
+  animation: pvw-grow var(--t, 0.55s) var(--d, 0s) var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.ph[data-play="true"] .pvw-type {
+  animation: pvw-grow var(--t, 1.2s) var(--d, 0s) steps(9, end) both;
+}
+/* A button being pressed. */
+.ph[data-play="true"] .pvw-press {
+  animation: pvw-press var(--t, 0.5s) var(--d, 0s) ease-in-out both;
+}
+
+/* Mid-story only: visible from the start then gone (out), comes and goes (blink), a dot or a scan
+   line that crosses --dx/--dy (travel), a flash ring around a box (ring). */
+.ph[data-play="true"] .pvw-out {
+  animation: pvw-out var(--t, 2s) var(--d, 0s) ease-in-out both;
+}
+.ph[data-play="true"] .pvw-blink {
+  animation: pvw-blink var(--t, 2s) var(--d, 0s) ease-in-out both;
+}
+.ph[data-play="true"] .pvw-travel {
+  animation: pvw-travel var(--t, 0.7s) var(--d, 0s) ease-in-out both;
+}
+.ph[data-play="true"] .pvw-ring {
+  animation: pvw-ring var(--t, 1.1s) var(--d, 0s) ease-out both;
+}
+
+@keyframes pvw-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pvw-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pvw-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pvw-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pvw-press {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scale(0.9);
+  }
+}
+@keyframes pvw-out {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pvw-blink {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pvw-travel {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+}
+@keyframes pvw-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph [class*="pvw-"] {
+    animation: none !important;
+  }
+}

@@ -25,8 +25,9 @@ import { getToolIcon } from "@/lib/tool-icons";
 
 /**
  * "What I built" pictures for three projects: the observability platform, the Auth0 tenant migration
- * and FitPal. Each plays one short story (a few seconds, once) that shows how the thing works, and
- * rests on its finished picture. They follow jsm-visuals.tsx: labelled as illustrations, decorative
+ * and FitPal (a Web Apps project, kept here; the other Web Apps pictures are in web-visuals.tsx).
+ * Each plays one short story (a few seconds, once) that shows how the thing works, and rests on its
+ * finished picture. They follow jsm-visuals.tsx: labelled as illustrations, decorative
  * (`aria-hidden` on the PlayCard panel), theme tokens only, and motion from CSS (`.pvc-*` in
  * ops-visuals.css, plus the shared `.ph-pop` and `.ph-cap-*`), transform and opacity only.
  *

@@ -32,6 +32,8 @@ const EXPECTED: Record<string, { nodes: number; edges: number; groups: number; d
   "observability-platform": { nodes: 10, edges: 9, groups: 4, direction: "TB" },
   "auth0-migration": { nodes: 7, edges: 6, groups: 4, direction: "LR" },
   fitpal: { nodes: 6, edges: 5, groups: 4, direction: "TB" },
+  mypostcards: { nodes: 7, edges: 6, groups: 4, direction: "LR" },
+  "iaaf-2026": { nodes: 6, edges: 5, groups: 4, direction: "LR" },
 };
 
 const parse = (src: string) => {

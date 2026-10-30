@@ -2,6 +2,7 @@ import { JSM_VISUALS } from "@/components/projects/jsm-visuals";
 import { AUTOMATION_VISUALS } from "@/components/projects/automation-visuals";
 import { PLATFORM_VISUALS } from "@/components/projects/platform-visuals";
 import { OPS_VISUALS } from "@/components/projects/ops-visuals";
+import { WEB_VISUALS } from "@/components/projects/web-visuals";
 
 /**
  * Every picture a "What I built" card can show, by id. A project names its pictures in
@@ -13,4 +14,5 @@ export const PROJECT_VISUALS: Record<string, () => JSX.Element> = {
   ...AUTOMATION_VISUALS,
   ...PLATFORM_VISUALS,
   ...OPS_VISUALS,
+  ...WEB_VISUALS,
 };
