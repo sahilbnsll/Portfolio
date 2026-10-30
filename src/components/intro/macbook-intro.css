@@ -54,6 +54,7 @@
       position: sticky;
       top: 0;
       transform-origin: 0 0;
+      background-color: hsl(var(--background));
       animation:
         mb-page-in linear both,
         mb-page-zoom var(--mb-ease) both,

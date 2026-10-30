@@ -143,7 +143,7 @@ export default function RootLayout({
           <IntroGate>
             <MacbookIntro />
           </IntroGate>
-          <div className="mb-page relative z-0 flex min-h-screen flex-col">
+          <div className="mb-page bg-background relative z-0 flex min-h-screen flex-col">
             <Header />
             <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 md:px-8 lg:px-10">
               <MainContentProvider>
