@@ -18,7 +18,8 @@
 
 .mb-overlay,
 .mb-track,
-.mb-ui {
+.mb-ui,
+.mb-lamp {
   display: none;
 }
 
@@ -26,7 +27,8 @@
    the page is simply the page. */
 .mb-off .mb-overlay,
 .mb-off .mb-track,
-.mb-off .mb-ui {
+.mb-off .mb-ui,
+.mb-off .mb-lamp {
   display: none !important;
 }
 .mb-off .mb-page {
@@ -113,9 +115,11 @@
         240vh 320vh,
         0vh 320vh;
     }
+    /* Dark: a pool of light where the laptop sits, so its edges read against the near-black page */
     .dark .mb-overlay {
       background:
-        radial-gradient(55% 50% at 50% 56%, hsl(var(--primary) / 0.1), transparent 70%),
+        radial-gradient(42% 40% at 50% 52%, hsl(0 0% 100% / 0.09), transparent 72%),
+        radial-gradient(60% 55% at 50% 56%, hsl(var(--primary) / 0.12), transparent 72%),
         radial-gradient(120% 90% at 50% 40%, transparent 50%, hsl(0 0% 0% / 0.45)),
         hsl(var(--background));
     }
@@ -234,12 +238,13 @@
         inset 0 0 0 1px rgba(255, 255, 255, 0.55),
         inset 0 1px 0 rgba(0, 0, 0, 0.08);
     }
+    /* Dark: Space Gray aluminium, light enough to stand off the dark page */
     .dark .mb-deck {
-      --alu: linear-gradient(180deg, #2a2b2e 0%, #36373a 18%, #3b3c40 60%, #323336 100%);
-      --well: #222326;
+      --alu: linear-gradient(180deg, #55585e 0%, #6a6d73 18%, #70737a 60%, #62656b 100%);
+      --well: #3b3d42;
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-        inset 0 1px 0 rgba(0, 0, 0, 0.3);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 0 1px 0 rgba(0, 0, 0, 0.25);
     }
     /* Soft contact shadow on the table, just under the deck */
     .mb-floor {
@@ -348,7 +353,7 @@
       background: linear-gradient(180deg, #eceef0, #b9bdc3 70%, #a7abb1);
     }
     .dark .mb-lip {
-      background: linear-gradient(180deg, #46474b, #26272a 70%, #1b1c1e);
+      background: linear-gradient(180deg, #8a8d93, #55585e 70%, #44474c);
     }
     .mb-lip-notch {
       position: absolute;
@@ -394,8 +399,9 @@
     }
     .dark .mb-lid-front {
       box-shadow:
-        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #3a3b3f,
-        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #1a1b1d,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #7c7f86,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #3e4045,
+        0 0 0 1px rgba(255, 255, 255, 0.1),
         0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.75);
     }
     /* Flipped over the hinge axis, so the monogram reads the right way round when the lid is shut */
@@ -412,26 +418,34 @@
     }
     .dark .mb-lid-back {
       background:
-        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.05) 45%, transparent 70%),
-        linear-gradient(170deg, #36373b, #2a2b2e 50%, #232427);
+        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.12) 45%, transparent 70%),
+        linear-gradient(170deg, #7a7d84, #63666c 50%, #55585e);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.15);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.12),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
     }
+    /* The lid's Apple logo: mirror-polished stainless steel inlay, accurate to an authentic MacBook */
     .mb-monogram {
-      font: 700 calc(var(--mb-sw) * 0.055) / 1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui,
-        sans-serif;
-      letter-spacing: -0.04em;
-      color: rgba(255, 255, 255, 0.55);
-      text-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.7),
-        0 -1px 0 rgba(0, 0, 0, 0.12);
-      mix-blend-mode: soft-light;
+      width: calc(var(--mb-sw) * 0.082);
+      height: auto;
+      transform: rotate(180deg);
+      filter:
+        drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.25))
+        drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.65));
+      transition: filter 0.3s ease;
     }
+    .mb-apple-path {
+      fill: url(#mb-apple-light);
+    }
+    /* Dark mode: mirror-polished dark chrome inlay reflecting ambient highlights against Space Gray lid */
     .dark .mb-monogram {
-      color: rgba(255, 255, 255, 0.14);
-      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
-      mix-blend-mode: normal;
+      filter:
+        drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.65))
+        drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.18));
+    }
+    .dark .mb-apple-path {
+      fill: url(#mb-apple-dark);
     }
 
     .mb-display {
@@ -586,6 +600,34 @@
     @keyframes mb-hide-now {
       from { opacity: 1; }
       to { opacity: 0; }
+    }
+
+    /* ── The pull-cord lamp (IntroLamp): hangs at the right of the window, switches the theme ── */
+    .mb-lamp {
+      display: block;
+      position: fixed;
+      top: 0;
+      right: 8vw;
+      left: auto;
+      z-index: 63;
+      width: min(10vw, 140px);
+      height: min(38vh, 310px);
+      /* The lamp's metal: the laptop's own (read by the lamp's "auto" finish) */
+      --tui-obj-frame: #c4c7cc;
+      --tui-obj-edge: #ffffff;
+      --tui-obj-shadow: 0.28;
+      animation:
+        mb-hide-now linear both,
+        mb-gone steps(1, end) both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        196vh 226vh,
+        0vh 226vh;
+    }
+    .dark .mb-lamp {
+      --tui-obj-frame: #6a6d73;
+      --tui-obj-edge: #b9bcc2;
+      --tui-obj-shadow: 0.45;
     }
 
     /* ── Hint and skip: outside the zooming scene, fixed to the window ─────── */

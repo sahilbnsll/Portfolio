@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { introLength, setIntroGeometry } from "@/lib/intro";
+import IntroLamp from "./IntroLamp";
 
 /**
  * The intro's small client side: keeps the laptop sized to the window, offers "Skip intro", and
@@ -54,6 +55,8 @@ export default function IntroControls() {
   }, []);
 
   return (
+    <>
+    <IntroLamp />
     <div className="mb-ui">
       <p className="mb-hint" aria-hidden="true">
         <span className="mb-hint-mouse">
@@ -69,5 +72,6 @@ export default function IntroControls() {
         Skip intro
       </button>
     </div>
+    </>
   );
 }
