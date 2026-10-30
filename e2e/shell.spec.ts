@@ -13,8 +13,10 @@ test("primary navigation is labelled and marks the current page", async ({ page 
 test("hero name is one string for assistive technology and crawlers", async ({ page }) => {
   await page.goto("/");
   const h1 = page.getByRole("heading", { level: 1 });
-  await expect(h1).toHaveText(/^hi, sahil here\.\s*👋$/);
-  // Letters are drawn from a pseudo-element, so the text exists exactly once.
+  // The drawn greeting, then the full name and role as screen-reader-only text (for assistive
+  // technology and search engines, src/components/home/HomePage.tsx).
+  await expect(h1).toHaveText(/^hi, sahil here\.\s*👋\s*Sahil Bansal, DevOps and Cloud Engineer$/);
+  // Letters are drawn from a pseudo-element, so the greeting's text exists exactly once.
   expect(await h1.evaluate((el) => (el.textContent ?? "").match(/sahil/g)?.length)).toBe(1);
 });
 
