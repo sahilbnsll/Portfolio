@@ -35,6 +35,13 @@ export const SITE_KEYWORDS = [
   "AWS cost optimization",
   "Infrastructure as Code",
   "DevSecOps",
+  "DevOps Engineer Portfolio",
+  "Cloud Engineer Portfolio",
+  "Site Reliability Engineering (SRE)",
+  "AWS Infrastructure Architecture",
+  "Terraform Automation",
+  "Zero Downtime Deployments",
+  "Production Infrastructure Engineer",
 ];
 export const OG_IMAGE_PATH = "/og-image.png";
 
@@ -45,7 +52,7 @@ export const SOCIAL_LINKS = {
   medium: "https://sahilbansal24.medium.com",
 };
 
-export const CONTACT_EMAIL = "connect@sahilbansal.net";
+export const CONTACT_EMAIL = "sahilbansal.sb24@gmail.com";
 /** X handle, for share-card attribution (twitter:site / twitter:creator). */
 export const X_HANDLE = "@sahilbansalll";
 

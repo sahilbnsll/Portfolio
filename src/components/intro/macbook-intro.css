@@ -220,8 +220,8 @@
 
     /* ── Base: a deck reaching toward you from the hinge ─────────────────────── */
     .mb-deck {
-      --alu: linear-gradient(180deg, #c6c9ce 0%, #dfe1e4 18%, #e6e8ea 60%, #d9dbde 100%);
-      --well: #c3c6cb;
+      --alu: linear-gradient(180deg, #a8acb3 0%, #b8bcc2 18%, #bdc1c7 60%, #afb3b9 100%);
+      --well: #9a9ea5;
       position: absolute;
       left: 0;
       top: 100%;
@@ -235,8 +235,8 @@
       border-radius: 1.2% 1.2% 4.5% 4.5% / 1.7% 1.7% 6.4% 6.4%;
       background: var(--alu);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-        inset 0 1px 0 rgba(0, 0, 0, 0.08);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+        inset 0 1px 0 rgba(0, 0, 0, 0.12);
     }
     /* Dark: Space Gray aluminium, light enough to stand off the dark page */
     .dark .mb-deck {
@@ -257,6 +257,40 @@
     }
     .dark .mb-floor {
       background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25) 60%, transparent);
+    }
+    /* Premium Lush Forest Green leather desk mat beneath the MacBook (matching brand #2E6F40) */
+    .mb-desk-mat {
+      position: absolute;
+      inset: -14% -18% -24% -18%;
+      transform: translateZ(-2px);
+      border-radius: calc(var(--mb-bezel) * 3);
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(200, 245, 215, 0.22), transparent 70%),
+        linear-gradient(175deg, #265538 0%, #1e452c 55%, #153320 100%);
+      box-shadow:
+        0 26px 55px -12px rgba(18, 48, 28, 0.35),
+        0 8px 22px -6px rgba(0, 0, 0, 0.15),
+        0 0 0 1px rgba(15, 42, 24, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 0 0 3px rgba(18, 48, 28, 0.5);
+      animation: mb-desk-mat-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 140vh 210vh;
+    }
+    .dark .mb-desk-mat {
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(111, 192, 130, 0.16), transparent 70%),
+        linear-gradient(175deg, #1b3824 0%, #142a1b 55%, #0c1c11 100%);
+      box-shadow:
+        0 35px 75px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1.5px rgba(111, 192, 130, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+        inset 0 0 0 3px rgba(8, 20, 12, 0.6);
+    }
+    @keyframes mb-desk-mat-fade {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
     /* Speaker grilles either side of the keyboard */
     .mb-speaker {
@@ -329,10 +363,10 @@
       top: 49.5%;
       height: 42%;
       border-radius: 2.4% / 3.6%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
       box-shadow:
-        inset 0 0 0 1px rgba(0, 0, 0, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
     }
     .dark .mb-trackpad {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
@@ -350,7 +384,7 @@
       transform-origin: 50% 0;
       transform: rotateX(-90deg);
       border-radius: 0 0 1.2vw 1.2vw / 0 0 100% 100%;
-      background: linear-gradient(180deg, #eceef0, #b9bdc3 70%, #a7abb1);
+      background: linear-gradient(180deg, #b8bcc2, #9ea3aa 70%, #8e939a);
     }
     .dark .mb-lip {
       background: linear-gradient(180deg, #8a8d93, #55585e 70%, #44474c);
@@ -393,8 +427,8 @@
     .mb-lid-front {
       background: #050506;
       box-shadow:
-        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #c4c7cc,
-        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #8d9096,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #b0b4ba,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #7d8086,
         0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.4);
     }
     .dark .mb-lid-front {
@@ -410,11 +444,11 @@
       display: grid;
       place-items: center;
       background:
-        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.35) 45%, transparent 70%),
-        linear-gradient(170deg, #e8eaed, #cfd2d6 50%, #bfc2c7);
+        linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.18) 48%, transparent 70%),
+        linear-gradient(170deg, #b8bcc2 0%, #a8acb3 50%, #9ba0a7 100%);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.04);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.08);
     }
     .dark .mb-lid-back {
       background:
@@ -629,6 +663,7 @@
       --tui-obj-edge: #b9bcc2;
       --tui-obj-shadow: 0.45;
     }
+
 
     /* ── Hint and skip: outside the zooming scene, fixed to the window ─────── */
     .mb-ui {

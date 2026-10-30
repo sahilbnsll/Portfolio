@@ -27,6 +27,7 @@ export default function MacbookIntro() {
             <div className="mb-laptop">
               <div className="mb-deck">
                 <div className="mb-floor" />
+                <div className="mb-desk-mat" />
                 <div className="mb-hinge" />
                 <div className="mb-speaker mb-speaker-l" />
                 <div className="mb-speaker mb-speaker-r" />
