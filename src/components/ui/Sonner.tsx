@@ -18,6 +18,9 @@ export function Toaster() {
       visibleToasts={1}
       duration={6000}
       offset={24}
+      // Set explicitly: without it Sonner reads getComputedStyle(<html>).direction on every
+      // render, which forced a full-page restyle in the middle of each theme switch.
+      dir="ltr"
       // Inverted on purpose: Sonner picks secondary text and close-button colours from this.
       theme={resolvedTheme === "dark" ? "light" : "dark"}
       style={

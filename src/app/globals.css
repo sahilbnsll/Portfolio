@@ -198,6 +198,27 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Theme switch curtain (src/lib/theme.ts): the browser holds a still picture of the old theme
+   while the page restyles, then the new theme sweeps down over it. Only the two snapshots move,
+   so nothing on the page is restyled mid-sweep. The theme switch is the site's only view
+   transition; if another is added, scope these rules with a view transition type. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-sweep 560ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes theme-sweep {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* Theme switch: the new icon turns in (a keyframe, so it still plays while the one-frame
    theme swap has transitions turned off). */
 @keyframes icon-turn-in {

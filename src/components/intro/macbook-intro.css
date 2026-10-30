@@ -1,0 +1,668 @@
+/*
+ * The home page's MacBook intro (MacbookIntro.tsx, geometry in src/lib/intro.ts).
+ *
+ * Every animation is a CSS scroll-driven animation on the page's own scroll, with its stretch of
+ * the scroll set by animation-range (in vh of scroll). Nothing here runs on the main thread, so the
+ * intro stays smooth while the rest of the home page loads. The story, 320vh of scroll in all:
+ *
+ *     0 -  95   the lid opens; the laptop turns from seen-from-above to straight on
+ *    82 - 136   the screen wakes: wallpaper, menu bar, Dock
+ *   136 - 170   Safari opens out of the Dock
+ *   170 - 228   the address is typed and loads
+ *   214 - 236   the page appears in the Safari window (it is the live page, scaled)
+ *   240 - 320   zoom: the Safari window grows to fill the screen; the page's transform reaches none
+ *
+ * Off by default. On only for wide screens, without reduced motion, and where scroll-driven
+ * animations exist; everywhere else the page is simply the page.
+ */
+
+.mb-overlay,
+.mb-track,
+.mb-ui {
+  display: none;
+}
+
+/* Switched off (localStorage "mb-intro" = "off", set before the first paint by the layout's script):
+   the page is simply the page. */
+.mb-off .mb-overlay,
+.mb-off .mb-track,
+.mb-off .mb-ui {
+  display: none !important;
+}
+.mb-off .mb-page {
+  position: relative !important;
+  animation: none !important;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root {
+      --mb-ease: cubic-bezier(0.65, 0, 0.35, 1);
+      --mb-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The scroll room. The page column above it stays sticky across exactly this distance. */
+    .mb-track {
+      display: block;
+      height: 320vh;
+    }
+
+    /* ── The page itself: held still, scaled into the Safari window, then zoomed to full size ── */
+    .mb-overlay ~ .mb-page {
+      position: sticky;
+      top: 0;
+      transform-origin: 0 0;
+      animation:
+        mb-page-in linear both,
+        mb-page-zoom var(--mb-ease) both,
+        mb-page-hold steps(1, end) both;
+      animation-timeline: scroll(root), scroll(root), scroll(root);
+      animation-range:
+        214vh 236vh,
+        240vh 320vh,
+        0vh 320vh;
+    }
+    /* Past the intro (IntroControls sets this): the page's intro animations are removed outright.
+       The zoom ends on an identity matrix, not none, and any transform makes the page the
+       containing block for its position: fixed children (full-screen map, menus). At that point
+       every value already equals the page's own, so removing them moves nothing. */
+    .mb-overlay ~ .mb-page[data-intro-done] {
+      animation: none;
+    }
+    @keyframes mb-page-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes mb-page-zoom {
+      from { transform: translate(var(--mb-r0x), var(--mb-r0y)) scale(var(--mb-s0)); }
+      to { transform: none; }
+    }
+    /* Until the very end: above the laptop, and cut to one screenful (the Safari window shows
+       exactly one). steps(1, end) holds these to the last pixel of the intro, then lets go. */
+    @keyframes mb-page-hold {
+      from {
+        z-index: 61;
+        clip-path: inset(0 0 calc(100% - 100vh) 0);
+        pointer-events: none; /* clicks go to the laptop (Safari's Favourites) until the intro ends */
+      }
+      to {
+        z-index: 0;
+        clip-path: none;
+        pointer-events: auto;
+      }
+    }
+
+    /* ── The scene ───────────────────────────────────────────────────────────── */
+    .mb-overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow: hidden;
+      transform-origin: 0 0;
+      /* The site's desk: warm paper, lit from above where the laptop sits */
+      background:
+        radial-gradient(58% 52% at 50% 56%, hsl(0 0% 100% / 0.7), transparent 72%),
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, hsl(var(--foreground) / 0.05)),
+        hsl(var(--background));
+      animation:
+        mb-zoom var(--mb-ease) both,
+        mb-gone steps(1, end) both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        240vh 320vh,
+        0vh 320vh;
+    }
+    .dark .mb-overlay {
+      background:
+        radial-gradient(55% 50% at 50% 56%, hsl(var(--primary) / 0.1), transparent 70%),
+        radial-gradient(120% 90% at 50% 40%, transparent 50%, hsl(0 0% 0% / 0.45)),
+        hsl(var(--background));
+    }
+    /* A faint dot grid, as on squared notepaper, fading out toward the edges */
+    .mb-backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, hsl(var(--foreground) / 0.11) 0 1px, transparent 1.4px) 50% 50% / 26px 26px;
+      -webkit-mask-image: radial-gradient(62% 58% at 50% 52%, #000 25%, transparent 80%);
+      mask-image: radial-gradient(62% 58% at 50% 52%, #000 25%, transparent 80%);
+    }
+    .dark .mb-backdrop {
+      background: radial-gradient(circle, hsl(var(--foreground) / 0.08) 0 1px, transparent 1.4px) 50% 50% / 26px 26px;
+    }
+    /* Name and role above the shut laptop, in the site's own type; gone as the lid opens */
+    .mb-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: max(4vh, calc(var(--mb-lid-y) * 0.32));
+      text-align: center;
+      animation: mb-title linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 26vh;
+    }
+    @keyframes mb-title {
+      from { opacity: 1; transform: none; }
+      to { opacity: 0; transform: translateY(-1.5rem); }
+    }
+    .mb-kicker {
+      font: 500 0.75rem / 1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+      color: hsl(var(--primary));
+    }
+    .mb-name {
+      margin-top: 0.7rem;
+      font-family: var(--font-serif), Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: hsl(var(--foreground));
+    }
+    .mb-role {
+      margin-top: 0.55rem;
+      font-size: 0.95rem;
+      color: hsl(var(--muted-foreground));
+    }
+    @keyframes mb-zoom {
+      from { transform: none; }
+      to { transform: translate(var(--mb-tx), var(--mb-ty)) scale(var(--mb-k)); }
+    }
+    @keyframes mb-gone {
+      from { visibility: visible; }
+      to { visibility: hidden; }
+    }
+
+    .mb-stage {
+      position: absolute;
+      inset: 0;
+      perspective: var(--mb-p, 2800px);
+      perspective-origin: 50% var(--mb-oy, 40%);
+    }
+
+    /* The camera: while the laptop is open it is seen a little from above, like a product shot, so
+       the keyboard shows. It levels out as Safari opens, so the start page's links are level (Chrome
+       does not hit-test into a tilted 3D layer) and, later, the page appears in a level window: from then on everything is straight on and the display sits exactly where
+       src/lib/intro.ts measured it. */
+    .mb-camera {
+      position: absolute;
+      left: var(--mb-lid-x);
+      top: var(--mb-lid-y);
+      width: var(--mb-lid-w);
+      height: var(--mb-lid-h);
+      transform-style: preserve-3d;
+      transform-origin: 50% 100%;
+      animation: mb-level var(--mb-ease) both;
+      animation-timeline: scroll(root);
+      animation-range: 128vh 152vh;
+    }
+    @keyframes mb-level {
+      from { transform: rotateX(-14deg); }
+      to { transform: none; }
+    }
+    .mb-laptop {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: 50% 100%;
+      animation: mb-laptop var(--mb-ease) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 110vh;
+    }
+    /* Shut, lifted to the middle of the window and seen more from above */
+    @keyframes mb-laptop {
+      from { transform: translateY(-64%) rotateX(-22deg) scale(0.86); }
+      to { transform: none; }
+    }
+
+    /* ── Base: a deck reaching toward you from the hinge ─────────────────────── */
+    .mb-deck {
+      --alu: linear-gradient(180deg, #c6c9ce 0%, #dfe1e4 18%, #e6e8ea 60%, #d9dbde 100%);
+      --well: #c3c6cb;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      width: var(--mb-lid-w);
+      height: var(--mb-deck);
+      transform-origin: 50% 0;
+      /* A hair below the hinge, so the shut lid lies on top of the deck instead of in the same plane
+         (two surfaces in one plane flicker, and at some sizes the deck drew over the lid). */
+      transform: translateY(calc(var(--mb-sw) * 0.006)) rotateX(90deg);
+      transform-style: preserve-3d;
+      border-radius: 1.2% 1.2% 4.5% 4.5% / 1.7% 1.7% 6.4% 6.4%;
+      background: var(--alu);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+        inset 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+    .dark .mb-deck {
+      --alu: linear-gradient(180deg, #2a2b2e 0%, #36373a 18%, #3b3c40 60%, #323336 100%);
+      --well: #222326;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+        inset 0 1px 0 rgba(0, 0, 0, 0.3);
+    }
+    /* Soft contact shadow on the table, just under the deck */
+    .mb-floor {
+      position: absolute;
+      inset: -5% -6% -16% -6%;
+      transform: translateZ(-1px);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.08) 60%, transparent);
+      pointer-events: none;
+    }
+    .dark .mb-floor {
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25) 60%, transparent);
+    }
+    /* Speaker grilles either side of the keyboard */
+    .mb-speaker {
+      position: absolute;
+      top: 6%;
+      width: 7.5%;
+      height: 38%;
+      border-radius: 3px;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.42) 0 0.75px, transparent 1.1px) 0 0 / 5px 5px;
+    }
+    .dark .mb-speaker {
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 0 0.75px, transparent 1.1px) 0 0 / 5px 5px;
+    }
+    .mb-speaker-l {
+      left: 3.6%;
+    }
+    .mb-speaker-r {
+      right: 3.6%;
+    }
+    .mb-keyboard {
+      position: absolute;
+      left: 13%;
+      right: 13%;
+      top: 5.5%;
+      height: 39%;
+    }
+    .mb-keys {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .mb-keys-well {
+      fill: var(--well);
+    }
+    .mb-key {
+      fill: #0c0c0d;
+      stroke: rgba(0, 0, 0, 0.55);
+      stroke-width: 1;
+    }
+    .mb-key-shine {
+      fill: rgba(255, 255, 255, 0.06);
+    }
+    .dark .mb-key {
+      fill: #060607;
+    }
+    .mb-legend {
+      fill: rgba(255, 255, 255, 0.88);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+      font-weight: 500;
+    }
+    /* The dark hinge bar along the back of the deck, between it and the open screen */
+    .mb-hinge {
+      position: absolute;
+      left: 9%;
+      right: 9%;
+      top: 0;
+      height: 2.2%;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(180deg, #111214, #2a2b2e);
+    }
+    .mb-touchid {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 1.5;
+    }
+    .mb-trackpad {
+      position: absolute;
+      left: 26%;
+      right: 26%;
+      top: 49.5%;
+      height: 42%;
+      border-radius: 2.4% / 3.6%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .dark .mb-trackpad {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    /* The front edge, facing you, with the thumb notch for opening the lid */
+    .mb-lip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: var(--mb-lip);
+      transform-origin: 50% 0;
+      transform: rotateX(-90deg);
+      border-radius: 0 0 1.2vw 1.2vw / 0 0 100% 100%;
+      background: linear-gradient(180deg, #eceef0, #b9bdc3 70%, #a7abb1);
+    }
+    .dark .mb-lip {
+      background: linear-gradient(180deg, #46474b, #26272a 70%, #1b1c1e);
+    }
+    .mb-lip-notch {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 11%;
+      height: 45%;
+      transform: translateX(-50%);
+      border-radius: 0 0 0.8vw 0.8vw / 0 0 100% 100%;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.04));
+    }
+
+    /* ── Lid: hinged at the bottom, lying flat on the deck when shut ──────────── */
+    .mb-lid {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 100%;
+      transform-style: preserve-3d;
+      animation: mb-lid var(--mb-ease) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 95vh;
+    }
+    @keyframes mb-lid {
+      from { transform: rotateX(-90deg); }
+      to { transform: rotateX(0deg); }
+    }
+    .mb-lid-front,
+    .mb-lid-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: calc(var(--mb-bezel) * 2.4) calc(var(--mb-bezel) * 2.4) calc(var(--mb-bezel) * 0.8)
+        calc(var(--mb-bezel) * 0.8);
+    }
+    /* Black glass bezel inside a thin aluminium rim */
+    .mb-lid-front {
+      background: #050506;
+      box-shadow:
+        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #c4c7cc,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #8d9096,
+        0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.4);
+    }
+    .dark .mb-lid-front {
+      box-shadow:
+        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #3a3b3f,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #1a1b1d,
+        0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.75);
+    }
+    /* Flipped over the hinge axis, so the monogram reads the right way round when the lid is shut */
+    .mb-lid-back {
+      transform: rotateX(180deg);
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.35) 45%, transparent 70%),
+        linear-gradient(170deg, #e8eaed, #cfd2d6 50%, #bfc2c7);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.04);
+    }
+    .dark .mb-lid-back {
+      background:
+        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.05) 45%, transparent 70%),
+        linear-gradient(170deg, #36373b, #2a2b2e 50%, #232427);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.15);
+    }
+    .mb-monogram {
+      font: 700 calc(var(--mb-sw) * 0.055) / 1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui,
+        sans-serif;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.55);
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.7),
+        0 -1px 0 rgba(0, 0, 0, 0.12);
+      mix-blend-mode: soft-light;
+    }
+    .dark .mb-monogram {
+      color: rgba(255, 255, 255, 0.14);
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+      mix-blend-mode: normal;
+    }
+
+    .mb-display {
+      position: absolute;
+      left: var(--mb-bezel);
+      top: var(--mb-bezel);
+      width: var(--mb-sw);
+      height: var(--mb-sh);
+      overflow: hidden;
+      border-radius: calc(var(--mb-bezel) * 1.3) calc(var(--mb-bezel) * 1.3) 2px 2px;
+      background: #000;
+    }
+    /* The camera notch: as tall as the menu bar, which runs either side of it */
+    .mb-notch {
+      position: absolute;
+      left: 50%;
+      top: var(--mb-bezel);
+      width: calc(var(--mb-sw) * 0.09);
+      height: calc(var(--mb-sw) * 0.026);
+      transform: translateX(-50%);
+      border-radius: 0 0 calc(var(--mb-sw) * 0.009) calc(var(--mb-sw) * 0.009);
+      background: #050506;
+    }
+    .mb-notch::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      width: calc(var(--mb-sw) * 0.0055);
+      height: calc(var(--mb-sw) * 0.0055);
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3b4a63, #0b0f17 70%);
+    }
+    .mb-screen-off {
+      position: absolute;
+      inset: 0;
+      pointer-events: none; /* faded out, it must not take the start page's clicks */
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.06), transparent 40%),
+        #030304;
+      animation: mb-off linear both;
+      animation-timeline: scroll(root);
+      animation-range: 82vh 118vh;
+    }
+    @keyframes mb-off {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    /* A faint reflection on the glass, gone by the time the zoom starts */
+    .mb-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 36%);
+      animation: mb-glare linear both;
+      animation-timeline: scroll(root);
+      animation-range: 200vh 245vh;
+    }
+    @keyframes mb-glare {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* ── What happens on the screen (MacScreen draws it; these only move it) ── */
+    .mb-wallpaper {
+      animation: mb-wake var(--mb-out) both;
+      animation-timeline: scroll(root);
+      animation-range: 86vh 128vh;
+    }
+    @keyframes mb-wake {
+      from { transform: scale(1.08); opacity: 0.2; }
+      to { transform: none; opacity: 1; }
+    }
+    .mb-menubar {
+      animation: mb-drop var(--mb-out) both;
+      animation-timeline: scroll(root);
+      animation-range: 104vh 124vh;
+    }
+    @keyframes mb-drop {
+      from { transform: translateY(-70%); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    .mb-dock {
+      animation: mb-rise var(--mb-out) both;
+      animation-timeline: scroll(root);
+      animation-range: 110vh 134vh;
+    }
+    @keyframes mb-rise {
+      from { transform: translateY(140%); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    .mb-dock-dot {
+      animation: mb-show linear both;
+      animation-timeline: scroll(root);
+      animation-range: 136vh 142vh;
+    }
+    .mb-safari {
+      transform-origin: 50% 100%;
+      animation: mb-open var(--mb-out) both;
+      animation-timeline: scroll(root);
+      animation-range: 136vh 170vh;
+    }
+    @keyframes mb-open {
+      from { transform: translateY(32%) scale(0.06); opacity: 0; }
+      40% { opacity: 1; }
+      to { transform: none; opacity: 1; }
+    }
+    .mb-url-placeholder {
+      animation: mb-hide-now linear both;
+      animation-timeline: scroll(root);
+      animation-range: 170vh 173vh;
+    }
+    /* The lock belongs to the typed address, not the placeholder */
+    .mb-lock {
+      animation: mb-show linear both;
+      animation-timeline: scroll(root);
+      animation-range: 173vh 175vh;
+    }
+    .mb-url-char {
+      animation: mb-show linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(174vh + var(--i) * 2vh) calc(175vh + var(--i) * 2vh);
+    }
+    .mb-url-progress {
+      animation:
+        mb-load var(--mb-out) both,
+        mb-hide-now linear both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        205vh 222vh,
+        222vh 228vh;
+    }
+    @keyframes mb-load {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    /* Fades out as the page loads, and stops taking clicks once it has */
+    .mb-startpage {
+      animation: mb-startpage-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 216vh 232vh;
+    }
+    @keyframes mb-startpage-out {
+      from { opacity: 1; visibility: visible; }
+      to { opacity: 0; visibility: hidden; }
+    }
+    @keyframes mb-show {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes mb-hide-now {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* ── Hint and skip: outside the zooming scene, fixed to the window ─────── */
+    .mb-ui {
+      display: block;
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 62;
+      pointer-events: none;
+      animation:
+        mb-hide-now linear both,
+        mb-gone steps(1, end) both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        236vh 250vh,
+        0vh 250vh;
+    }
+    .mb-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 2.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transform: translateX(-50%);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: hsl(var(--muted-foreground));
+      animation: mb-hide-now linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 14vh;
+    }
+    .mb-hint-mouse {
+      position: relative;
+      width: 1.1rem;
+      height: 1.7rem;
+      border: 1.5px solid currentColor;
+      border-radius: 999px;
+    }
+    .mb-hint-wheel {
+      position: absolute;
+      left: 50%;
+      top: 0.3rem;
+      width: 2px;
+      height: 0.35rem;
+      margin-left: -1px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: mb-wheel 1.6s var(--mb-ease) infinite;
+    }
+    @keyframes mb-wheel {
+      0% { transform: translateY(0); opacity: 1; }
+      70% { transform: translateY(0.45rem); opacity: 0; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+    .mb-skip {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      pointer-events: auto;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--background) / 0.85);
+      color: hsl(var(--foreground));
+      font-size: 0.8125rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+      transition: background-color 150ms ease;
+    }
+    .mb-skip:hover {
+      background: hsl(var(--secondary));
+    }
+    .mb-skip:focus-visible {
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 2px;
+    }
+  }
+}

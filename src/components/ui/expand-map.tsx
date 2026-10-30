@@ -19,6 +19,20 @@ const SECTOR24_COORDS: [number, number] = [77.0516, 28.4725];
 const STYLE_DARK  = "https://tiles.openfreemap.org/styles/dark";
 const STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron";
 
+/*
+ * Both map styles are fetched once and kept as objects. A theme switch then hands MapLibre a
+ * ready style synchronously, so the swap happens while the theme curtain holds the old picture
+ * (src/lib/theme.ts) instead of landing as a network round trip and a long task mid-sweep.
+ */
+const loadedStyles = new Map<string, object>();
+function prefetchStyle(url: string) {
+  if (loadedStyles.has(url)) return;
+  fetch(url)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((style) => { if (style) loadedStyles.set(url, style); })
+    .catch(() => { /* the URL still works as a fallback */ });
+}
+
 /**
  * The live map layer: MapLibre canvas + WebGL clouds, filling its positioned parent.
  * Framing (size, border, clock, fade, static placeholder) lives in src/components/HeroMap.tsx.
@@ -75,6 +89,9 @@ export function LocationMap({ className = "", onReady }: LocationMapProps) {
       /* Fly-in on first load only */
       map.on("load", () => {
         onReadyRef.current?.();
+        // Fetch both themes' styles in the background, ready for the first switch.
+        prefetchStyle(STYLE_DARK);
+        prefetchStyle(STYLE_LIGHT);
         setTimeout(() => {
           if (!mapRef.current) return;
           mapRef.current.flyTo({
@@ -103,7 +120,7 @@ export function LocationMap({ className = "", onReady }: LocationMapProps) {
   useEffect(() => {
     if (!mapRef.current) return;
     const url = resolvedTheme === "dark" ? STYLE_DARK : STYLE_LIGHT;
-    try { mapRef.current.setStyle(url); } catch { /* map not ready */ }
+    try { mapRef.current.setStyle(loadedStyles.get(url) ?? url); } catch { /* map not ready */ }
   }, [resolvedTheme]);
 
   /* ── Cloud colours per theme ─────────────────────────────── */

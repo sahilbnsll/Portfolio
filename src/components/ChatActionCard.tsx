@@ -10,6 +10,7 @@ import { Briefcase, Loader2, ArrowDownCircle, Calendar, Clock, Send, ChevronDown
 import { Icon } from "@/components/ui/icon";
 
 import type { ChatAction } from "@/lib/chat-actions";
+import { scrollTopFor } from "@/lib/intro";
 
 interface Props {
   /** Validated by parseActions (src/lib/chat-actions.ts) before they get here. */
@@ -83,7 +84,7 @@ export default function ChatActionCard({ actions, isLatest = false }: Props) {
       const targetId = normalizeTarget(rawTarget);
       const el = document.getElementById(targetId);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: scrollTopFor(el), behavior: "smooth" }); // allows for the home intro
       } else {
         router.push(`/#${targetId}`);
       }

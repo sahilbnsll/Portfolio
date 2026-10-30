@@ -1,4 +1,5 @@
 import { SKILL_NODES, labelOf, nodeById, type SkillNode } from "@/lib/skill-graph";
+import { scrollTopFor } from "@/lib/intro";
 
 /**
  * Joins the skills list ("skills & expertise") to the skill-dependency graph below it, so a skill
@@ -17,7 +18,9 @@ export function nodeForSkill(name: string): SkillNode | undefined {
 
 const scrollToGraph = () => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById("skill-graph")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  const el = document.getElementById("skill-graph");
+  // scrollTopFor allows for the MacBook intro at the top of the home page.
+  if (el) window.scrollTo({ top: scrollTopFor(el), behavior: reduce ? "auto" : "smooth" });
 };
 
 /** Bring the graph into view without changing where it starts. */

@@ -25,11 +25,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       {/* Reduced motion everywhere: transforms and layout animations are skipped for
         visitors who ask for less motion; opacity fades still run. */}
       <MotionConfig reducedMotion="user">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          disableTransitionOnChange
-        >
+        {/* No disableTransitionOnChange: every switch goes through switchTheme (src/lib/theme.ts),
+            which already turns transitions off once; a second pass here doubled the restyling. */}
+        <ThemeProvider attribute="class" defaultTheme="dark">
           {/* <ThemeColorUpdater /> */}
           <ErrorBoundary>
             <ChatProvider>

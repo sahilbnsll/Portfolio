@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { isScrolling, trackScrollActivity } from "@/lib/scroll-activity";
 import { cn } from "@/lib/utils";
 
@@ -203,11 +203,11 @@ export function MapCloudscape({
   const mapInstHolder = useRef(mapInstance);
   useEffect(() => { mapInstHolder.current = mapInstance; }, [mapInstance]);
 
-  const settings = useMemo(
-    () => ({ cloudBase, cloudPeak, opacity, speed, defaultCenter }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cloudBase, cloudPeak, opacity, speed],
-  );
+  // Read every frame from a ref: a theme change only swaps the colours. It used to rebuild the
+  // WebGL program and canvas, which forced a full-page layout in the middle of each theme switch
+  // and restarted the drift.
+  const settingsRef = useRef({ cloudBase, cloudPeak, opacity, speed, defaultCenter });
+  settingsRef.current = { cloudBase, cloudPeak, opacity, speed, defaultCenter };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -297,7 +297,7 @@ export function MapCloudscape({
         : null;
     io?.observe(host);
 
-    const [defLng, defLat] = settings.defaultCenter;
+    const [defLng, defLat] = settingsRef.current.defaultCenter;
 
     const frame = (now: number) => {
       if (!onScreen) { raf = 0; return; }
@@ -319,6 +319,7 @@ export function MapCloudscape({
         } catch { /* map not ready — use defaults */ }
       }
 
+      const settings = settingsRef.current;
       const base = hexToRgb(settings.cloudBase);
       const peak = hexToRgb(settings.cloudPeak);
 
@@ -348,7 +349,7 @@ export function MapCloudscape({
       if (vs)   gl.deleteShader(vs);
       if (fs)   gl.deleteShader(fs);
     };
-  }, [settings]);
+  }, []);
 
   return (
     <div

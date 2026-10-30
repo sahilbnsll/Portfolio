@@ -10,6 +10,7 @@ import { m } from "framer-motion";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { useViewMode } from "@/contexts/ViewModeContext";
 import { ARRIVE, ARRIVED, ARRIVE_TRANSITION } from "@/lib/motion";
+import { scrollTopFor } from "@/lib/intro";
 
 /** A home section that arrives once as it scrolls in (the shared ARRIVE recipe). */
 export function Reveal({
@@ -69,7 +70,9 @@ export function HashScroll() {
   useEffect(() => {
     const scrollToHash = () => {
       const id = window.location.hash.replace("#", "");
-      if (id) document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const el = id ? document.getElementById(id) : null;
+      // scrollTopFor allows for the MacBook intro's stretch of scroll at the top of the home page.
+      if (el) window.scrollTo({ top: scrollTopFor(el), behavior: "smooth" });
     };
     const timer = setTimeout(scrollToHash, 300);
     window.addEventListener("hashchange", scrollToHash);

@@ -9,7 +9,8 @@ import { useTerminal } from "@/contexts/TerminalContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { promptDir } from "@/lib/terminal/fs";
-import { applyThemeClass } from "@/lib/theme";
+import { switchTheme } from "@/lib/theme";
+import { scrollTopFor } from "@/lib/intro";
 import { EASE_MOVE, EASE_OUT_STRONG } from "@/lib/motion";
 import { OutputList, Prompt } from "./TerminalOutput";
 import { TrafficLights } from "./TrafficLights";
@@ -61,15 +62,14 @@ export default function TerminalWindow() {
           break;
         case "scroll": {
           const el = document.getElementById(effect.id);
-          if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          if (el) window.scrollTo({ top: scrollTopFor(el), behavior: reduced ? "auto" : "smooth" });
           else router.push(`/#${effect.id}`);
           minimizeSoon();
           break;
         }
         case "theme": {
           const next = effect.value === "toggle" ? (document.documentElement.classList.contains("dark") ? "light" : "dark") : effect.value;
-          applyThemeClass(next);
-          setTheme(next);
+          switchTheme(next, setTheme, { animate: !reduced });
           break;
         }
         case "close":

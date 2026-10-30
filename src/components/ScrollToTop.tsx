@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { Icon } from "@/components/ui/icon";
+import { introLength } from "@/lib/intro";
 
 export default function ScrollToTop() {
     const [isVisible, setIsVisible] = useState(false);
@@ -11,7 +12,8 @@ export default function ScrollToTop() {
         // Show past 320px, hide below 260px. The gap (hysteresis) stops the button popping
         // in and out when the scroll position hovers around a single threshold.
         const toggleVisibility = () => {
-            const y = window.scrollY;
+            // On the home page the page starts after the MacBook intro's stretch of scroll.
+            const y = window.scrollY - introLength();
             setIsVisible((visible) => (visible ? y > 260 : y > 320));
         };
 
@@ -22,7 +24,7 @@ export default function ScrollToTop() {
 
     const scrollToTop = () => {
         window.scrollTo({
-            top: 0,
+            top: introLength(), // the top of the page, not back to the closed laptop
             behavior: "smooth",
         });
     };

@@ -14,6 +14,7 @@ import ViewModeToggle from "./ViewModeToggle";
 import routesData from "@/data/routes.json";
 import { TAB_SPRING } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { introLength } from "@/lib/intro";
 
 type NavLink = {
   name: string;
@@ -81,7 +82,9 @@ export default function Header() {
         frame = 0;
         const y = window.scrollY;
         if (Math.abs(y - last) > 4) {
-          setHidden(y > 64 && y > last);
+          // On the home page the MacBook intro uses the first stretch of scroll; the page (and
+          // this header) only starts moving after it, so count from there.
+          setHidden(y > introLength() + 64 && y > last);
           last = y;
         }
       });

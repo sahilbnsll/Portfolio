@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { animate, m, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -37,15 +38,12 @@ const CORD_USED_KEY = "theme-cord-used";
  *   chip can never pull it out from under the cursor (no hover on/off loop).
  * - A press that barely moves is a click even if it technically started a drag.
  */
-export function LightPullThemeSwitcher({
+export const LightPullThemeSwitcher = memo(function LightPullThemeSwitcher({
   onToggle,
-  label,
   className,
 }: {
-  /** Switch the theme; returns the theme now showing. */
+  /** Switch the theme; returns the theme now showing. Keep it stable (see ThemeToggle). */
   onToggle: () => "light" | "dark";
-  /** Accessible name, e.g. "Switch to light theme". */
-  label: string;
   className?: string;
 }) {
   const reduceMotion = usePrefersReducedMotion();
@@ -93,8 +91,11 @@ export function LightPullThemeSwitcher({
       // ignore
     }
     sway.set(0);
+    // Re-key the icon first, synchronously, while the page's styles are still settled: done
+    // after onToggle, this render landed between the theme curtain's snapshot and the swap, and
+    // framer-motion's layout measurement forced an extra full-page style pass there.
+    if (!reduceMotion) flushSync(() => setSwap((v) => ({ key: (v?.key ?? 0) + 1 })));
     onToggle();
-    if (!reduceMotion) setSwap((v) => ({ key: (v?.key ?? 0) + 1 }));
   };
 
   /**
@@ -136,8 +137,7 @@ export function LightPullThemeSwitcher({
         <m.button
           ref={chipRef}
           type="button"
-          aria-label={label}
-          title={`${label} (pull or click)`}
+          title="Switch theme (pull or click)"
           drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
           dragElastic={{ top: 0.02, bottom: 0.5 }}
@@ -191,6 +191,10 @@ export function LightPullThemeSwitcher({
             <Icon name="light_mode" size={20} className="dark:hidden" />
             <Icon name="dark_mode" size={20} className="hidden dark:inline-block" />
           </span>
+          {/* The button's name, chosen the same way as the icon (by the dark: class), so it is
+              right on first paint and the switch never re-renders when the theme changes. */}
+          <span className="sr-only dark:hidden">Switch to dark theme</span>
+          <span className="sr-only hidden dark:inline">Switch to light theme</span>
         </m.button>
       </m.div>
       </m.div>
@@ -207,4 +211,4 @@ export function LightPullThemeSwitcher({
       </span>
     </div>
   );
-}
+});
