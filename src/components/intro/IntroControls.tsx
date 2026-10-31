@@ -19,8 +19,15 @@ export default function IntroControls() {
       frame = requestAnimationFrame(setIntroGeometry);
     };
     // Watching <html> also catches the scrollbar appearing, which changes the page's width
-    // without a window resize.
-    const ro = new ResizeObserver(onResize);
+    // without a window resize. Only a width change counts: the page growing taller (the GitHub
+    // skyline's morph resizes it every frame) must not re-measure, and force a layout, per frame.
+    let width = -1;
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (w === width) return;
+      width = w;
+      onResize();
+    });
     ro.observe(document.documentElement);
 
     // Reaching the page (the end of the scroll room) ends the intro for this visit.

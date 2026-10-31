@@ -188,6 +188,9 @@
     stroke-dasharray: 0.3 0.7;
     animation: flow-lines var(--dur, 24s) linear infinite;
   }
+  [data-lines="off"] .flow-lines path {
+    animation-play-state: paused;
+  }
   @keyframes flow-lines {
     to { stroke-dashoffset: -1; }
   }

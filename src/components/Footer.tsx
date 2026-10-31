@@ -1,7 +1,7 @@
 "use client";
 
 import { FlowLines } from "@/components/ui/flow-lines";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Globe, Github, Linkedin, Coffee } from "lucide-react";
@@ -63,8 +63,19 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
   const [reportOpen, setReportOpen] = useState(false);
+  // The drifting lines only move while the footer is on screen; off screen their animation
+  // would still cost a style pass every frame (and battery) for nothing.
+  const footerRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "100px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <footer id="footer" className="relative isolate z-1 mt-20 overflow-clip border-t border-border/40 bg-transparent text-foreground">
+    <footer ref={footerRef} id="footer" data-lines={inView ? "on" : "off"} className="relative isolate z-1 mt-20 overflow-clip border-t border-border/40 bg-transparent text-foreground">
       {/* ─── Warm light pooling under the wordmark (LumaCV Signature Glow) ─── */}
       <div
         aria-hidden="true"

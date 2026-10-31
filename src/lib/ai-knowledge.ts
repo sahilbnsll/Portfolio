@@ -30,6 +30,16 @@ export const PROFILE = {
   location: "Gurugram, Haryana, India",
   lookingFor: "DevOps, Platform Engineering, SRE and Cloud Infrastructure roles",
   joining: "can join immediately",
+  // From Sahil himself (31 Oct 2026), for the questions people ask about him.
+  born: "24 August 2002",
+  hometown: "Bari, Rajasthan, India",
+  experience: "3+ years in DevOps, cloud and infrastructure",
+  seniority: "mid to senior roles, at startups, product companies or MNCs",
+  workMode: "open to remote, hybrid or on-site work, in any country",
+  authorisation: "Indian citizen with working rights in India only; for roles abroad he needs visa sponsorship from the employer",
+  leftBuyogo: "for a better role and growth",
+  languages: "English, Hindi (native), and he is learning German",
+  interests: "the gym, travelling, exploring cafés and cultures, and building web apps for his own use, like My Postcards",
   email: "connect@sahilbansal.net",
   calLink: "sahilbansal/quick-chat-with-sahil",
   site: "https://www.sahilbansal.net",
@@ -38,12 +48,10 @@ export const PROFILE = {
 
 /** Things Sahil has not published. The assistant must say so and offer a call instead of guessing. */
 export const NOT_PUBLISHED = [
-  "salary, compensation or rate expectations",
-  "visa or work authorisation for other countries",
-  "relocation, remote or hybrid preferences",
-  "reasons for leaving any employer",
+  "salary, compensation or rate expectations (he prefers to discuss these one to one)",
+  "phone number or WhatsApp (email and the Cal.com link are the ways to reach him)",
   "contact details of the people who recommended him",
-  "age, family or other personal details",
+  "family, relationships or other private details",
 ] as const;
 
 export type KnowledgeSection = {
@@ -173,7 +181,13 @@ export function coreKnowledge(): string {
   return `PROFILE
 - ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.
 - Status: open to ${PROFILE.lookingFor}; ${PROFILE.joining} (LinkedIn headline: "Immediate Joiner"). Most recently ${latest.title} at ${latest.company} (${latest.start} – ${latest.end ?? "Present"}).
-- Experience: about ${yearsOfExperience()} years professionally since 2023, plus a 2022 internship.
+- Experience: ${PROFILE.experience} (professionally since 2023, plus a 2022 internship).
+- Looking for: ${PROFILE.seniority}.
+- Work setting and location: ${PROFILE.workMode}; currently lives in Gurugram; hometown ${PROFILE.hometown}.
+- Work authorisation: ${PROFILE.authorisation}.
+- Born ${PROFILE.born}. Languages: ${PROFILE.languages}.
+- Outside work: ${PROFILE.interests}.
+- Why he left Buyogo AG: private by default (say he'd rather talk about it one to one); only if the visitor insists, say it was ${PROFILE.leftBuyogo}.
 - Currently building: ${building.headline} — ${building.body}
 - Intro on the site: ${homeData.introduction.description}
 - Contact: ${PROFILE.email} | 15-min call: https://cal.com/${PROFILE.calLink} | ${socials}
