@@ -7,6 +7,19 @@ import { MacScreen } from "./MacScreen";
  * whichever scene it sits in (macbook-intro.css). `id` keeps each copy's SVG gradient ids unique,
  * because a gradient defined inside a hidden copy cannot paint another copy's logo.
  */
+/** The base's front wall where it turns round the rounded front corners: four flat pieces per corner,
+ *  each a chord of the quarter circle, turned to face out and shaded darker as it faces more sideways.
+ *  Without them the straight front edge stops short of the corners and the deck's top overhangs it. */
+const CORNER_WALL: CSSProperties[] = [0, 1, 2, 3].map((i) => {
+  const a = ((i + 0.5) * 22.5 * Math.PI) / 180; // 0 faces the front, 90deg faces the side
+  return {
+    "--sx": (1 - Math.sin(a)).toFixed(4), // in corner radii, from the side
+    "--sy": (1 - Math.cos(a)).toFixed(4), // in corner radii, back from the front
+    "--a": `${((a * 180) / Math.PI).toFixed(2)}deg`,
+    "--shade": (0.98 - i * 0.075).toFixed(3),
+  } as CSSProperties;
+});
+
 export default function Laptop({ id }: { id: string }) {
   const light = `${id}-apple-light`;
   const dark = `${id}-apple-dark`;
@@ -29,6 +42,12 @@ export default function Laptop({ id }: { id: string }) {
             <div className="mb-lip">
               <span className="mb-lip-notch" />
             </div>
+            {CORNER_WALL.map((s, i) => (
+              <div key={`l${i}`} className="mb-lip-seg mb-lip-seg-l" style={s} />
+            ))}
+            {CORNER_WALL.map((s, i) => (
+              <div key={`r${i}`} className="mb-lip-seg mb-lip-seg-r" style={s} />
+            ))}
           </div>
           <div className="mb-lid">
             <div className="mb-lid-front">

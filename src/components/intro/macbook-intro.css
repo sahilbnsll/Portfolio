@@ -236,6 +236,9 @@ html.mb-finished .mb-page {
     .mb-deck {
       --alu: linear-gradient(180deg, #aeb2b8 0%, #c2c5ca 16%, #c8cbd0 58%, #b8bcc1 100%);
       --well: #0a0a0b;
+      /* The front corners' radius: the same as the lid's top corners, so the shut laptop's outline is
+         one shape, lid on base. The front wall (.mb-lip, .mb-lip-seg) turns round these corners. */
+      --r: calc(var(--mb-bezel) * 2.4);
       position: absolute;
       left: 0;
       top: 100%;
@@ -246,7 +249,7 @@ html.mb-finished .mb-page {
          (two surfaces in one plane flicker, and at some sizes the deck drew over the lid). */
       transform: translateY(calc(var(--mb-sw) * 0.006)) rotateX(90deg);
       transform-style: preserve-3d;
-      border-radius: 1.2% 1.2% 4.5% 4.5% / 1.7% 1.7% 6.4% 6.4%;
+      border-radius: 1.2% 1.2% var(--r) var(--r) / 1.7% 1.7% var(--r) var(--r);
       background: var(--alu);
       box-shadow:
         inset 0 0 0 1px rgba(255, 255, 255, 0.4),
@@ -433,34 +436,59 @@ html.mb-finished .mb-page {
         inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    /* The front edge, facing you, with the thumb notch for opening the lid */
-    /* Inset to where the deck's rounded front corners begin, with the rounded underside: a straight
-       full-width edge poked out past the shut lid's corners */
-    .mb-lip {
+    /* The front wall, facing you: one straight run between the rounded front corners, and four short
+       pieces round each corner (Laptop.tsx), so the base reads as one solid slab with its top flush on
+       the wall all the way round. A polished chamfer catches the light along the top; the side curves
+       away into shadow toward the table, where a soft contact line grounds it. */
+    .mb-lip,
+    .mb-lip-seg {
       position: absolute;
-      left: 3.2%;
-      right: 3.2%;
       top: 100%;
       height: var(--mb-lip);
       transform-origin: 50% 0;
+      background: linear-gradient(180deg, #f1f2f4 0%, #c9ccd1 9%, #b3b7bd 45%, #9da1a8 80%, #7f838a 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 1px 1.5px rgba(0, 0, 0, 0.28);
+    }
+    .dark .mb-lip,
+    .dark .mb-lip-seg {
+      background: linear-gradient(180deg, #a3a6ac 0%, #6f7278 9%, #5d6066 45%, #4c4f55 80%, #36383d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .mb-lip {
+      left: var(--r);
+      right: var(--r);
       transform: rotateX(-90deg);
-      border-radius: 0 0 calc(var(--mb-lid-w) * 0.03) calc(var(--mb-lid-w) * 0.03) / 0 0 100% 100%;
-      background: linear-gradient(180deg, #e2e4e8 0%, #b9bdc3 14%, #a4a8af 60%, #868a91 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
-    .dark .mb-lip {
-      background: linear-gradient(180deg, #9a9da3 0%, #66696f 14%, #55585e 60%, #3c3e43 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    /* Each piece is a chord of the corner's quarter circle (0.39 radii, a little longer so neighbours
+       meet without a gap), standing on its point of the curve and turned to face out */
+    .mb-lip-seg {
+      top: calc(100% - var(--r) * var(--sy));
+      width: calc(var(--r) * 0.43);
+      filter: brightness(var(--shade));
     }
+    .mb-lip-seg-l {
+      left: calc(var(--r) * var(--sx) - var(--r) * 0.215);
+      transform: rotateZ(var(--a)) rotateX(-90deg);
+    }
+    .mb-lip-seg-r {
+      left: calc(100% - var(--r) * var(--sx) - var(--r) * 0.215);
+      transform: rotateZ(calc(var(--a) * -1)) rotateX(-90deg);
+    }
+    /* The thumb scoop for opening the lid: a shallow cut into the top of the front edge */
     .mb-lip-notch {
       position: absolute;
       left: 50%;
       top: 0;
-      width: 11%;
-      height: 45%;
+      width: 9.5%;
+      height: 42%;
       transform: translateX(-50%);
-      border-radius: 0 0 0.8vw 0.8vw / 0 0 100% 100%;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.04));
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.05) 70%, rgba(255, 255, 255, 0.12));
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
     }
 
     /* ── Lid: hinged at the bottom, lying flat on the deck when shut ──────────── */
@@ -952,9 +980,16 @@ html.mb-finished .mb-page {
       z-index: 60;
       overflow: hidden;
       pointer-events: none;
-      animation: mb-face-in steps(1, end) both;
+      animation: mb-outro-gate steps(1, end) both;
       animation-timeline: scroll(root);
       animation-range: 0% var(--mb-o);
+    }
+    /* Hidden until the outro starts. Opacity as well as visibility: parts inside (the lid's faces, the
+       menu sets) animate their own visibility, and a child's "visible" overrides a parent's "hidden",
+       but nothing inside can undo a parent's opacity 0. */
+    @keyframes mb-outro-gate {
+      from { visibility: hidden; opacity: 0; }
+      to { visibility: visible; opacity: 1; }
     }
     .mb-outro-scene {
       position: absolute;
@@ -1064,6 +1099,18 @@ html.mb-finished .mb-page {
       animation-timeline: scroll(root);
       animation-range: 0% calc(var(--mb-o) + 156vh);
     }
+    /* As the lid comes down the whole scene settles back a little, smaller and higher than the intro's
+       opening shot, so the mat has clear room between the heading and the note below it */
+    .mb-outro .mb-stage {
+      transform-origin: 50% 46%;
+      animation: mb-outro-settle var(--mb-ease) both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 120vh) calc(var(--mb-o) + 186vh);
+    }
+    @keyframes mb-outro-settle {
+      from { transform: none; }
+      to { transform: translateY(-3.5vh) scale(0.78); }
+    }
 
     /* The note: a heading above the shut laptop, as the intro's title was, and the ways on below it */
     .mb-outro-title,
@@ -1080,11 +1127,13 @@ html.mb-finished .mb-page {
       top: max(4vh, calc(var(--mb-lid-y) * 0.32));
     }
     .mb-outro-foot {
-      bottom: clamp(1rem, 3.2vh, 2rem);
+      bottom: clamp(1rem, 4vh, 2.5rem);
       display: grid;
       justify-items: center;
-      gap: 0.7rem;
+      gap: 0.9rem;
       pointer-events: auto;
+      /* a beat after the heading */
+      animation-range: calc(var(--mb-o) + 182vh) calc(var(--mb-o) + 204vh);
     }
     @keyframes mb-note-in {
       from { opacity: 0; translate: 0 1rem; visibility: hidden; }
@@ -1094,26 +1143,57 @@ html.mb-finished .mb-page {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       padding: 0 1rem;
     }
-    .mb-outro-link,
-    .mb-outro-again button {
-      padding: 0.45rem 0.95rem;
+    .mb-outro-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.05rem;
       border-radius: 999px;
       border: 1px solid hsl(var(--border));
-      background: hsl(var(--background) / 0.85);
+      background: hsl(var(--card) / 0.92);
       color: hsl(var(--foreground));
       font-size: 0.8125rem;
       font-weight: 600;
       text-decoration: none;
-      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
-      transition: background-color 150ms ease, border-color 150ms ease;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        0 8px 20px -12px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
     }
-    .mb-outro-link:hover,
-    .mb-outro-again button:hover {
-      background: hsl(var(--secondary));
-      border-color: hsl(var(--primary) / 0.45);
+    .dark .mb-outro-link {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 8px 20px -12px rgba(0, 0, 0, 0.8);
+    }
+    .mb-outro-link svg,
+    .mb-outro-again svg {
+      width: 0.95rem;
+      height: 0.95rem;
+      flex: none;
+    }
+    .mb-outro-link:hover {
+      transform: translateY(-1px);
+      border-color: hsl(var(--primary) / 0.5);
+    }
+    .mb-outro-link-primary {
+      border-color: transparent;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 10px 22px -12px hsl(var(--primary) / 0.9);
+    }
+    .dark .mb-outro-link-primary {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 10px 22px -12px hsl(var(--primary) / 0.7);
+    }
+    .mb-outro-link-primary:hover {
+      border-color: transparent;
+      background: hsl(var(--primary) / 0.9);
     }
     .mb-outro-link:focus-visible,
     .mb-outro-again button:focus-visible {
@@ -1121,19 +1201,62 @@ html.mb-finished .mb-page {
       outline-offset: 2px;
     }
     .mb-outro-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem 0.75rem;
       font-size: 0.8125rem;
       color: hsl(var(--muted-foreground));
     }
+    .mb-outro-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: hsl(var(--foreground) / 0.85);
+    }
+    /* "Available": a green dot with a slow ring, like the hero's */
+    .mb-outro-dot {
+      position: relative;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .mb-outro-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: mb-outro-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes mb-outro-ping {
+      70%, 100% { transform: scale(2.6); opacity: 0; }
+    }
+    .mb-outro-sep {
+      width: 1px;
+      height: 0.85rem;
+      background: hsl(var(--border));
+    }
     .mb-outro-again {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.25rem;
     }
     .mb-outro-again button {
-      border-color: transparent;
-      background: transparent;
-      box-shadow: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
       color: hsl(var(--muted-foreground));
+      font-size: 0.8125rem;
       font-weight: 500;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+    .mb-outro-again button:hover {
+      color: hsl(var(--foreground));
+      background: hsl(var(--secondary));
     }
   }
 }

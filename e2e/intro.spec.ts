@@ -114,14 +114,17 @@ test.describe("desktop", () => {
           max,
           track: document.querySelector<HTMLElement>(".mb-outro-track")!.offsetHeight / vh,
           visibility: getComputedStyle(document.querySelector(".mb-outro")!).visibility,
+          // Opacity too: parts inside the outro set their own visibility, which a hidden parent can't stop
+          opacity: getComputedStyle(document.querySelector(".mb-outro")!).opacity,
           pageBottom: Math.round(pageEl.getBoundingClientRect().bottom - vh),
-          linkClickable: hit === link,
+          linkClickable: !!hit && link.contains(hit), // the link or its icon
         };
       });
 
     // Just before the outro: the footer at the bottom of the window, the outro not showing.
     const before = await outro();
     expect(before.track).toBeCloseTo(2.2, 1);
+    expect(before.opacity).toBe("0"); // right after the intro, nothing of the outro covers the page
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max - 2.2 * 900 - 1);
     const atFooter = await outro();
     expect(atFooter.visibility).toBe("hidden");
@@ -131,6 +134,7 @@ test.describe("desktop", () => {
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max);
     await expect.poll(async () => (await outro()).linkClickable).toBe(true);
     expect((await outro()).visibility).toBe("visible");
+    expect((await outro()).opacity).toBe("1");
     await expect(page.getByRole("navigation", { name: "Get in touch" })).toBeVisible();
 
     // "Back to top" goes all the way up, through the outro played backwards.
