@@ -1,4 +1,5 @@
 import "./mac-screen.css";
+import { LiveBattery, LiveClock } from "./MacStatusLive";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { siGithub, siMedium, siX } from "simple-icons";
@@ -208,11 +209,7 @@ function MenuBar() {
         ))}
       </div>
       <div className="mb-menu-right">
-        <Glyph className="mb-status mb-status-battery" viewBox="0 0 28 14">
-          <rect x="0.9" y="0.9" width="23" height="12.2" rx="3.6" strokeWidth="1.4" strokeOpacity=".5" />
-          <rect x="2.8" y="2.8" width="15.5" height="8.4" rx="2" fill="currentColor" stroke="none" />
-          <rect x="25.2" y="4.7" width="1.9" height="4.6" rx="0.95" fill="currentColor" fillOpacity=".5" stroke="none" />
-        </Glyph>
+        <LiveBattery className="mb-status mb-status-battery" />
         <Glyph className="mb-status mb-status-wifi" viewBox="0 0 20 15">
           <path d="M1.8 5.4a11.8 11.8 0 0 1 16.4 0" strokeWidth="2.1" />
           <path d="M4.9 8.6a7.3 7.3 0 0 1 10.2 0" strokeWidth="2.1" />
@@ -225,7 +222,7 @@ function MenuBar() {
           <circle cx="4.3" cy="11.8" r="1.7" fill="currentColor" stroke="none" />
         </Glyph>
         <Magnifier className="mb-status mb-status-search" />
-        <span className="mb-clock">{"Fri 30 Oct  9:41"}</span>
+        <LiveClock className="mb-clock" />
       </div>
     </div>
   );

@@ -18,20 +18,27 @@ export function introLength(): number {
   return track && track.offsetParent !== null ? track.offsetHeight : 0;
 }
 
-/** Where to scroll so `el` sits at the top of the window, allowing for the intro. While the intro
- *  runs, the page is scaled, so this measures through offsetTop (layout, not the transform). */
-export function scrollTopFor(el: HTMLElement): number {
+/**
+ * Ends the intro for the rest of the visit (a reload starts it again): the laptop and its scroll room
+ * go, the page becomes the page, and the window scrolls back by the room's length in the same frame,
+ * so what is on screen does not move. Called when the visitor reaches the page, skips, or jumps to a
+ * section or into the page with the keyboard.
+ */
+export function finishIntro() {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (root.classList.contains("mb-finished")) return;
   const length = introLength();
+  const y = window.scrollY;
+  root.classList.add("mb-finished");
+  if (length) window.scrollTo({ top: Math.max(0, y - length), behavior: "instant" as ScrollBehavior });
+}
+
+/** Where to scroll so `el` sits at the top of the window. Jumping to a section ends the intro first. */
+export function scrollTopFor(el: HTMLElement): number {
+  finishIntro();
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  if (!length) return el.getBoundingClientRect().top + window.scrollY - margin;
-  const page = document.querySelector(".mb-page");
-  let y = 0;
-  let node: HTMLElement | null = el;
-  while (node && node !== page) {
-    y += node.offsetTop;
-    node = node.offsetParent as HTMLElement | null;
-  }
-  return length + y - margin;
+  return el.getBoundingClientRect().top + window.scrollY - margin;
 }
 
 /**
@@ -48,7 +55,7 @@ export function setIntroGeometry() {
   const vh = window.innerHeight;
   // Custom properties on <html> restyle the whole page, so only rewrite them when the size changed.
   // The version part makes a changed layout recompute even at the same size (and dev hot reloads).
-  const size = `v4:${vw}x${vh}`;
+  const size = `v5:${vw}x${vh}`;
   if (root.dataset.mbSize === size) return;
   root.dataset.mbSize = size;
   // The whole laptop has to fit, base included: the base is a deck reaching toward the viewer, so
@@ -96,6 +103,7 @@ export function setIntroGeometry() {
   const k = 1 / s0;
   const px = (n: number) => `${n.toFixed(2)}px`;
   const vars: Record<string, string> = {
+    "--mb-vh": px(vh),
     "--mb-sw": px(sw),
     "--mb-sh": px(sh),
     "--mb-bezel": px(bezel),

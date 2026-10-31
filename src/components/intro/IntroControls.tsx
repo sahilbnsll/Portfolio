@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { introLength, setIntroGeometry } from "@/lib/intro";
+import { finishIntro, introLength, setIntroGeometry } from "@/lib/intro";
 import IntroLamp from "./IntroLamp";
 
 /**
- * The intro's small client side: keeps the laptop sized to the window, offers "Skip intro", and
- * jumps past the intro when keyboard focus moves into the page while the intro still covers it.
- * The motion itself needs no JavaScript (scroll-driven CSS).
+ * The intro's small client side: keeps the laptop sized to the window, ends the intro for the visit
+ * once the visitor reaches the page (scrolling back up then scrolls the page, the laptop does not
+ * close again; a reload starts it over), offers "Skip intro", and ends it when keyboard focus moves
+ * into the page. The motion itself needs no JavaScript (scroll-driven CSS).
  */
 export default function IntroControls() {
   useEffect(() => {
@@ -21,34 +22,30 @@ export default function IntroControls() {
     // without a window resize.
     const ro = new ResizeObserver(onResize);
     ro.observe(document.documentElement);
-    const onFocus = (e: FocusEvent) => {
-      const length = introLength();
-      if (!length || window.scrollY >= length) return;
-      if ((e.target as HTMLElement | null)?.closest?.(".mb-page")) {
-        window.scrollTo({ top: length, behavior: "instant" as ScrollBehavior });
-      }
-    };
-    // Mark the page once the intro is over (see .mb-page[data-intro-done] in macbook-intro.css).
-    const page = document.querySelector<HTMLElement>(".mb-page");
+
+    // Reaching the page (the end of the scroll room) ends the intro for this visit.
     let scrollFrame = 0;
-    const markDone = () => {
+    const check = () => {
       scrollFrame = 0;
       const length = introLength();
-      page?.toggleAttribute("data-intro-done", length > 0 && window.scrollY >= length - 1);
+      if (length > 0 && window.scrollY >= length - 1) finishIntro();
     };
     const onScroll = () => {
-      if (!scrollFrame) scrollFrame = requestAnimationFrame(markDone);
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(check);
     };
-    markDone();
+    check();
+
+    const onFocus = (e: FocusEvent) => {
+      if (introLength() && (e.target as HTMLElement | null)?.closest?.(".mb-page")) finishIntro();
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     document.addEventListener("focusin", onFocus);
     return () => {
       cancelAnimationFrame(frame);
-      ro.disconnect();
       cancelAnimationFrame(scrollFrame);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      page?.removeAttribute("data-intro-done");
       window.removeEventListener("resize", onResize);
       document.removeEventListener("focusin", onFocus);
     };
@@ -56,22 +53,22 @@ export default function IntroControls() {
 
   return (
     <>
-    <IntroLamp />
-    <div className="mb-ui">
-      <p className="mb-hint" aria-hidden="true">
-        <span className="mb-hint-mouse">
-          <span className="mb-hint-wheel" />
-        </span>
-        Scroll to open
-      </p>
-      <button
-        type="button"
-        className="mb-skip"
-        onClick={() => window.scrollTo({ top: introLength(), behavior: "smooth" })}
-      >
-        Skip intro
-      </button>
-    </div>
+      <IntroLamp />
+      <div className="mb-ui">
+        <p className="mb-hint" aria-hidden="true">
+          <span className="mb-hint-mouse">
+            <span className="mb-hint-wheel" />
+          </span>
+          Scroll to open
+        </p>
+        <button
+          type="button"
+          className="mb-skip"
+          onClick={() => window.scrollTo({ top: introLength(), behavior: "smooth" })}
+        >
+          Skip intro
+        </button>
+      </div>
     </>
   );
 }

@@ -16,11 +16,15 @@ import IntroGate from "@/components/intro/IntroGate";
 import MacbookIntro, { IntroTrack } from "@/components/intro/MacbookIntro";
 import { setIntroGeometry } from "@/lib/intro";
 
-// The intro is off (class "mb-off" on <html>, before the first paint) for:
+// The intro is turned on (class "mb-on" on <html>, before the first paint), so without JavaScript the
+// page is simply the page. It stays off for:
 // - localStorage "mb-intro" = "off" (the end-to-end tests use it to test the page itself);
 // - crawlers and link-preview bots, and the very tall windows search engines render pages in, so
-//   search engines always see the page's content, never the laptop scene covering it.
-const INTRO_GEOMETRY_SCRIPT = `try{if(localStorage.getItem("mb-intro")==="off"||innerHeight>1800||/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram/i.test(navigator.userAgent))document.documentElement.classList.add("mb-off")}catch(e){}try{(${setIntroGeometry.toString()})()}catch(e){}`;
+//   search engines always see the page's content, never the laptop scene covering it;
+// - an address with a #section, which goes straight to that section.
+// On the home page a reload starts from the shut laptop again: the browser does not restore the
+// old scroll position.
+const INTRO_GEOMETRY_SCRIPT = `try{var d=document.documentElement,off=false;try{off=localStorage.getItem("mb-intro")==="off"}catch(e){}if(!off&&!location.hash&&innerHeight<=1800&&!/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram/i.test(navigator.userAgent)){d.classList.add("mb-on");if(location.pathname==="/"&&"scrollRestoration" in history)history.scrollRestoration="manual"}}catch(e){}try{(${setIntroGeometry.toString()})()}catch(e){}`;
 
 // Typography from Reactive Resume's design system: Hanken Grotesk for UI and reading,
 // Newsreader (variable, with optical sizes) for display headings and lead paragraphs.

@@ -23,16 +23,25 @@
   display: none;
 }
 
-/* Switched off (localStorage "mb-intro" = "off", set before the first paint by the layout's script):
-   the page is simply the page. */
-.mb-off .mb-overlay,
-.mb-off .mb-track,
-.mb-off .mb-ui,
-.mb-off .mb-lamp {
+/* The intro runs only when the layout's first script turned it on (html.mb-on: JavaScript ran, not a
+   crawler, no #section in the address, not switched off for tests), and stops for the rest of the
+   visit once the visitor reaches the page (html.mb-finished, set by finishIntro in src/lib/intro.ts;
+   a reload starts it again). Otherwise the page is simply the page. */
+html:not(.mb-on) .mb-overlay,
+html:not(.mb-on) .mb-track,
+html:not(.mb-on) .mb-ui,
+html:not(.mb-on) .mb-lamp,
+.mb-finished .mb-overlay,
+.mb-finished .mb-track,
+.mb-finished .mb-ui,
+.mb-finished .mb-lamp {
   display: none !important;
 }
-.mb-off .mb-page {
+html:not(.mb-on) .mb-page,
+.mb-finished .mb-page {
   position: relative !important;
+  max-height: none !important;
+  overflow: visible !important;
   animation: none !important;
 }
 
@@ -50,9 +59,14 @@
     }
 
     /* ── The page itself: held still, scaled into the Safari window, then zoomed to full size ── */
+    /* Cut to one screenful in layout, not with clip-path: the scaled page is then a screen-sized layer
+       (the whole page, ~13,000px tall, scaled was more than an iPad's graphics memory, and Safari
+       blanked the laptop's screen). --mb-vh is the visible height, so it tracks Safari's toolbar. */
     .mb-overlay ~ .mb-page {
       position: sticky;
       top: 0;
+      max-height: var(--mb-vh, 100vh);
+      overflow: clip;
       transform-origin: 0 0;
       background-color: hsl(var(--background));
       animation:
@@ -65,13 +79,6 @@
         240vh 320vh,
         0vh 320vh;
     }
-    /* Past the intro (IntroControls sets this): the page's intro animations are removed outright.
-       The zoom ends on an identity matrix, not none, and any transform makes the page the
-       containing block for its position: fixed children (full-screen map, menus). At that point
-       every value already equals the page's own, so removing them moves nothing. */
-    .mb-overlay ~ .mb-page[data-intro-done] {
-      animation: none;
-    }
     @keyframes mb-page-in {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -80,17 +87,14 @@
       from { transform: translate(var(--mb-r0x), var(--mb-r0y)) scale(var(--mb-s0)); }
       to { transform: none; }
     }
-    /* Until the very end: above the laptop, and cut to one screenful (the Safari window shows
-       exactly one). steps(1, end) holds these to the last pixel of the intro, then lets go. */
+    /* Until the very end: above the laptop. steps(1, end) holds these to the last pixel of the intro. */
     @keyframes mb-page-hold {
       from {
         z-index: 61;
-        clip-path: inset(0 0 calc(100% - 100vh) 0);
         pointer-events: none; /* clicks go to the laptop (Safari's Favourites) until the intro ends */
       }
       to {
         z-index: 0;
-        clip-path: none;
         pointer-events: auto;
       }
     }
@@ -439,9 +443,31 @@
         0 0 0 1px rgba(255, 255, 255, 0.1),
         0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.75);
     }
-    /* Flipped over the hinge axis, so the monogram reads the right way round when the lid is shut */
+    /* Which face shows is set explicitly as well as by backface-visibility: Safari does not always
+       hide a back face, and the shut lid flickered to its screen side. The lid is edge-on to the camera
+       at 42vh of scroll (lid, laptop tilt and camera together), so the faces swap there. */
+    .mb-lid-front {
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 42vh;
+    }
     .mb-lid-back {
-      transform: rotateX(180deg);
+      animation: mb-face-out steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 42vh;
+    }
+    @keyframes mb-face-in {
+      from { visibility: hidden; }
+      to { visibility: visible; }
+    }
+    @keyframes mb-face-out {
+      from { visibility: visible; }
+      to { visibility: hidden; }
+    }
+    /* Flipped over the hinge axis, so the logo reads the right way round when the lid is shut, and set
+       back by the lid's thickness so the two faces never share a plane (they z-fought in Safari) */
+    .mb-lid-back {
+      transform: rotateX(180deg) translateZ(calc(var(--mb-sw) * 0.004));
       display: grid;
       place-items: center;
       background:
@@ -663,6 +689,12 @@
       --tui-obj-frame: #6a6d73;
       --tui-obj-edge: #b9bcc2;
       --tui-obj-shadow: 0.45;
+    }
+    /* The lamp's light is drawn with normal blending here: a screen-blended layer over the 3D laptop
+       made Safari flatten and mis-draw the scene */
+    .mb-lamp .pc-light,
+    .mb-lamp .pc-glow {
+      mix-blend-mode: normal;
     }
 
 

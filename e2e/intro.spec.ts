@@ -10,11 +10,12 @@ const state = (page: Page) =>
     const page = document.querySelector<HTMLElement>(".mb-page")!;
     return {
       overlay: overlay ? getComputedStyle(overlay).display : "absent",
-      overlayVisible: overlay ? getComputedStyle(overlay).visibility : "absent",
+      finished: document.documentElement.classList.contains("mb-finished"),
       track: document.querySelector<HTMLElement>(".mb-track")?.offsetHeight ?? 0,
       position: getComputedStyle(page).position,
       transform: getComputedStyle(page).transform,
       pageTop: Math.round(page.getBoundingClientRect().top),
+      scrollY: Math.round(window.scrollY),
       innerHeight,
     };
   });
@@ -22,7 +23,7 @@ const state = (page: Page) =>
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("starts as a shut laptop over a held, hidden page and ends on the page itself", async ({ page }) => {
+  test("starts as a shut laptop over a held, hidden page and hands over to the page itself", async ({ page }) => {
     await page.goto("/");
     const start = await state(page);
     expect(start.overlay).toBe("block");
@@ -31,27 +32,45 @@ test.describe("desktop", () => {
     expect(start.transform).not.toBe("none"); // scaled into the Safari window
     await expect(page.locator(".mb-title")).toContainText("Sahil Bansal");
 
+    // Reaching the end of the scroll room ends the intro for the visit, without moving the page.
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start.track);
-    await expect.poll(async () => (await state(page)).transform).toBe("none");
+    await expect.poll(async () => (await state(page)).finished).toBe(true);
     const end = await state(page);
-    expect(end.overlayVisible).toBe("hidden");
-    expect(end.pageTop).toBe(0); // the page sits exactly where it would without the intro
+    expect(end.overlay).toBe("none");
+    expect(end.transform).toBe("none");
+    expect(end.scrollY).toBe(0);
+    expect(end.pageTop).toBe(0);
+  });
+
+  test("once finished, scrolling back up shows the page, not the laptop; a reload starts again", async ({ page }) => {
+    await page.goto("/");
+    const { track } = await state(page);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), track);
+    await expect.poll(async () => (await state(page)).finished).toBe(true);
+    await page.evaluate(() => window.scrollTo({ top: 2000, behavior: "instant" }));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    expect((await state(page)).overlay).toBe("none");
+
+    await page.reload();
+    const again = await state(page);
+    expect(again.finished).toBe(false);
+    expect(again.overlay).toBe("block");
+    expect(again.scrollY).toBe(0);
   });
 
   test("Skip intro goes straight to the top of the page", async ({ page }) => {
     await page.goto("/");
-    const { track } = await state(page);
     await page.getByRole("button", { name: "Skip intro" }).click();
-    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(track);
+    await expect.poll(async () => (await state(page)).finished).toBe(true);
+    await expect.poll(async () => (await state(page)).scrollY).toBe(0);
   });
 
-  test("a link to a home section lands on the section, past the intro", async ({ page }) => {
+  test("a link to a home section goes straight to the section, no intro", async ({ page }) => {
     await page.goto("/#architecture");
+    expect((await state(page)).overlay).toBe("none");
     await expect
       .poll(() => page.evaluate(() => Math.round(document.getElementById("architecture")!.getBoundingClientRect().top)), { timeout: 15_000 })
       .toBeLessThan(200);
-    const { track } = await state(page);
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(track);
   });
 
   test("Safari's start page links to the real profiles and projects", async ({ page }) => {
@@ -61,10 +80,20 @@ test.describe("desktop", () => {
     await page.waitForTimeout(400);
     const lumacv = page.locator(".mb-recent", { hasText: "LumaCV" });
     await expect(lumacv).toHaveAttribute("href", "https://lumacv.sahilbansal.net/");
-    const [popup] = await Promise.all([page.waitForEvent("popup"), lumacv.click()]);
-    expect(popup.url()).toContain("lumacv.sahilbansal.net");
-    await popup.close();
+    // The click opens a new tab asking for the project (whether that site loads here depends on the network).
+    const [request] = await Promise.all([
+      page.context().waitForEvent("request", (r) => r.url().includes("lumacv.sahilbansal.net")),
+      lumacv.click(),
+    ]);
+    expect(request.url()).toContain("lumacv.sahilbansal.net");
     await expect(page.locator(".mb-tile", { hasText: "GitHub" })).toHaveAttribute("href", "https://github.com/sahilbnsll");
+  });
+
+  test("the menu bar clock shows the visitor's own time", async ({ page }) => {
+    await page.goto("/");
+    const expected = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date()));
+    // Filled in once the page's scripts run (the server cannot know the visitor's time).
+    await expect(page.locator(".mb-clock")).toContainText(expected.split(/\s/)[0]); // "11:46" (locales put different spaces before AM/PM)
   });
 
   test("other pages have no intro", async ({ page }) => {
