@@ -143,6 +143,16 @@
   letter-spacing: -0.04em;
   margin-right: 0.15cqw;
 }
+/* Finder's and Safari's menus share one spot; the intro shows whichever app is frontmost */
+.mb-menu-apps {
+  display: grid;
+}
+.mb-menu-set {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+}
 .mb-menu-app {
   font-weight: 700;
 }
@@ -378,6 +388,17 @@
   transform-origin: left;
 }
 
+/* Safari's focus ring: the field turns blue-edged while the address is typed */
+.mb-url-focus {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 0.2cqw rgba(0, 122, 255, 0.85),
+    inset 0 0 0 0.42cqw rgba(0, 122, 255, 0.22);
+}
 .mb-viewport {
   position: relative;
   flex: 1 1 auto;
@@ -709,4 +730,19 @@
 .mb-screen .mb-tile,
 .mb-screen .mb-recent {
   pointer-events: auto;
+}
+
+/* ---------- Pointer: the macOS arrow; its tip is the box's top-left corner ---------- */
+.mb-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: 1.15cqw;
+  height: auto;
+  margin: -0.08cqw 0 0 -0.08cqw;
+  opacity: 0;
+  overflow: visible;
+  transform-origin: 0 0; /* presses scale round the tip */
+  filter: drop-shadow(0 0.08cqw 0.18cqw rgba(0, 0, 0, 0.4));
 }

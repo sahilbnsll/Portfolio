@@ -7,19 +7,24 @@
  *
  *     0 -  95   the lid opens; the laptop turns from seen-from-above to straight on
  *    82 - 136   the screen wakes: wallpaper, menu bar, Dock
- *   136 - 170   Safari opens out of the Dock
- *   170 - 228   the address is typed and loads
- *   214 - 236   the page appears in the Safari window (it is the live page, scaled)
+ *   116 - 160   the pointer clicks Safari in the Dock; it bounces, launches, and its window opens
+ *   160 - 218   the pointer clicks the address field; the address is typed and loads
+ *   218 - 234   the page appears in the Safari window (it is the live page, scaled)
  *   240 - 320   zoom: the Safari window grows to fill the screen; the page's transform reaches none
  *
  * Off by default. On only for wide screens, without reduced motion, and where scroll-driven
  * animations exist; everywhere else the page is simply the page.
+ *
+ * The outro (MacbookOutro.tsx, at the end of this file) plays the same story backwards over the
+ * last 220vh of scroll, past the footer, once the intro is done.
  */
 
 .mb-overlay,
 .mb-track,
 .mb-ui,
-.mb-lamp {
+.mb-lamp,
+.mb-outro,
+.mb-outro-track {
   display: none;
 }
 
@@ -38,11 +43,11 @@ html:not(.mb-on) .mb-lamp,
   display: none !important;
 }
 html:not(.mb-on) .mb-page,
-.mb-finished .mb-page {
-  position: relative !important;
-  max-height: none !important;
-  overflow: visible !important;
-  animation: none !important;
+html.mb-finished .mb-page {
+  position: relative;
+  max-height: none;
+  overflow: visible;
+  animation: none;
 }
 
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
@@ -75,7 +80,7 @@ html:not(.mb-on) .mb-page,
         mb-page-hold steps(1, end) both;
       animation-timeline: scroll(root), scroll(root), scroll(root);
       animation-range:
-        214vh 236vh,
+        218vh 234vh,
         240vh 320vh,
         0vh 320vh;
     }
@@ -107,11 +112,6 @@ html:not(.mb-on) .mb-page,
       z-index: 60;
       overflow: hidden;
       transform-origin: 0 0;
-      /* The site's desk: warm paper, lit from above where the laptop sits */
-      background:
-        radial-gradient(58% 52% at 50% 56%, hsl(0 0% 100% / 0.7), transparent 72%),
-        radial-gradient(120% 90% at 50% 40%, transparent 55%, hsl(var(--foreground) / 0.05)),
-        hsl(var(--background));
       animation:
         mb-zoom var(--mb-ease) both,
         mb-gone steps(1, end) both;
@@ -120,8 +120,17 @@ html:not(.mb-on) .mb-page,
         240vh 320vh,
         0vh 320vh;
     }
+    /* The site's desk: warm paper, lit from above where the laptop sits */
+    .mb-overlay,
+    .mb-outro {
+      background:
+        radial-gradient(58% 52% at 50% 56%, hsl(0 0% 100% / 0.7), transparent 72%),
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, hsl(var(--foreground) / 0.05)),
+        hsl(var(--background));
+    }
     /* Dark: a pool of light where the laptop sits, so its edges read against the near-black page */
-    .dark .mb-overlay {
+    .dark .mb-overlay,
+    .dark .mb-outro {
       background:
         radial-gradient(42% 40% at 50% 52%, hsl(0 0% 100% / 0.09), transparent 72%),
         radial-gradient(60% 55% at 50% 56%, hsl(var(--primary) / 0.12), transparent 72%),
@@ -225,8 +234,8 @@ html:not(.mb-on) .mb-page,
 
     /* ── Base: a deck reaching toward you from the hinge ─────────────────────── */
     .mb-deck {
-      --alu: linear-gradient(180deg, #a8acb3 0%, #b8bcc2 18%, #bdc1c7 60%, #afb3b9 100%);
-      --well: #9a9ea5;
+      --alu: linear-gradient(180deg, #aeb2b8 0%, #c2c5ca 16%, #c8cbd0 58%, #b8bcc1 100%);
+      --well: #0a0a0b;
       position: absolute;
       left: 0;
       top: 100%;
@@ -246,7 +255,7 @@ html:not(.mb-on) .mb-page,
     /* Dark: Space Gray aluminium, light enough to stand off the dark page */
     .dark .mb-deck {
       --alu: linear-gradient(180deg, #55585e 0%, #6a6d73 18%, #70737a 60%, #62656b 100%);
-      --well: #3b3d42;
+      --well: #050506;
       box-shadow:
         inset 0 0 0 1px rgba(255, 255, 255, 0.16),
         inset 0 1px 0 rgba(0, 0, 0, 0.25);
@@ -297,30 +306,53 @@ html:not(.mb-on) .mb-page,
       from { opacity: 1; }
       to { opacity: 0; }
     }
-    /* Speaker grilles either side of the keyboard */
+    /* Bead-blasted aluminium: a soft sheen where the light falls, darker toward the sides, and the
+       polished edge catching the light all the way round */
+    .mb-deck-top {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(90% 60% at 50% 18%, rgba(255, 255, 255, 0.32), transparent 70%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.06), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.06));
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+    .dark .mb-deck-top {
+      background:
+        radial-gradient(90% 60% at 50% 18%, rgba(255, 255, 255, 0.1), transparent 70%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.14));
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.2),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.12);
+    }
+    /* Speaker grilles either side of the keyboard: fine perforations, as tall as the keyboard */
     .mb-speaker {
       position: absolute;
-      top: 6%;
-      width: 7.5%;
-      height: 38%;
-      border-radius: 3px;
-      background: radial-gradient(circle, rgba(0, 0, 0, 0.42) 0 0.75px, transparent 1.1px) 0 0 / 5px 5px;
+      top: 4.2%;
+      width: 5.4%;
+      aspect-ratio: 1 / 4.6;
+      border-radius: 4px;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.5) 0 0.6px, transparent 0.95px) 0 0 / 4px 4px;
     }
     .dark .mb-speaker {
-      background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 0 0.75px, transparent 1.1px) 0 0 / 5px 5px;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.8) 0 0.6px, transparent 0.95px) 0 0 / 4px 4px;
     }
     .mb-speaker-l {
-      left: 3.6%;
+      left: 2.2%;
     }
     .mb-speaker-r {
-      right: 3.6%;
+      right: 2.2%;
     }
+    /* The keyboard at its real proportions (Laptop.tsx draws it 1024 x 400): 83% of the deck's width */
     .mb-keyboard {
       position: absolute;
-      left: 13%;
-      right: 13%;
-      top: 5.5%;
-      height: 39%;
+      left: 8.6%;
+      right: 8.6%;
+      top: 4.2%;
+      aspect-ratio: 1024 / 400;
     }
     .mb-keys {
       display: block;
@@ -330,69 +362,95 @@ html:not(.mb-on) .mb-page,
     .mb-keys-well {
       fill: var(--well);
     }
+    /* Each key: a darker skirt with the cap face set a little high on it, so the bottom edge reads as
+       the key's side, and a hairline highlight round the face */
     .mb-key {
-      fill: #0c0c0d;
-      stroke: rgba(0, 0, 0, 0.55);
+      fill: #050506;
+    }
+    .mb-key-face {
+      fill: #1c1c1e;
+      stroke: rgba(255, 255, 255, 0.07);
       stroke-width: 1;
     }
-    .mb-key-shine {
-      fill: rgba(255, 255, 255, 0.06);
-    }
-    .dark .mb-key {
-      fill: #060607;
+    .dark .mb-key-face {
+      fill: #18181a;
     }
     .mb-legend {
-      fill: rgba(255, 255, 255, 0.88);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+      fill: rgba(255, 255, 255, 0.84);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "Segoe UI Symbol", system-ui, sans-serif;
       font-weight: 500;
+    }
+    .mb-key-icon {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.84);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .mb-key-solid {
+      fill: rgba(255, 255, 255, 0.84);
+    }
+    .mb-key-icon.mb-key-solid {
+      stroke: none;
+    }
+    .mb-key-led {
+      fill: rgba(255, 255, 255, 0.16);
     }
     /* The dark hinge bar along the back of the deck, between it and the open screen */
     .mb-hinge {
       position: absolute;
-      left: 9%;
-      right: 9%;
+      left: 8%;
+      right: 8%;
       top: 0;
-      height: 2.2%;
+      height: 2%;
       border-radius: 0 0 6px 6px;
-      background: linear-gradient(180deg, #111214, #2a2b2e);
+      background: linear-gradient(180deg, #0c0d0f, #26272a);
     }
     .mb-touchid {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.16);
+      stroke: rgba(255, 255, 255, 0.14);
       stroke-width: 1.5;
     }
+    /* Force Touch trackpad: one sheet of glass, flush with the deck */
     .mb-trackpad {
       position: absolute;
-      left: 26%;
-      right: 26%;
-      top: 49.5%;
-      height: 42%;
-      border-radius: 2.4% / 3.6%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+      left: 29.5%;
+      right: 29.5%;
+      top: 58%;
+      height: 37%;
+      border-radius: 2.2% / 3.4%;
+      background:
+        linear-gradient(170deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 55%, rgba(0, 0, 0, 0.02));
       box-shadow:
-        inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.35);
     }
     .dark .mb-trackpad {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.05));
       box-shadow:
         inset 0 0 0 1px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.05);
     }
     /* The front edge, facing you, with the thumb notch for opening the lid */
+    /* Inset to where the deck's rounded front corners begin, with the rounded underside: a straight
+       full-width edge poked out past the shut lid's corners */
     .mb-lip {
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 3.2%;
+      right: 3.2%;
       top: 100%;
       height: var(--mb-lip);
       transform-origin: 50% 0;
       transform: rotateX(-90deg);
-      border-radius: 0 0 1.2vw 1.2vw / 0 0 100% 100%;
-      background: linear-gradient(180deg, #b8bcc2, #9ea3aa 70%, #8e939a);
+      border-radius: 0 0 calc(var(--mb-lid-w) * 0.03) calc(var(--mb-lid-w) * 0.03) / 0 0 100% 100%;
+      background: linear-gradient(180deg, #e2e4e8 0%, #b9bdc3 14%, #a4a8af 60%, #868a91 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .dark .mb-lip {
-      background: linear-gradient(180deg, #8a8d93, #55585e 70%, #44474c);
+      background: linear-gradient(180deg, #9a9da3 0%, #66696f 14%, #55585e 60%, #3c3e43 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .mb-lip-notch {
       position: absolute;
@@ -432,14 +490,16 @@ html:not(.mb-on) .mb-page,
     .mb-lid-front {
       background: #050506;
       box-shadow:
-        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #b0b4ba,
-        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #7d8086,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.12) #c4c7cc,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.17) #8a8d93,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.2) #1a1a1c,
         0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.4);
     }
     .dark .mb-lid-front {
       box-shadow:
-        inset 0 0 0 calc(var(--mb-bezel) * 0.24) #7c7f86,
-        inset 0 0 0 calc(var(--mb-bezel) * 0.3) #3e4045,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.12) #8a8d93,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.17) #45474c,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.2) #121214,
         0 0 0 1px rgba(255, 255, 255, 0.1),
         0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.75);
     }
@@ -496,8 +556,9 @@ html:not(.mb-on) .mb-page,
         drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.65));
       transition: filter 0.3s ease;
     }
+    /* Each laptop copy names its own gradients (Laptop.tsx) and passes them in */
     .mb-apple-path {
-      fill: url(#mb-apple-light);
+      fill: var(--mb-apple-l);
     }
     /* Dark mode: mirror-polished dark chrome inlay reflecting ambient highlights against Space Gray lid */
     .dark .mb-monogram {
@@ -506,7 +567,7 @@ html:not(.mb-on) .mb-page,
         drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.18));
     }
     .dark .mb-apple-path {
-      fill: url(#mb-apple-dark);
+      fill: var(--mb-apple-d);
     }
 
     .mb-display {
@@ -599,21 +660,80 @@ html:not(.mb-on) .mb-page,
       from { transform: translateY(140%); opacity: 0; }
       to { transform: none; opacity: 1; }
     }
+    /* Launching Safari, as macOS does it: the pointer clicks the icon (it dims while pressed), the
+       icon bounces while the app starts, its running dot appears, the menu bar switches from Finder's
+       menus to Safari's, and the window opens with a quick scale and fade. */
+    .mb-pointer {
+      animation: mb-pointer-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 116vh 176vh;
+    }
+    /* Positions are in the screen's container units: the Safari icon is the Dock's second, the address
+       field is centred in the window's toolbar. The pointer hides once typing starts. */
+    @keyframes mb-pointer-in {
+      0% { translate: 66cqw 40cqh; scale: 1; opacity: 0; animation-timing-function: linear; }
+      5% { translate: 62cqw 46cqh; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+      27% { translate: 35.3cqw calc(100cqh - 3.9cqw); scale: 1; }
+      29% { scale: 0.86; }
+      32% { scale: 1; }
+      70% { translate: 35.3cqw calc(100cqh - 3.9cqw); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+      83% { translate: 51.5cqw calc(var(--mb-win-y) + 2.4cqw); scale: 1; }
+      85% { scale: 0.86; }
+      88% { scale: 1; opacity: 1; }
+      94% { translate: 51.5cqw calc(var(--mb-win-y) + 2.4cqw); opacity: 0; }
+      100% { translate: 51.5cqw calc(var(--mb-win-y) + 2.4cqw); opacity: 0; }
+    }
+    .mb-dock-safari {
+      animation: mb-launch linear both;
+      animation-timeline: scroll(root);
+      animation-range: 132vh 156vh;
+    }
+    @keyframes mb-launch {
+      0% { translate: 0 0; filter: none; }
+      4% { filter: brightness(0.55); }
+      12% { translate: 0 0; filter: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+      26% { translate: 0 -62%; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.35); }
+      40% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+      54% { translate: 0 -48%; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.35); }
+      68% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+      78% { translate: 0 -10%; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.35); }
+      86%, 100% { translate: 0 0; filter: none; }
+    }
     .mb-dock-dot {
       animation: mb-show linear both;
       animation-timeline: scroll(root);
-      animation-range: 136vh 142vh;
+      animation-range: 138vh 140vh;
+    }
+    .mb-menu-finder {
+      animation: mb-face-out steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 147vh;
+    }
+    .mb-menu-safari {
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 147vh;
     }
     .mb-safari {
-      transform-origin: 50% 100%;
-      animation: mb-open var(--mb-out) both;
+      transform-origin: 50% 50%;
+      animation: mb-window-open var(--mb-out) both;
       animation-timeline: scroll(root);
-      animation-range: 136vh 170vh;
+      animation-range: 146vh 160vh;
     }
-    @keyframes mb-open {
-      from { transform: translateY(32%) scale(0.06); opacity: 0; }
-      40% { opacity: 1; }
+    @keyframes mb-window-open {
+      from { transform: scale(0.86); opacity: 0; }
+      45% { opacity: 1; }
       to { transform: none; opacity: 1; }
+    }
+    /* The address field takes focus when clicked, and gives it up once the page has loaded */
+    .mb-url-focus {
+      animation:
+        mb-show linear both,
+        mb-hide-now linear both;
+      animation-timeline: scroll(root), scroll(root);
+      animation-range:
+        167vh 168vh,
+        214vh 217vh;
     }
     .mb-url-placeholder {
       animation: mb-hide-now linear both;
@@ -637,18 +757,19 @@ html:not(.mb-on) .mb-page,
         mb-hide-now linear both;
       animation-timeline: scroll(root), scroll(root);
       animation-range:
-        205vh 222vh,
-        222vh 228vh;
+        204vh 214vh,
+        214vh 218vh;
     }
     @keyframes mb-load {
       from { transform: scaleX(0); }
       to { transform: scaleX(1); }
     }
-    /* Fades out as the page loads, and stops taking clicks once it has */
+    /* Clears as the page finishes loading, before the page appears (no ghosting of one over the
+       other), and stops taking clicks once it has */
     .mb-startpage {
       animation: mb-startpage-out linear both;
       animation-timeline: scroll(root);
-      animation-range: 216vh 232vh;
+      animation-range: 211vh 218vh;
     }
     @keyframes mb-startpage-out {
       from { opacity: 1; visibility: visible; }
@@ -773,6 +894,246 @@ html:not(.mb-on) .mb-page,
     .mb-skip:focus-visible {
       outline: 2px solid hsl(var(--ring));
       outline-offset: 2px;
+    }
+
+    /* ══ The outro (MacbookOutro.tsx): the intro backwards, over the last 220vh of scroll ══════════
+       Offsets below are from the start of that stretch (--mb-o):
+            0 -  70   the page shrinks back into the Safari window
+           62 -  92   the pointer clicks Safari's close button; the page clears, Safari quits
+           92 - 126   the laptop tilts back and the screen sleeps
+          115 - 181   the lid closes and the laptop settles on the mat
+          176 - 200   the note appears; the last 20vh hold it
+       Shut-lid motion uses the intro's own keyframes reversed, at 0.6x their length, so the lid's
+       faces swap at the same point (the intro's 42vh of 95, here 25vh before the lid shuts). */
+    html.mb-finished {
+      --mb-o: calc(100% - 220vh);
+    }
+    html.mb-finished .mb-outro-track {
+      display: block;
+      height: 220vh;
+    }
+    /* The page: pinned with its bottom at the window's bottom (sticky, the top set from its measured
+       height), cut to its last screenful, and scaled into Safari round that screenful's top-left
+       corner, which is exactly how the intro holds it. The zoom and fade fill forwards only: until the
+       outro starts the page must have no transform at all (even an identity one would make it the
+       containing block of its fixed-position children, such as the chat button). */
+    html.mb-finished:has(.mb-outro-track) .mb-page {
+      position: sticky;
+      top: calc(var(--mb-vh, 100vh) - var(--mb-page-h, 100000px));
+      max-height: none;
+      overflow: visible;
+      transform-origin: 0 calc(100% - var(--mb-vh, 100vh));
+      animation:
+        mb-out-hold steps(1, end) both,
+        mb-page-zoom var(--mb-ease) reverse forwards,
+        mb-hide-now linear forwards;
+      animation-timeline: scroll(root), scroll(root), scroll(root);
+      animation-range:
+        0% var(--mb-o),
+        var(--mb-o) calc(var(--mb-o) + 70vh),
+        calc(var(--mb-o) + 74vh) calc(var(--mb-o) + 80vh);
+    }
+    @keyframes mb-out-hold {
+      from {
+        z-index: 0;
+        pointer-events: auto;
+        clip-path: none;
+      }
+      to {
+        z-index: 61;
+        pointer-events: none;
+        clip-path: inset(calc(100% - var(--mb-vh, 100vh)) 0 0 0);
+      }
+    }
+    html.mb-finished .mb-outro {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow: hidden;
+      pointer-events: none;
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0% var(--mb-o);
+    }
+    .mb-outro-scene {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 0;
+      animation: mb-zoom var(--mb-ease) reverse both;
+      animation-timeline: scroll(root);
+      animation-range: var(--mb-o) calc(var(--mb-o) + 70vh);
+    }
+    /* The screen starts where the intro left it: Safari open on the page, focus gone, pointer hidden */
+    .mb-outro .mb-wallpaper,
+    .mb-outro .mb-menubar,
+    .mb-outro .mb-dock,
+    .mb-outro .mb-dock-safari,
+    .mb-outro .mb-url-char,
+    .mb-outro .mb-lock {
+      animation: none;
+    }
+    .mb-outro .mb-url-placeholder,
+    .mb-outro .mb-url-progress,
+    .mb-outro .mb-url-focus {
+      animation: none;
+      opacity: 0;
+    }
+    .mb-outro .mb-startpage {
+      animation: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* Quitting Safari: the pointer clicks the red close button, the window shrinks a little as it fades,
+       the Dock's running dot goes, and the menu bar is Finder's again */
+    .mb-outro .mb-pointer {
+      animation: mb-pointer-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 62vh) calc(var(--mb-o) + 92vh);
+    }
+    @keyframes mb-pointer-out {
+      0% { translate: 58cqw 70cqh; scale: 1; opacity: 0; animation-timing-function: linear; }
+      8% { translate: 54cqw 64cqh; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+      37% { translate: calc(var(--mb-win-x) + 2.1cqw) calc(var(--mb-win-y) + 2.2cqw); scale: 1; }
+      40% { scale: 0.86; }
+      46% { scale: 1; }
+      80% { opacity: 1; }
+      100% { translate: calc(var(--mb-win-x) + 2.1cqw) calc(var(--mb-win-y) + 2.2cqw); opacity: 0; }
+    }
+    .mb-outro .mb-safari {
+      animation: mb-window-close cubic-bezier(0.4, 0, 1, 1) both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 76vh) calc(var(--mb-o) + 86vh);
+    }
+    @keyframes mb-window-close {
+      from { transform: none; opacity: 1; }
+      to { transform: scale(0.9); opacity: 0; }
+    }
+    .mb-outro .mb-dock-dot {
+      animation: mb-hide-now linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 86vh) calc(var(--mb-o) + 88vh);
+    }
+    .mb-outro .mb-menu-finder {
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0% calc(var(--mb-o) + 86vh);
+    }
+    .mb-outro .mb-menu-safari {
+      animation: mb-face-out steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0% calc(var(--mb-o) + 86vh);
+    }
+    .mb-outro .mb-glare {
+      animation: mb-glare linear reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 90vh) calc(var(--mb-o) + 115vh);
+    }
+    .mb-outro .mb-camera {
+      animation: mb-level var(--mb-ease) reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 92vh) calc(var(--mb-o) + 106vh);
+    }
+    .mb-outro .mb-screen-off {
+      animation: mb-off linear reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 104vh) calc(var(--mb-o) + 126vh);
+    }
+    .mb-outro .mb-desk-mat {
+      animation: mb-desk-mat-fade linear reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 110vh) calc(var(--mb-o) + 160vh);
+    }
+    .mb-outro .mb-laptop {
+      animation: mb-laptop var(--mb-ease) reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 115vh) calc(var(--mb-o) + 181vh);
+    }
+    .mb-outro .mb-lid {
+      animation: mb-lid var(--mb-ease) reverse both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 124vh) calc(var(--mb-o) + 181vh);
+    }
+    .mb-outro .mb-lid-front {
+      animation: mb-face-out steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0% calc(var(--mb-o) + 156vh);
+    }
+    .mb-outro .mb-lid-back {
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0% calc(var(--mb-o) + 156vh);
+    }
+
+    /* The note: a heading above the shut laptop, as the intro's title was, and the ways on below it */
+    .mb-outro-title,
+    .mb-outro-foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      animation: mb-note-in var(--mb-out) both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--mb-o) + 176vh) calc(var(--mb-o) + 200vh);
+    }
+    .mb-outro-title {
+      top: max(4vh, calc(var(--mb-lid-y) * 0.32));
+    }
+    .mb-outro-foot {
+      bottom: clamp(1rem, 3.2vh, 2rem);
+      display: grid;
+      justify-items: center;
+      gap: 0.7rem;
+      pointer-events: auto;
+    }
+    @keyframes mb-note-in {
+      from { opacity: 0; translate: 0 1rem; visibility: hidden; }
+      to { opacity: 1; translate: 0 0; visibility: visible; }
+    }
+    .mb-outro-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0 1rem;
+    }
+    .mb-outro-link,
+    .mb-outro-again button {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--background) / 0.85);
+      color: hsl(var(--foreground));
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .mb-outro-link:hover,
+    .mb-outro-again button:hover {
+      background: hsl(var(--secondary));
+      border-color: hsl(var(--primary) / 0.45);
+    }
+    .mb-outro-link:focus-visible,
+    .mb-outro-again button:focus-visible {
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 2px;
+    }
+    .mb-outro-meta {
+      font-size: 0.8125rem;
+      color: hsl(var(--muted-foreground));
+    }
+    .mb-outro-again {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .mb-outro-again button {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      color: hsl(var(--muted-foreground));
+      font-weight: 500;
     }
   }
 }

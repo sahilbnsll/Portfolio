@@ -78,7 +78,7 @@ test.describe("desktop", () => {
     // Safari is open on its start page here (see the timeline in macbook-intro.css).
     await page.evaluate(() => window.scrollTo({ top: 1.65 * innerHeight, behavior: "instant" }));
     await page.waitForTimeout(400);
-    const lumacv = page.locator(".mb-recent", { hasText: "LumaCV" });
+    const lumacv = page.locator(".mb-overlay .mb-recent", { hasText: "LumaCV" });
     await expect(lumacv).toHaveAttribute("href", "https://lumacv.sahilbansal.net/");
     // The click opens a new tab asking for the project (whether that site loads here depends on the network).
     const [request] = await Promise.all([
@@ -86,14 +86,56 @@ test.describe("desktop", () => {
       lumacv.click(),
     ]);
     expect(request.url()).toContain("lumacv.sahilbansal.net");
-    await expect(page.locator(".mb-tile", { hasText: "GitHub" })).toHaveAttribute("href", "https://github.com/sahilbnsll");
+    await expect(page.locator(".mb-overlay .mb-tile", { hasText: "GitHub" })).toHaveAttribute("href", "https://github.com/sahilbnsll");
   });
 
   test("the menu bar clock shows the visitor's own time", async ({ page }) => {
     await page.goto("/");
     const expected = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date()));
     // Filled in once the page's scripts run (the server cannot know the visitor's time).
-    await expect(page.locator(".mb-clock")).toContainText(expected.split(/\s/)[0]); // "11:46" (locales put different spaces before AM/PM)
+    await expect(page.locator(".mb-overlay .mb-clock")).toContainText(expected.split(/\s/)[0]); // "11:46" (locales put different spaces before AM/PM)
+  });
+
+  test("past the footer the page shrinks back into the laptop, which closes on a thank-you note", async ({ page }) => {
+    await page.goto("/");
+    const { track } = await state(page);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), track);
+    await expect.poll(async () => (await state(page)).finished).toBe(true);
+
+    const outro = () =>
+      page.evaluate(() => {
+        const vh = innerHeight;
+        const max = document.documentElement.scrollHeight - vh;
+        const pageEl = document.querySelector<HTMLElement>(".mb-page")!;
+        const link = document.querySelector<HTMLElement>(".mb-outro-link")!;
+        const r = link.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return {
+          max,
+          track: document.querySelector<HTMLElement>(".mb-outro-track")!.offsetHeight / vh,
+          visibility: getComputedStyle(document.querySelector(".mb-outro")!).visibility,
+          pageBottom: Math.round(pageEl.getBoundingClientRect().bottom - vh),
+          linkClickable: hit === link,
+        };
+      });
+
+    // Just before the outro: the footer at the bottom of the window, the outro not showing.
+    const before = await outro();
+    expect(before.track).toBeCloseTo(2.2, 1);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max - 2.2 * 900 - 1);
+    const atFooter = await outro();
+    expect(atFooter.visibility).toBe("hidden");
+    expect(Math.abs(atFooter.pageBottom)).toBeLessThanOrEqual(2);
+
+    // The end: the lid is shut and the note's links take clicks.
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max);
+    await expect.poll(async () => (await outro()).linkClickable).toBe(true);
+    expect((await outro()).visibility).toBe("visible");
+    await expect(page.getByRole("navigation", { name: "Get in touch" })).toBeVisible();
+
+    // "Back to top" goes all the way up, through the outro played backwards.
+    await page.getByRole("button", { name: "Back to top" }).click();
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 15_000 }).toBe(0);
   });
 
   test("other pages have no intro", async ({ page }) => {

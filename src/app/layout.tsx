@@ -14,6 +14,7 @@ import "./globals.css";
 import MainContentProvider from "@/components/MainContentProvider";
 import IntroGate from "@/components/intro/IntroGate";
 import MacbookIntro, { IntroTrack } from "@/components/intro/MacbookIntro";
+import MacbookOutro from "@/components/intro/MacbookOutro";
 import { setIntroGeometry } from "@/lib/intro";
 
 // The intro is turned on (class "mb-on" on <html>, before the first paint), so without JavaScript the
@@ -156,8 +157,10 @@ export default function RootLayout({
             </div>
             <Footer />
           </div>
+          {/* The intro's scroll room, then the outro (it plays past the footer once the intro is done). */}
           <IntroGate>
             <IntroTrack />
+            <MacbookOutro />
           </IntroGate>
           <ScrollToTop />
         </Providers>

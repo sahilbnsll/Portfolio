@@ -20,7 +20,9 @@ import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/seo";
 
 const URL_TEXT = "sahilbansal.net";
 
-const MENU_ITEMS = ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"];
+/* The menu bar shows the frontmost app's menus: Finder's until Safari launches, then Safari's. */
+const FINDER_MENUS = ["File", "Edit", "View", "Go", "Window", "Help"];
+const SAFARI_MENUS = ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"];
 
 /* Safari's Start Page, made Sahil's: his profiles under Favourites, his projects under Frequently
    Visited (live links and cover images straight from projects.json). Every tile is a real link. */
@@ -201,12 +203,23 @@ function MenuBar() {
     <div className="mb-menubar">
       <div className="mb-menu-left">
         <span className="mb-menu-logo">SB</span>
-        <span className="mb-menu-app">Safari</span>
-        {MENU_ITEMS.map((m) => (
-          <span key={m} className="mb-menu-item">
-            {m}
-          </span>
-        ))}
+        <span className="mb-menu-apps">
+          {(
+            [
+              ["finder", "Finder", FINDER_MENUS],
+              ["safari", "Safari", SAFARI_MENUS],
+            ] as const
+          ).map(([key, app, menus]) => (
+            <span key={key} className={`mb-menu-set mb-menu-${key}`}>
+              <span className="mb-menu-app">{app}</span>
+              {menus.map((m) => (
+                <span key={m} className="mb-menu-item">
+                  {m}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
       </div>
       <div className="mb-menu-right">
         <LiveBattery className="mb-status mb-status-battery" />
@@ -275,6 +288,7 @@ function Toolbar() {
           </span>
         </span>
         <span className="mb-url-progress" />
+        <span className="mb-url-focus" />
       </div>
 
       <div className="mb-tb-right">
@@ -369,6 +383,23 @@ export function MacScreen() {
         </div>
       </div>
       <Dock />
+      <Pointer />
     </div>
+  );
+}
+
+/** The macOS arrow pointer: it clicks Safari in the Dock, then the address field, and hides while
+ *  the address is typed, as macOS does. Its tip is the element's top-left corner. */
+function Pointer() {
+  return (
+    <svg className="mb-pointer" viewBox="0 0 17 25" focusable="false">
+      <path
+        d="M1.2 1.2v19.6l4.7-4.5 3.3 7.6 3.1-1.3-3.2-7.5h6.6z"
+        fill="#000"
+        stroke="#fff"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

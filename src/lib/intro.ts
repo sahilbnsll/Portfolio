@@ -31,7 +31,16 @@ export function finishIntro() {
   const length = introLength();
   const y = window.scrollY;
   root.classList.add("mb-finished");
+  measurePage(); // the column is full height now; the outro pins it by that height
   if (length) window.scrollTo({ top: Math.max(0, y - length), behavior: "instant" as ScrollBehavior });
+}
+
+/** Writes the page column's height to --mb-page-h: the outro pins the column with its bottom at the
+ *  window's bottom (sticky, top = window height - column height). */
+export function measurePage() {
+  if (typeof document === "undefined") return;
+  const page = document.querySelector<HTMLElement>(".mb-page");
+  if (page) document.documentElement.style.setProperty("--mb-page-h", `${page.offsetHeight}px`);
 }
 
 /** Where to scroll so `el` sits at the top of the window. Jumping to a section ends the intro first. */
@@ -55,7 +64,7 @@ export function setIntroGeometry() {
   const vh = window.innerHeight;
   // Custom properties on <html> restyle the whole page, so only rewrite them when the size changed.
   // The version part makes a changed layout recompute even at the same size (and dev hot reloads).
-  const size = `v5:${vw}x${vh}`;
+  const size = `v6:${vw}x${vh}`;
   if (root.dataset.mbSize === size) return;
   root.dataset.mbSize = size;
   // The whole laptop has to fit, base included: the base is a deck reaching toward the viewer, so
@@ -74,7 +83,7 @@ export function setIntroGeometry() {
     chin = sw * 0.024;
     lidW = sw + 2 * bezel;
     lidH = sh + bezel + chin;
-    lip = sw * 0.02;
+    lip = sw * 0.028; // the base's front edge: a 14" MacBook Pro is about 1.1cm thick below the lid
     deck = lidH; // the shut lid covers the base exactly; a deeper base reads as a lid left ajar
     const f = P / (P - deck);
     const below = f * (lip + deck * Math.sin(TILT)); // front lip and the tilt's drop, in perspective
