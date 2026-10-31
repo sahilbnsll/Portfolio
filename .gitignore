@@ -78,3 +78,6 @@ test-*.js
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Design checker (impeccable) per-session cache: local paths, rewritten on every edit
+.impeccable/hook.cache.json
