@@ -490,7 +490,8 @@ test.describe("dark theme", () => {
       }));
     await scrollIn(light.page);
     const lightBg = await bgOf(light.page);
-    const lightTerm = [0, 1, 2].map((i) => contrastOf(light.page, "#philosophy .ph div.font-mono > p", i));
+    // Read before the page closes (these used to be left pending, racing the close below).
+    const lightTerm = await Promise.all([0, 1, 2].map((i) => contrastOf(light.page, "#philosophy .ph div.font-mono > p", i)));
     expect(await light.page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(false);
     await light.context.close();
 
