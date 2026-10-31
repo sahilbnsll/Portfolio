@@ -1,0 +1,462 @@
+/**
+ * What the chat assistant knows about Sahil, built from the site's own data files so it never
+ * drifts from what the pages show. Two layers:
+ *
+ * - `coreKnowledge()`: a compact summary that goes into every request (profile, every job,
+ *   education, certifications, skills, an index of projects and posts, the site map).
+ * - `detailSections()`: longer sections (one per case study, skill group and post, plus
+ *   recommendations and how the site is built). `selectSections()` picks the few that match
+ *   the visitor's question, so a request stays a few thousand tokens instead of the whole site.
+ */
+import careerData from "@/data/career.json";
+import educationData from "@/data/education.json";
+import certificationsData from "@/data/certifications.json";
+import skillsData from "@/data/skills.json";
+import skillGraph from "@/data/skill-graph.json";
+import projectsData from "@/data/projects.json";
+import blogData from "@/data/blog.json";
+import blogContent from "@/data/blog-content.json";
+import testimonialsData from "@/data/testimonials.json";
+import socialsData from "@/data/socials.json";
+import homeData from "@/data/home.json";
+import routesData from "@/data/routes.json";
+import { PRINCIPLES } from "@/data/philosophy";
+import type { Project } from "@/lib/schemas";
+
+/** Facts that are not in a data file. Location and "immediate joiner" come from the site's SEO data and LinkedIn headline. */
+export const PROFILE = {
+  name: "Sahil Bansal",
+  role: "DevOps, Cloud & Infrastructure Engineer",
+  location: "Gurugram, Haryana, India",
+  lookingFor: "DevOps, Platform Engineering, SRE and Cloud Infrastructure roles",
+  joining: "can join immediately",
+  email: "connect@sahilbansal.net",
+  calLink: "sahilbansal/quick-chat-with-sahil",
+  site: "https://www.sahilbansal.net",
+  medium: "https://sahilbansal24.medium.com",
+} as const;
+
+/** Things Sahil has not published. The assistant must say so and offer a call instead of guessing. */
+export const NOT_PUBLISHED = [
+  "salary, compensation or rate expectations",
+  "visa or work authorisation for other countries",
+  "relocation, remote or hybrid preferences",
+  "reasons for leaving any employer",
+  "contact details of the people who recommended him",
+  "age, family or other personal details",
+] as const;
+
+export type KnowledgeSection = {
+  id: string;
+  title: string;
+  /** Names that point straight at this section (a project name, a skill, a post title). */
+  names: string[];
+  /** Weaker hints: tags, tools, topics. */
+  keywords: string[];
+  text: string;
+};
+
+type Position = { title: string; start: string; end?: string; description?: string[] };
+type Company = { name: string; href: string; positions: Position[] };
+type Post = { title: string; description: string; date: string; topic: string; tags: string[]; readingTime?: number; source: string; href?: string; comingSoon?: boolean };
+
+const CAREER = careerData.career as Company[];
+export const PROJECTS = projectsData.projects as Project[];
+const POSTS = (blogData.posts as Post[]).filter((p) => !p.comingSoon).sort((a, b) => b.date.localeCompare(a.date));
+const POST_BODY = new Map((blogContent.posts as { slug: string; content: string }[]).map((p) => [p.slug, p.content]));
+
+export const projectSlug = (p: Project): string => p.slug ?? (p.href ?? "").replace(/^\/projects\//, "");
+export const postSlug = (p: Post): string => (p.href ?? "").replace(/^\/blog\//, "");
+const plain = (s: string): string => s.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+const clip = (s: string, max: number): string => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, "")}…`);
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** "Jun 2024" -> months since year 0, or null. */
+function monthIndex(s?: string): number | null {
+  const m = /^([a-z]{3})\w*\s+(\d{4})$/i.exec((s ?? "").trim());
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1].toLowerCase());
+  return month < 0 ? null : Number(m[2]) * 12 + month;
+}
+
+/** Whole years from the first non-intern role to the latest end date. */
+export function yearsOfExperience(): number {
+  const roles = CAREER.flatMap((c) => c.positions).filter((p) => !/intern/i.test(p.title));
+  const starts = roles.map((p) => monthIndex(p.start)).filter((n): n is number => n !== null);
+  const ends = roles.map((p) => monthIndex(p.end) ?? monthIndex(p.start)).filter((n): n is number => n !== null);
+  if (!starts.length || !ends.length) return 0;
+  return Math.floor((Math.max(...ends) - Math.min(...starts)) / 12);
+}
+
+/** The most recent position, by start date. */
+export function latestRole(): { company: string; title: string; start: string; end?: string } {
+  const all = CAREER.flatMap((c) => c.positions.map((p) => ({ company: c.name, ...p })));
+  all.sort((a, b) => (monthIndex(b.start) ?? 0) - (monthIndex(a.start) ?? 0));
+  // A short freelance gig can start after the main job; prefer the longest-running recent role.
+  const main = all.find((p) => !/freelance|intern/i.test(p.title)) ?? all[0];
+  return { company: main.company, title: main.title, start: main.start, end: main.end };
+}
+
+/**
+ * Sahil's own 0–100 skill ratings, as words. Models tend to quote raw numbers ("75/100"),
+ * which reads oddly in a chat, so they never see them.
+ */
+export function depth(level = 0): string {
+  if (level >= 80) return "strong, production";
+  if (level >= 60) return "solid, hands-on";
+  return "working knowledge";
+}
+
+/** Skill name -> case-study slugs, from the skill dependency map. */
+function skillProjects(): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const n of skillGraph.nodes as { id: string; projects?: string[] }[]) {
+    if (n.projects?.length) map.set(n.id, n.projects);
+  }
+  return map;
+}
+
+/* ------------------------------------------------------------------ core */
+
+export function coreKnowledge(): string {
+  const latest = latestRole();
+  const socials = (socialsData.socials as { name: string; href: string }[])
+    .filter((s) => !s.href.startsWith("mailto:"))
+    .map((s) => `${s.name}: ${s.href}`)
+    .concat(`Medium: ${PROFILE.medium}`)
+    .join(" | ");
+
+  const career = CAREER.map((c) =>
+    c.positions
+      .map((p) => `- ${c.name} — ${p.title} (${p.start} – ${p.end ?? "Present"})\n${(p.description ?? []).map((d) => `  • ${d}`).join("\n")}`)
+      .join("\n"),
+  ).join("\n");
+
+  const education = educationData.education
+    .map((e) => {
+      const p = e.positions[0];
+      return `- ${p.title}, ${e.name} (${p.start}–${p.end}). ${p.description.join("; ")}`;
+    })
+    .join("\n");
+
+  const certs = certificationsData.certifications
+    .map((c) => `- ${c.name} — ${c.organization}, ${c.issueDate}. ${c.summary} Credential: ${c.credentialUrl}`)
+    .join("\n");
+
+  const skills = skillsData.categories
+    .map((cat) => `- ${cat.name}: ${cat.skills.map((s) => `${s.name} (${s.level == null ? s.description : depth(s.level)})`).join(", ")}`)
+    .join("\n");
+
+  const skillMap = Array.from(skillProjects())
+    .map(([skill, slugs]) => `${skill} → ${slugs.join(", ")}`)
+    .join("; ");
+
+  const projects = PROJECTS.map((p, i) => {
+    const slug = projectSlug(p);
+    const metrics = (p.metrics ?? []).slice(0, 3).join("; ");
+    const live = p.links.find((l) => /live/i.test(l.name))?.href;
+    const featured = i < 2 ? " [featured on home page]" : "";
+    return `- [${p.name}](/projects/${slug}) (${p.category ?? "General"})${featured}: ${plain(p.summary ?? p.description)}${metrics ? ` Results: ${metrics}.` : ""} Stack: ${p.tags.slice(0, 6).join(", ")}.${live ? ` Live: ${live}` : ""}`;
+  }).join("\n");
+
+  const posts = POSTS.map((p) => `- [${p.title}](/blog/${postSlug(p)}) (${p.date}, ${p.topic}${p.source !== "Site" ? `, also on ${p.source}` : ""})`).join("\n");
+
+  const recs = testimonialsData.testimonials
+    .map((t) => `- ${t.name}, ${t.title}: "${clip(t.quote.split("\n")[0], 160)}"`)
+    .join("\n");
+
+  const principles = PRINCIPLES.map((p) => `- ${p.title}: ${p.body}`).join("\n");
+
+  const pages = routesData.routes.map((r) => `${r.path} (${r.description})`).join("; ");
+  const building = homeData.currentlyBuilding;
+
+  return `PROFILE
+- ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.
+- Status: open to ${PROFILE.lookingFor}; ${PROFILE.joining} (LinkedIn headline: "Immediate Joiner"). Most recently ${latest.title} at ${latest.company} (${latest.start} – ${latest.end ?? "Present"}).
+- Experience: about ${yearsOfExperience()} years professionally since 2023, plus a 2022 internship.
+- Currently building: ${building.headline} — ${building.body}
+- Intro on the site: ${homeData.introduction.description}
+- Contact: ${PROFILE.email} | 15-min call: https://cal.com/${PROFILE.calLink} | ${socials}
+- Not published (never guess these): ${NOT_PUBLISHED.join("; ")}.
+
+EXPERIENCE (newest first)
+${career}
+
+EDUCATION
+${education}
+
+CERTIFICATIONS (all of them)
+${certs}
+
+SKILLS (depth is Sahil's own rating)
+${skills}
+
+SKILL → CASE STUDIES (slugs)
+${skillMap}
+
+PROJECTS / CASE STUDIES (all of them)
+${projects}
+
+WRITING (all posts, newest first; every post is readable on this site)
+${posts}
+
+RECOMMENDATIONS (on the home page, #testimonials)
+${recs}
+
+ENGINEERING PRINCIPLES
+${principles}
+
+WHY DEVOPS (from the home page)
+Deployments were the invisible bottleneck, so Sahil focused on removing that friction. He wants infrastructure to be boring in the "it just works" sense: reproducible, observable, cost-conscious, no surprises at 3am.
+
+SITE MAP (only link to these)
+- Pages: ${pages}; /projects/<slug> for each case study above; /blog/<slug> for each post above.
+- Home sections (link as /#id): #stack, #about, #experience, #projects, #architecture (walkthrough of the multi-tenant merchant platform), #skills, #graph (skill dependency map), #testimonials, #certifications, #github (contribution activity), #posts, #philosophy, #terminal.
+- Header extras: a terminal window (read-only shell over the portfolio), a visitor stats dashboard, and a Recruiter/Engineer view toggle.`;
+}
+
+/* --------------------------------------------------------------- details */
+
+function projectSection(p: Project): KnowledgeSection {
+  const d = p.detail ?? {};
+  const slug = projectSlug(p);
+  const lines: string[] = [`[${p.name}](/projects/${slug})`];
+  if (d.overview) lines.push(`Overview: ${clip(plain(d.overview), 700)}`);
+  if (d.problem) lines.push(`Problem: ${plain(d.problem)}`);
+  if (d.solution) lines.push(`Solution: ${plain(d.solution)}`);
+  if (d.tradeoffs) lines.push(`Trade-offs: ${plain(d.tradeoffs)}`);
+  if (d.results?.length) lines.push(`Results: ${d.results.join("; ")}`);
+  if (d.beforeAfter?.length) lines.push(`Before → after: ${d.beforeAfter.map((b) => `${b.label}: ${b.before} → ${b.after}`).join("; ")}`);
+  if (d.decisions?.length) lines.push(`Decisions: ${d.decisions.map((x) => `${x.title}: ${clip(plain(x.decision), 200)}`).join(" | ")}`);
+  if (d.incidents?.length) lines.push(`Incidents: ${d.incidents.map((x) => `${x.title} (${x.severity}) → ${clip(plain(x.resolution), 160)} Lesson: ${clip(plain(x.lesson), 120)}`).join(" | ")}`);
+  if (d.stackHighlights?.length) lines.push(`Stack: ${d.stackHighlights.join("; ")}`);
+  if (d.features?.length) lines.push(`Features: ${d.features.map((f) => `${f.title} — ${f.body}`).join("; ")}`);
+  if (p.links.length) lines.push(`Links: ${p.links.map((l) => `${l.name} ${l.href}`).join(", ")}`);
+
+  const shortName = p.name.split(/[:—–(]/)[0].trim();
+  return {
+    id: `project:${slug}`,
+    title: p.name,
+    names: [slug, shortName, slug.replace(/-/g, " ")].map((s) => s.toLowerCase()),
+    keywords: [...p.tags, p.category ?? ""].map((s) => s.toLowerCase()).filter(Boolean),
+    text: clip(lines.join("\n"), 3200),
+  };
+}
+
+function skillSection(cat: (typeof skillsData.categories)[number]): KnowledgeSection {
+  const links = skillProjects();
+  const lines = cat.skills.map((s) => {
+    const slugs = links.get(s.name);
+    return `- ${s.name}${s.level == null ? "" : ` (${depth(s.level)})`}: ${s.description}${slugs ? ` Case studies: ${slugs.map((x) => `[${x}](/projects/${x})`).join(", ")}` : ""}`;
+  });
+  return {
+    id: `skills:${cat.name}`,
+    title: `Skills — ${cat.name}`,
+    names: cat.skills.map((s) => s.name.toLowerCase()),
+    keywords: cat.name.toLowerCase().split(/[\s&/]+/).filter((w) => w.length > 3),
+    text: `Skills — ${cat.name}\n${lines.join("\n")}`,
+  };
+}
+
+const COMMON = new Set(["about", "using", "without", "their", "there", "which", "actually", "usually", "really", "everything", "basic", "setting", "running", "anymore", "quietly", "changed", "treating", "losing"]);
+/** Distinctive words from a post title ("state", "locking"), so a question can find the post without its tags. */
+const titleWords = (title: string): string[] =>
+  (title.toLowerCase().match(/[a-z0-9][a-z0-9-]+/g) ?? []).filter((w) => w.length >= 5 && !COMMON.has(w));
+
+function postSection(p: Post): KnowledgeSection {
+  const slug = postSlug(p);
+  const body = plain(
+    (POST_BODY.get(slug) ?? "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[#>*_`]/g, ""),
+  );
+  return {
+    id: `post:${slug}`,
+    title: p.title,
+    names: [p.title.toLowerCase(), slug.replace(/-/g, " ")],
+    keywords: [...p.tags, p.topic, ...titleWords(p.title)].map((s) => s.toLowerCase()),
+    text: `[${p.title}](/blog/${slug}) (${p.date}, ${p.readingTime ?? 1} min read)\nAbout: ${p.description}\nExcerpt: ${clip(body, 700)}`,
+  };
+}
+
+/**
+ * One section per job, found by the tools named in it that are not already a listed skill
+ * (Azure DevOps at Xebia, EFS at Qapita). Without it, models answer "never used Azure".
+ */
+const GENERIC_ROLE_WORDS = new Set(["devops", "cloud", "software", "engineer", "engineering", "api", "aws", "the", "actions", "github", "google"]);
+
+function roleSection(c: Company): KnowledgeSection {
+  const skills = new Set(skillsData.categories.flatMap((cat) => cat.skills.map((s) => s.name.toLowerCase())));
+  const bullets = c.positions.flatMap((p) => p.description ?? []);
+  // Capitalised words that aren't the first word of a bullet ("Designed", "Led").
+  const words = bullets.flatMap((b) => b.split(/[\s/(),;:+]+/).slice(1).map((w) => w.replace(/[^A-Za-z0-9]/g, "")));
+  const tools = Array.from(
+    new Set(
+      words
+        .filter((w) => /^[A-Z][A-Za-z0-9]{2,}$/.test(w))
+        .flatMap((w) => (/js$/i.test(w) ? [w, w.slice(0, -2)] : [w]))
+        .map((w) => w.toLowerCase())
+        .filter((w) => !skills.has(w) && !GENERIC_ROLE_WORDS.has(w)),
+    ),
+  );
+  return {
+    id: `role:${c.name}`,
+    title: c.name,
+    names: tools,
+    keywords: [],
+    text: `Where I used ${tools.join(", ")}: ${c.name}\n${c.positions.map((p) => `${p.title} (${p.start} – ${p.end ?? "Present"}): ${(p.description ?? []).join("; ")}`).join("\n")}\nCTA: [Experience](/#experience)`,
+  };
+}
+
+function recommendationsSection(): KnowledgeSection {
+  return {
+    id: "recommendations",
+    title: "Recommendations",
+    names: ["recommendation", "recommendations", "testimonial", "testimonials", "reference", "references"],
+    keywords: ["colleague", "colleagues", "manager", "worked with", "say about", "feedback", "review", "reviews", "team player", "teammate", ...testimonialsData.testimonials.map((t) => t.name.toLowerCase().split(" ")[0])],
+    text: `Recommendations (full text)\n${testimonialsData.testimonials.map((t) => `- ${t.name} (${t.title}): ${plain(t.quote)}`).join("\n")}`,
+  };
+}
+
+/** How this portfolio is built. Kept short; the code is the source of truth. */
+function siteSection(): KnowledgeSection {
+  return {
+    id: "site",
+    title: "How this portfolio is built",
+    names: ["this site", "this portfolio", "your portfolio", "his portfolio", "the website", "this website", "chatbot", "ai twin"],
+    keywords: ["built", "next.js", "nextjs", "tech stack", "terminal", "framer", "tailwind", "vercel", "stats", "view mode", "recruiter view", "engineer view"],
+    text: `How this portfolio is built
+- Next.js 14 App Router, TypeScript, React Server Components, Tailwind CSS with design tokens, dark mode (next-themes), Framer Motion animations; hosted on Vercel with Web Analytics.
+- Skill dependency map: an Explore view and a d3-force graph (#graph). GitHub contributions drawn as a 3D skyline (#github), refreshed every 6 hours.
+- Terminal window (header button or Ctrl+\`): a read-only zsh-style shell over the portfolio with ls/cd/cat/grep, project/blog/skills commands and simulated terraform/kubectl/aws output.
+- Visitor stats dashboard from Vercel Web Analytics. Recruiter/Engineer view toggle.
+- Blog with topic filters and search; posts render in a Medium-style reading layout.
+- This chat: a streaming API route with automatic failover across Google Gemini, Mistral, OpenRouter, Groq and GitHub Models, plus action cards (booking, résumé, email, navigation).
+- Contact page: email, a Server Action contact form (Formspree, Zod validation) and a Cal.com booking calendar.`,
+  };
+}
+
+let cachedDetails: KnowledgeSection[] | null = null;
+
+export function detailSections(): KnowledgeSection[] {
+  cachedDetails ??= [
+    ...PROJECTS.map(projectSection),
+    ...CAREER.map(roleSection),
+    ...skillsData.categories.map(skillSection),
+    ...POSTS.map(postSection),
+    recommendationsSection(),
+    siteSection(),
+  ];
+  return cachedDetails;
+}
+
+/* ------------------------------------------------------------- selection */
+
+/** Words visitors use that the data spells differently. */
+const SYNONYMS: Record<string, string> = {
+  k8s: "kubernetes eks",
+  kube: "kubernetes",
+  iac: "terraform infrastructure as code",
+  cicd: "ci/cd github actions",
+  pipeline: "ci/cd",
+  pipelines: "ci/cd",
+  deploy: "ci/cd",
+  deployment: "ci/cd",
+  monitoring: "observability prometheus grafana",
+  alerting: "observability prometheus",
+  alerts: "observability prometheus",
+  sre: "observability incident response",
+  "on-call": "observability incident response",
+  oncall: "observability incident response",
+  cost: "finops cost optimization",
+  costs: "finops cost optimization",
+  finops: "cost optimization",
+  security: "devsecops iam",
+  sso: "auth0 iam identity center",
+  auth: "auth0",
+  authentication: "auth0",
+  llm: "ai",
+  gpt: "ai",
+  automation: "n8n workflow automation",
+  etl: "dagster dlt clickhouse",
+  elt: "dagster dlt clickhouse",
+  sftp: "merchant platform",
+  ftp: "merchant platform",
+  container: "docker",
+  containers: "docker",
+};
+
+const norm = (s: string): string => s.toLowerCase().replace(/[’']/g, "'");
+
+/** Lower-case question text with synonyms appended, so keyword phrases can be matched against it. */
+export function expandQuery(text: string): string {
+  const base = norm(text);
+  const words = base.match(/[a-z0-9][a-z0-9+#./-]*/g) ?? [];
+  const extra = words.flatMap((w) => {
+    const bare = w.replace(/[.]+$/, "");
+    const single = bare.endsWith("s") && bare.length > 4 ? bare.slice(0, -1) : "";
+    return [SYNONYMS[bare] ?? "", single, single ? SYNONYMS[single] ?? "" : ""];
+  });
+  return [base, ...extra].filter(Boolean).join(" ");
+}
+
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function has(text: string, phrase: string): boolean {
+  if (!phrase || phrase.length < 2) return false;
+  return new RegExp(`(^|[^a-z0-9])${escape(phrase)}($|[^a-z0-9])`).test(text);
+}
+
+function scoreSection(section: KnowledgeSection, text: string): number {
+  if (!text) return 0;
+  const strong = section.names.filter((n) => has(text, n)).length;
+  const weak = Math.min(3, section.keywords.filter((k) => has(text, k)).length);
+  return strong * 3 + weak;
+}
+
+export type QuestionContext = { question?: string; history?: string };
+
+/** The latest user message, plus a little recent context so follow-ups ("tell me more") still match. */
+export function questionContext(messages: unknown): QuestionContext {
+  if (!Array.isArray(messages)) return {};
+  const turns = messages
+    .filter((m): m is { role?: unknown; content: string } => !!m && typeof m === "object" && typeof (m as { content?: unknown }).content === "string")
+    .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content.replace(/<<<ACTION:[\s\S]*?>>>/g, "").slice(0, 1500) }));
+  const lastUserIndex = turns.map((t) => t.role).lastIndexOf("user");
+  if (lastUserIndex < 0) return {};
+  const earlier = turns.slice(Math.max(0, lastUserIndex - 3), lastUserIndex).map((t) => t.content.slice(0, 600));
+  return { question: turns[lastUserIndex].content, history: earlier.join("\n") };
+}
+
+/** Picks the detail sections that best match the question, within a character budget. */
+export function selectSections(ctx: QuestionContext, { budget = 9000, max = 4 } = {}): KnowledgeSection[] {
+  const question = expandQuery(ctx.question ?? "");
+  const history = expandQuery(ctx.history ?? "");
+  // Asking about an employer pulls in the case studies that match the work described there
+  // (Buyogo -> SFTP, Terraform, Auth0...).
+  const employerWork = CAREER.filter((c) => has(question, c.name.toLowerCase().split(" ")[0]))
+    .map((c) => expandQuery(c.positions.flatMap((p) => p.description ?? []).join(" ")))
+    .join(" ");
+  const wantsWriting = /(^|[^a-z])(blog|article|articles|post|posts|wrote|written|write|writing)([^a-z]|$)/.test(question);
+
+  const scored = detailSections()
+    .map((s, i) => {
+      let score = scoreSection(s, question) * 2 + scoreSection(s, history);
+      if (employerWork && s.id.startsWith("project:")) score += scoreSection(s, employerWork);
+      if (wantsWriting && s.id.startsWith("post:") && score > 0) score += 3;
+      return { s, i, score };
+    })
+    .filter((x) => x.score >= 3)
+    .sort((a, b) => b.score - a.score || a.i - b.i);
+
+  const picked: KnowledgeSection[] = [];
+  let used = 0;
+  for (const { s } of scored) {
+    if (picked.length >= max) break;
+    if (used + s.text.length > budget) continue;
+    picked.push(s);
+    used += s.text.length;
+  }
+  return picked;
+}

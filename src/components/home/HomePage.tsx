@@ -60,13 +60,13 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
             <SwipeCards className="mx-auto md:mr-2 lg:mr-8" />
           </div>
 
-          <div className="animate-fade-in-up-d1 relative z-10 flex w-full max-w-2xl flex-col items-center text-center opacity-0 md:max-w-[32rem] md:items-start md:text-left">
+          <div className="hero-cascade animate-fade-in-up-d1 relative z-10 flex w-full max-w-2xl flex-col items-center text-center opacity-0 md:max-w-[32rem] md:items-start md:text-left">
             <div className="mb-3 flex flex-col items-center gap-2 sm:items-start">
               <h1 className="title text-balance text-[clamp(1.9rem,5.5vw,3rem)] leading-[1.08] sm:text-4xl lg:text-5xl">
                 <CharacterReveal text="hi, sahil here. " delay={0.1} />
                 <Wave />
                 {/* The full name and role, for screen readers and search engines; the greeting stays as drawn. */}
-                <span className="sr-only">Sahil Bansal, DevOps and Cloud Engineer</span>
+                <span className="sr-only">Sahil Bansal, DevOps, Cloud and Infrastructure Engineer</span>
               </h1>
               <div className="mt-2 flex items-center justify-center sm:justify-start">
                 <AvailableForWorkBadge />
@@ -75,7 +75,7 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
 
             <p className="mt-1.5 text-sm font-medium text-muted-foreground sm:text-base">
               <HeroAge />
-              yo DevOps engineer from India 🇮🇳
+              yo DevOps, cloud &amp; infrastructure engineer from India 🇮🇳
             </p>
 
             <p className="mt-3.5 max-w-xl text-balance text-sm leading-7 text-muted-foreground sm:mt-4 sm:text-base sm:leading-relaxed">
@@ -92,6 +92,7 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
                   <span className="text-xs text-muted-foreground">DevOps / Platform / SRE</span>
                 </div>
                 <a
+                  data-magnetic
                   href="https://cal.com/sahilbansal/quick-chat-with-sahil"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -115,7 +116,7 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6 sm:gap-4 md:justify-start">
               {/* The one filled call to action. A link styled as a button (no <button> inside <a>). */}
-              <a href="/Sahil_Bansal_Resume.pdf" download="Sahil_Bansal_Resume.pdf" className={buttonVariants({ className: "group" })}>
+              <a href="/Sahil_Bansal_Resume.pdf" download="Sahil_Bansal_Resume.pdf" data-magnetic className={buttonVariants({ className: "group" })}>
                 <Icon name="download" size={16} className="transition-transform duration-standard ease-enter group-hover:scale-110" />
                 <span className="font-semibold">Download Resume</span>
               </a>

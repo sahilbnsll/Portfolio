@@ -1,0 +1,210 @@
+/*
+ * Site-wide motion (src/components/MotionEngine.tsx). Built on the shared tokens in globals.css
+ * (--ease-out-strong and friends). Everything here is opt-in through data attributes, and all of it
+ * is off for visitors who prefer reduced motion: they get the finished state straight away.
+ */
+
+/* A gentle spring: overshoots a hair and settles (CSS linear() easing; plain ease-out elsewhere). */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-rise: 28px;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067 22.3%, 1.085 25.6%,
+      1.077 29.1%, 1.032 36.7%, 1.006 43.6%, 0.995 52.3%, 1
+    );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Arrivals: the starting pose only. MotionEngine plays each element from here to its place
+     with the Web Animations API; once it has landed (and the page has loaded) it is marked
+     data-revealed and these poses no longer apply. No blur and no scaling: layouts measure the same before and after. ── */
+  html[data-motion] [data-animate]:where(:not([data-animate="words"], [data-animate="mask"], [data-revealed])) {
+    opacity: 0;
+    translate: 0 var(--reveal-rise);
+  }
+  html[data-motion] [data-animate="fade"]:not([data-revealed]) {
+    translate: none;
+  }
+  html[data-motion] [data-animate="scale"]:not([data-revealed]),
+  html[data-motion] [data-animate="section"]:not([data-revealed]) {
+    translate: 0 18px;
+  }
+  html[data-motion] [data-animate="left"]:not([data-revealed]) {
+    translate: calc(var(--reveal-rise) * -1) 0;
+  }
+  html[data-motion] [data-animate="right"]:not([data-revealed]) {
+    translate: var(--reveal-rise) 0;
+  }
+  /* Headings wipe up out of their own baseline */
+  html[data-motion] [data-animate="mask"]:not([data-revealed]) {
+    clip-path: inset(-0.2em -0.1em 100% -0.1em);
+    translate: 0 0.35em;
+  }
+  /* Words pulling up one after another (PullUpWords): each word rises out of a clipped line */
+  .pull-word {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .pull-word > span {
+    display: inline-block;
+  }
+  html[data-motion] [data-animate="words"]:not([data-revealed]) .pull-word > span {
+    translate: 0 105%;
+    opacity: 0;
+  }
+
+  /* ── The hero: its lines arrive one after another on load ─────────────────── */
+  .hero-cascade > * {
+    animation: hero-rise 0.9s var(--ease-spring) both;
+  }
+  .hero-cascade > :nth-child(1) { animation-delay: 0.15s; }
+  .hero-cascade > :nth-child(2) { animation-delay: 0.27s; }
+  .hero-cascade > :nth-child(3) { animation-delay: 0.39s; }
+  .hero-cascade > :nth-child(4) { animation-delay: 0.51s; }
+  .hero-cascade > :nth-child(5) { animation-delay: 0.63s; }
+  .hero-cascade > :nth-child(n + 6) { animation-delay: 0.75s; }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      translate: 0 22px;
+      filter: blur(8px);
+    }
+  }
+
+  /* ── Pointer: spotlight cards ─────────────────────────────────────────────── */
+  @media (hover: hover) and (pointer: fine) {
+    [data-spotlight] {
+      position: relative;
+      isolation: isolate;
+    }
+    /* A soft wash of light under the pointer, and a brighter ring where the pointer meets the
+       border (the border glow masks a 1px ring out of the same gradient) */
+    [data-spotlight]::before,
+    [data-spotlight]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-out-strong);
+    }
+    [data-spotlight]::before {
+      z-index: -1;
+      background: radial-gradient(
+        520px circle at var(--mx, 50%) var(--my, 50%),
+        hsl(var(--primary) / 0.09),
+        transparent 42%
+      );
+    }
+    [data-spotlight]::after {
+      z-index: 2;
+      padding: 1px;
+      background: radial-gradient(
+        240px circle at var(--mx, 50%) var(--my, 50%),
+        hsl(var(--primary) / 0.65),
+        transparent 60%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    }
+    .dark [data-spotlight]::before {
+      background: radial-gradient(
+        520px circle at var(--mx, 50%) var(--my, 50%),
+        hsl(var(--primary) / 0.14),
+        transparent 42%
+      );
+    }
+    [data-spotlight]:hover::before,
+    [data-spotlight]:hover::after {
+      opacity: 1;
+    }
+
+    /* Magnetic buttons lean toward the pointer, then spring back */
+    [data-magnetic] {
+      translate: var(--mag-x, 0) var(--mag-y, 0);
+      transition:
+        translate 0.5s var(--ease-spring),
+        background-color var(--d1) var(--ease),
+        border-color var(--d1) var(--ease),
+        color var(--d1) var(--ease),
+        box-shadow var(--d1) var(--ease),
+        filter var(--d1) var(--ease),
+        transform var(--d1) var(--ease);
+    }
+  }
+
+  /* ── Scroll-linked ─────────────────────────────────────────────────────────── */
+  @supports (animation-timeline: scroll()) {
+    /* Reading progress along the top edge */
+    .site-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 70;
+      height: 2px;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, hsl(var(--primary) / 0.55), hsl(var(--primary)));
+      pointer-events: none;
+      animation: site-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes site-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    /* Not while the home page's MacBook intro holds the page, nor on blog posts (their own bar) */
+    html.mb-on:not(.mb-finished) .site-progress,
+    body:has([data-reading-progress]) .site-progress {
+      display: none;
+    }
+
+    /* Depth: marked pictures drift a little slower than the page as they pass */
+    [data-parallax] {
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes parallax-drift {
+      from { translate: 0 calc(var(--parallax, 40px) * -1); }
+      to { translate: 0 var(--parallax, 40px); }
+    }
+  }
+
+  /* ── Ambient: slowly drifting contour lines (FloatingPaths, in CSS) ───────── */
+  .flow-lines path {
+    stroke-dasharray: 0.3 0.7;
+    animation: flow-lines var(--dur, 24s) linear infinite;
+  }
+  @keyframes flow-lines {
+    to { stroke-dashoffset: -1; }
+  }
+}
+
+/* The bar never shows where scroll-driven animations are missing */
+.site-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-progress {
+      display: block;
+    }
+    html.mb-on:not(.mb-finished) .site-progress,
+    body:has([data-reading-progress]) .site-progress {
+      display: none;
+    }
+  }
+}

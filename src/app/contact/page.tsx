@@ -5,29 +5,14 @@ import LocalTime from "@/components/contact/LocalTime";
 import { CopyEmailButton, LinkedinIcon, XIcon } from "@/components/ui/contact-cards";
 import socialsData from "@/data/socials.json";
 import { socialSchema } from "@/lib/schemas";
-import { SITE_NAME, absoluteUrl } from "@/lib/seo";
+import { metadataFor } from "@/lib/seo-pages";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 
 // Validated at runtime, as the old Socials row did: a malformed socials.json fails loudly.
 const socials = socialSchema.parse(socialsData);
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with Sahil Bansal for DevOps engineering, platform consulting, cloud infrastructure, or speaking opportunities.",
-  alternates: {
-    canonical: absoluteUrl("/contact"),
-  },
-  openGraph: {
-    title: "Contact | Sahil Bansal",
-    description:
-      "Get in touch with Sahil Bansal for DevOps engineering, platform consulting, cloud infrastructure, or speaking opportunities.",
-    url: absoluteUrl("/contact"),
-    siteName: SITE_NAME,
-    type: "website",
-  },
-};
+export const metadata: Metadata = metadataFor("contact");
 
 const EMAIL =
   socials.socials.find((s) => s.href.startsWith("mailto:"))?.href.replace(/^mailto:/, "") ?? "connect@sahilbansal.net";
@@ -49,7 +34,7 @@ export default function ContactPage() {
       <header className="relative flex flex-col items-start gap-5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[28rem] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[20rem] rounded-full opacity-50 blur-3xl sm:size-[28rem]"
           style={{ background: "radial-gradient(circle, hsl(var(--primary) / 0.15), transparent 65%)" }}
         />
         <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-small font-medium text-foreground/80 shadow-sm backdrop-blur">

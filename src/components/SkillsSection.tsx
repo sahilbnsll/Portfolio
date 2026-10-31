@@ -39,7 +39,7 @@ export default function SkillsSection({ className }: { className?: string }) {
           return (
             // The outer element is the hover target and never moves; only the tile inside
             // lifts, so the cursor can't fall off its edge and start a hover on/off loop.
-            <m.div key={skill.name} initial="rest" animate="rest" whileHover="hover" className="group" title={skill.description}>
+            <m.div key={skill.name} data-animate="scale" initial="rest" animate="rest" whileHover="hover" className="group" title={skill.description}>
             <m.div
               variants={{ rest: { y: 0, scale: 1 }, hover: { y: -3, scale: 1.02 } }}
               transition={{ duration: D2, ease: EASE }}

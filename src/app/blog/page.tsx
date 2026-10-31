@@ -3,25 +3,11 @@ import Link from "next/link";
 import BlogIndex from "@/components/blog/BlogIndex";
 import { BLOG_INTRO, MEDIUM_PROFILE, POSTS, featuredPost, formatDate, hrefOf, isExternal } from "@/lib/blog";
 import socials from "@/data/socials.json";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, breadcrumbSchema, jsonLd as toJsonLd, personRef } from "@/lib/seo";
+import { metadataFor } from "@/lib/seo-pages";
 import { Icon } from "@/components/ui/icon";
 
-export const metadata: Metadata = {
-  title: "Blog & Notes",
-  description:
-    "Engineering essays and technical deep dives on AWS infrastructure, Terraform automation, Kubernetes, observability, and dev tools by Sahil Bansal.",
-  alternates: {
-    canonical: absoluteUrl("/blog"),
-  },
-  openGraph: {
-    title: "Blog & Notes | Sahil Bansal",
-    description:
-      "Engineering essays and technical deep dives on AWS infrastructure, Terraform automation, Kubernetes, observability, and dev tools.",
-    url: absoluteUrl("/blog"),
-    siteName: SITE_NAME,
-    type: "website",
-  },
-};
+export const metadata: Metadata = metadataFor("blog");
 
 const LINKEDIN = socials.socials.find((s) => s.name === "LinkedIn")?.href ?? "https://linkedin.com";
 
@@ -37,7 +23,7 @@ export default function BlogPage() {
     "@type": "Blog",
     name: "Sahil Bansal's blog",
     url: `${SITE_URL}/blog`,
-    author: { "@type": "Person", name: "Sahil Bansal", url: SITE_URL },
+    author: personRef,
     blogPost: POSTS.filter((p) => !p.comingSoon).map((p) => ({
       "@type": "BlogPosting",
       headline: p.title,
@@ -51,10 +37,11 @@ export default function BlogPage() {
   return (
     <article className="flex flex-col gap-14 pb-20 pt-8 sm:gap-16 sm:pt-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema([["Blog", "/blog"]])) }} />
       <header className="relative flex flex-col items-start gap-6 border-b border-border/60 pb-12 sm:pb-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[28rem] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[20rem] rounded-full opacity-50 blur-3xl sm:size-[28rem]"
           style={{ background: "radial-gradient(circle, #10b98126, transparent 65%)" }}
         />
 

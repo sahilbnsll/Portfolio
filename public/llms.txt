@@ -1,13 +1,14 @@
-# Sahil Bansal: DevOps & Cloud Engineer
+# Sahil Bansal: DevOps, Cloud & Infrastructure Engineer
 
-> Sahil Bansal (GitHub: sahilbnsll) is a DevOps and cloud infrastructure engineer based in Gurugram, India. He builds reliable, cost-efficient infrastructure with AWS, Terraform, Kubernetes (Amazon EKS), Helm, ArgoCD and GitOps, GitHub Actions CI/CD, Prometheus and Grafana observability, DevSecOps and FinOps. This is his official portfolio: https://www.sahilbansal.net
+> Sahil Bansal (GitHub: sahilbnsll) is a DevOps, Cloud & Infrastructure Engineer based in Gurugram, India. He builds reliable, cost-efficient infrastructure on AWS with Terraform, Kubernetes (Amazon EKS), Helm, ArgoCD and GitOps, GitHub Actions CI/CD, Prometheus and Grafana observability, DevSecOps and FinOps. This is his official portfolio: https://www.sahilbansal.net
 
 ## Key facts
 - Name: Sahil Bansal
-- Role: DevOps & Cloud Infrastructure Engineer (DevOps, platform engineering, SRE)
-- Location: Gurugram, Haryana, India
-- Status: open to new DevOps, platform and SRE roles
+- Role: DevOps, Cloud & Infrastructure Engineer
+- Location: Gurugram, Haryana, India (IST)
+- Status: open to DevOps, Platform, SRE and Cloud Infrastructure roles; most recently at Buyogo AG through June 2026
 - Education: B.Tech in Computer Science and Engineering, University of Petroleum and Energy Studies (UPES), 2019 to 2023
+- Certifications: DevOps on AWS Specialization (AWS, 2024); Postman API Fundamentals Student Expert (2024); Agile with Atlassian Jira (2024)
 - Contact: connect@sahilbansal.net
 
 ## Experience
@@ -17,20 +18,50 @@
 - Qapita Fintech: Software Engineer, DevSecOps (Jun 2023 to Nov 2023)
 - Xebia: Software Engineer Intern (Jun 2022 to Jul 2022)
 
-## Selected projects
+## Pages
+- [Home](https://www.sahilbansal.net/): about, experience, skills, cloud architecture walkthrough and featured projects
+- [Projects](https://www.sahilbansal.net/projects): DevOps and cloud infrastructure case studies
+- [Resume](https://www.sahilbansal.net/resume): interactive resume, filterable by technology
+- [Blog](https://www.sahilbansal.net/blog): articles on DevOps, cloud and infrastructure
+- [Contact](https://www.sahilbansal.net/contact): email, contact form, or book a 15-minute call
+- [Cloud architecture](https://www.sahilbansal.net/architecture): redirects to the architecture section of the home page
+- [Privacy policy](https://www.sahilbansal.net/privacy)
+- [Resume (PDF)](https://www.sahilbansal.net/resume.pdf)
+- [RSS feed](https://www.sahilbansal.net/feed.xml)
+
+## Case studies
+- [Multi-Tenant Merchant Platform](https://www.sahilbansal.net/projects/merchant-platform): highly available SFTP ingress on AWS that onboards hundreds of merchants
+- [Infrastructure as Code Migration](https://www.sahilbansal.net/projects/iac-migration): AWS ClickOps to Terraform migration that cut MTTR by 40%
+- [CI/CD Pipeline Optimization](https://www.sahilbansal.net/projects/cicd-optimization): rebuilt GitHub Actions pipelines for faster, better-cached deployments
+- [Observability & Monitoring Platform](https://www.sahilbansal.net/projects/observability-platform): Prometheus and Grafana service-level observability
+- [Real-Time Data Pipeline](https://www.sahilbansal.net/projects/data-pipeline): real-time ELT with Dagster and ClickHouse
+- [Auth0 Tenant Migration](https://www.sahilbansal.net/projects/auth0-migration): zero-downtime Auth0 migration for 1,000+ users
+- [Jira Service Management for BnyPay](https://www.sahilbansal.net/projects/bnypay-jira-service-desk): ticketing tool and Jira board set up from scratch
 - [LumaCV](https://www.sahilbansal.net/projects/lumacv): open-source AI resume platform with fact validation, deterministic ATS scoring and Typst PDFs
+- [Claude Superpack](https://www.sahilbansal.net/projects/claude-superpack): risk-tiered engineering skill pack for Claude Code, published to npm
+- [LinkedIn Content Automation Pipeline](https://www.sahilbansal.net/projects/zabesync): n8n on AWS with Discord as the human-in-the-loop control plane
+- [Naukri Automation Bot](https://www.sahilbansal.net/projects/naukri-bot): headless Python automation on Render
 - [My Postcards](https://www.sahilbansal.net/projects/mypostcards): personal photo journal, live at https://mypostcards.sahilbansal.net
 - [IAAF 2026](https://www.sahilbansal.net/projects/iaaf-2026): freelance festival site with an e-pass and gate check-in system for Rays of Wisdom Society, live at https://iaaf26.raysofwisdomsociety.net
-- [Claude Superpack](https://www.sahilbansal.net/projects/claude-superpack): risk-tiered engineering skill pack for Claude Code, published to npm
-- [Multi-Tenant Merchant Platform](https://www.sahilbansal.net/projects/merchant-platform), [Infrastructure as Code Migration](https://www.sahilbansal.net/projects/iac-migration), [CI/CD Pipeline Optimization](https://www.sahilbansal.net/projects/cicd-optimization), [Observability & Monitoring Platform](https://www.sahilbansal.net/projects/observability-platform)
-- All projects: https://www.sahilbansal.net/projects
+- [FitPal](https://www.sahilbansal.net/projects/fitpal): offline, zero-dependency PWA fitness tracker
 
-## Pages
-- [Home](https://www.sahilbansal.net/): about, experience, skills and featured projects
-- [Projects](https://www.sahilbansal.net/projects): case studies
-- [Resume](https://www.sahilbansal.net/resume): interactive resume
-- [Blog](https://www.sahilbansal.net/blog): writing on DevOps, platform engineering and cloud
-- [Contact](https://www.sahilbansal.net/contact)
+## Articles
+- [Your pipeline has more access than any engineer on your team](https://www.sahilbansal.net/blog/your-pipeline-has-more-access-than-your-engineers) (2026-10-08)
+- [The frontend is not a security boundary](https://www.sahilbansal.net/blog/frontend-is-not-a-security-boundary) (2026-08-21)
+- [Terragrunt Is Not a Silver Bullet](https://www.sahilbansal.net/blog/terragrunt-is-not-a-silver-bullet) (2026-06-09)
+- [Zero-Downtime Database Migrations Are Usually a Lie](https://www.sahilbansal.net/blog/zero-downtime-database-migrations-are-usually-a-lie) (2026-06-08)
+- [Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts](https://www.sahilbansal.net/blog/dynamic-lora-swapping-enables-multi-tenant-llm-serving) (2026-06-02)
+- [The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026](https://www.sahilbansal.net/blog/the-autonomous-ci-cd-setting-up-self-healing-codebases-in-2026) (2026-05-25)
+- [The Free API Stack That Quietly Changed AI Side Projects](https://www.sahilbansal.net/blog/the-free-api-stack-that-quietly-changed-ai-side-projects) (2026-05-19)
+- [Stop treating SSH as just a remote terminal](https://www.sahilbansal.net/blog/stop-treating-ssh-as-just-a-remote-terminal) (2026-05-15)
+- [The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database](https://www.sahilbansal.net/blog/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database) (2026-05-14)
+- [You Don't Need DynamoDB for Terraform State Locking Anymore](https://www.sahilbansal.net/blog/you-dont-need-dynamodb-for-terraform-state-locking-anymore) (2026-05-14)
+- [Everything Docker: from basic containers to multi-stage builds](https://www.sahilbansal.net/blog/everything-docker-from-basic-containers-to-multi-stage-builds) (2026-02-26)
+- [From ClickOps to Terraform: what we measured](https://www.sahilbansal.net/blog/from-clickops-to-terraform) (2026-02-01)
+- [Running LinkedIn automation without losing your mind (or API limits)](https://www.sahilbansal.net/blog/running-linkedin-automation) (2026-01-18)
+- [Observability that on-call actually uses](https://www.sahilbansal.net/blog/observability-oncall-actually-uses) (2025-12-10)
+- [Setting Up Seq Logging Alerts Across Multiple Channels](https://www.sahilbansal.net/blog/setting-up-seq-logging-alerts-across-multiple-channels) (2023-11-29)
+- [Access Jenkins running on EC2 with only private IP on web](https://www.sahilbansal.net/blog/access-jenkins-running-on-ec2-with-only-private-ip-on-web) (2023-11-28)
 
 ## Profiles
 - LinkedIn: https://linkedin.com/in/sahilbansal24

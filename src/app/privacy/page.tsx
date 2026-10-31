@@ -2,13 +2,9 @@ import { promises as fs } from "fs";
 import path from "path";
 import ReactMarkdown from "react-markdown";
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { metadataFor } from "@/lib/seo-pages";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How Sahil Bansal's portfolio site collects, uses, and protects visitor data.",
-  alternates: { canonical: `${SITE_URL}/privacy` },
-};
+export const metadata: Metadata = metadataFor("privacy");
 
 async function getPrivacyContent() {
   const filePath = path.join(process.cwd(), 'src/data/privacy.md');

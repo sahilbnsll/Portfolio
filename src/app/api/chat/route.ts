@@ -1,9 +1,14 @@
 import Groq from "groq-sdk";
 import OpenAI from "openai";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { buildSystemPrompt } from "@/lib/ai-prompt";
+import { GoogleGenerativeAI, type GenerationConfig } from "@google/generative-ai";
+import { buildSystemPrompt, fallbackReply } from "@/lib/ai-prompt";
+import { questionContext } from "@/lib/ai-knowledge";
 
 export const runtime = "nodejs";
+
+// Answers are meant to be short; this is a ceiling, not a target.
+const MAX_OUTPUT_TOKENS = 800;
+const TEMPERATURE = 0.4;
 
 function formatAIChunk(text: string): string {
   return `0:"${text.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n")}"\n`;
@@ -92,8 +97,8 @@ async function* streamGroq(model: string, messages: unknown, systemPrompt: strin
       ...sanitized,
     ],
     stream: true,
-    temperature: 0.6,
-    max_tokens: 1000,
+    temperature: TEMPERATURE,
+    max_tokens: MAX_OUTPUT_TOKENS,
   });
   for await (const chunk of response) {
     const text = chunk.choices[0]?.delta?.content || "";
@@ -110,9 +115,12 @@ async function* streamGemini(modelName: string, messages: unknown, systemPrompt:
     model: modelName,
     systemInstruction: systemPrompt,
     generationConfig: {
-      temperature: 0.6,
-      maxOutputTokens: 1000,
-    },
+      temperature: TEMPERATURE,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      // Gemini 2.5 Flash "thinks" by default, which counts against the output budget and slows
+      // the first token. Short factual answers don't need it. Not in the SDK's types yet.
+      ...(/2[.]5-flash/.test(modelName) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    } as GenerationConfig,
   });
 
   const sanitized = sanitizeMessagesForLLM(messages);
@@ -155,8 +163,8 @@ async function* streamOpenRouter(model: string, messages: unknown, systemPrompt:
       ...sanitized,
     ],
     stream: true,
-    temperature: 0.6,
-    max_tokens: 1000,
+    temperature: TEMPERATURE,
+    max_tokens: MAX_OUTPUT_TOKENS,
   });
   for await (const chunk of response) {
     const text = chunk.choices[0]?.delta?.content || "";
@@ -180,8 +188,8 @@ async function* streamMistral(model: string, messages: unknown, systemPrompt: st
       ...sanitized,
     ],
     stream: true,
-    temperature: 0.6,
-    max_tokens: 1000,
+    temperature: TEMPERATURE,
+    max_tokens: MAX_OUTPUT_TOKENS,
   });
   for await (const chunk of response) {
     const text = chunk.choices[0]?.delta?.content || "";
@@ -205,8 +213,8 @@ async function* streamGitHubModels(model: string, messages: unknown, systemPromp
       ...sanitized,
     ],
     stream: true,
-    temperature: 0.6,
-    max_tokens: 1000,
+    temperature: TEMPERATURE,
+    max_tokens: MAX_OUTPUT_TOKENS,
   });
   for await (const chunk of response) {
     const text = chunk.choices[0]?.delta?.content || "";
@@ -219,6 +227,12 @@ type ProviderCandidate = {
   models: string[];
   createStream: (model: string, messages: unknown, systemPrompt: string) => AsyncGenerator<string>;
 };
+
+// A model that just answered "429 / quota / overloaded / not found" is skipped for a while, so
+// later requests don't wait on a provider that is known to be failing.
+const COOLDOWN_MS = 60_000;
+const coolingUntil = new Map<string, number>();
+const isTransientOrMissing = (msg: string) => /\b(429|503|404)\b|quota|rate.?limit|overloaded|high demand|does not exist/i.test(msg);
 
 async function getWorkingStream(
   providers: ProviderCandidate[],
@@ -233,6 +247,8 @@ async function getWorkingStream(
 } | null> {
   for (const provider of providers) {
     for (const model of provider.models) {
+      const key = `${provider.providerName}:${model}`;
+      if ((coolingUntil.get(key) ?? 0) > Date.now()) continue;
       try {
         console.log(`[REQ-${reqId}] Trying ${provider.providerName} (${model})...`);
         const gen = provider.createStream(model, messages, systemPrompt);
@@ -247,9 +263,9 @@ async function getWorkingStream(
           };
         }
       } catch (err: unknown) {
-        console.warn(
-          `[REQ-${reqId}] Failover: ${provider.providerName} (${model}) failed: ${err instanceof Error ? err.message : String(err)}. Trying next...`
-        );
+        const msg = err instanceof Error ? err.message : String(err);
+        if (isTransientOrMissing(msg)) coolingUntil.set(key, Date.now() + COOLDOWN_MS);
+        console.warn(`[REQ-${reqId}] Failover: ${provider.providerName} (${model}) failed: ${msg}. Trying next...`);
       }
     }
   }
@@ -287,7 +303,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const systemPrompt = buildSystemPrompt();
+    // Only the details relevant to this question go into the prompt, which keeps requests small.
+    const systemPrompt = buildSystemPrompt(questionContext(messages));
 
     const providers: ProviderCandidate[] = [];
 
@@ -343,12 +360,12 @@ export async function POST(req: Request) {
 
     if (process.env.GROQ_API_KEY) {
       const groqModels = [
+        "openai/gpt-oss-120b",
         "groq/compound-mini",
         "groq/compound",
         "qwen/qwen3.8-27b",
         "qwen/qwen3.6-27b",
         "allam-2-7b",
-        "openai/gpt-oss-120b",
         "openai/gpt-oss-20b",
       ];
       if (process.env.GROQ_MODEL) {
@@ -389,12 +406,7 @@ export async function POST(req: Request) {
       console.log(`[REQ-${reqId}] Ready to stream via ${working.provider} (${working.model})`);
     } else {
       console.log(`[REQ-${reqId}] No provider succeeded. Using fallback message.`);
-      const fallbackNotice =
-        providers.length === 0
-          ? "Hi! I am Sahil's AI Twin. My inference keys are currently being initialized. In the meantime, you can explore Sahil's case studies, download his resume, or send an inquiry directly to his inbox at connect@sahilbansal.net!\n\n<<<ACTION:{\"type\":\"download_resume\",\"label\":\"Download Resume (PDF)\"}>>>\n<<<ACTION:{\"type\":\"view_mode\",\"mode\":\"recruiter\",\"label\":\"Switch to Recruiter View\"}>>>\n<<<ACTION:{\"type\":\"hire_inquiry\",\"company\":\"\",\"role\":\"\"}>>>"
-          : "Hi! The AI inference providers are currently experiencing temporary rate limits. In the meantime, feel free to explore Sahil's case studies, download his resume, or reach out directly to Sahil at connect@sahilbansal.net!\n\n<<<ACTION:{\"type\":\"download_resume\",\"label\":\"Download Resume (PDF)\"}>>>\n<<<ACTION:{\"type\":\"hire_inquiry\",\"company\":\"\",\"role\":\"\"}>>>";
-
-      initialChunk = fallbackNotice;
+      initialChunk = fallbackReply(providers.length > 0);
       activeStream = fallbackMessageGenerator("");
     }
 
@@ -417,7 +429,7 @@ export async function POST(req: Request) {
             controller.enqueue(
               encoder.encode(
                 formatAIChunk(
-                  "\n\n*The response was interrupted due to a temporary provider rate limit. Feel free to re-ask or reach out directly to connect@sahilbansal.net.*"
+                  "\n\n*My reply got cut off by a provider limit. Ask again, or email me at connect@sahilbansal.net.*"
                 )
               )
             );

@@ -81,6 +81,7 @@ export const Timeline = ({
         {data.map((item, index) => (
           <div
             key={index}
+            data-animate
             className="flex justify-start pt-8 first:pt-2 md:gap-8 md:pt-16"
           >
             {/* Left sticky column with timeline node on the beam */}

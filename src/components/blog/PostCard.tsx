@@ -71,7 +71,7 @@ export function TopicLabel({ post, className }: { post: Post; className?: string
 
 export default function PostCard({ post, query, className }: { post: Post; query?: string; className?: string }) {
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    <article data-animate className={cn("group relative flex flex-col", className)}>
       <PostCover
         post={post}
         className="aspect-[16/10] transition-[box-shadow] duration-500 group-hover:shadow-[0_24px_48px_-28px_rgba(0,0,0,0.45)]"

@@ -243,6 +243,28 @@ html {
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
   }
+  /* Big monitors and TVs: the whole rem-based scale (type, spacing, the content column) steps up,
+     so the page reads at a comfortable size instead of a narrow strip in the middle. */
+  @media (min-width: 1680px) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 1920px) {
+    html {
+      font-size: 18px;
+    }
+  }
+  @media (min-width: 2400px) {
+    html {
+      font-size: 20px;
+    }
+  }
+  @media (min-width: 3200px) {
+    html {
+      font-size: 24px;
+    }
+  }
   /* Prevent iOS automatic page zoom on focus on touch screens */
   @media (pointer: coarse) {
     input,

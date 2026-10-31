@@ -5,7 +5,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import PageTransition from "@/components/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, X_HANDLE } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, TITLE_TEMPLATE, X_HANDLE } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
@@ -62,15 +62,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | Sahil Bansal",
+    template: TITLE_TEMPLATE,
   },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: SITE_KEYWORDS,
-  authors: [{ name: "Sahil Bansal", url: SITE_URL }],
-  creator: "Sahil Bansal",
-  publisher: "Sahil Bansal",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   category: "technology",
-  manifest: "/manifest.json",
+  // The web app manifest is src/app/manifest.ts; Next links it on its own.
   alternates: {
     canonical: SITE_URL,
     types: { "application/rss+xml": [{ url: "/feed.xml", title: "Sahil Bansal: blog" }] },
@@ -85,6 +86,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico?v=6",
     apple: "/apple-touch-icon.png?v=6",
   },
+  appleWebApp: { title: SITE_NAME, statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -103,10 +105,11 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
 };
 
+// Browser chrome colours follow the site's own light and dark backgrounds (globals.css).
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

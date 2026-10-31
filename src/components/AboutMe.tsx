@@ -39,6 +39,8 @@ function AboutCard({
   return (
     <article
       data-slot="about-card"
+      data-animate
+      data-spotlight
       className={cn(
         "group/card flex flex-col rounded-xl border border-border bg-card p-5 shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter hover:border-primary/40 hover:shadow-e2",
         className,

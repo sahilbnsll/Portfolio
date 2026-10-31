@@ -15,7 +15,7 @@ test("hero name is one string for assistive technology and crawlers", async ({ p
   const h1 = page.getByRole("heading", { level: 1 });
   // The drawn greeting, then the full name and role as screen-reader-only text (for assistive
   // technology and search engines, src/components/home/HomePage.tsx).
-  await expect(h1).toHaveText(/^hi, sahil here\.\s*👋\s*Sahil Bansal, DevOps and Cloud Engineer$/);
+  await expect(h1).toHaveText(/^hi, sahil here\.\s*👋\s*Sahil Bansal, DevOps, Cloud and Infrastructure Engineer$/);
   // Letters are drawn from a pseudo-element, so the greeting's text exists exactly once.
   expect(await h1.evaluate((el) => (el.textContent ?? "").match(/sahil/g)?.length)).toBe(1);
 });

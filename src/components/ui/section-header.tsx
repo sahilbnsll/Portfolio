@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { PullUpWords } from "@/components/ui/pull-up-words";
 
 interface SectionHeaderProps {
   title: ReactNode;
@@ -27,13 +28,26 @@ export function SectionHeader({ title, description, eyebrow, action, headingId, 
       className={cn(action && "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}
     >
       <div>
-        {eyebrow ? <p className="mb-1 font-mono text-micro tracking-widest text-muted-foreground">{eyebrow}</p> : null}
+        {eyebrow ? (
+          <p data-animate="fade" className="mb-1 font-mono text-micro tracking-widest text-muted-foreground">
+            {eyebrow}
+          </p>
+        ) : null}
         <h2 id={headingId} className="title text-2xl sm:text-title">
-          {title}
+          {/* Plain-text titles pull up word by word; anything richer wipes up as one piece */}
+          {typeof title === "string" ? <PullUpWords text={title} /> : <span data-animate="mask" className="inline-block">{title}</span>}
         </h2>
-        {description ? <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+        {description ? (
+          <p data-animate="fade" className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? (
+        <div data-animate="fade" className="shrink-0">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

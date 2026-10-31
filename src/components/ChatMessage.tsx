@@ -77,13 +77,13 @@ export default memo(function ChatMessage({
       >
         <Markdown
           components={{
-            a: ({ node, href, ...props }) => (
-              <Link
-                href={href ?? ""}
-                className="break-words font-semibold underline underline-offset-2 hover:text-primary"
-                {...props}
-              />
-            ),
+            a: ({ node, href = "", ...props }) => {
+              const cls = "break-words font-semibold underline underline-offset-2 hover:text-primary";
+              // Site pages navigate in place; other sites open in a new tab, and mail links open the mail app.
+              if (/^(https?:)?\/\//.test(href)) return <a href={href} target="_blank" rel="noopener noreferrer" className={cls} {...props} />;
+              if (/^(mailto|tel):/.test(href)) return <a href={href} className={cls} {...props} />;
+              return <Link href={href} className={cls} {...props} />;
+            },
             p: ({ node, ...props }) => (
               <p className="mt-2.5 first:mt-0 leading-relaxed" {...props} />
             ),

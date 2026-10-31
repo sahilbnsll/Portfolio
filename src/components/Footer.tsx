@@ -1,5 +1,6 @@
 "use client";
 
+import { FlowLines } from "@/components/ui/flow-lines";
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -69,6 +70,8 @@ export default function Footer() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-[78%] bg-[radial-gradient(125%_100%_at_50%_100%,rgb(196_166_140/16%)_0%,rgb(166_143_184/9%)_36%,transparent_70%)] dark:bg-[radial-gradient(125%_100%_at_50%_100%,rgb(196_166_140/12%)_0%,rgb(166_143_184/7%)_36%,transparent_70%)]"
       />
+      {/* Network-map contour lines drifting behind the footer, faded out toward the top */}
+      <FlowLines className="absolute inset-0 -z-1 size-full text-primary/60 [mask-image:linear-gradient(to_bottom,transparent,black_45%)] dark:text-primary/45" />
 
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1.7fr)_repeat(2,minmax(0,1fr))] gap-x-12 gap-y-12 px-6 pt-[76px] max-[850px]:grid-cols-2 max-[850px]:gap-y-10 max-[540px]:grid-cols-1 max-[540px]:pt-[52px]">
         {/* ─── Brand Column ─── */}
@@ -89,7 +92,7 @@ export default function Footer() {
           </Link>
 
           <p className="mt-[18px] max-w-[310px] text-ui leading-[1.7] text-muted-foreground">
-            DevOps & Cloud Infrastructure Engineer. Designing resilient cloud architectures, Kubernetes clusters, and automated developer platforms.
+            DevOps, Cloud & Infrastructure Engineer. Designing resilient cloud architectures, Kubernetes clusters, and automated developer platforms.
           </p>
 
           {/* Social Links Row */}
@@ -115,7 +118,7 @@ export default function Footer() {
 
         {/* ─── 4 Nav Columns (Customized for Portfolio) ─── */}
         {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
+          <nav key={column.title} aria-label={column.title} data-animate>
             <h2 className="text-body font-semibold tracking-[-0.03em] text-foreground">
               {column.title}
             </h2>

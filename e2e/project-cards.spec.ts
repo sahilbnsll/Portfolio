@@ -211,6 +211,8 @@ test.describe("touch", () => {
 
     const card = cards(page).nth(2);
     await card.scrollIntoViewIfNeeded();
+    // Let the card finish arriving (MotionEngine) before measuring it.
+    await card.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     // Even with a pointer resting on the card there is no hover lift or zoom where hover is unavailable.
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

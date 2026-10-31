@@ -4,14 +4,14 @@ import { OG_CONTENT_TYPE, OG_SIZE, ogCard, ogPicture } from "@/lib/og";
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "Interactive resume of Sahil Bansal";
+export const alt = "Interactive resume of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer";
 
 export default async function Image() {
   return ogCard({
     kicker: "Interactive resume",
-    title: "Experience in DevOps and cloud engineering",
-    body: "Experience, skills, certifications and the projects behind them, filterable in one page.",
-    chips: ["Buyogo", "Capgemini", "Qapita", "Xebia"],
+    title: "Building and running cloud platforms on AWS",
+    body: "Experience, skills and certifications, filterable by technology.",
+    chips: ["Buyogo AG", "Capgemini", "Qapita Fintech", "Xebia"],
     picture: await ogPicture("avatar"),
     pictureShape: "portrait",
   });

@@ -12,6 +12,7 @@ import { Toaster } from "./ui/Sonner";
 import Chat from "./Chat";
 import ErrorBoundary from "./ErrorBoundary"; // Import the ErrorBoundary
 import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
+import MotionEngine from "./MotionEngine";
 
 // framer-motion's features arrive in their own chunk after first paint (Reactive Resume
 // uses the same LazyMotion setup). Components use `m.*`; `strict` throws if a full
@@ -34,6 +35,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               <ViewModeProvider>
                 <TerminalProvider>
                   {children}
+                  <MotionEngine />
                   <ClientOnly>
                     <Chat />
                     <TerminalHost />

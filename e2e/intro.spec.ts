@@ -123,7 +123,24 @@ test.describe("desktop", () => {
 
     // Just before the outro: the footer at the bottom of the window, the outro not showing.
     const before = await outro();
-    expect(before.track).toBeCloseTo(2.2, 1);
+    expect(before.track).toBeCloseTo(2.8, 1); // a 0.6-screen pause on the footer, then the 2.2-screen outro
+
+    // Mid-pause: the footer is pinned in full view and its name still answers the pointer.
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max - 2.5 * 900);
+    const paused = await outro();
+    expect(paused.visibility).toBe("hidden");
+    expect(Math.abs(paused.pageBottom)).toBeLessThanOrEqual(2);
+    const letter = page.locator(".fw-letter").nth(2);
+    await letter.hover();
+    await expect.poll(() => letter.locator(".fw-up").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+
+    // While the page shrinks into Safari it still answers the pointer.
+    await page.mouse.move(5, 5);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max - 2.2 * 900 + 0.3 * 900);
+    await page.waitForTimeout(300);
+    const small = page.locator(".fw-letter").nth(4);
+    await small.hover({ force: true });
+    await expect.poll(() => small.locator(".fw-up").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
     expect(before.opacity).toBe("0"); // right after the intro, nothing of the outro covers the page
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), before.max - 2.2 * 900 - 1);
     const atFooter = await outro();

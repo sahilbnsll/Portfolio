@@ -28,6 +28,8 @@ const nextConfig = {
     return [
       // Short alias: /resume.pdf serves the same file as /Sahil_Bansal_Resume.pdf
       { source: "/resume.pdf", destination: "/Sahil_Bansal_Resume.pdf" },
+      // The web app manifest moved to src/app/manifest.ts (/manifest.webmanifest); old links still work.
+      { source: "/manifest.json", destination: "/manifest.webmanifest" },
     ];
   },
   async headers() {

@@ -10,7 +10,7 @@ export default function PullCordDemo() {
       <div className="absolute inset-0">
         <PullCordLamp size="fill" defaultOn onChange={setOn} label="Reading light" />
       </div>
-      <p className="absolute inset-x-0 bottom-7 m-0 text-center text-[15px] font-medium text-muted-foreground">
+      <p className="absolute inset-x-0 bottom-7 m-0 text-center text-label font-medium text-muted-foreground">
         Pull the acorn. The lamp is {on ? "on" : "off"}.
       </p>
     </div>

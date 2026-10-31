@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 
 test("project cards are in the server HTML (home and /projects)", async ({ request }) => {
   const home = await (await request.get("/")).text();
-  expect(home).toContain("featured projects");
+  // Section titles are split into one element per word for their entrance; the text reads the same.
+  expect(home.replace(/<[^>]+>/g, "")).toContain("featured projects");
   expect(home).toContain("LumaCV");
   const all = await (await request.get("/projects")).text();
   expect(all).toContain("Claude Superpack");
@@ -31,6 +32,29 @@ test("an article has its own share card", async ({ page }) => {
   await page.goto(href!);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/blog\/[^/]+\/opengraph-image/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /twitter-image/);
+});
+
+test("pages carry the job title, their own canonical URL and share card, and the Person data", async ({ request }) => {
+  const home = await (await request.get("/")).text();
+  expect(home).toContain("<title>Sahil Bansal | DevOps, Cloud &amp; Infrastructure Engineer</title>");
+  const graph = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]))
+    .find((d) => d["@graph"]);
+  expect(graph["@graph"].find((n: { "@type": string }) => n["@type"] === "Person")).toMatchObject({
+    jobTitle: "DevOps, Cloud & Infrastructure Engineer",
+    email: "mailto:connect@sahilbansal.net",
+  });
+
+  for (const path of ["/projects", "/blog", "/resume", "/contact", "/privacy"]) {
+    const html = await (await request.get(path)).text();
+    expect(html).toMatch(/<title>[^<]+\| Sahil Bansal<\/title>|<title>Sahil Bansal [^<]+<\/title>/);
+    expect(html).toContain(`<link rel="canonical" href="https://www.sahilbansal.net${path}"/>`);
+    expect(html).toMatch(new RegExp(`<meta property="og:image" content="[^"]*${path}/opengraph-image`));
+  }
+
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.status()).toBe(200);
+  expect((await manifest.json()).name).toContain("DevOps, Cloud & Infrastructure Engineer");
 });
 
 test("visitor stats use the shared dialog: focus moves in, Escape closes, focus returns", async ({ page }) => {

@@ -1,16 +1,10 @@
-import { personSchema, websiteSchema } from "@/lib/seo";
+import { jsonLd } from "@/lib/seo";
+import { siteGraph } from "@/lib/seo-schema";
 
-/** Site-wide structured data: one Person + WebSite graph, rendered once in the root layout. */
-export default function JsonLd() {
-  const schema = {
-    "@context": "https://schema.org",
-    "@graph": [personSchema(), websiteSchema()],
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+/**
+ * Structured data. With no props it renders the site-wide Person + WebSite graph (root layout);
+ * with `data` it renders that object, e.g. a page's breadcrumbs.
+ */
+export default function JsonLd({ data }: { data?: unknown }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data ?? siteGraph()) }} />;
 }

@@ -38,6 +38,8 @@ export function ProjectCard({ project, className }: Props) {
   return (
     <article
       data-slot="project-card"
+      data-animate="scale"
+      data-spotlight
       className={cn(
         "group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-e1 transition-[transform,border-color,box-shadow] duration-emphasized ease-out-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background motion-safe:[@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-input [@media(hover:hover)]:hover:shadow-e3",
         className,

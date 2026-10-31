@@ -3,13 +3,13 @@
 import { useRef } from "react";
 import { m } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { D2, EASE } from "@/lib/motion";
+import { EASE_OUT_STRONG } from "@/lib/motion";
 
 /**
  * PageTransition
  * ─────────────
- * On navigation the new page fades up 6px over d2 (200ms) on the shared ease, the same
- * entry Reactive Resume uses. The very first page load is not animated.
+ * On navigation the new page rises 16px into place over 450ms on the strong ease-out (it
+ * started as Reactive Resume's 6px entry; made bolder). The very first page load is not animated.
  *
  * No AnimatePresence / exit animation on purpose: in the App Router the page content
  * swaps the moment you navigate, so an "exiting" copy would already show the new page,
@@ -32,9 +32,9 @@ export default function PageTransition({
   return (
     <m.div
       key={pathname}
-      initial={navigated.current ? { opacity: 0, y: 6 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: D2, ease: EASE }}
+      initial={navigated.current ? { opacity: 0, y: 16, scale: 0.995 } : false}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.45, ease: EASE_OUT_STRONG }}
     >
       {children}
     </m.div>

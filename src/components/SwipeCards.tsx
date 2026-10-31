@@ -35,6 +35,10 @@ export default function SwipeCards({ className }: { className?: string }) {
   const deckRef = useRef<HTMLDivElement>(null);
   const topRef = useRef(0);
   const lockedRef = useRef(false);
+  // A press that arrives while a card is in flight is kept (the latest one) and played on landing,
+  // so two quick clicks move two cards instead of one.
+  const queued = useRef<"next" | "prev" | null>(null);
+  const run = useRef<{ next: () => void; prev: () => void }>({ next: () => {}, prev: () => {} });
   const moved = useRef(false); // false until the first change, so the label does not animate on load
   topRef.current = top;
 
@@ -46,13 +50,22 @@ export default function SwipeCards({ className }: { className?: string }) {
   const lock = useCallback((on: boolean) => {
     lockedRef.current = on;
     setLocked(on);
+    if (!on && queued.current) {
+      const next = queued.current;
+      queued.current = null;
+      requestAnimationFrame(() => run.current[next]());
+    }
   }, []);
   const width = () => deckRef.current?.offsetWidth || 196;
 
   // Fly the top card off in the direction it was released, then tuck it under the pile.
   const throwTop = useCallback(
     (dx = 0, dy = 0) => {
-      if (lockedRef.current || n < 2) return;
+      if (n < 2) return;
+      if (lockedRef.current) {
+        queued.current = "next";
+        return;
+      }
       lock(true);
       moved.current = true;
       const i = topRef.current;
@@ -72,7 +85,11 @@ export default function SwipeCards({ className }: { className?: string }) {
 
   // Pull the card that was thrown last back on top, sliding in from the left.
   const pullBack = useCallback(() => {
-    if (lockedRef.current || n < 2) return;
+    if (n < 2) return;
+    if (lockedRef.current) {
+      queued.current = "prev";
+      return;
+    }
     lock(true);
     moved.current = true;
     const i = wrap(topRef.current - 1, n);
@@ -83,6 +100,7 @@ export default function SwipeCards({ className }: { className?: string }) {
     animate(xs[i], 0, FLY);
     animate(ys[i], 0, { ...FLY, onComplete: () => lock(false) });
   }, [lock, n, reduce, xs, ys]);
+  run.current = { next: () => throwTop(), prev: pullBack };
 
   const release = (info: PanInfo) => {
     const i = topRef.current;

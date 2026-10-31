@@ -1,28 +1,8 @@
 import type { Metadata } from "next";
 import InteractiveResume from "@/components/InteractiveResume";
-import { SITE_URL, X_HANDLE } from "@/lib/seo";
+import { metadataFor } from "@/lib/seo-pages";
 
-const title = "Interactive Resume";
-const description =
-  "Filter-enabled interactive resume highlighting DevOps, cloud infrastructure, and automation experience.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_URL}/resume` },
-  openGraph: {
-    title,
-    description,
-    url: `${SITE_URL}/resume`,
-  },
-  twitter: {
-    site: X_HANDLE,
-    creator: X_HANDLE,
-    card: "summary_large_image",
-    title,
-    description,
-  },
-};
+export const metadata: Metadata = metadataFor("resume", { ogType: "profile" });
 
 export default function ResumePage() {
   return (

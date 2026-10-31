@@ -410,7 +410,7 @@ export default function InteractiveResume() {
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <MapPin className="size-3.5" />
-                  Bengaluru, India • Remote
+                  Gurugram, India • Remote
                 </span>
                 <span>•</span>
                 <span>3+ Years Production Experience</span>

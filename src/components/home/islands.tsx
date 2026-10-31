@@ -9,10 +9,10 @@ import dynamic from "next/dynamic";
 import { m } from "framer-motion";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { useViewMode } from "@/contexts/ViewModeContext";
-import { ARRIVE, ARRIVED, ARRIVE_TRANSITION } from "@/lib/motion";
 import { scrollTopFor } from "@/lib/intro";
 
-/** A home section that arrives once as it scrolls in (the shared ARRIVE recipe). */
+/** A home section that arrives once as it scrolls in (MotionEngine's "section" arrival); its
+ *  header, cards and list items bring their own arrivals inside it. */
 export function Reveal({
   as = "section",
   id,
@@ -24,16 +24,9 @@ export function Reveal({
   className?: string;
   children: ReactNode;
 }) {
-  const Tag = as === "div" ? m.div : m.section;
+  const Tag = as;
   return (
-    <Tag
-      id={id}
-      className={className}
-      initial={ARRIVE}
-      whileInView={ARRIVED}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={ARRIVE_TRANSITION}
-    >
+    <Tag id={id} className={className} data-animate="section">
       {children}
     </Tag>
   );

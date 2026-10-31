@@ -13,7 +13,7 @@ import PostCard from "@/components/blog/PostCard";
 import CopyLinkButton from "@/components/blog/CopyLinkButton";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, topicOf, type Post } from "@/lib/blog";
-import { SITE_URL, personRef, X_HANDLE } from "@/lib/seo";
+import { JOB_TITLE, SITE_URL, metaDescription, pageMetadata, personRef } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 
@@ -42,33 +42,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = findPost(slug);
-  if (!post) return { title: "Blog" };
+  if (!post) return { title: "Article not found", robots: { index: false, follow: true }, alternates: { canonical: null } };
 
-  const title = `${post.title} | Blog | Sahil Bansal`;
-  const url = `${SITE_URL}/blog/${slug}`;
-
-  return {
-    title: { absolute: title },
-    description: post.description,
-    alternates: { canonical: url },
-    keywords: post.tags,
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      url,
-      type: "article",
-      publishedTime: post.date,
-      tags: post.tags,
-      // og:image / twitter:image come from ./opengraph-image.tsx (per-article card).
-    },
-    twitter: {
-      site: X_HANDLE,
-      creator: X_HANDLE,
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-    },
-  };
+  // og:image / twitter:image come from ./opengraph-image.tsx (a card per article).
+  return pageMetadata({
+    title: post.title,
+    description: metaDescription(post.description, [
+      `${post.readingTime ? `A ${post.readingTime}-minute read` : "An article"} by Sahil Bansal, ${JOB_TITLE}.`,
+      `By Sahil Bansal, ${JOB_TITLE}.`,
+    ]),
+    path: `/blog/${slug}`,
+    keywords: [...post.tags, topicOf(post).label, "Sahil Bansal"],
+    ogType: "article",
+    article: { publishedTime: post.date, section: topicOf(post).label, tags: post.tags },
+  });
 }
 
 function BrandIcon({ path, className }: { path: string; className?: string }) {

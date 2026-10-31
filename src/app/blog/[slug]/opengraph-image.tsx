@@ -2,13 +2,13 @@ import blogData from "@/data/blog.json";
 import { getBlogSlug, isExternalBlogPost, type BlogPost } from "@/lib/blog-utils";
 import { OG_CONTENT_TYPE, OG_SIZE, clip, ogCard } from "@/lib/og";
 
-// Share card for an in-site article: title, description, date and reading time.
+// Share card for an in-site article: title, description, date and reading time, in the dark tone.
 // Edge functions have a 1 MB limit on Vercel's plan, so this avoids src/lib/blog.ts (which
 // pulls in the icon library for topic icons) and reads the raw JSON.
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "Article by Sahil Bansal";
+export const alt = "Article by Sahil Bansal, DevOps, Cloud & Infrastructure Engineer";
 
 const POSTS = (blogData.posts ?? []) as (BlogPost & { readingTime?: number; tags?: string[] })[];
 
@@ -17,12 +17,15 @@ const formatDate = (date: string) =>
 
 export default async function Image({ params }: { params: { slug: string } }) {
   const post = POSTS.find((p) => !isExternalBlogPost(p) && getBlogSlug(p) === params.slug);
+  // Long titles leave less room for the description.
+  const bodyMax = !post ? 0 : post.title.length > 80 ? 0 : post.title.length > 50 ? 110 : 150;
   return ogCard({
+    tone: "dark",
     kicker: post
       ? ["Article", formatDate(post.date), post.readingTime ? `${post.readingTime} min read` : null].filter(Boolean).join(" · ")
       : "Article",
     title: post?.title ?? "Article",
-    body: post?.description ? clip(post.description, 150) : undefined,
+    body: post?.description && bodyMax ? clip(post.description, bodyMax) : undefined,
     chips: post?.tags?.slice(0, 4),
   });
 }

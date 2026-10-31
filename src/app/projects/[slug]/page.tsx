@@ -19,7 +19,7 @@ import ArchitectureDiagram from "@/components/case-study/ArchitectureDiagram";
 import PipelineTrack from "@/components/case-study/PipelineTrack";
 import IncidentCards from "@/components/case-study/IncidentCards";
 import { parseStory } from "@/lib/story-strip";
-import { SITE_URL, WEBSITE_ID, breadcrumbSchema, personRef, X_HANDLE } from "@/lib/seo";
+import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
 import { Icon } from "@/components/ui/icon";
 
 const parsed = projectSchema.parse(data);
@@ -72,33 +72,29 @@ type Props = { params: { slug: string } | Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = parsed.projects.find((p) => getProjectSlug(p) === slug);
-  if (!project) return { title: "Project" };
+  if (!project) return { title: "Project not found", robots: { index: false, follow: true }, alternates: { canonical: null } };
 
-  const title = project.name;
+  // "<name> Case Study | Sahil Bansal" when that stays within 60 characters, else just the name.
+  const title = project.name.length <= 34 ? `${project.name} Case Study` : project.name;
   // The one-line summary reads better in a search result than the start of "Problem: ...".
-  const description = (project.summary ?? project.description.replace(/\*\*/g, "")).replace(/\s+/g, " ").slice(0, 160);
-  const url = `${SITE_URL}/projects/${slug}`;
-  // The share image is ./opengraph-image.tsx (a 1200x630 card per case study, generated at
-  // build); Next adds it to og:image and twitter:image, so none is set here.
-
-  return {
-    title: { absolute: `${title} | Sahil Bansal` },
+  const description = metaDescription(project.summary ?? project.description, [
+    `A case study by Sahil Bansal, ${JOB_TITLE}.`,
+    "A case study by Sahil Bansal.",
+  ]);
+  // The share image is ./opengraph-image.tsx (a 1200x630 card per case study); Next adds it to
+  // og:image and twitter:image, so none is set here.
+  return pageMetadata({
+    title,
     description,
-    alternates: { canonical: url },
-    openGraph: {
-      title,
-      description,
-      url,
-      type: "article",
+    path: `/projects/${slug}`,
+    keywords: [...project.tags, ...(project.category ? [project.category] : []), "case study", "Sahil Bansal"],
+    ogType: "article",
+    article: {
+      ...(project.updated ? { modifiedTime: project.updated } : {}),
+      ...(project.category ? { section: project.category } : {}),
+      tags: project.tags,
     },
-    twitter: {
-      site: X_HANDLE,
-      creator: X_HANDLE,
-      card: "summary_large_image",
-      title,
-      description,
-    },
-  };
+  });
 }
 
 export default async function ProjectCaseStudyPage({ params }: Props) {

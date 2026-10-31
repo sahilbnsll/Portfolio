@@ -16,7 +16,7 @@
  * animations exist; everywhere else the page is simply the page.
  *
  * The outro (MacbookOutro.tsx, at the end of this file) plays the same story backwards over the
- * last 220vh of scroll, past the footer, once the intro is done.
+ * last 280vh of scroll, past the footer (a short pause, then the outro), once the intro is done.
  */
 
 .mb-overlay,
@@ -925,7 +925,10 @@ html.mb-finished .mb-page {
     }
 
     /* ══ The outro (MacbookOutro.tsx): the intro backwards, over the last 220vh of scroll ══════════
-       Offsets below are from the start of that stretch (--mb-o):
+       Before it, a 60vh pause (a few turns of the wheel): the page is already pinned with the footer
+       in full view and still takes the pointer, so the footer can be read and its name played with
+       before anything moves. The scroll room is the pause plus the outro (280vh).
+       Offsets below are from the start of the outro itself (--mb-o):
             0 -  70   the page shrinks back into the Safari window
            62 -  92   the pointer clicks Safari's close button; the page clears, Safari quits
            92 - 126   the laptop tilts back and the screen sleeps
@@ -938,7 +941,7 @@ html.mb-finished .mb-page {
     }
     html.mb-finished .mb-outro-track {
       display: block;
-      height: 220vh;
+      height: 280vh;
     }
     /* The page: pinned with its bottom at the window's bottom (sticky, the top set from its measured
        height), cut to its last screenful, and scaled into Safari round that screenful's top-left
@@ -954,22 +957,28 @@ html.mb-finished .mb-page {
       animation:
         mb-out-hold steps(1, end) both,
         mb-page-zoom var(--mb-ease) reverse forwards,
-        mb-hide-now linear forwards;
-      animation-timeline: scroll(root), scroll(root), scroll(root);
+        mb-hide-now linear forwards,
+        mb-page-inert steps(1, end) forwards;
+      animation-timeline: scroll(root), scroll(root), scroll(root), scroll(root);
       animation-range:
         0% var(--mb-o),
         var(--mb-o) calc(var(--mb-o) + 70vh),
-        calc(var(--mb-o) + 74vh) calc(var(--mb-o) + 80vh);
+        calc(var(--mb-o) + 74vh) calc(var(--mb-o) + 80vh),
+        calc(var(--mb-o) + 74vh) calc(var(--mb-o) + 75vh);
+    }
+    /* The page answers the pointer while it shrinks into Safari (hover effects keep working on the
+       small page); only once it fades out does it stop, so it never sits invisibly over the note. */
+    @keyframes mb-page-inert {
+      from { pointer-events: auto; }
+      to { pointer-events: none; }
     }
     @keyframes mb-out-hold {
       from {
         z-index: 0;
-        pointer-events: auto;
         clip-path: none;
       }
       to {
         z-index: 61;
-        pointer-events: none;
         clip-path: inset(calc(100% - var(--mb-vh, 100vh)) 0 0 0);
       }
     }
