@@ -52,7 +52,7 @@ export const SOCIAL_LINKS = {
   medium: "https://sahilbansal24.medium.com",
 };
 
-export const CONTACT_EMAIL = "sahilbansal.sb24@gmail.com";
+export const CONTACT_EMAIL = "connect@sahilbansal.net";
 /** X handle, for share-card attribution (twitter:site / twitter:creator). */
 export const X_HANDLE = "@sahilbansalll";
 
