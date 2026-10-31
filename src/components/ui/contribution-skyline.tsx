@@ -620,8 +620,13 @@ export default function ContributionSkyline({
       if (pinned >= n) pinned = -1
     }
 
+    let themeKey = ""
     const retheme = () => {
       const cs = getComputedStyle(root)
+      // Nothing that colours the chart changed: skip the colour probing and the React update.
+      const key = cs.color + "|" + cs.backgroundColor + "|" + cs.fontFamily + "|" + JSON.stringify(cfg.current.palette)
+      if (key === themeKey && colReady) return
+      themeKey = key
       fg = toRGB(cs.color, FG_FALLBACK) ?? FG_FALLBACK
       const b = toRGB(cs.backgroundColor, null)
       bg = b ?? (luminance(fg) > 0.5 ? [10, 10, 10] : BG_FALLBACK)
@@ -1096,8 +1101,11 @@ export default function ContributionSkyline({
     })
     ro.observe(stage)
 
+    // Theme switches only (the dark class / data-theme). Not "style": other code writes custom
+    // properties on <html> while the page resizes, and re-reading colours then forced a full-page
+    // style recalculation on every frame of the morph.
     const mo = new MutationObserver(retheme)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] })
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
     const onReduce = () => {
       reduced = reduceMq.matches
       kick()
@@ -1121,6 +1129,7 @@ export default function ContributionSkyline({
       },
       load: () => {
         load()
+        themeKey = "" // new data can mean new weekday labels to measure
         retheme()
         relayout()
       },

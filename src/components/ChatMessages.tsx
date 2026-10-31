@@ -21,12 +21,39 @@ export default memo(function ChatMessages({
 }: ChatMessagesProps) {
   const isLastMessageUser = messages[messages.length - 1]?.role === "user";
 
-  // Scroll to new messages automatically with smooth behavior
+  // Follow the conversation as it grows, including a reply typing itself out, unless the
+  // visitor has scrolled up to read something (then they stay where they are).
   const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const stick = useRef(true);
+  const toBottom = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.style.scrollBehavior = "auto"; // instant: smooth scrolling chasing every new line judders
+    el.scrollTop = el.scrollHeight;
+    el.style.scrollBehavior = "";
+  };
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    const el = scrollRef.current;
+    const list = listRef.current;
+    if (!el || !list) return;
+    const onScroll = () => {
+      stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    };
+    const ro = new ResizeObserver(() => {
+      if (stick.current) toBottom();
+    });
+    el.addEventListener("scroll", onScroll, { passive: true });
+    ro.observe(list);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+    };
+  }, []);
+  // A new message (theirs or a reply starting) always brings the view down.
+  useEffect(() => {
+    stick.current = true;
+    toBottom();
   }, [messages.length]);
 
   return (
@@ -34,10 +61,14 @@ export default memo(function ChatMessages({
       className="h-full min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain scroll-smooth p-2 sm:p-3"
       ref={scrollRef}
     >
-      <ul>
+      <ul ref={listRef}>
         {messages.map((msg, idx) => (
           <li key={msg.id}>
-            <ChatMessage message={msg} isLatest={idx === messages.length - 1} />
+            <ChatMessage
+              message={msg}
+              isLatest={idx === messages.length - 1}
+              streaming={isLoading && idx === messages.length - 1}
+            />
           </li>
         ))}
       </ul>

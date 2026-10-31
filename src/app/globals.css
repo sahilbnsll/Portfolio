@@ -1283,3 +1283,24 @@ html {
     min-height: 520px !important;
   }
 }
+
+/* Chat replies typing out (src/components/ChatMessage.tsx): a slim caret at the end of the last
+   line, wherever that is (a paragraph or the last list item). */
+.chat-typing > :last-child:not(ul, ol)::after,
+.chat-typing > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
+  background: hsl(var(--primary));
+  animation: term-blink 1.05s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-typing > :last-child::after,
+  .chat-typing li::after {
+    animation: none;
+  }
+}

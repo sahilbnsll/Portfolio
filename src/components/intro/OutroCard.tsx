@@ -41,9 +41,19 @@ export default function OutroCard() {
     const page = document.querySelector<HTMLElement>(".mb-page");
     if (!page) return;
     measurePage();
-    const ro = new ResizeObserver(() => measurePage());
+    // Re-measured once the page has stopped resizing: something animating its height (the GitHub
+    // skyline's morph) would otherwise rewrite the property, and restyle the page, every frame.
+    // The outro only needs the height by the time the footer is reached.
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(measurePage, 200);
+    });
     ro.observe(page);
-    return () => ro.disconnect();
+    return () => {
+      window.clearTimeout(timer);
+      ro.disconnect();
+    };
   }, []);
 
   return (

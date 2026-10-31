@@ -40,7 +40,11 @@ export function finishIntro() {
 export function measurePage() {
   if (typeof document === "undefined") return;
   const page = document.querySelector<HTMLElement>(".mb-page");
-  if (page) document.documentElement.style.setProperty("--mb-page-h", `${page.offsetHeight}px`);
+  if (!page) return;
+  // A custom property on <html> restyles the whole page, so only write a real change.
+  const value = `${page.offsetHeight}px`;
+  const root = document.documentElement;
+  if (root.style.getPropertyValue("--mb-page-h") !== value) root.style.setProperty("--mb-page-h", value);
 }
 
 /** Where to scroll so `el` sits at the top of the window. Jumping to a section ends the intro first. */

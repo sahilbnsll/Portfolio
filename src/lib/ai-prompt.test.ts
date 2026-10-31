@@ -5,9 +5,10 @@ import { NOT_PUBLISHED, PROFILE } from "./ai-knowledge";
 import { parseActions, toChatAction } from "./chat-actions";
 
 describe("chat system prompt", () => {
-  it("asks for short, first-person, grounded answers", () => {
+  it("asks for short, third-person, grounded answers", () => {
     expect(RULES).toContain("Default to 1–3 short sentences");
-    expect(RULES).toContain("first person");
+    expect(RULES).toContain("third person");
+    expect(RULES).toContain("never write as if you were Sahil");
     expect(RULES).toContain("Use only the KNOWLEDGE below");
     expect(RULES).toContain("Never give a number or a guess");
   });
