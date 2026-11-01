@@ -9,7 +9,7 @@ export const LOCATION = "Gurugram, India";
 /** Shown in search results: the name first, then the role people search for (54 chars). */
 export const SITE_TITLE = `${SITE_NAME} | ${JOB_TITLE}`;
 export const SITE_DESCRIPTION =
-  "Sahil Bansal, DevOps, Cloud & Infrastructure Engineer in Gurugram, India, building reliable, cost-efficient AWS platforms with Terraform, Kubernetes and GitOps.";
+  "Sahil Bansal, DevOps, Cloud & Infrastructure Engineer in Gurugram, India: reliable, cost-efficient AWS platforms with Terraform, Kubernetes and GitOps.";
 /** Roles he is open to (from the contact page and home page copy). */
 export const OPEN_TO = ["DevOps", "Platform", "SRE", "Cloud Infrastructure"] as const;
 /** Search keywords for the root layout. Kept to what the site actually covers. */

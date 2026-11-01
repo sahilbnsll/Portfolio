@@ -47,6 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // og:image / twitter:image come from ./opengraph-image.tsx (a card per article).
   return pageMetadata({
     title: post.title,
+    // Search results cut titles off around 60 characters: a long title goes without the name suffix.
+    absoluteTitle: post.title.length + " | Sahil Bansal".length > 62,
     description: metaDescription(post.description, [
       `${post.readingTime ? `A ${post.readingTime}-minute read` : "An article"} by Sahil Bansal, ${JOB_TITLE}.`,
       `By Sahil Bansal, ${JOB_TITLE}.`,

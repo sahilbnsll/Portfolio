@@ -39,7 +39,7 @@ export const PAGES = {
     path: "/privacy",
     title: "Privacy Policy",
     description:
-      "How sahilbansal.net, Sahil Bansal's portfolio, handles visitor data: no tracking cookies, chatbot messages kept to improve the site, email used only to reply.",
+      "How sahilbansal.net handles visitor data: no tracking cookies, chatbot messages kept only to improve the site, and email used only to reply.",
   },
   architecture: {
     path: "/architecture",

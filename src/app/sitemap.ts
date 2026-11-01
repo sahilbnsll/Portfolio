@@ -21,11 +21,15 @@ const newestProjectDate = parsedProjects.projects
   .filter((d): d is string => Boolean(d))
   .sort()
   .pop();
+// When pages without dated content last changed (from their commit history): the résumé and
+// contact page took the new role and details on 2026-11-01; the privacy policy on 2026-09-18.
+const PAGE_UPDATED = { resume: "2026-11-01", contact: "2026-11-01", privacy: "2026-09-18", home: "2026-11-01" };
+
 const newestOf = (...dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().pop();
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const homeDate = newestOf(newestProjectDate, newestPostDate);
+  const homeDate = newestOf(newestProjectDate, newestPostDate, PAGE_UPDATED.home);
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, ...(homeDate ? { lastModified: new Date(homeDate) } : {}), changeFrequency: "weekly", priority: 1 },
     {
@@ -41,9 +45,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
-    { url: `${SITE_URL}/resume`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/resume`, lastModified: new Date(PAGE_UPDATED.resume), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/contact`, lastModified: new Date(PAGE_UPDATED.contact), changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/privacy`, lastModified: new Date(PAGE_UPDATED.privacy), changeFrequency: "yearly", priority: 0.2 },
   ];
 
   // lastModified only where a project records `updated` (no invented dates).
@@ -52,7 +56,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((p): p is { slug: string; updated: string | undefined } => Boolean(p.slug))
     .map(({ slug, updated }) => ({
       url: `${SITE_URL}/projects/${slug}`,
-      ...(updated ? { lastModified: new Date(updated) } : {}),
+      // Undated case studies count from the projects data's last recorded change.
+      ...(updated ?? newestProjectDate ? { lastModified: new Date((updated ?? newestProjectDate) as string) } : {}),
       changeFrequency: "monthly",
       priority: 0.7,
     }));
