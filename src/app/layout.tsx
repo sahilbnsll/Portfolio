@@ -11,6 +11,9 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+// The skill map's Overview bento. Loaded with the global styles, not from the component: imported
+// there, the stylesheet arrived after hydration and React re-rendered the whole home page.
+import "@/components/skills/skill-bento.css";
 import MainContentProvider from "@/components/MainContentProvider";
 import IntroGate from "@/components/intro/IntroGate";
 import MacbookIntro, { IntroTrack } from "@/components/intro/MacbookIntro";

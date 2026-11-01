@@ -154,29 +154,37 @@ export default function SkillNavigator({
         </div>
 
         {/* The node being looked at: follows hover, falls back to the centre node */}
-        <div key={shown.id} className="flex flex-col gap-3" style={{ animation: "panel-in 0.18s ease-out both" }}>
-          <p className="flex items-center gap-2 text-small text-muted-foreground">
+        <div key={shown.id} className="sn-stagger flex flex-col gap-3">
+          <p className="flex items-center gap-2 text-small text-muted-foreground" style={{ "--i": 0 } as React.CSSProperties}>
             <span className="size-2 rounded-full" style={{ background: CAT_COLOR[shown.cat] }} aria-hidden="true" />
             {CAT_LABEL[shown.cat]}
           </p>
-          <h3 className="font-serif text-[2rem] leading-none tracking-[-0.025em] text-foreground">{shown.id}</h3>
+          <h3 className="font-serif text-[2rem] leading-none tracking-[-0.025em] text-foreground" style={{ "--i": 1 } as React.CSSProperties}>
+            {shown.id}
+          </h3>
 
           {info.level != null && (
-            <div className="flex items-center gap-3" aria-label={`Proficiency ${info.level} out of 100`}>
+            <div className="flex items-center gap-3" aria-label={`Proficiency ${info.level} out of 100`} style={{ "--i": 2 } as React.CSSProperties}>
               <div className="h-1 w-28 overflow-hidden rounded-full bg-foreground/10">
                 <div
                   className="h-full rounded-full bg-primary"
-                  style={{ width: `${info.level}%`, transition: "width .5s cubic-bezier(0.22,1,0.36,1)" }}
+                  style={{ width: `${info.level}%` }}
+                  data-grow
                 />
               </div>
               <span className="text-xs tabular-nums text-muted-foreground">{info.level} / 100</span>
             </div>
           )}
 
-          {info.text && <p className="text-sm leading-relaxed text-muted-foreground sm:text-body">{info.text}</p>}
+          {info.text && (
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-body" style={{ "--i": 3 } as React.CSSProperties}>
+              {info.text}
+            </p>
+          )}
 
           {/* Always takes up its line, so previewing never changes the panel's height */}
           <p
+            data-no-stagger
             aria-hidden={!previewing}
             className={cn(
               "text-xs text-accent-text transition-opacity duration-200",
@@ -191,8 +199,8 @@ export default function SkillNavigator({
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium text-foreground">Connects to</p>
             <ul className="flex flex-wrap gap-1.5">
-              {connects.map((n) => (
-                <li key={n.id}>
+              {connects.map((n, k) => (
+                <li key={n.id} className="sn-chip" style={{ "--i": k } as React.CSSProperties}>
                   <button
                     type="button"
                     onClick={() => go(n.id)}
@@ -210,9 +218,9 @@ export default function SkillNavigator({
         <div className="mt-auto flex flex-col gap-2 pt-1">
           <p className="text-xs font-medium text-foreground">{cases.length ? "Where I used it" : "Case studies"}</p>
           {cases.length > 0 ? (
-            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-popover">
-              {cases.map((p) => (
-                <li key={p.slug}>
+            <ul key={focus.id} className="sn-rows flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-popover">
+              {cases.map((p, k) => (
+                <li key={p.slug} style={{ "--i": k } as React.CSSProperties}>
                   <Link
                     href={`/projects/${p.slug}`}
                     className="group flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-quick ease-enter hover:bg-hover"

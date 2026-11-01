@@ -30,6 +30,7 @@ const cell = (page: Page, name: string) => grid(page).getByRole("button", { name
 const traceButtons = (page: Page) => dialog(page).getByRole("button", { name: /^Trace .+ in the skill graph$/ });
 const crumbs = (page: Page) => page.locator('#skill-graph nav[aria-label="Path through skills"] li button');
 const trail = (page: Page) => crumbs(page).allTextContents();
+const overviewTab = (page: Page) => page.locator("#skill-graph").getByRole("tab", { name: "Overview" });
 /** The tiles in a section cell: logo or initials plates, plus the dashed "+N" tile when there are more. */
 const cellTiles = (el: Locator) => el.locator('span.mt-auto > span[aria-hidden="true"] > span');
 
@@ -504,7 +505,9 @@ test("keyboard: Tab reaches a cell (inset focus ring), Enter opens it, focus sta
 
 test("Trace (in the detail panel) closes the dialog, scrolls to the skill graph and starts the explorer from that skill; unmatched skills have no Trace", async ({ page }) => {
   await openHome(page);
-  expect(await trail(page)).toEqual(["DevOps"]);
+  // The section opens on Overview, so there is no trail until the explorer starts.
+  await expect(overviewTab(page)).toHaveAttribute("aria-selected", "true");
+  expect(await trail(page)).toEqual([]);
 
   // Amazon EKS is not a graph node: select it and there is no Trace. Kubernetes and Docker are: Trace appears.
   await openDialog(page, "Cloud & Infrastructure");
@@ -584,7 +587,9 @@ test("the skill-explore event starts the explorer from a node, switching to Expl
   await fire("nope");
   await fire(42);
   await page.waitForTimeout(300);
-  expect(await trail(page)).toEqual(["DevOps"]);
+  // Unknown ids change nothing: still on Overview, no trail.
+  await expect(overviewTab(page)).toHaveAttribute("aria-selected", "true");
+  expect(await trail(page)).toEqual([]);
 
   await fire("Docker");
   await expect.poll(() => trail(page)).toEqual(["DevOps", "Docker"]);

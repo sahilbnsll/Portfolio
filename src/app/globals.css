@@ -1304,3 +1304,29 @@ html {
     animation: none;
   }
 }
+
+/* Skill map tethers (src/components/ui/integration-card.tsx): a line grows out from the centre
+   when it first appears, and a light runs out along it, then rests, every few seconds. */
+@keyframes tether-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes tether-run {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(278%);
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: translateX(278%);
+    opacity: 0;
+  }
+}

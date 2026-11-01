@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SectionHeader } from "@/components/ui/section-header";
 import SkillNavigator from "./SkillNavigator";
+import SkillBento from "./skills/SkillBento";
 import { START_ID, nodeById } from "@/lib/skill-graph";
 import { SKILL_EXPLORE_EVENT } from "@/lib/skill-explore";
 
@@ -15,17 +16,18 @@ const SkillDependenciesGraph = dynamic(() => import("./SkillDependenciesGraph"),
   loading: () => <div className="h-[28rem] w-full rounded-2xl border border-border/50 bg-card/50" />,
 });
 
-type Mode = "explore" | "graph";
+type Mode = "overview" | "explore" | "graph";
 
 
 const DESCRIPTIONS: Record<Mode, string> = {
+  overview: "How the skills fit together, at a glance. Select anything to explore it.",
   explore: "Start at DevOps and follow the connections. Hover a skill to preview it, select it to move there.",
   graph: "Everything at once. Hover or tap a skill to trace its route back to the centre.",
 };
 
-/** "Skill dependencies" section with two ways to read the same map: step-by-step or all at once. */
+/** "Skill dependencies" section with three ways to read the same map: at a glance, step by step, or all at once. */
 export default function SkillsExplorer() {
-  const [mode, setMode] = useState<Mode>("explore");
+  const [mode, setMode] = useState<Mode>("overview");
   const [trail, setTrail] = useState<string[]>([START_ID]);
 
   const exploreFrom = (id: string) => {
@@ -54,6 +56,7 @@ export default function SkillsExplorer() {
           idBase="skills-view"
           className="shrink-0"
           options={[
+            { value: "overview", label: "Overview", icon: <Icon name="grid_view" size={16} /> },
             { value: "explore", label: "Explore", icon: <Icon name="arrow_outward" size={16} /> },
             { value: "graph", label: "Graph", icon: <Icon name="hub" size={16} /> },
           ]}
@@ -61,7 +64,9 @@ export default function SkillsExplorer() {
       </div>
 
       <div role="tabpanel" id={`skills-view-panel-${mode}`} aria-labelledby={`skills-view-tab-${mode}`}>
-        {mode === "explore" ? (
+        {mode === "overview" ? (
+          <SkillBento onExplore={exploreFrom} />
+        ) : mode === "explore" ? (
           <SkillNavigator trail={trail} onTrailChange={setTrail} />
         ) : (
           <SkillDependenciesGraph hideHeader onExplore={exploreFrom} />
