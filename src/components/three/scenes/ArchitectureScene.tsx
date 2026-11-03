@@ -556,10 +556,10 @@ function Model({ mode, active, stops, onSelect }: Omit<Props, "className">) {
                         : "hidden border-border/80 bg-popover/90 text-muted-foreground sm:flex",
                   )}
                 >
-                  <span className="flex items-center gap-1.5 text-[11px] font-medium">
+                  <span className="flex items-center gap-1.5 text-micro font-medium">
                     <span
                       className={cn(
-                        "font-mono text-[10px] tabular-nums",
+                        "font-mono text-micro tabular-nums",
                         isActive ? "text-accent-text" : "text-ink-3",
                       )}
                     >
