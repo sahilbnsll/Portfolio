@@ -2,7 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The home page's MacBook intro (src/components/intro, src/lib/intro.ts): a scroll-driven scene
 // over the live page. Every other spec runs with it off (playwright.config.ts); these turn it on.
-test.use({ storageState: { cookies: [], origins: [] } });
+// WebGL stays off here: these test the CSS laptop (also the fallback where WebGL is missing);
+// e2e/webgl.spec.ts tests the 3D laptop.
+test.use({
+  storageState: { cookies: [], origins: [{ origin: "http://localhost:3000", localStorage: [{ name: "gl", value: "off" }] }] },
+});
 
 const state = (page: Page) =>
   page.evaluate(() => {

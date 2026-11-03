@@ -245,3 +245,52 @@
     }
   }
 }
+
+/* ── WebGL layers (src/components/three/GLRoot.tsx) ───────────────────────────────── */
+.gl-backdrop,
+.gl-scenes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+/* Behind everything on the page, above the page colour */
+.gl-backdrop {
+  z-index: -1;
+  opacity: 0;
+  animation: gl-in 1.6s var(--ease-out-strong, ease-out) 0.3s forwards;
+}
+/* In front of the page, under the header (50), dialogs and chat */
+.gl-scenes {
+  z-index: 30;
+}
+.gl-backdrop canvas,
+.gl-scenes canvas {
+  pointer-events: none !important;
+}
+@keyframes gl-in {
+  to {
+    opacity: 1;
+  }
+}
+/* The page column is opaque only while the MacBook intro or outro shows it inside the laptop;
+   otherwise it lets the backdrop through (the outro switches it back on: macbook-intro.css). */
+html.gl-on:not(.mb-on) .mb-page,
+html.gl-on.mb-finished .mb-page {
+  background-color: transparent;
+}
+/* Not drawn while the home page's MacBook intro covers the page, or in print */
+html.mb-on:not(.mb-finished) .gl-backdrop {
+  visibility: hidden;
+}
+@media print {
+  .gl-backdrop,
+  .gl-scenes {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-backdrop {
+    animation: none;
+    opacity: 1;
+  }
+}

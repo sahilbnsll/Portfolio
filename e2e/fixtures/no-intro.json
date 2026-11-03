@@ -7,6 +7,10 @@
         {
           "name": "mb-intro",
           "value": "off"
+        },
+        {
+          "name": "gl",
+          "value": "off"
         }
       ]
     }

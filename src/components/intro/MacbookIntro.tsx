@@ -1,6 +1,7 @@
 import "./macbook-intro.css";
 import Laptop from "./Laptop";
 import IntroControls from "./IntroControls";
+import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
 
 /**
  * The home page's opening: a closed MacBook that opens as you scroll, wakes to the macOS desktop,
@@ -22,6 +23,8 @@ export default function MacbookIntro() {
           <p className="mb-role">DevOps &amp; Cloud Engineer</p>
         </div>
         <Laptop id="mb-in" />
+        {/* The 3D laptop (real model); takes over from the CSS one above once loaded (html.mb-3d) */}
+        <IntroLaptop3DLoader />
       </div>
       <IntroControls />
     </>

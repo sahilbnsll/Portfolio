@@ -120,10 +120,10 @@ export default function VisitStats() {
 
               {/* Positioning (centring transform) and the entrance animation live on separate
                   elements, so the animation's transform cannot override the centring. */}
-              <div className="fixed inset-x-2 bottom-2 z-[2001] mx-auto max-w-5xl sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
+              <div className="fixed inset-x-2 bottom-2 z-[2001] mx-auto max-w-6xl sm:inset-x-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2">
                 <DialogPrimitive.Content
                   aria-describedby="visit-stats-description"
-                  className="flex max-h-[88svh] flex-col overflow-hidden rounded-[28px] border border-border/70 bg-background text-foreground shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)]"
+                  className="flex max-h-[92svh] flex-col overflow-hidden rounded-[28px] border border-border/70 bg-background text-foreground shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)] sm:rounded-[32px]"
                   style={{
                     animation:
                       "stats-in 0.35s cubic-bezier(0.22,1,0.36,1) both",
@@ -136,7 +136,7 @@ export default function VisitStats() {
                     <span className="h-1 w-12 rounded-full bg-foreground/15" />
                   </div>
 
-                  <header className="flex items-start justify-between gap-4 border-b border-border/60 px-5 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-6">
+                  <header className="flex items-start justify-between gap-4 border-b border-border/60 bg-muted/[0.16] px-5 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-6">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-accent-text">
@@ -153,7 +153,7 @@ export default function VisitStats() {
                       <DialogPrimitive.Title className="mt-2 font-serif text-2xl tracking-wide sm:text-3xl">
                         Visitor stats
                       </DialogPrimitive.Title>
-                      <p id="visit-stats-description" className="mt-1 text-sm text-muted-foreground">
+                      <p id="visit-stats-description" className="mt-1 max-w-2xl text-sm text-muted-foreground">
                         Traffic to this site over the last{" "}
                         {stats.days?.length || 30} days, from Vercel Web
                         Analytics.
@@ -188,7 +188,7 @@ export default function VisitStats() {
                     </div>
                   </header>
 
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7">
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-7">
                     {failed && !lastFetchedAt ? (
                       <EmptyState
                         icon="cloud_off"

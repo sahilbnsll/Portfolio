@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import dynamic from "next/dynamic";
 import type { LucideIcon } from "lucide-react";
 import { PIPELINE, TOPOLOGY, TOPOLOGY_ORDER } from "@/data/architecture";
 import { Icon } from "@/components/ui/icon";
@@ -11,6 +12,14 @@ import {
 } from "@/components/ui/collapsible";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
+import { useGL } from "@/components/three/gl-store";
+
+// The 3D model of the same tour. Loaded only where WebGL is on; elsewhere the 2D walkthrough
+// below is the whole section.
+const ArchitectureScene = dynamic(
+  () => import("@/components/three/scenes/ArchitectureScene"),
+  { ssr: false },
+);
 
 type Mode = "request" | "delivery";
 
@@ -83,6 +92,8 @@ export default function SystemWalkthrough() {
   const [showCode, setShowCode] = useState(false);
   const railRef = useRef<HTMLOListElement>(null);
   const mounted = useRef(false);
+  const gl = useGL();
+  const show3D = gl.ready && gl.tier !== "off";
 
   // On narrow screens the rail scrolls sideways: keep the current stop in view. Scrolls only
   // the rail itself (never the page), and not on first render.
@@ -199,6 +210,25 @@ export default function SystemWalkthrough() {
         className="flex flex-col gap-5 p-4 sm:p-5"
       >
         <p className="text-sm text-muted-foreground">{tour.summary}</p>
+
+        {show3D && (
+          <div className="relative h-[240px] overflow-hidden rounded-lg border border-border bg-gradient-to-b from-popover to-card sm:h-[300px]">
+            <ArchitectureScene
+              mode={mode}
+              active={index}
+              onSelect={goTo}
+              stops={steps.map((s) => ({ label: s.label, caption: s.caption }))}
+            />
+            <p className="pointer-events-none absolute bottom-2.5 left-3 text-micro text-ink-3">
+              <span className="hidden [@media(pointer:fine)]:inline">
+                Drag to turn · click a stop to open it
+              </span>
+              <span className="[@media(pointer:fine)]:hidden">
+                Tap a stop to open it
+              </span>
+            </p>
+          </div>
+        )}
 
         {/* The rail: every stop in order; the line fills up to where you are */}
         <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] sm:-mx-5 sm:px-5">

@@ -151,6 +151,8 @@ test.describe("hover-capable pointer", () => {
     const card = cards(page).nth(1);
     const img = card.locator(".aspect-video img");
     await card.scrollIntoViewIfNeeded();
+    // The grid starts below the 3D carousel: wait for the card to finish arriving (MotionEngine) first.
+    await expect(card).toHaveAttribute("data-revealed", "", { timeout: 15_000 });
     expect((await motion(card)).ty).toBe(0);
     expect((await motion(img)).scale).toBe(1);
 
@@ -168,6 +170,8 @@ test.describe("hover-capable pointer", () => {
   test("the lift is animated, not a jump", async ({ page }) => {
     await openProjects(page);
     const card = cards(page).first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute("data-revealed", "", { timeout: 15_000 });
     const props = await card.evaluate((el) => getComputedStyle(el).transitionProperty);
     // Whichever property carries the lift (`transform`, or the `translate` that Tailwind v4 uses) must be transitioned.
     const m = await (async () => {

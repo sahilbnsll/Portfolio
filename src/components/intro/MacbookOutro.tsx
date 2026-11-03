@@ -1,6 +1,7 @@
 import "./macbook-intro.css";
 import Laptop from "./Laptop";
 import OutroCard from "./OutroCard";
+import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
 
 /**
  * The home page's closing, the intro played backwards: scroll on past the footer and the page
@@ -19,6 +20,8 @@ export default function MacbookOutro() {
         <div className="mb-backdrop" aria-hidden="true" />
         <div className="mb-outro-scene" aria-hidden="true">
           <Laptop id="mb-out" />
+          {/* the same 3D laptop as the intro, once loaded (html.mb-3d-out) */}
+          <IntroLaptop3DLoader mode="outro" />
         </div>
         <OutroCard />
       </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_URL, WEBSITE_ID, absoluteUrl, breadcrumbSchema, personRef } from "@/lib/seo";
 import { metadataFor } from "@/lib/seo-pages";
 import ProjectsClient from "./ProjectsClient";
-import { CARD_PROJECTS } from "@/lib/projects";
+import { CARD_PROJECTS, PROJECTS } from "@/lib/projects";
 
 export const metadata: Metadata = metadataFor("projects");
 
@@ -35,7 +35,16 @@ export default function ProjectPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: COLLECTION_LD }} />
-      <ProjectsClient projects={CARD_PROJECTS} />
+      <ProjectsClient
+        projects={CARD_PROJECTS}
+        slides={PROJECTS.filter((p) => p.image).map((p) => ({
+          name: p.name,
+          category: p.category,
+          image: p.image!,
+          href: p.href ?? `/projects/${p.slug}`,
+          metric: p.metrics?.[0],
+        }))}
+      />
     </>
   );
 }

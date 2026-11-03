@@ -980,6 +980,8 @@ html.mb-finished .mb-page {
       to {
         z-index: 61;
         clip-path: inset(calc(100% - var(--mb-vh, 100vh)) 0 0 0);
+        /* opaque again once the outro starts (the WebGL backdrop shows through it before then) */
+        background-color: hsl(var(--background));
       }
     }
     html.mb-finished .mb-outro {
@@ -1266,6 +1268,29 @@ html.mb-finished .mb-page {
     .mb-outro-again button:hover {
       color: hsl(var(--foreground));
       background: hsl(var(--secondary));
+    }
+
+    /* ── The 3D laptop (IntroLaptop3D.tsx): replaces the CSS laptop once its model has loaded ── */
+    html.mb-3d .mb-overlay > .mb-stage,
+    html.mb-3d-out .mb-outro-scene > .mb-stage {
+      display: none;
+    }
+    .mb3-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .mb3-screen {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--mb-sw);
+      height: var(--mb-sh);
+      transform-origin: 0 0;
+      opacity: 0;
+      pointer-events: auto;
+      overflow: hidden;
+      background: #000;
     }
   }
 }

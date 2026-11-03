@@ -8,6 +8,7 @@ import { socialSchema } from "@/lib/schemas";
 import { metadataFor } from "@/lib/seo-pages";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
+import ContactGlobe from "@/components/three/scenes/ContactGlobe";
 
 // Validated at runtime, as the old Socials row did: a malformed socials.json fails loudly.
 const socials = socialSchema.parse(socialsData);
@@ -31,40 +32,43 @@ export default function ContactPage() {
   return (
     <article className="flex flex-col gap-12 pb-20 pt-8 sm:gap-14 sm:pt-12">
       {/* Header */}
-      <header className="relative flex flex-col items-start gap-5">
+      <header className="relative grid items-center gap-y-2 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[20rem] rounded-full opacity-50 blur-3xl sm:size-[28rem]"
           style={{ background: "radial-gradient(circle, hsl(var(--primary) / 0.15), transparent 65%)" }}
         />
-        <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-small font-medium text-foreground/80 shadow-sm backdrop-blur">
-          <span className="relative flex size-2">
-            <span className="relative inline-flex size-2 rounded-full bg-primary" />
-          </span>
-          Open to DevOps, platform and SRE roles
-        </span>
-        <h1 className="title">let&apos;s talk infrastructure.</h1>
-        <p className="max-w-[60ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
-          I&apos;m most responsive to questions about system reliability, cost optimization, scaling
-          infrastructure, and DevOps challenges. Whether you&apos;re exploring collaboration, need
-          infrastructure advice, or want to talk about how I can contribute to your team, I&apos;m all ears.
-        </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <li className="inline-flex items-center gap-2">
-            <Icon name="schedule" size={16} />
-            Replies within 24 hours
-          </li>
-          <li className="inline-flex items-center gap-2">
-            <Icon name="location_on" size={16} />
-            <span>
-              India (IST)
-              <span className="text-foreground/80">
-                {" "}
-                <LocalTime />
-              </span>
+        <ContactGlobe className="order-first -mx-4 -mt-2 h-60 sm:mx-0 sm:h-64 lg:order-none lg:col-start-2 lg:row-start-1 lg:-mr-6 lg:mt-0 lg:h-[21rem]" />
+        <div className="flex flex-col items-start gap-5 lg:col-start-1 lg:row-start-1">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-small font-medium text-foreground/80 shadow-sm backdrop-blur">
+            <span className="relative flex size-2">
+              <span className="relative inline-flex size-2 rounded-full bg-primary" />
             </span>
-          </li>
-        </ul>
+            Open to DevOps, platform and SRE roles
+          </span>
+          <h1 className="title">let&apos;s talk infrastructure.</h1>
+          <p className="max-w-[60ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            I&apos;m most responsive to questions about system reliability, cost optimization, scaling
+            infrastructure, and DevOps challenges. Whether you&apos;re exploring collaboration, need
+            infrastructure advice, or want to talk about how I can contribute to your team, I&apos;m all ears.
+          </p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <li className="inline-flex items-center gap-2">
+              <Icon name="schedule" size={16} />
+              Replies within 24 hours
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <Icon name="location_on" size={16} />
+              <span>
+                India (IST)
+                <span className="text-foreground/80">
+                  {" "}
+                  <LocalTime />
+                </span>
+              </span>
+            </li>
+          </ul>
+        </div>
       </header>
 
       {/* Fastest ways to reach me */}

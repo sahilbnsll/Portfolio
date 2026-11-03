@@ -13,7 +13,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     // The home page's MacBook intro holds the page still and covers it for the first stretch of
     // scroll; every spec tests the page itself, so it starts with the intro off. e2e/intro.spec.ts
-    // turns it back on to test the intro.
+    // turns it back on to test the intro. WebGL is off too (the headless browser draws it in
+    // software, slowly); e2e/webgl.spec.ts turns it on to test the 3D layers.
     storageState: "e2e/fixtures/no-intro.json",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

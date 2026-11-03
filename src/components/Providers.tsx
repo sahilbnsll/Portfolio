@@ -13,6 +13,11 @@ import Chat from "./Chat";
 import ErrorBoundary from "./ErrorBoundary"; // Import the ErrorBoundary
 import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
 import MotionEngine from "./MotionEngine";
+import dynamic from "next/dynamic";
+
+// The WebGL layers (background field + every 3D scene): three.js loads in its own chunk, after
+// first paint, and never on the server.
+const GLRoot = dynamic(() => import("./three/GLRoot"), { ssr: false });
 
 // framer-motion's features arrive in their own chunk after first paint (Reactive Resume
 // uses the same LazyMotion setup). Components use `m.*`; `strict` throws if a full
@@ -36,6 +41,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 <TerminalProvider>
                   {children}
                   <MotionEngine />
+                  <GLRoot />
                   <ClientOnly>
                     <Chat />
                     <TerminalHost />
