@@ -142,14 +142,14 @@ export const Timeline = ({
           style={{
             height: height > 0 ? `${height}px` : "100%",
           }}
-          className="absolute left-0 top-0 w-[2px] overflow-hidden bg-gradient-to-b from-transparent via-border/70 to-transparent [mask-image:linear-gradient(to_bottom,transparent_0%,black_5%,black_95%,transparent_100%)]"
+          className="absolute left-0 top-0 w-[2px] overflow-hidden rounded-full bg-border [mask-image:linear-gradient(to_bottom,transparent_0%,black_3%,black_97%,transparent_100%)]"
         >
           <m.div
             style={{
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0 w-[2px] rounded-full bg-gradient-to-t from-primary via-accent-text to-transparent shadow-[0_0_12px_hsl(var(--primary)/0.6)]"
+            className="absolute inset-x-0 top-0 w-[2px] rounded-full bg-gradient-to-b from-primary/40 via-primary to-accent-text shadow-[0_0_12px_hsl(var(--primary)/0.6)]"
           />
         </div>
       </div>
