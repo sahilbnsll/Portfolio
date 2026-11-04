@@ -1358,7 +1358,7 @@ html {
   }
   .story-spacer {
     display: block;
-    height: 120svh;
+    height: 62svh;
   }
   .story-word {
     transition: opacity 0.18s linear;

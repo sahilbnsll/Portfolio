@@ -21,7 +21,7 @@ export const CHAPTERS = [
 ] as const;
 
 /** Beat progress: 0 while the group's top is half a screen below the top, 1 once 0.2 screens above it. */
-const lit = (el: HTMLElement, vh: number) => (vh * 0.5 - el.getBoundingClientRect().top) / (vh * 0.7);
+const lit = (el: HTMLElement, vh: number) => (vh * 0.55 - el.getBoundingClientRect().top) / (vh * 0.5);
 /** Cover progress: 0 when the sheet's top is at the bottom of the screen, 1 when it reaches the top. */
 const cover = (el: HTMLElement, vh: number) => 1 - el.getBoundingClientRect().top / vh;
 
@@ -40,7 +40,7 @@ export function ChapterGroup({ n, children }: { n: number; children: ReactNode }
   const words = c.line.split(" ");
   return (
     <div ref={group} id={`chapter-${n}`} data-chapter={n} className="story-group relative" style={{ ["--n" as string]: words.length }}>
-      <div ref={pin} className="story-pin sticky top-0 z-0 -mb-[100svh] flex h-[100svh] items-center justify-center">
+      <div ref={pin} className="story-pin sticky top-0 z-0 -mb-[100svh] flex h-[100svh] items-center justify-center pb-[8svh]">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-4 text-center">
           <p className="story-eyebrow font-mono text-micro tracking-widest text-muted-foreground">
             CHAPTER {String(n).padStart(2, "0")} · {c.label.toUpperCase()}
@@ -58,7 +58,7 @@ export function ChapterGroup({ n, children }: { n: number; children: ReactNode }
       <div className="story-spacer" aria-hidden="true" />
       <div
         ref={body}
-        className="story-body relative z-10 -mx-3 flex min-h-[100svh] flex-col gap-10 rounded-t-[2rem] bg-background px-3 pt-8 shadow-[0_-30px_70px_-35px_rgba(0,0,0,0.35)] sm:-mx-6 sm:gap-12 sm:px-6"
+        className={`story-body relative z-10 -mx-3 flex flex-col gap-10 rounded-t-[2rem] bg-background px-3 pt-8 shadow-[0_-30px_70px_-35px_rgba(0,0,0,0.35)] sm:-mx-6 sm:gap-12 sm:px-6${n < CHAPTERS.length ? " min-h-[100svh]" : ""}`}
       >
         {children}
       </div>
