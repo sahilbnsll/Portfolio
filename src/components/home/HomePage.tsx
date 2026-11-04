@@ -26,7 +26,7 @@ import { ContributionsProvider } from "@/contexts/ContributionsContext";
 import PhilosophyBento from "@/components/philosophy/PhilosophyBento";
 import TerminalLauncher from "@/components/terminal/TerminalLauncher";
 import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
-import { Chapter, StoryRail } from "./Story";
+import { ChapterGroup, StoryRail } from "./Story";
 
 /**
  * The home page, server-rendered (Phase 4, P1-5). Copy, layout and recent posts
@@ -127,135 +127,137 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
         </section>
 
         <StoryRail />
-        <Chapter n={1} />
+        <StoryRail />
 
-        <Reveal as="div" id="stack" className="scroll-mt-28">
-          <SkillsSection />
-        </Reveal>
+        <ChapterGroup n={1}>
+          <Reveal as="div" id="stack" className="scroll-mt-28">
+            <SkillsSection />
+          </Reveal>
 
-        <Reveal id="about" className="scroll-mt-28">
-          <AboutMe />
-        </Reveal>
+          <Reveal id="about" className="scroll-mt-28">
+            <AboutMe />
+          </Reveal>
+        </ChapterGroup>
 
-        <Chapter n={2} />
+        <ChapterGroup n={2}>
+          <Reveal id="experience" className="scroll-mt-28">
+            <Experience />
+          </Reveal>
+        </ChapterGroup>
 
-        <Reveal id="experience" className="scroll-mt-28">
-          <Experience />
-        </Reveal>
+        <ChapterGroup n={3}>
+          <Reveal id="projects" className="scroll-mt-28">
+            <div className="flex flex-col gap-4">
+              <SectionHeader title="featured projects" description="Infra and automation work I ship." />
+              <Projects projects={CARD_PROJECTS.slice(0, 2)} showFilters={false} compact />
+              <Link href="/projects" className="inline-flex w-fit text-sm font-semibold text-primary hover:underline">
+                More projects →
+              </Link>
+            </div>
+          </Reveal>
 
-        <Chapter n={3} />
+          <Reveal id="architecture" className="scroll-mt-28">
+            <div className="flex flex-col gap-5">
+              <SectionHeader
+                title="cloud architecture & systems"
+                description="How the multi-tenant merchant platform handles a request, and how a change gets to production safely."
+                action={
+                  <Link
+                    href="/projects/merchant-platform"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+                  >
+                    Read the case study
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                }
+              />
+              <SystemWalkthrough />
+            </div>
+          </Reveal>
+        </ChapterGroup>
 
-        <Reveal id="projects" className="scroll-mt-28">
-          <div className="flex flex-col gap-4">
-            <SectionHeader title="featured projects" description="Infra and automation work I ship." />
-            <Projects projects={CARD_PROJECTS.slice(0, 2)} showFilters={false} compact />
-            <Link href="/projects" className="inline-flex w-fit text-sm font-semibold text-primary hover:underline">
-              More projects →
-            </Link>
-          </div>
-        </Reveal>
+        <ChapterGroup n={4}>
+          <Reveal id="skills" className="scroll-mt-28 space-y-6 sm:space-y-8">
+            <CoreSkillsExpertiseSection />
+          </Reveal>
 
-        <Reveal id="architecture" className="scroll-mt-28">
-          <div className="flex flex-col gap-5">
+          <Reveal as="div" id="graph" className="scroll-mt-28">
+            <SkillsExplorer />
+          </Reveal>
+
+          <Reveal id="philosophy" className="scroll-mt-28">
+            <SectionHeader title="engineering philosophy" description="Defaults I reach for until the problem demands otherwise." />
+            <PhilosophyBento />
+          </Reveal>
+        </ChapterGroup>
+
+        <ChapterGroup n={5}>
+          <Reveal as="div" id="testimonials" className="scroll-mt-28">
+            <TestimonialsSection />
+          </Reveal>
+
+          <Reveal as="div" id="certifications" className="scroll-mt-28">
+            <CertificationsSection />
+          </Reveal>
+        </ChapterGroup>
+
+        <ChapterGroup n={6}>
+          {/* Always present: if GitHub did not answer, the section says so instead of vanishing. */}
+          <Reveal id="github" className="scroll-mt-28">
+            <GitHubActivitySection />
+          </Reveal>
+
+          {RECENT_POSTS.length > 0 && (
+            <Reveal id="posts" className="scroll-mt-28">
+              <SectionHeader title="recent posts" />
+              <ul className="mt-4 flex flex-col">
+                {RECENT_POSTS.map((post) => (
+                  <li key={post.title} className="flex items-baseline justify-between gap-4 border-b border-border/30 py-3 last:border-0">
+                    <span className="text-sm font-medium text-foreground">
+                      {post.href && !post.comingSoon ? (
+                        isExternalBlogPost(post) ? (
+                          <a href={post.href} target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
+                            {post.title}
+                          </a>
+                        ) : (
+                          <Link href={post.href} className="hover:text-primary hover:underline">
+                            {post.title}
+                          </Link>
+                        )
+                      ) : (
+                        post.title
+                      )}
+                      {post.comingSoon && (
+                        <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-micro font-normal text-muted-foreground">soon</span>
+                      )}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/blog" className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">
+                All posts →
+              </Link>
+            </Reveal>
+          )}
+        </ChapterGroup>
+
+        <ChapterGroup n={7}>
+          <section id="terminal" className="scroll-mt-28 space-y-4">
             <SectionHeader
-              title="cloud architecture & systems"
-              description="How the multi-tenant merchant platform handles a request, and how a change gets to production safely."
-              action={
-                <Link
-                  href="/projects/merchant-platform"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
-                >
-                  Read the case study
-                  <span aria-hidden="true">→</span>
-                </Link>
+              title="explore by terminal"
+              description={
+                <>
+                  Prefer a prompt? Open the terminal and try <code className={CODE}>help</code>, <code className={CODE}>whoami</code> or{" "}
+                  <code className={CODE}>route argocd</code>.
+                </>
               }
             />
-            <SystemWalkthrough />
-          </div>
-        </Reveal>
-
-        <Chapter n={4} />
-
-        <Reveal id="skills" className="scroll-mt-28 space-y-6 sm:space-y-8">
-          <CoreSkillsExpertiseSection />
-        </Reveal>
-
-        <Reveal as="div" id="graph" className="scroll-mt-28">
-          <SkillsExplorer />
-        </Reveal>
-
-        <Chapter n={5} />
-
-        <Reveal as="div" id="testimonials" className="scroll-mt-28">
-          <TestimonialsSection />
-        </Reveal>
-
-        <Reveal as="div" id="certifications" className="scroll-mt-28">
-          <CertificationsSection />
-        </Reveal>
-
-        <Chapter n={6} />
-
-        {/* Always present: if GitHub did not answer, the section says so instead of vanishing. */}
-        <Reveal id="github" className="scroll-mt-28">
-          <GitHubActivitySection />
-        </Reveal>
-
-        {RECENT_POSTS.length > 0 && (
-          <Reveal id="posts" className="scroll-mt-28">
-            <SectionHeader title="recent posts" />
-            <ul className="mt-4 flex flex-col">
-              {RECENT_POSTS.map((post) => (
-                <li key={post.title} className="flex items-baseline justify-between gap-4 border-b border-border/30 py-3 last:border-0">
-                  <span className="text-sm font-medium text-foreground">
-                    {post.href && !post.comingSoon ? (
-                      isExternalBlogPost(post) ? (
-                        <a href={post.href} target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
-                          {post.title}
-                        </a>
-                      ) : (
-                        <Link href={post.href} className="hover:text-primary hover:underline">
-                          {post.title}
-                        </Link>
-                      )
-                    ) : (
-                      post.title
-                    )}
-                    {post.comingSoon && (
-                      <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-micro font-normal text-muted-foreground">soon</span>
-                    )}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/blog" className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">
-              All posts →
-            </Link>
-          </Reveal>
-        )}
-
-        <Reveal id="philosophy" className="scroll-mt-28">
-          <SectionHeader title="engineering philosophy" description="Defaults I reach for until the problem demands otherwise." />
-          <PhilosophyBento />
-        </Reveal>
-
-        <Chapter n={7} />
-
-        <section id="terminal" className="scroll-mt-28 space-y-4">
-          <SectionHeader
-            title="explore by terminal"
-            description={
-              <>
-                Prefer a prompt? Open the terminal and try <code className={CODE}>help</code>, <code className={CODE}>whoami</code> or{" "}
-                <code className={CODE}>route argocd</code>.
-              </>
-            }
-          />
-          <TerminalLauncher />
-        </section>
+            <TerminalLauncher />
+          </section>
+        </ChapterGroup>
       </article>
       </ContributionsProvider>
     </ViewSwitch>

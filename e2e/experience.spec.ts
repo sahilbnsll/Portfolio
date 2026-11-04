@@ -113,11 +113,11 @@ test.describe("Home page flow", () => {
     await page.goto("/");
     const order = await page.evaluate(() =>
       Array.from(document.querySelectorAll("main [id]"), (e) => e.id).filter((id) =>
-        ["top", "stack", "about", "experience", "projects", "architecture", "skills", "graph", "testimonials", "certifications", "github", "posts", "philosophy", "terminal"].includes(id),
+        ["top", "stack", "about", "experience", "projects", "architecture", "skills", "graph", "philosophy", "testimonials", "certifications", "github", "posts", "terminal"].includes(id),
       ),
     );
     // GitHub activity only renders when the contribution calendar could be fetched.
-    const expected = ["top", "stack", "about", "experience", "projects", "architecture", "skills", "graph", "testimonials", "certifications", "github", "posts", "philosophy", "terminal"].filter(
+    const expected = ["top", "stack", "about", "experience", "projects", "architecture", "skills", "graph", "philosophy", "testimonials", "certifications", "github", "posts", "terminal"].filter(
       (id) => id !== "github" || order.includes("github"),
     );
     expect(order).toEqual(expected);

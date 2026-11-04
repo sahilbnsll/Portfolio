@@ -29,11 +29,11 @@ export const HOME_SECTIONS = [
   "architecture",
   "skills",
   "graph",
+  "philosophy",
   "testimonials",
   "certifications",
   "github",
   "posts",
-  "philosophy",
 ] as const;
 
 /** Before the first section (the hero). */
@@ -47,11 +47,11 @@ const HOME_STATIONS: Station[] = [
   S(0.0, 0.3, 0.6, 0.0, 1.15, 0.13, 0.08), // architecture
   S(-0.6, -0.2, -0.4, 0.018, 1.1, 0.17, 0.06), // skills
   S(0.7, 0.1, -0.8, -0.016, 1.25, 0.2, 0.08), // graph
+  S(0.0, 0.1, 0.8, 0.0, 0.85, 0.0, -0.05), // philosophy
   S(-0.3, -0.1, 0.4, 0.01, 0.9, -0.04), // testimonials
   S(0.5, 0.2, 0.0, -0.012, 0.95, 0.03), // certifications
   S(-0.5, 0.0, -0.5, 0.014, 1.1, 0.1, 0.04), // github
   S(0.3, -0.2, 0.3, -0.008, 0.9, -0.03), // posts
-  S(0.0, 0.1, 0.8, 0.0, 0.85, 0.0, -0.05), // philosophy
 ];
 
 const ROUTE_STATIONS: Record<string, Station> = {

@@ -1271,6 +1271,10 @@ html.mb-finished .mb-page {
     }
 
     /* ── The 3D laptop (IntroLaptop3D.tsx): replaces the CSS laptop once its model has loaded ── */
+    /* The CSS laptop is only the fallback: it shows when WebGL is off or the model did not load
+       (html.mb-css / html.mb-css-out), never while the 3D one is still on its way. */
+    html:not(.mb-css) .mb-overlay > .mb-stage,
+    html:not(.mb-css-out) .mb-outro-scene > .mb-stage,
     html.mb-3d .mb-overlay > .mb-stage,
     html.mb-3d-out .mb-outro-scene > .mb-stage {
       display: none;

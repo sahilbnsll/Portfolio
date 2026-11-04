@@ -48,7 +48,7 @@ function roundedRect(w: number, h: number, r: number) {
   s.quadraticCurveTo(x, y, x + r, y);
   return new THREE.ShapeGeometry(s, 8);
 }
-const MAT_GEOMETRY = roundedRect(0.5, 0.36, 0.03);
+const MAT_GEOMETRY = roundedRect(0.42, 0.28, 0.025);
 
 type Geo = { sx: number; sy: number; sw: number; sh: number; lidH: number; vh: number; W: number; H: number };
 function readGeo(): Geo {
@@ -89,6 +89,7 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
   const pivot = React.useRef<THREE.Group | null>(null);
   const display = React.useRef<{ local: THREE.Vector3[]; center: THREE.Vector3; normal: THREE.Vector3; width: number } | null>(null);
   const matRef = React.useRef<THREE.MeshStandardMaterial>(null);
+  const matMesh = React.useRef<THREE.Mesh>(null);
   const originals = React.useRef(new Map<THREE.Material, THREE.Color>());
   const geoKey = React.useRef("");
   const geo = React.useRef<Geo | null>(null);
@@ -100,6 +101,18 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
     if (!lid || !glass) return;
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(lid);
+    // The desk mat is centred under the base (the shut laptop's footprint), not under the world origin.
+    const baseBox = new THREE.Box3();
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (let a: THREE.Object3D | null = o; a; a = a.parent) if (a === lid) return;
+      baseBox.expandByObject(mesh);
+    });
+    if (!baseBox.isEmpty() && matMesh.current) {
+      const c = baseBox.getCenter(new THREE.Vector3());
+      matMesh.current.position.set(c.x, -0.0105, c.z - 0.014); // a touch back: the near edge looks larger in perspective
+    }
     const p = new THREE.Group();
     p.position.set(0, box.min.y + HINGE_LIFT, box.max.z);
     root.parent?.add(p);
@@ -269,7 +282,7 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
     <>
       <primitive object={root} />
       {/* the desk mat: a rounded leather rectangle a little larger than the laptop */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.0105, 0.012]} geometry={MAT_GEOMETRY}>
+      <mesh ref={matMesh} rotation-x={-Math.PI / 2} position={[0, -0.0105, 0.012]} geometry={MAT_GEOMETRY}>
         <meshStandardMaterial ref={matRef} color="#265538" roughness={0.9} transparent />
       </mesh>
       <directionalLight position={[0.4, 1, 0.8]} intensity={1.1} />
@@ -286,9 +299,20 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
   const onReady = React.useCallback(() => setReady(true), []);
 
   React.useEffect(() => {
-    // The 3D laptop needs WebGL; the CSS laptop stays otherwise.
-    setWanted(detectGLTier() !== "off");
-  }, []);
+    // The 3D laptop needs WebGL; the CSS laptop is the fallback when it is off or the model is late.
+    const want = detectGLTier() !== "off";
+    setWanted(want);
+    const css = mode === "intro" ? "mb-css" : "mb-css-out";
+    const root = document.documentElement;
+    if (!want) root.classList.add(css);
+    const late = window.setTimeout(() => {
+      if (!root.classList.contains(mode === "intro" ? "mb-3d" : "mb-3d-out")) root.classList.add(css);
+    }, 15000);
+    return () => {
+      window.clearTimeout(late);
+      root.classList.remove(css);
+    };
+  }, [mode]);
   React.useEffect(() => {
     const cls = mode === "intro" ? "mb-3d" : "mb-3d-out";
     document.documentElement.classList.toggle(cls, wanted && ready);

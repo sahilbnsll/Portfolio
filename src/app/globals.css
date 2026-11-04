@@ -1344,18 +1344,40 @@ html {
   opacity: 1;
   pointer-events: auto;
 }
+.story-spacer {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .story-chapter {
+  .story-group {
+    --lit: 0;
+  }
+  .story-pin {
     --p: 0;
+    opacity: calc(1 - var(--p) * 1.25);
+    will-change: opacity;
+  }
+  .story-spacer {
+    display: block;
+    height: 120svh;
   }
   .story-word {
-    opacity: clamp(0.14, calc(var(--p) * (var(--n) + 3) - var(--i)), 1);
+    transition: opacity 0.18s linear;
+    will-change: opacity;
+    opacity: clamp(0.14, calc(var(--lit) * (var(--n) + 3) - var(--i)), 1);
   }
   .story-eyebrow {
-    opacity: clamp(0, calc(var(--p) * 3), 1);
-    transform: translateY(calc((1 - var(--p)) * 14px));
+    opacity: clamp(0, calc(var(--lit) * 3), 1);
+    transform: translateY(calc((1 - var(--lit)) * 14px));
   }
   .story-rule {
-    transform: scaleX(clamp(0, calc(var(--p) * 2), 1));
+    transform: scaleX(clamp(0, calc(var(--lit) * 2), 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-pin {
+    position: static;
+    height: auto;
+    margin-bottom: 0;
+    padding: 3rem 0;
   }
 }

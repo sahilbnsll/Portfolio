@@ -10,7 +10,7 @@ import { useEffect, type RefObject } from "react";
  */
 
 type Measure = (el: HTMLElement, viewportHeight: number) => number;
-type Entry = { el: HTMLElement; measure: Measure; last: number };
+type Entry = { el: HTMLElement; measure: Measure; last: number; prop: string };
 
 const entries = new Set<Entry>();
 let frame = 0;
@@ -24,7 +24,7 @@ function update() {
     const rounded = Math.round(p * 100) / 100;
     if (rounded !== entry.last) {
       entry.last = rounded;
-      entry.el.style.setProperty("--p", String(rounded));
+      entry.el.style.setProperty(entry.prop, String(rounded));
     }
   }
 }
@@ -68,12 +68,12 @@ export const readingProgress: Measure = (el, vh) => {
 };
 
 /** Writes `--p` on `target` (defaults to `ref`) from the progress of `ref`. */
-export function useScrollProgress(ref: RefObject<HTMLElement>, measure: Measure, target?: RefObject<HTMLElement>) {
+export function useScrollProgress(ref: RefObject<HTMLElement>, measure: Measure, target?: RefObject<HTMLElement>, prop = "--p") {
   useEffect(() => {
     const el = ref.current;
     const out = target?.current ?? el;
     if (!el || !out) return;
     // `--p` is written to `out`; progress is measured on `el`.
-    return subscribe({ el: out, measure: (_, vh) => measure(el, vh), last: -1 });
-  }, [ref, measure, target]);
+    return subscribe({ el: out, measure: (_, vh) => measure(el, vh), last: -1, prop });
+  }, [ref, measure, target, prop]);
 }
