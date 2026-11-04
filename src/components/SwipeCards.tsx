@@ -135,7 +135,7 @@ export default function SwipeCards({ className }: { className?: string }) {
     >
       {/* The pile. The top padding is where the cards behind peek out above the front one. */}
       <div className="pt-6">
-        <div ref={deckRef} className="relative h-[214px] w-40 sm:h-[262px] sm:w-[196px]">
+        <div ref={deckRef} data-tilt="7" className="relative h-[214px] w-40 sm:h-[262px] sm:w-[196px]">
           {PHOTOS.map((p, i) => (
             <DeckCard
               key={p.src}

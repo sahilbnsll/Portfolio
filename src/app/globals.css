@@ -450,7 +450,10 @@ html {
   /* Footer wordmark rises from 60% below its slot as the footer enters (--p written by
      src/lib/scroll-progress.ts). Reduced motion: shown in place. */
   .wordmark-rise {
-    transform: translate3d(0, calc((1 - var(--p, 1)) * 60%), 0);
+    /* tips up out of the floor in perspective as it rises, with a faint reflection below */
+    transform: perspective(1100px) translate3d(0, calc((1 - var(--p, 1)) * 60%), 0) rotateX(calc((1 - var(--p, 1)) * 24deg));
+    transform-origin: 50% 100%;
+    -webkit-box-reflect: below -4px linear-gradient(to bottom, transparent 58%, hsl(var(--foreground) / 0.07));
   }
   @media (prefers-reduced-motion: reduce) {
     .wordmark-rise {

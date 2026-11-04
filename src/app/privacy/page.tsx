@@ -17,9 +17,9 @@ export default async function PrivacyPage() {
   
   return (
     <article className="mt-8 flex flex-col gap-8 pb-16">
-      <h1 className="title">privacy policy.</h1>
+      <h1 data-animate className="title">privacy policy.</h1>
       
-      <div className="prose dark:prose-invert">
+      <div data-animate data-tilt="1" className="prose dark:prose-invert">
         <ReactMarkdown>{privacyContent}</ReactMarkdown>
       </div>
     </article>

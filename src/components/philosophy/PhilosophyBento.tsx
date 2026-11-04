@@ -33,7 +33,7 @@ export default function PhilosophyBento() {
       {PRINCIPLES.map((p) => {
         const Visual = VISUALS[p.id];
         return (
-          <PlayCard key={p.id} data-slot="philosophy-card" data-animate="scale" data-spotlight data-principle={p.id} className={LAYOUT[p.id]} panel={<Visual />}>
+          <PlayCard key={p.id} data-slot="philosophy-card" data-animate="scale" data-spotlight data-tilt="4" data-principle={p.id} className={LAYOUT[p.id]} panel={<Visual />}>
             <h3 className="text-heading font-semibold leading-tight text-foreground">{p.title}</h3>
             <p className="mt-1.5 text-small leading-relaxed text-muted-foreground">{p.body}</p>
           </PlayCard>

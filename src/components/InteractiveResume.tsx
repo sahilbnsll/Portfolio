@@ -162,7 +162,7 @@ export default function InteractiveResume() {
               ? "Recent Role"
               : undefined,
           content: (
-            <div className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
+            <div data-animate data-spotlight data-tilt="2.5" className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
               {/* Header row */}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
@@ -273,7 +273,7 @@ export default function InteractiveResume() {
           subtitle: edu.name,
           badge: "Education",
           content: (
-            <div className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
+            <div data-animate data-spotlight data-tilt="2.5" className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   <div className="shadow-xs relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-background p-1">

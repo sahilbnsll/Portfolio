@@ -20,7 +20,7 @@ function Row({ row }: { row: BeforeAfterRow }) {
   // Plays once: the lanes carry text, so they are not remounted for hover replays.
   const { ref, run } = usePlay<HTMLLIElement>(0.5);
   return (
-    <li ref={ref} className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-e1">
+    <li ref={ref} data-tilt="3" className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-e1">
       <h3 className="text-ui font-semibold leading-snug text-foreground">{row.label}</h3>
       <div data-play={run > 0 ? "true" : "false"} className="ph mt-3 flex flex-1 flex-col gap-2">
         <p className="relative isolate flex items-start gap-2.5 rounded-lg border border-border bg-secondary px-3 py-2 text-small leading-snug text-muted-foreground">

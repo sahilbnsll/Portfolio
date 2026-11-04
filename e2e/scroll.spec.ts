@@ -35,7 +35,7 @@ test("footer wordmark rises into place as the footer enters", async ({ page }) =
   expect(entering).toBeLessThan(1);
   await scrollTo(page, await page.evaluate(() => document.documentElement.scrollHeight));
   await expect.poll(() => p(page, rise)).toBe(1);
-  expect(await page.locator(rise).evaluate((el) => getComputedStyle(el).transform)).toMatch(/matrix\(1, 0, 0, 1, 0, 0\)|none/);
+  expect(await page.locator(rise).evaluate((el) => getComputedStyle(el).transform)).toMatch(/matrix\(1, 0, 0, 1, 0, 0\)|none|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -?0\.000\d+, 0, 0, 0, 1\)/);
 });
 
 // Real time on purpose: Playwright's fake clock does not drive framer-motion's frame loop.

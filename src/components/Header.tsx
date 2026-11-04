@@ -73,6 +73,8 @@ export default function Header() {
   // Reactive Resume's header behaviour: slide away while scrolling down past the top,
   // come back the moment you scroll up. One passive listener, at most one update per frame.
   const [hidden, setHidden] = useState(false);
+  // Once the page has scrolled, the header floats a little higher: deeper glass and a soft shadow.
+  const [lifted, setLifted] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     let frame = 0;
@@ -81,6 +83,7 @@ export default function Header() {
       frame = requestAnimationFrame(() => {
         frame = 0;
         const y = window.scrollY;
+        setLifted(y > introLength() + 12);
         if (Math.abs(y - last) > 4) {
           // On the home page the MacBook intro uses the first stretch of scroll; the page (and
           // this header) only starts moving after it, so count from there.
@@ -100,7 +103,8 @@ export default function Header() {
   return (
     <header
       data-hidden={isHidden}
-      className={`sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg [transition:transform_250ms_var(--ease-out-strong)] data-[hidden=true]:-translate-y-full ${
+      data-lifted={lifted}
+      className={`sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg [transition:transform_250ms_var(--ease-out-strong),box-shadow_350ms_ease,background-color_350ms_ease] data-[hidden=true]:-translate-y-full data-[lifted=true]:bg-background/65 data-[lifted=true]:backdrop-blur-2xl data-[lifted=true]:shadow-[0_14px_34px_-22px_rgba(0,0,0,0.45)] ${
         prefersReducedMotion ? "" : "animate-slide-down-fade-in"
       }`}
     >

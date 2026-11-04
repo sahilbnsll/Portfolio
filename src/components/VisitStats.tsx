@@ -136,8 +136,8 @@ export default function VisitStats() {
                     <span className="h-1 w-12 rounded-full bg-foreground/15" />
                   </div>
 
-                  <header className="flex items-start justify-between gap-4 border-b border-border/60 bg-muted/[0.16] px-5 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-6">
-                    <div className="min-w-0">
+                  <header className="relative flex items-start justify-between gap-4 overflow-hidden border-b border-border/60 bg-gradient-to-br from-primary/[0.14] via-primary/[0.04] to-transparent px-5 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-6">
+                    <div className="relative min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-accent-text">
                           <span
@@ -150,7 +150,7 @@ export default function VisitStats() {
                         </span>
                         <span>{lastUpdatedText}</span>
                       </div>
-                      <DialogPrimitive.Title className="mt-2 font-serif text-2xl tracking-wide sm:text-3xl">
+                      <DialogPrimitive.Title className="mt-2 font-serif text-3xl tracking-wide sm:text-4xl">
                         Visitor stats
                       </DialogPrimitive.Title>
                       <p id="visit-stats-description" className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -202,7 +202,9 @@ export default function VisitStats() {
                         Vercel Web Analytics did not respond. The numbers are not zero; they just did not load.
                       </EmptyState>
                     ) : (
-                      <AdvancedStats stats={stats} />
+                      <>
+                        <AdvancedStats stats={stats} />
+                      </>
                     )}
                   </div>
                 </DialogPrimitive.Content>

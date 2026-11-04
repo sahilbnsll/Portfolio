@@ -36,7 +36,7 @@ export default function CoverStrip({
     <div className="flex h-full items-center">
       <div
         ref={strip}
-        className="flex w-full snap-x snap-mandatory gap-4 overflow-x-auto px-[calc(50%-35vw)] py-4 [scrollbar-width:none] sm:px-[calc(50%-11rem)] [&::-webkit-scrollbar]:hidden"
+        className="flex w-full snap-x snap-mandatory gap-4 overflow-x-hidden px-[calc(50%-35vw)] py-4 [scrollbar-width:none] sm:px-[calc(50%-11rem)] [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((s, i) => (
           <Link

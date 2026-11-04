@@ -167,6 +167,8 @@ function MetricTile({ metric, index }: { metric: Metric; index: number }) {
       ref={ref}
       onPointerEnter={onPointerEnter}
       data-kind={metric.kind}
+      data-spotlight
+      data-tilt="5"
       className="min-w-0 rounded-xl border border-border bg-card p-3 shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter sm:p-4 motion-safe:[@media(hover:hover)]:hover:border-input motion-safe:[@media(hover:hover)]:hover:shadow-e2"
     >
       <span className="sr-only">{metric.source}</span>

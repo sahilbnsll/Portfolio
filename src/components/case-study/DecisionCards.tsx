@@ -24,7 +24,7 @@ export default function DecisionCards({ decisions }: { decisions: Decision[] }) 
       {decisions.map((d, i) => {
         const shape = parseDecisionTitle(d.title);
         return (
-          <li key={`${i}-${d.title}`} className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-e1">
+          <li key={`${i}-${d.title}`} data-animate data-spotlight data-tilt="4" className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-e1">
             {shape.kind === "plain" ? (
               <div className="flex items-start gap-2.5">
                 <PlayRegion className="pt-0.5">

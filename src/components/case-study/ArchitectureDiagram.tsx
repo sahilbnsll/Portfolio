@@ -62,7 +62,7 @@ function Figure({ chart, wide, narrow }: { chart: Flowchart; wide: FlowLayout; n
   const groups = chart.groups.map((g, k) => ({ ...g, k }));
 
   return (
-    <figure className="rounded-xl border border-border/60 bg-secondary/40 p-3 sm:p-4">
+    <figure data-tilt="1.5" className="rounded-xl border border-border/60 bg-secondary/40 p-3 sm:p-4">
       <PlayRegion threshold={0.25}>
         {narrow ? (
           <>

@@ -44,7 +44,7 @@ function IncidentCard({ incident }: { incident: Incident }) {
   const T = INCIDENT_TIMING;
 
   return (
-    <li ref={ref} onPointerEnter={onPointerEnter} className="rounded-xl border border-border bg-card p-4 shadow-e1">
+    <li ref={ref} onPointerEnter={onPointerEnter} data-animate data-spotlight data-tilt="4" className="rounded-xl border border-border bg-card p-4 shadow-e1">
       <Row>
         <Stop key={`a${run}`} run={run} icon={TriangleAlert} tone={SEVERITY_DOT[tone]} delay={T.dots[0]} line={T.lines[0]} />
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

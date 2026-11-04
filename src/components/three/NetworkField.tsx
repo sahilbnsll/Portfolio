@@ -4,6 +4,8 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { isDarkTheme, themeColor } from "./gl-store";
+import { journey } from "./journey/journey-store";
+import { HERO_STATION, currentStation, type Station } from "./journey/stations";
 
 /**
  * The site's living background: an infrastructure mesh of nodes and links drifting in depth, with
@@ -34,6 +36,8 @@ const FRAG_LINES = /* glsl */ `
   uniform vec3 uAccent;
   uniform float uBaseAlpha;
   uniform vec2 uResolution;
+  uniform float uDensity;
+  uniform vec3 uPulse; // origin x, origin y (0..1, y up), progress (0..1, or -1 when idle)
   varying float vT;
   varying float vSeed;
   varying float vDepth;
@@ -47,8 +51,16 @@ const FRAG_LINES = /* glsl */ `
     float x = gl_FragCoord.x / uResolution.x;
     float side = mix(0.22, 1.0, smoothstep(0.18, 0.44, abs(x - 0.5)));
     float fog = smoothstep(26.0, 8.0, vDepth);
-    float a = (uBaseAlpha + pulse * 1.1) * side * fog * uFade;
-    gl_FragColor = vec4(mix(uBase, uAccent, clamp(pulse * 1.4, 0.0, 1.0)), a);
+    // a ring of light spreading out from the theme switch
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    float ring = 0.0;
+    if (uPulse.z >= 0.0) {
+      float d = distance(uv * vec2(uResolution.x / uResolution.y, 1.0), uPulse.xy * vec2(uResolution.x / uResolution.y, 1.0));
+      float r = uPulse.z * 2.2;
+      ring = exp(-pow((d - r) * 5.0, 2.0)) * (1.0 - uPulse.z);
+    }
+    float a = (uBaseAlpha + pulse * 1.1 + ring * 0.9) * side * fog * uFade * uDensity;
+    gl_FragColor = vec4(mix(uBase, uAccent, clamp(pulse * 1.4 + ring, 0.0, 1.0)), a);
   }
 `;
 
@@ -74,6 +86,9 @@ const FRAG_POINTS = /* glsl */ `
   uniform vec3 uAccent;
   uniform float uNodeAlpha;
   uniform vec2 uResolution;
+  uniform float uDensity;
+  uniform vec3 uPulse;
+  uniform vec3 uPointer; // x, y (0..1, y up), strength
   varying float vSeed;
   varying float vDepth;
   void main() {
@@ -84,8 +99,17 @@ const FRAG_POINTS = /* glsl */ `
     float x = gl_FragCoord.x / uResolution.x;
     float side = mix(0.25, 1.0, smoothstep(0.18, 0.44, abs(x - 0.5)));
     float fog = smoothstep(26.0, 8.0, vDepth);
-    vec3 col = mix(uBase, uAccent, step(0.7, vSeed));
-    gl_FragColor = vec4(col, core * uNodeAlpha * side * fog * uFade);
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    float asp = uResolution.x / uResolution.y;
+    float ring = 0.0;
+    if (uPulse.z >= 0.0) {
+      float d = distance(uv * vec2(asp, 1.0), uPulse.xy * vec2(asp, 1.0));
+      ring = exp(-pow((d - uPulse.z * 2.2) * 5.0, 2.0)) * (1.0 - uPulse.z);
+    }
+    // nodes near the pointer glow
+    float near = exp(-pow(distance(uv * vec2(asp, 1.0), uPointer.xy * vec2(asp, 1.0)) * 5.5, 2.0)) * uPointer.z;
+    vec3 col = mix(uBase, uAccent, clamp(step(0.7, vSeed) + ring + near, 0.0, 1.0));
+    gl_FragColor = vec4(col, core * (uNodeAlpha + near * 0.5 + ring * 0.6) * side * fog * uFade * uDensity);
   }
 `;
 
@@ -157,7 +181,7 @@ function buildField(count: number) {
   return { points, lines, span: TOP - BOTTOM };
 }
 
-export default function NetworkField({ count, animate }: { count: number; animate: boolean }) {
+export default function NetworkField({ count, animate, path = "/" }: { count: number; animate: boolean; path?: string }) {
   const { size, gl, camera } = useThree();
   const field = React.useMemo(() => buildField(count), [count]);
   const group = React.useRef<THREE.Group>(null);
@@ -172,16 +196,28 @@ export default function NetworkField({ count, animate }: { count: number; animat
       uNodeAlpha: { value: 0.5 },
       uPixel: { value: 1 },
       uResolution: { value: new THREE.Vector2(1, 1) },
+      uDensity: { value: 1 },
+      uPulse: { value: new THREE.Vector3(0.94, 0.96, -1) },
+      uPointer: { value: new THREE.Vector3(0.5, 0.5, 0) },
     }),
     [],
   );
+  // The theme accent, before a station shifts its hue
+  const accentBase = React.useRef(new THREE.Color("#2e6f40"));
+  const st = React.useRef({ x: 0, y: 0, z: 0, roll: 0, density: 1, dh: 0, ds: 0, dl: 0 });
+  const stationEvery = React.useRef(0);
+  const targetStation = React.useRef<Station>(HERO_STATION);
+  const firstApply = React.useRef(true);
 
   // Theme colours, re-read whenever the theme switches.
   React.useEffect(() => {
     const apply = () => {
       const dark = isDarkTheme();
       uniforms.uBase.value.setStyle(themeColor("--foreground", dark ? "#eee" : "#222"));
-      uniforms.uAccent.value.setStyle(themeColor("--primary", "#2e6f40"));
+      accentBase.current.setStyle(themeColor("--primary", "#2e6f40"));
+      uniforms.uAccent.value.copy(accentBase.current);
+      if (!firstApply.current) journey.pulse(); // a theme switch: light spreads from the switch
+      firstApply.current = false;
       uniforms.uBaseAlpha.value = dark ? 0.2 : 0.16;
       uniforms.uNodeAlpha.value = dark ? 0.85 : 0.7;
     };
@@ -223,6 +259,30 @@ export default function NetworkField({ count, animate }: { count: number; animat
     uniforms.uFade.value = Math.min(1, uniforms.uFade.value + dt * 0.8);
     uniforms.uTime.value += dt;
     const p = pointer.current;
+    const now = performance.now();
+    // Pulse of light from the theme switch
+    const pt = (now - journey.pulseAt) / 1400;
+    uniforms.uPulse.value.set(journey.pulseX, 1 - journey.pulseY, pt >= 0 && pt < 1 ? pt : -1);
+    // Nodes near the pointer glow (mouse only)
+    uniforms.uPointer.value.set((p.x + 1) / 2, 1 - (p.y + 1) / 2, journey.pointerOn || Math.abs(p.tx) + Math.abs(p.ty) > 0 ? 1 : 0);
+    // Stations: the world shifts as the visitor travels the page (read about every 6th frame)
+    if (++stationEvery.current % 6 === 1) targetStation.current = currentStation(path);
+    const ts = targetStation.current;
+    const k = 1 - Math.exp(-dt * 2.2);
+    const s = st.current;
+    s.x += (ts.x - s.x) * k;
+    s.y += (ts.y - s.y) * k;
+    s.z += (ts.z - s.z) * k;
+    s.roll += (ts.roll - s.roll) * k;
+    s.density += (ts.density - s.density) * k;
+    s.dh += (ts.dh - s.dh) * k;
+    s.ds += (ts.ds - s.ds) * k;
+    s.dl += (ts.dl - s.dl) * k;
+    uniforms.uDensity.value = s.density;
+    uniforms.uAccent.value.copy(accentBase.current).offsetHSL(s.dh, s.ds, s.dl);
+    // A page change: a short push forward through the field, with a little roll
+    const ft = (now - journey.flightAt) / 650;
+    const bell = ft >= 0 && ft < 1 ? Math.sin(Math.PI * ft) : 0;
     p.x += (p.tx - p.x) * Math.min(1, dt * 2.5);
     p.y += (p.ty - p.y) * Math.min(1, dt * 2.5);
     // Scroll parallax: the whole page maps onto most of the slab, travelled more slowly than the page.
@@ -235,8 +295,9 @@ export default function NetworkField({ count, animate }: { count: number; animat
       g.rotation.y = p.x * 0.06 + Math.sin(uniforms.uTime.value * 0.05) * 0.04;
       g.rotation.x = p.y * 0.04;
     }
-    camera.position.x = p.x * 0.6;
+    camera.position.set(p.x * 0.6 + s.x, s.y, 10 + s.z - bell * 3.4);
     camera.lookAt(0, 0, -8);
+    camera.rotateZ(s.roll + journey.flightDir * bell * 0.05);
   });
 
   return (

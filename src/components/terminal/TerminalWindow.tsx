@@ -27,10 +27,10 @@ import { useTerminalSession } from "./useTerminalSession";
 
 const WINDOW: Variants = {
   // Slides in from below the screen; the exit is quicker than the entrance.
-  closed: { opacity: 0, y: "104%", scale: 0.985, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] }, transitionEnd: { visibility: "hidden" } },
-  open: { opacity: 1, y: 0, scale: 1, visibility: "visible", transition: { duration: 0.42, ease: EASE_OUT_STRONG } },
+  closed: { opacity: 0, y: "104%", scale: 0.985, rotateX: 16, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] }, transitionEnd: { visibility: "hidden" } },
+  open: { opacity: 1, y: 0, scale: 1, rotateX: 0, visibility: "visible", transition: { duration: 0.42, ease: EASE_OUT_STRONG } },
   // Folds toward the chip at the bottom centre, like macOS minimizing into the Dock.
-  minimized: { opacity: 0, y: "34%", scale: 0.16, transition: { duration: 0.4, ease: EASE_MOVE }, transitionEnd: { visibility: "hidden" } },
+  minimized: { opacity: 0, y: "34%", scale: 0.16, rotateX: 48, transition: { duration: 0.4, ease: EASE_MOVE }, transitionEnd: { visibility: "hidden" } },
 };
 
 /** Run with one tap: no typing needed on a phone. */
@@ -95,7 +95,10 @@ export default function TerminalWindow() {
 
   // The prompt is replaced by the typed intro while it plays; put the cursor back after.
   useEffect(() => {
-    if (state === "open" && ready && !touch) inputRef.current?.focus({ preventScroll: true });
+    if (state !== "open" || !ready) return;
+    if (!touch) inputRef.current?.focus({ preventScroll: true });
+    // The first focus can land before the window is visible; on a phone take it once ready unless focus is already inside.
+    else if (!(document.activeElement instanceof HTMLInputElement) && !windowRef.current?.contains(document.activeElement)) windowRef.current?.focus({ preventScroll: true });
   }, [state, ready, touch]);
 
   // ── Keep the newest line in view, unless you have scrolled up to read ──────
@@ -190,7 +193,9 @@ export default function TerminalWindow() {
         variants={WINDOW}
         initial="closed"
         animate={state}
-        style={{ transformOrigin: "50% 100%" }}
+        // transformPerspective gives the open/close/minimise their depth; data-tilt leans it toward the pointer
+        style={{ transformOrigin: "50% 100%", transformPerspective: 1400 }}
+        data-tilt="1"
         data-state={state}
         data-maximized={maximized}
         data-active={active}

@@ -70,6 +70,7 @@ export default function Experience() {
         role="tabpanel"
         id={`experience-panel-${kind}`}
         aria-labelledby={`experience-tab-${kind}`}
+        data-tilt="1.2"
         className="rounded-xl border border-border bg-card px-5 py-6 shadow-e1 sm:px-7 sm:py-8"
         style={{ animation: "fade-in-soft var(--d2) var(--ease) both" }}
       >

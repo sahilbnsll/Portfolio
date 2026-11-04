@@ -59,6 +59,7 @@ export default function StackTiles({ items }: { items: string[] }) {
       {tiles.map((t, i) => (
         <li
           key={`${i}-${t.source}`}
+          data-tilt="6"
           style={vars({ "--i": Math.min(i, 12) * 0.75 })}
           className={cn(
             "cs-rise flex min-w-0 gap-2.5 rounded-xl border border-border bg-card px-2.5 py-2 shadow-e1 transition-[border-color,box-shadow] duration-standard ease-enter motion-safe:[@media(hover:hover)]:hover:border-input motion-safe:[@media(hover:hover)]:hover:shadow-e2",

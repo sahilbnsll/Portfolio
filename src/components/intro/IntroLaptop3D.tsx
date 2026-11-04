@@ -115,11 +115,32 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
     const [thin, a1, a2] = axes;
     const mid = bb.getCenter(new THREE.Vector3());
     const out: THREE.Vector3[] = [];
+    // The glass slab can lean inside its bounding box, so fit its plane (thin = c0 + c1*a1 + c2*a2)
+    // to the vertices instead of assuming it sits flat at the box's middle.
+    const pos = glass.geometry.getAttribute("position");
+    let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, st = 0, sat = 0, sbt = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getComponent(i, a1), y = pos.getComponent(i, a2), z = pos.getComponent(i, thin);
+      n++; sa += x; sb += y; saa += x * x; sbb += y * y; sab += x * y; st += z; sat += x * z; sbt += y * z;
+    }
+    const M = new THREE.Matrix3().set(n, sa, sb, sa, saa, sab, sb, sab, sbb);
+    const det = M.determinant();
+    let c0 = mid.getComponent(thin), c1 = 0, c2 = 0;
+    if (Math.abs(det) > 1e-18) {
+      const inv = M.clone().invert();
+      const e = inv.elements; // column-major
+      c0 = e[0] * st + e[3] * sat + e[6] * sbt;
+      c1 = e[1] * st + e[4] * sat + e[7] * sbt;
+      c2 = e[2] * st + e[5] * sat + e[8] * sbt;
+    }
     for (const s1 of [-1, 1]) {
       for (const s2 of [-1, 1]) {
         const v = mid.clone();
-        v.setComponent(a1, mid.getComponent(a1) + (s1 * size.getComponent(a1)) / 2);
-        v.setComponent(a2, mid.getComponent(a2) + (s2 * size.getComponent(a2)) / 2);
+        const u1 = mid.getComponent(a1) + (s1 * size.getComponent(a1)) / 2;
+        const u2 = mid.getComponent(a2) + (s2 * size.getComponent(a2)) / 2;
+        v.setComponent(a1, u1);
+        v.setComponent(a2, u2);
+        v.setComponent(thin, c0 + c1 * u1 + c2 * u2);
         out.push(glass.localToWorld(v));
       }
     }
@@ -207,7 +228,7 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
 
     // Camera: orbits the display's centre, looking along its normal at the end
     const psiEnd = Math.asin(THREE.MathUtils.clamp(d.normal.y, -1, 1));
-    const psi = psiEnd + THREE.MathUtils.degToRad(40) * (1 - pose) + THREE.MathUtils.degToRad(14) * (1 - level);
+    const psi = psiEnd * pose * level + THREE.MathUtils.degToRad(40) * (1 - pose) + THREE.MathUtils.degToRad(14) * (1 - level);
     const f = g.H / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const distEnd = (d.width * f) / g.sw; // display width = sw px when level
     // Pulled back early on, so the open lid never runs off the top of the window

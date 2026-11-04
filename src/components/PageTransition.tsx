@@ -32,8 +32,8 @@ export default function PageTransition({
   return (
     <m.div
       key={pathname}
-      initial={navigated.current ? { opacity: 0, y: 16, scale: 0.995 } : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      initial={navigated.current ? { opacity: 0, y: 16, scale: 0.995, rotateX: 1.5, transformPerspective: 1400 } : false}
+      animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
       transition={{ duration: 0.45, ease: EASE_OUT_STRONG }}
     >
       {children}

@@ -62,6 +62,19 @@ function change(current: number, previous: number): number | null {
   return Math.round(((current - previous) / previous) * 100);
 }
 
+/** A tiny trend line for a KPI tile. */
+function Spark({ values, color }: { values: number[]; color: string }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1);
+  const pts = values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)},${(26 - (v / max) * 24).toFixed(1)}`);
+  return (
+    <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="h-8 w-full" aria-hidden="true">
+      <polygon points={`0,28 ${pts.join(" ")} 100,28`} fill={color} opacity="0.14" />
+      <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Delta({ value, className }: { value: number | null; className?: string }) {
   if (value === null || value === 0) return null;
   const up = value > 0;
@@ -109,21 +122,51 @@ export default function AdvancedStats({ stats }: { stats: VisitorStats }) {
   const metricTotal = metric === "visitors" ? visitors30 : pageviews30;
   const shown = inspected !== null ? points[inspected] : null;
 
+  const vSeries = days.map((d) => d.visitors);
+  const pSeries = days.map((d) => d.pageviews);
   const kpis = [
-    { label: "Visitors today", value: fmt(stats.today), delta: todayChange, note: "vs yesterday" },
-    { label: "Visitors, 7 days", value: fmt(thisWeek), delta: weekChange, note: "vs previous 7 days" },
-    { label: `Visitors, ${days.length || 30} days`, value: fmt(visitors30), delta: null, note: "unique visitors" },
-    { label: `Page views, ${days.length || 30} days`, value: fmt(pageviews30), delta: null, note: "across all pages" },
+    { label: "Visitors today", value: fmt(stats.today), delta: todayChange, note: "vs yesterday", series: vSeries.slice(-14), color: METRICS.visitors.color },
+    { label: "Visitors, 7 days", value: fmt(thisWeek), delta: weekChange, note: "vs previous 7 days", series: vSeries.slice(-14), color: METRICS.visitors.color },
+    { label: `Visitors, ${days.length || 30} days`, value: fmt(visitors30), delta: null, note: "unique visitors", series: vSeries, color: METRICS.visitors.color },
+    { label: `Page views, ${days.length || 30} days`, value: fmt(pageviews30), delta: null, note: "across all pages", series: pSeries, color: METRICS.pageviews.color },
   ];
 
   return (
     <section ref={timelineRef} className="flex flex-col gap-4">
+      {/* Headline numbers first */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {kpis.map((kpi, i) => (
+          <TimelineAnimation
+            key={kpi.label}
+            animationNum={1 + i}
+            timelineRef={timelineRef}
+            className={cn(
+              "overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-b from-card to-muted/30 p-4 shadow-e1 transition-colors sm:p-5",
+              kpi.delta === null || kpi.delta === 0
+                ? "hover:border-foreground/20"
+                : kpi.delta > 0
+                  ? "hover:border-primary/50 hover:bg-primary/[0.06]"
+                  : "hover:border-danger/50 hover:bg-danger/[0.06]",
+            )}
+          >
+            <p className="text-small text-muted-foreground">{kpi.label}</p>
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground sm:text-4xl">{kpi.value}</p>
+              <Delta value={kpi.delta} />
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{kpi.note}</p>
+            <div className="-mx-4 -mb-4 mt-3 sm:-mx-5 sm:-mb-5">
+              <Spark values={kpi.series} color={kpi.color} />
+            </div>
+          </TimelineAnimation>
+        ))}
+      </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Main chart */}
         <TimelineAnimation
           animationNum={1}
           timelineRef={timelineRef}
-          className="rounded-3xl border border-border/70 bg-muted/30 p-5 sm:p-6 lg:col-span-2"
+          className="rounded-3xl border border-border/70 bg-gradient-to-br from-primary/[0.08] via-muted/30 to-muted/30 p-5 sm:p-6 lg:col-span-2"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -240,31 +283,6 @@ export default function AdvancedStats({ stats }: { stats: VisitorStats }) {
         </div>
       </div>
 
-      {/* KPI row */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {kpis.map((kpi, i) => (
-          <TimelineAnimation
-            key={kpi.label}
-            animationNum={4 + i}
-            timelineRef={timelineRef}
-            className={cn(
-              "rounded-2xl border border-border/70 bg-muted/30 p-4 transition-colors sm:p-5",
-              kpi.delta === null || kpi.delta === 0
-                ? "hover:border-foreground/20"
-                : kpi.delta > 0
-                  ? "hover:border-primary/50 hover:bg-primary/[0.06]"
-                  : "hover:border-danger/50 hover:bg-danger/[0.06]",
-            )}
-          >
-            <p className="text-small text-muted-foreground">{kpi.label}</p>
-            <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">{kpi.value}</p>
-              <Delta value={kpi.delta} />
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">{kpi.note}</p>
-          </TimelineAnimation>
-        ))}
-      </div>
     </section>
   );
 }

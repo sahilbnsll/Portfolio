@@ -54,6 +54,7 @@ export default function CertificationsSection() {
                 rel="noopener noreferrer"
                 data-slot="cert-card"
                 data-spotlight
+                data-tilt="6"
                 className="cert-card group relative flex min-h-[18rem] w-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card shadow-e1 outline-none transition-[border-color,box-shadow,transform] duration-standard ease-enter hover:border-border hover:shadow-e2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]"
               >
                 <span aria-hidden="true" className="h-1 w-full shrink-0" style={{ backgroundColor: accent }} />

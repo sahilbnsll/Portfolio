@@ -11,6 +11,8 @@ import "@/app/motion.css";
  *   element arrives once as it scrolls into view. Siblings that arrive together cascade 70 ms apart.
  * - `data-spotlight`: a soft light follows the pointer across the element (mouse only).
  * - `data-magnetic`: the element leans a few pixels toward the pointer (mouse only).
+ * - `data-tilt` (optional value: max degrees, default 5): the element tilts toward the pointer in 3D
+ *   and settles back when it leaves (mouse only). Written as --rot, read by motion.css.
  *
  * Arrivals play through the Web Animations API rather than by writing to the elements, so parts
  * of the page React has not hydrated yet are left exactly as the server sent them; only once an
@@ -140,6 +142,44 @@ export default function MotionEngine() {
     let frame = 0;
     let last: PointerEvent | null = null;
     let magnet: HTMLElement | null = null;
+
+    // data-tilt: eased toward the pointer, one frame loop for every tilting element, asleep when settled
+    type Tilt = { tx: number; ty: number; cx: number; cy: number; max: number };
+    const tilts = new Map<HTMLElement, Tilt>();
+    let tiltEl: HTMLElement | null = null;
+    let tiltFrame = 0;
+    const tiltTick = () => {
+      tiltFrame = 0;
+      let busy = false;
+      for (const [el, s] of tilts) {
+        s.cx += (s.tx - s.cx) * 0.14;
+        s.cy += (s.ty - s.cy) * 0.14;
+        const settled = Math.abs(s.tx - s.cx) + Math.abs(s.ty - s.cy) < 0.002;
+        if (settled) {
+          s.cx = s.tx;
+          s.cy = s.ty;
+        }
+        const rx = -s.cy * s.max;
+        const ry = s.cx * s.max;
+        const ang = Math.hypot(rx, ry);
+        if (settled && s.tx === 0 && s.ty === 0) {
+          el.style.removeProperty("--rot");
+          tilts.delete(el);
+          continue;
+        }
+        el.style.setProperty("--rot", ang < 0.01 ? "none" : `${rx.toFixed(3)} ${ry.toFixed(3)} 0 ${ang.toFixed(3)}deg`);
+        busy = true;
+      }
+      if (busy) tiltFrame = requestAnimationFrame(tiltTick);
+    };
+    const aimTilt = (el: HTMLElement, x: number, y: number) => {
+      const s = tilts.get(el) ?? { tx: 0, ty: 0, cx: 0, cy: 0, max: parseFloat(el.getAttribute("data-tilt") || "") || 5 };
+      s.tx = x;
+      s.ty = y;
+      tilts.set(el, s);
+      if (!tiltFrame) tiltFrame = requestAnimationFrame(tiltTick);
+    };
+
     const update = () => {
       frame = 0;
       const e = last;
@@ -150,6 +190,17 @@ export default function MotionEngine() {
         const r = spot.getBoundingClientRect();
         spot.style.setProperty("--mx", `${e.clientX - r.left}px`);
         spot.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }
+      const tl = target?.closest<HTMLElement>("[data-tilt]") ?? null;
+      if (tiltEl && tiltEl !== tl) aimTilt(tiltEl, 0, 0);
+      tiltEl = tl;
+      if (tl) {
+        const r = tl.getBoundingClientRect();
+        aimTilt(
+          tl,
+          Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)),
+          Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)),
+        );
       }
       const mag = target?.closest<HTMLElement>("[data-magnetic]") ?? null;
       if (magnet && magnet !== mag) {
@@ -171,6 +222,10 @@ export default function MotionEngine() {
       if (!frame) frame = requestAnimationFrame(update);
     };
     const onLeave = () => {
+      if (tiltEl) {
+        aimTilt(tiltEl, 0, 0);
+        tiltEl = null;
+      }
       if (magnet) {
         magnet.style.removeProperty("--mag-x");
         magnet.style.removeProperty("--mag-y");
@@ -186,6 +241,7 @@ export default function MotionEngine() {
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);
+      if (tiltFrame) cancelAnimationFrame(tiltFrame);
       root.removeAttribute("data-motion");
     };
   }, []);

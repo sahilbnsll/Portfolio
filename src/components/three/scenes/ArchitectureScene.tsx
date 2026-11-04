@@ -93,6 +93,7 @@ function frame(layout: Layout) {
         pts.push(new THREE.Vector3(n.x + (sx * n.w) / 2, PLINTH_H + n.top, n.z + (sz * n.d) / 2));
       }
     pts.push(new THREE.Vector3(n.x + n.w / 2, -0.9, n.z + n.d / 2)); // room for the label
+    pts.push(new THREE.Vector3(n.x, PLINTH_H + n.top + 1.6, n.z)); // the label sits above the stop
   }
   const dir = new THREE.Vector3().setFromSphericalCoords(1, POLAR, AZIMUTH);
   const forward = dir.clone().negate();
@@ -540,9 +541,9 @@ function Model({ mode, active, stops, onSelect }: Omit<Props, "className">) {
               // Keep labels clear of the model. Floor-level HTML cards project into the next
               // stop at an isometric angle; placing the anchor above the tallest shape instead
               // gives each stop its own visual lane, even when the selected/hovered state changes.
-              position={[n.x, PLINTH_H + n.top + 0.34, n.z]}
+              position={[n.x, PLINTH_H + n.top + 0.95, n.z]}
               calculatePosition={crisp}
-              zIndexRange={[2, 1]}
+              zIndexRange={[20, 10]}
               pointerEvents="none"
             >
               <div className="pointer-events-none absolute bottom-1 left-0 flex w-0 justify-center">

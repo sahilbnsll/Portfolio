@@ -167,6 +167,12 @@
       opacity: 1;
     }
 
+    /* Tilting surfaces: MotionEngine eases --rot toward the pointer (axis x y z, angle) */
+    [data-tilt] {
+      rotate: var(--rot, none);
+      transform-origin: 50% 50%;
+    }
+
     /* Magnetic buttons lean toward the pointer, then spring back */
     [data-magnetic] {
       translate: var(--mag-x, 0) var(--mag-y, 0);

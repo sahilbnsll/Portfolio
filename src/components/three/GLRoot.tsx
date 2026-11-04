@@ -4,7 +4,9 @@ import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor, View } from "@react-three/drei";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { usePathname } from "next/navigation";
 import NetworkField from "./NetworkField";
+import { journey } from "./journey/journey-store";
 import { detectGLTier, glStore, useGL, type GLTier } from "./gl-store";
 
 /**
@@ -23,8 +25,18 @@ export default function GLRoot() {
   const [tier] = React.useState<GLTier>(() => detectGLTier());
   const reduced = usePrefersReducedMotion();
   const { active } = useGL();
-  const [dpr, setDpr] = React.useState(tier === "high" ? 1.5 : 1);
+  // Phones and tablets start at 1.5 too (3x screens look soft at 1); the monitor below lowers it if frames drop.
+  const [dpr, setDpr] = React.useState(1.5);
   const introCovering = useIntroCovering();
+  const path = usePathname();
+  // A page change flies the backdrop's camera forward (not on the first page)
+  const lastPath = React.useRef(path);
+  React.useEffect(() => {
+    if (lastPath.current !== path) {
+      lastPath.current = path;
+      journey.flight();
+    }
+  }, [path]);
   const visible = useTabVisible();
 
   React.useEffect(() => {
@@ -38,7 +50,7 @@ export default function GLRoot() {
   }, [tier]);
 
   if (tier === "off") return null;
-  const maxDpr = tier === "high" ? 1.5 : 1;
+  const maxDpr = 1.5;
   const bgLoop = !visible || introCovering ? "never" : reduced ? "demand" : "always";
 
   return (
@@ -50,7 +62,7 @@ export default function GLRoot() {
           gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
           camera={{ position: [0, 0, 10], fov: 55, near: 0.1, far: 60 }}
         >
-          <NetworkField count={tier === "high" ? 300 : 150} animate={!reduced} />
+          <NetworkField count={tier === "high" ? 300 : 150} animate={!reduced} path={path} />
         </Canvas>
       </div>
       <div aria-hidden="true" className="gl-scenes">
