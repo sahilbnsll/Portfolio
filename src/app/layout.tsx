@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Providers from "@/components/Providers";
 import ScrollToTop from "@/components/ScrollToTop";
+import PageRail from "@/components/PageRail";
 import PageTransition from "@/components/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
@@ -161,6 +162,7 @@ export default function RootLayout({
                 <PageTransition>{children}</PageTransition>
               </MainContentProvider>
             </div>
+            <PageRail />
             <Footer />
           </div>
           {/* The intro's scroll room, then the outro (it plays past the footer once the intro is done). */}

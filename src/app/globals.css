@@ -1344,6 +1344,22 @@ html {
   opacity: 1;
   pointer-events: auto;
 }
+/* Not over the laptop intro; it appears once the page does. */
+html.mb-on:not(.mb-finished) .story-rail {
+  display: none;
+}
+/* Stillness folds the rail down to quiet dots; waking it (scroll, pointer, focus, hover) unfolds it. */
+.story-rail[data-idle="true"]:not(:hover, :focus-within) {
+  opacity: 0.45;
+}
+.story-rail[data-idle="true"]:not(:hover, :focus-within) .story-rail-page,
+.story-rail[data-idle="true"]:not(:hover, :focus-within) a > span:first-child {
+  opacity: 0;
+  transform: translateX(4px);
+}
+.story-rail-page {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
 .story-spacer {
   display: none;
 }

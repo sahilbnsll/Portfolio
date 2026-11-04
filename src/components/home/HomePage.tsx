@@ -26,7 +26,7 @@ import { ContributionsProvider } from "@/contexts/ContributionsContext";
 import PhilosophyBento from "@/components/philosophy/PhilosophyBento";
 import TerminalLauncher from "@/components/terminal/TerminalLauncher";
 import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
-import { ChapterGroup, StoryRail } from "./Story";
+import { ChapterGroup } from "./Story";
 
 /**
  * The home page, server-rendered (Phase 4, P1-5). Copy, layout and recent posts
@@ -125,9 +125,6 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
             </div>
           </div>
         </section>
-
-        <StoryRail />
-        <StoryRail />
 
         <ChapterGroup n={1}>
           <Reveal as="div" id="stack" className="scroll-mt-28">

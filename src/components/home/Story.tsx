@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useScrollProgress } from "@/lib/scroll-progress";
 
 /**
  * The home page's story beats. Between groups of sections sits a short chapter break: a line
  * whose words light up as you scroll through it (progress is written to `--p`, the CSS in
  * globals.css does the rest), so the page reads as one story told in order, not a stack of
- * sections. `StoryRail` shows where you are in it.
+ * sections. `PageRail` (src/components/PageRail.tsx) shows where you are in it.
  */
 
 export const CHAPTERS = [
@@ -63,57 +63,5 @@ export function ChapterGroup({ n, children }: { n: number; children: ReactNode }
         {children}
       </div>
     </div>
-  );
-}
-
-/** A slim guide on wide screens: one dot per chapter, the current one named. */
-export function StoryRail() {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const vh = window.innerHeight;
-      let a = 0;
-      CHAPTERS.forEach((_, i) => {
-        const el = document.getElementById(`chapter-${i + 1}`);
-        if (el && el.getBoundingClientRect().top < vh * 0.5) a = i + 1;
-      });
-      // Past the last section the story is over; the footer has its own ending.
-      setActive((prev) => (prev === a ? prev : a));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return (
-    <nav
-      aria-label="Story chapters"
-      data-visible={active > 0}
-      className="story-rail fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex"
-    >
-      {CHAPTERS.map((c, i) => (
-        <a
-          key={c.label}
-          href={`#chapter-${i + 1}`}
-          aria-current={active === i + 1 ? "true" : undefined}
-          className="group flex items-center gap-2 font-mono text-micro text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:text-foreground"
-        >
-          <span className="translate-x-1 opacity-0 transition-[opacity,transform] duration-standard ease-enter group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=true]:translate-x-0 group-aria-[current=true]:opacity-100">
-            {c.label}
-          </span>
-          <span className="block h-1.5 w-1.5 rounded-full bg-border transition-[background-color,transform] duration-standard group-hover:bg-foreground group-aria-[current=true]:scale-150 group-aria-[current=true]:bg-primary" />
-        </a>
-      ))}
-    </nav>
   );
 }
