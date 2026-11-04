@@ -115,6 +115,27 @@ function textMatchesFilter(text: string, filter: string): boolean {
   return terms.some((t) => lower.includes(t));
 }
 
+/** The matched words inside a bullet, lit up (only the filter text itself; alias matches just light the bullet). */
+function Highlight({ text, filters }: { text: string; filters: string[] }) {
+  const terms = filters.map((f) => f.trim()).filter((f) => f.length > 1);
+  if (!terms.length) return <>{text}</>;
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, (c) => `\\${c}`);
+  const re = new RegExp(`(${terms.map(esc).join("|")})`, "ig");
+  return (
+    <>
+      {text.split(re).map((part, i) =>
+        i % 2 ? (
+          <mark key={i} className="rounded bg-primary/25 px-0.5 font-medium text-foreground">
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
@@ -194,8 +215,15 @@ export default function InteractiveResume() {
                   </div>
                 </div>
 
-                <span className="rounded-full border border-border/60 bg-secondary/80 px-2.5 py-0.5 font-mono text-micro text-muted-foreground">
-                  {company.name === "ZabeSync" ? "Freelance" : "Engineering"}
+                <span className="flex items-center gap-2">
+                  {hasFilters && (
+                    <span className="rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 font-mono text-micro text-accent-text">
+                      {(pos.description ?? []).filter((b) => allFilters.some((f) => textMatchesFilter(b, f))).length}/{(pos.description ?? []).length} match
+                    </span>
+                  )}
+                  <span className="rounded-full border border-border/60 bg-secondary/80 px-2.5 py-0.5 font-mono text-micro text-muted-foreground">
+                    {company.name === "ZabeSync" ? "Freelance" : "Engineering"}
+                  </span>
                 </span>
               </div>
 
@@ -208,7 +236,7 @@ export default function InteractiveResume() {
                   return (
                     <li
                       key={idx}
-                      className={`flex items-start gap-2.5 text-xs leading-relaxed transition-opacity sm:text-sm ${
+                      className={`flex items-start gap-2.5 text-sm leading-relaxed transition-opacity ${
                         isMatch
                           ? "font-normal text-foreground"
                           : "text-muted-foreground/35"
@@ -221,7 +249,7 @@ export default function InteractiveResume() {
                             : "bg-muted-foreground/40"
                         }`}
                       />
-                      <span>{bullet}</span>
+                      <span>{hasFilters && isMatch ? <Highlight text={bullet} filters={allFilters} /> : bullet}</span>
                     </li>
                   );
                 })}
@@ -348,6 +376,12 @@ export default function InteractiveResume() {
         ),
     }));
   }, [allFilters, hasFilters]);
+
+  // How many bullets each quick filter would light, shown on the chip so you can see where the weight is.
+  const chipCounts = useMemo(() => {
+    const bullets = (careerData.career ?? []).flatMap((c) => (c.positions ?? []).flatMap((p) => p.description ?? []));
+    return Object.fromEntries(filterTags.map(({ label }) => [label, bullets.filter((b) => textMatchesFilter(b, label)).length]));
+  }, []);
 
   // ── Count of matching bullet items ──
   const matchCount = useMemo(() => {
@@ -484,7 +518,7 @@ export default function InteractiveResume() {
         </div>
 
         {/* Executive summary paragraph */}
-        <p className="mt-6 max-w-4xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <p className="mt-6 max-w-4xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           DevOps and Cloud Infrastructure Engineer specializing in AWS (EKS,
           ECS), Kubernetes orchestration (Helm, ArgoCD, Karpenter), Terraform
           IaC, and production FinOps. Proven track record cutting AWS spend by
@@ -495,37 +529,25 @@ export default function InteractiveResume() {
 
         {/* Four Key Impact Metrics Bento */}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-border/50 bg-background/60 p-3.5 sm:p-4">
-            <span className="font-mono text-xs font-bold text-accent-text sm:text-sm">
-              40% AWS Saved
-            </span>
-            <p className="mt-1 text-micro text-muted-foreground">
-              $40K+/yr cut via Fargate Spot &amp; rightsizing
-            </p>
+          <div data-spotlight data-tilt="3" className="rounded-2xl border border-border/50 bg-background/60 p-4 sm:p-5">
+            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">40%</span>
+            <span className="mt-2 block font-mono text-micro uppercase tracking-widest text-accent-text">AWS saved</span>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">$40K+/yr cut via Fargate Spot &amp; rightsizing</p>
           </div>
-          <div className="rounded-xl border border-border/50 bg-background/60 p-3.5 sm:p-4">
-            <span className="font-mono text-xs font-bold text-accent-text sm:text-sm">
-              15m → 6m CI/CD
-            </span>
-            <p className="mt-1 text-micro text-muted-foreground">
-              60% deployment lead time improvement
-            </p>
+          <div data-spotlight data-tilt="3" className="rounded-2xl border border-border/50 bg-background/60 p-4 sm:p-5">
+            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">15m → 6m</span>
+            <span className="mt-2 block font-mono text-micro uppercase tracking-widest text-accent-text">CI/CD</span>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">60% deployment lead time improvement</p>
           </div>
-          <div className="rounded-xl border border-border/50 bg-background/60 p-3.5 sm:p-4">
-            <span className="font-mono text-xs font-bold text-accent-text sm:text-sm">
-              99.9% Uptime
-            </span>
-            <p className="mt-1 text-micro text-muted-foreground">
-              Multi-AZ EKS GitOps with ArgoCD &amp; Helm
-            </p>
+          <div data-spotlight data-tilt="3" className="rounded-2xl border border-border/50 bg-background/60 p-4 sm:p-5">
+            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">99.9%</span>
+            <span className="mt-2 block font-mono text-micro uppercase tracking-widest text-accent-text">Uptime</span>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Multi-AZ EKS GitOps with ArgoCD &amp; Helm</p>
           </div>
-          <div className="rounded-xl border border-border/50 bg-background/60 p-3.5 sm:p-4">
-            <span className="font-mono text-xs font-bold text-accent-text sm:text-sm">
-              1,000+ SSO Users
-            </span>
-            <p className="mt-1 text-micro text-muted-foreground">
-              Zero-downtime enterprise Auth0 migration
-            </p>
+          <div data-spotlight data-tilt="3" className="rounded-2xl border border-border/50 bg-background/60 p-4 sm:p-5">
+            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">1,000+</span>
+            <span className="mt-2 block font-mono text-micro uppercase tracking-widest text-accent-text">SSO users</span>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Zero-downtime enterprise Auth0 migration</p>
           </div>
         </div>
       </m.section>
@@ -572,6 +594,7 @@ export default function InteractiveResume() {
                 >
                   <IconComponent className="size-3.5 shrink-0" />
                   <span>{label}</span>
+                  <span className="rounded-full bg-background/60 px-1.5 font-mono text-micro tabular-nums text-muted-foreground">{chipCounts[label]}</span>
                 </button>
               );
             })}
@@ -592,9 +615,14 @@ export default function InteractiveResume() {
             <div className="mt-3 flex items-center justify-between border-t border-border/40 pt-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-accent-text" />
-                <span>
-                  Highlighting <strong>{matchCount}</strong> matching experience
-                  bullet points
+                <span aria-live="polite">
+                  {matchCount > 0 ? (
+                    <>
+                      Highlighting <strong>{matchCount}</strong> matching experience bullet points
+                    </>
+                  ) : (
+                    <>Nothing in the experience matches that. Try a broader term, or ask the chat.</>
+                  )}
                 </span>
               </span>
               <button
@@ -640,7 +668,7 @@ export default function InteractiveResume() {
                       key={s.name}
                       type="button"
                       onClick={() => toggleFilter(s.name)}
-                      className={`rounded-lg border px-2 py-1 text-micro font-medium transition-colors ${
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isSelected || isMatch
                           ? "border-primary/60 bg-primary/20 text-accent-text"
                           : hasFilters
@@ -692,7 +720,7 @@ export default function InteractiveResume() {
             <Link
               key={proj.slug}
               href={`/projects/${proj.slug}`}
-              className={`group flex flex-col justify-between overflow-hidden rounded-2xl border border-border/60 bg-card/40 transition-colors hover:border-border hover:bg-card/70 ${
+              data-spotlight className={`group flex flex-col justify-between overflow-hidden rounded-2xl border border-border/60 bg-card/40 transition-colors hover:border-border hover:bg-card/70 ${
                 !proj.isMatch ? "opacity-35" : ""
               }`}
             >
@@ -752,7 +780,7 @@ export default function InteractiveResume() {
               href={cert.credentialUrl}
               target="_blank"
               rel="noreferrer"
-              className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-card/40 p-4 transition-colors hover:border-border hover:bg-card/70"
+              data-spotlight className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-card/40 p-4 transition-colors hover:border-border hover:bg-card/70"
             >
               <div>
                 <div className="flex items-center justify-between">
