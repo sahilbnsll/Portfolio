@@ -1333,3 +1333,29 @@ html {
     opacity: 0;
   }
 }
+
+/* ── Story chapters (home page): words light up with scroll, --p written by useScrollProgress ── */
+.story-rail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.story-rail[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-chapter {
+    --p: 0;
+  }
+  .story-word {
+    opacity: clamp(0.14, calc(var(--p) * (var(--n) + 3) - var(--i)), 1);
+  }
+  .story-eyebrow {
+    opacity: clamp(0, calc(var(--p) * 3), 1);
+    transform: translateY(calc((1 - var(--p)) * 14px));
+  }
+  .story-rule {
+    transform: scaleX(clamp(0, calc(var(--p) * 2), 1));
+  }
+}

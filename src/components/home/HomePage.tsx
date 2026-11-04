@@ -26,6 +26,7 @@ import { ContributionsProvider } from "@/contexts/ContributionsContext";
 import PhilosophyBento from "@/components/philosophy/PhilosophyBento";
 import TerminalLauncher from "@/components/terminal/TerminalLauncher";
 import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
+import { Chapter, StoryRail } from "./Story";
 
 /**
  * The home page, server-rendered (Phase 4, P1-5). Copy, layout and recent posts
@@ -125,6 +126,9 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           </div>
         </section>
 
+        <StoryRail />
+        <Chapter n={1} />
+
         <Reveal as="div" id="stack" className="scroll-mt-28">
           <SkillsSection />
         </Reveal>
@@ -133,9 +137,13 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           <AboutMe />
         </Reveal>
 
+        <Chapter n={2} />
+
         <Reveal id="experience" className="scroll-mt-28">
           <Experience />
         </Reveal>
+
+        <Chapter n={3} />
 
         <Reveal id="projects" className="scroll-mt-28">
           <div className="flex flex-col gap-4">
@@ -166,6 +174,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           </div>
         </Reveal>
 
+        <Chapter n={4} />
+
         <Reveal id="skills" className="scroll-mt-28 space-y-6 sm:space-y-8">
           <CoreSkillsExpertiseSection />
         </Reveal>
@@ -174,6 +184,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           <SkillsExplorer />
         </Reveal>
 
+        <Chapter n={5} />
+
         <Reveal as="div" id="testimonials" className="scroll-mt-28">
           <TestimonialsSection />
         </Reveal>
@@ -181,6 +193,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
         <Reveal as="div" id="certifications" className="scroll-mt-28">
           <CertificationsSection />
         </Reveal>
+
+        <Chapter n={6} />
 
         {/* Always present: if GitHub did not answer, the section says so instead of vanishing. */}
         <Reveal id="github" className="scroll-mt-28">
@@ -227,6 +241,8 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
           <SectionHeader title="engineering philosophy" description="Defaults I reach for until the problem demands otherwise." />
           <PhilosophyBento />
         </Reveal>
+
+        <Chapter n={7} />
 
         <section id="terminal" className="scroll-mt-28 space-y-4">
           <SectionHeader
