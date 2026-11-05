@@ -66,7 +66,7 @@ export function SegmentedControl<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative inline-flex h-9 items-stretch gap-0.5 rounded-[9px] bg-secondary p-[3px] dark:bg-background dark:ring-1 dark:ring-border",
+        "relative inline-flex h-9 max-w-full items-stretch gap-0.5 overflow-x-auto rounded-[9px] bg-secondary p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:bg-background dark:ring-1 dark:ring-border",
         stretch && "flex w-full",
         className,
       )}
