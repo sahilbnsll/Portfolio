@@ -1,6 +1,6 @@
 import { Message } from "ai";
-import { Bot, Loader2 } from "lucide-react";
-import { memo, useEffect, useRef } from "react";
+import { ArrowDown } from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
 import ChatMessage from "./ChatMessage";
 import ChatPrompts from "./ChatPrompts";
 import WelcomeMessage from "./WelcomeMessage";
@@ -12,6 +12,16 @@ interface ChatMessagesProps {
   isLoading: boolean;
   onPromptClick?: (prompt: string) => void;
 }
+
+/** Quick replies offered under the latest answer; ones already asked are left out. */
+const FOLLOW_UPS = [
+  "Show me his best projects",
+  "What did he achieve at Buyogo AG?",
+  "How can I contact Sahil?",
+  "How can I download his resume?",
+  "What is his tech stack?",
+  "Is he open to new roles?",
+];
 
 export default memo(function ChatMessages({
   messages,
@@ -26,6 +36,7 @@ export default memo(function ChatMessages({
   const scrollRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const stick = useRef(true);
+  const [away, setAway] = useState(false); // scrolled up: offer a way back down
   const toBottom = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -39,6 +50,7 @@ export default memo(function ChatMessages({
     if (!el || !list) return;
     const onScroll = () => {
       stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      setAway((prev) => (prev === !stick.current ? prev : !stick.current));
     };
     const ro = new ResizeObserver(() => {
       if (stick.current) toBottom();
@@ -56,7 +68,12 @@ export default memo(function ChatMessages({
     toBottom();
   }, [messages.length]);
 
+  const asked = new Set(messages.filter((m) => m.role === "user").map((m) => m.content));
+  const followUps = FOLLOW_UPS.filter((q) => !asked.has(q)).slice(messages.length % 3, (messages.length % 3) + 3);
+  const showFollowUps = !!onPromptClick && !isLoading && !error && messages.length > 0 && messages[messages.length - 1].role === "assistant";
+
   return (
+    <div className="relative h-full min-h-0 min-w-0">
     <div
       className="h-full min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain scroll-smooth p-2 sm:p-3"
       ref={scrollRef}
@@ -72,6 +89,21 @@ export default memo(function ChatMessages({
           </li>
         ))}
       </ul>
+
+      {showFollowUps && (
+        <div className="mb-2 ml-8 flex flex-wrap gap-1.5 animate-fade-in-up" aria-label="Suggested follow-ups">
+          {followUps.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => onPromptClick?.(q)}
+              className="rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs text-foreground transition-colors hover:border-primary/50 hover:bg-primary/15"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* empty */}
       {!error && messages.length === 0 && (
@@ -91,6 +123,21 @@ export default memo(function ChatMessages({
             ? error.message
             : "The AI assistant encountered a temporary connection issue. Please try asking again!"}
         </div>
+      )}
+    </div>
+      {away && (
+        <button
+          type="button"
+          onClick={() => {
+            stick.current = true;
+            toBottom();
+            setAway(false);
+          }}
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-lg backdrop-blur-sm animate-fade-in-up"
+        >
+          <ArrowDown className="size-3.5" />
+          Latest
+        </button>
       )}
     </div>
   );

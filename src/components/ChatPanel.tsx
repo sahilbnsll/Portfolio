@@ -100,6 +100,7 @@ export default function ChatPanel({ isExpanded }: ChatPanelProps) {
     isLoading,
     error,
     append,
+    stop,
   } = useChat({ fetch: chatFetch });
 
   // Restore previous messages from localStorage on initial load
@@ -157,6 +158,7 @@ export default function ChatPanel({ isExpanded }: ChatPanelProps) {
         onClearChat={handleClearChat}
         isLoading={isLoading}
         messages={messages}
+        onStop={stop}
       />
     </>
   );

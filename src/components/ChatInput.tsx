@@ -1,5 +1,5 @@
 import { ChatRequestOptions, Message } from "ai";
-import { SendHorizontal } from "lucide-react";
+import { SendHorizontal, Square } from "lucide-react";
 import { HTMLAttributes } from "react";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
@@ -25,6 +25,8 @@ interface ChatInputProps extends HTMLAttributes<HTMLFormElement> {
   onClearChat?: () => void;
   isLoading: boolean;
   messages: Message[];
+  /** Stops the reply that is streaming in. */
+  onStop?: () => void;
 }
 
 export default function ChatInput({
@@ -35,6 +37,7 @@ export default function ChatInput({
   onClearChat,
   isLoading,
   messages,
+  onStop,
 }: ChatInputProps) {
   return (
     <form
@@ -66,19 +69,32 @@ export default function ChatInput({
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            handleSubmit(e);
+            if (!isLoading && input.trim()) handleSubmit(e);
           }
         }}
       />
-      <Button
-        title="Send message"
-        variant="black_white"
-        className="h-9 px-3 py-2 touch-target sm:h-10 sm:px-4 sm:py-2.5"
-        disabled={input.length === 0}
-        type="submit"
-      >
-        <SendHorizontal className="size-4 sm:size-5" />
-      </Button>
+      {isLoading && onStop ? (
+        <Button
+          title="Stop reply"
+          aria-label="Stop reply"
+          variant="outline"
+          className="h-9 px-3 py-2 touch-target sm:h-10 sm:px-4 sm:py-2.5"
+          type="button"
+          onClick={onStop}
+        >
+          <Square className="size-4 fill-current sm:size-5" />
+        </Button>
+      ) : (
+        <Button
+          title="Send message"
+          variant="black_white"
+          className="h-9 px-3 py-2 touch-target sm:h-10 sm:px-4 sm:py-2.5"
+          disabled={input.trim().length === 0}
+          type="submit"
+        >
+          <SendHorizontal className="size-4 sm:size-5" />
+        </Button>
+      )}
     </form>
   );
 }

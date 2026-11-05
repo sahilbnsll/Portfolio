@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Message } from "ai";
-import { Bot } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -74,13 +74,20 @@ export default memo(function ChatMessage({ message: { role, content, id }, isLat
   const done = shown >= cleanText.length && !(animate && streaming);
   const text = done ? cleanText : safePrefix(cleanText.slice(0, shown));
   const hasActions = actions.length > 0;
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(cleanText).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }).catch(() => {});
+  };
 
   return (
     <div className={cn("mb-3 flex items-start sm:mb-4 animate-fade-in-up", isBot ? "justify-start" : "justify-end", !isBot && "animate-pop-in")}>
-      {isBot && <Bot className="mr-2 mt-0.5 size-4 shrink-0 text-primary sm:mr-2.5 sm:size-5" />}
+      {isBot && <span aria-hidden="true" className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-serif text-xs text-primary sm:mr-2.5">S</span>}
       <div
         className={cn(
-          "min-w-0 break-words rounded-xl border px-3.5 py-2.5 text-sm shadow-sm sm:px-4 sm:py-3 sm:text-base",
+          "group/msg relative min-w-0 break-words rounded-xl border px-3.5 py-2.5 text-sm shadow-sm sm:px-4 sm:py-3 sm:text-base",
           isBot ? "border-border/60 bg-secondary/90 text-secondary-foreground" : "border-primary bg-primary text-primary-foreground",
           hasActions ? "max-w-[280px] sm:max-w-80" : "max-w-[240px] sm:max-w-72",
         )}
@@ -103,6 +110,18 @@ export default memo(function ChatMessage({ message: { role, content, id }, isLat
             {text || "​"}
           </Markdown>
         </div>
+
+        {isBot && done && cleanText.length > 40 && (
+          <button
+            type="button"
+            onClick={copy}
+            aria-label={copied ? "Copied" : "Copy reply"}
+            className="absolute -bottom-2.5 right-2 flex items-center gap-1 rounded-full border border-border/70 bg-background px-2 py-0.5 text-micro text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/msg:opacity-100"
+          >
+            {copied ? <Check className="size-3 text-primary" /> : <Copy className="size-3" />}
+            <span>{copied ? "Copied" : "Copy"}</span>
+          </button>
+        )}
 
         {/* Cards arrive once the sentence above them is complete. */}
         {isBot && hasActions && done && (
