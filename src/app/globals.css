@@ -196,6 +196,8 @@
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+  /* Jumps (the page guide, in-page links) stop below the sticky header, not under it. */
+  scroll-padding-top: 5.5rem;
 }
 
 /* Theme switch curtain (src/lib/theme.ts): the browser holds a still picture of the old theme
