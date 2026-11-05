@@ -60,7 +60,7 @@ export default memo(function ChatPrompts({ onPromptClick }: ChatPromptsProps) {
   }, []);
 
   return (
-    <div className="mt-2 flex w-full max-w-[200px] flex-col gap-1.5 sm:mt-3 sm:max-w-[250px] sm:gap-2">
+    <div className="mt-2 flex w-full flex-col gap-1.5 px-1 sm:mt-3 sm:gap-2">
       <p className="text-center text-xs font-medium text-muted-foreground">Try asking:</p>
       <div className="flex flex-col gap-1 sm:gap-1.5">
         {randomPrompts.map((prompt, idx) => (
@@ -71,7 +71,7 @@ export default memo(function ChatPrompts({ onPromptClick }: ChatPromptsProps) {
             style={{ animationDelay: `${idx * 150}ms` }}
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/20 to-primary/0 translate-x-full group-hover:translate-x-0 transition-transform duration-500" />
-            <span className="line-clamp-2 relative z-10">{prompt}</span>
+            <span className="relative z-10 flex items-center justify-between gap-2"><span className="line-clamp-2">{prompt}</span><span aria-hidden="true" className="shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100">→</span></span>
           </button>
         ))}
       </div>
