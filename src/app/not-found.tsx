@@ -29,6 +29,23 @@ export default function NotFound() {
             <Button variant="default" asChild className="my-4 shadow-e2">
               <Link href="/">Go to Home</Link>
             </Button>
+            <p className="mt-6 font-mono text-micro uppercase tracking-widest text-muted-foreground">Or try one of these</p>
+            <nav aria-label="Pages" className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              {[
+                { href: "/projects", label: "Projects" },
+                { href: "/blog", label: "Blog" },
+                { href: "/resume", label: "Resume" },
+                { href: "/contact", label: "Contact" },
+              ].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-full border border-border/70 bg-card/60 px-4 py-1.5 text-sm text-foreground transition-colors hover:border-foreground/30 hover:bg-card"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </div>
