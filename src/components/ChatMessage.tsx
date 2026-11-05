@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Message } from "ai";
-import { Check, Copy } from "lucide-react";
+import { Bot, Check, Copy } from "lucide-react";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -84,7 +84,7 @@ export default memo(function ChatMessage({ message: { role, content, id }, isLat
 
   return (
     <div className={cn("mb-3 flex items-start sm:mb-4 animate-fade-in-up", isBot ? "justify-start" : "justify-end", !isBot && "animate-pop-in")}>
-      {isBot && <span aria-hidden="true" className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-serif text-xs text-primary sm:mr-2.5">S</span>}
+      {isBot && <span aria-hidden="true" className="mr-2 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary sm:mr-2.5"><Bot className="size-3.5" /></span>}
       <div
         className={cn(
           "group/msg relative min-w-0 break-words rounded-xl border px-3.5 py-2.5 text-sm shadow-sm sm:px-4 sm:py-3 sm:text-base",
