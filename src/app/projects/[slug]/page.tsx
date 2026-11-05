@@ -123,6 +123,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
 
   const detail = project.detail;
   const caseStudySlug = getProjectSlug(project)!;
+  // The neighbours in the projects list, so a visitor can keep reading case studies in order.
+  const linked = parsed.projects
+    .map((p) => ({ slug: getProjectSlug(p), name: p.name, metric: p.metrics?.[0] }))
+    .filter((p): p is { slug: string; name: string; metric: string | undefined } => !!p.slug);
+  const at = linked.findIndex((p) => p.slug === caseStudySlug);
+  const prev = at > 0 ? linked[at - 1] : undefined;
+  const next = at >= 0 && at < linked.length - 1 ? linked[at + 1] : undefined;
   const architecture = detail?.architecture ?? [];
   const decisions = detail?.decisions ?? [];
   const pipeline = detail?.pipeline ?? [];
@@ -305,6 +312,28 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             )}
           </CaseStudySection>
         </>
+      )}
+
+      {(prev || next) && (
+        <nav aria-label="More case studies" className="mt-14 grid gap-3 sm:grid-cols-2">
+          {[
+            prev && { p: prev, label: "Previous project", align: "" },
+            next && { p: next, label: "Next project", align: "sm:text-right sm:items-end" },
+          ].map((it) =>
+            it ? (
+              <Link
+                key={it.p.slug}
+                href={`/projects/${it.p.slug}`}
+                data-spotlight
+                className={`group flex flex-col gap-1 rounded-2xl border border-border/60 bg-card/40 p-5 transition-colors hover:border-border hover:bg-card/70 ${it.align}`}
+              >
+                <span className="font-mono text-micro uppercase tracking-widest text-muted-foreground">{it.label}</span>
+                <span className="font-serif text-lg leading-snug text-foreground transition-colors group-hover:text-accent-text">{it.p.name}</span>
+                {it.p.metric && <span className="text-sm text-muted-foreground">{it.p.metric}</span>}
+              </Link>
+            ) : null,
+          )}
+        </nav>
       )}
 
       <footer className="mt-14 flex flex-wrap gap-4 border-t border-border/40 pt-8">
