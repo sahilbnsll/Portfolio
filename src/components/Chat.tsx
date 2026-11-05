@@ -74,6 +74,7 @@ export default function Chat() {
       >
         <AccordionItem
           value="item-1"
+          data-chat
           className={`fixed bottom-4 right-4 z-50 overflow-hidden transition-[width,height,border-radius,background-color,border-color,box-shadow,opacity] duration-500 ease-in-out
             state-open:w-[420px] max-[460px]:state-open:w-[calc(100vw-2rem)] state-open:rounded-2xl state-open:border state-open:border-border state-open:bg-background state-open:opacity-100 state-open:shadow-2xl
             state-closed:w-16 state-closed:h-16 state-closed:rounded-full state-closed:border state-closed:border-border/50 state-closed:bg-background/50 state-closed:hover:bg-accent/10 state-closed:hover:shadow-lg state-closed:cursor-pointer

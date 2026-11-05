@@ -1344,6 +1344,12 @@ html {
   opacity: 1;
   pointer-events: auto;
 }
+/* Out of the way while the chat or the terminal is open: they sit over the same edge of the screen. */
+body:has([data-chat][data-state="open"]) .story-rail,
+body:has(#terminal-window[data-state="open"]) .story-rail {
+  opacity: 0;
+  pointer-events: none;
+}
 /* Not over the laptop intro; it appears once the page does. */
 html.mb-on:not(.mb-finished) .story-rail {
   display: none;
