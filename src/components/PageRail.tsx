@@ -46,6 +46,7 @@ export default function PageRail() {
   const [items, setItems] = useState<Item[]>([]);
   const [active, setActive] = useState(1);
   const [idle, setIdle] = useState(false);
+  const [progress, setProgress] = useState(0); // how far down the page, 0 to 100
 
   useEffect(() => {
     let frame = 0;
@@ -66,6 +67,9 @@ export default function PageRail() {
       });
       a = Math.max(a, 1); // something is always marked: the first part until you scroll past it
       setActive((prev) => (prev === a ? prev : a));
+      const room = document.documentElement.scrollHeight - vh;
+      const pct = room > 0 ? Math.round(Math.min(1, Math.max(0, window.scrollY / room)) * 100) : 0;
+      setProgress((prev) => (prev === pct ? prev : pct));
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -112,7 +116,10 @@ export default function PageRail() {
       onFocus={() => setIdle(false)}
       className="story-rail fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex"
     >
-      <span className="story-rail-page mb-1 font-mono text-micro uppercase tracking-widest text-primary">{pageName(pathname)}</span>
+      <span className="story-rail-page mb-1 flex items-center gap-2 font-mono text-micro uppercase tracking-widest text-primary">
+        {pageName(pathname)}
+        <span className="tabular-nums text-muted-foreground">{String(progress).padStart(3, "0")}%</span>
+      </span>
       {items.map((it, i) => (
         <a
           key={it.id}
