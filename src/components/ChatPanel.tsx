@@ -4,6 +4,7 @@ import { useChat } from "ai/react";
 import { useCallback, useEffect, useRef, type ChangeEvent } from "react";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
+import { setChatMood } from "@/lib/chat-mood";
 
 type ChatPanelProps = {
   isExpanded: boolean;
@@ -128,6 +129,18 @@ export default function ChatPanel({ isExpanded }: ChatPanelProps) {
       }
     }
   }, [messages]);
+
+  // The frog acts out the chat: thinking until words arrive, working while they stream, a happy
+  // hop when the reply lands, alarm on a failed request.
+  const last = messages[messages.length - 1];
+  const wasLoading = useRef(false);
+  useEffect(() => {
+    if (error) setChatMood("limit", 4000);
+    else if (isLoading) setChatMood(last?.role === "assistant" ? "working" : "thinking");
+    else if (wasLoading.current) setChatMood("done", 3500);
+    wasLoading.current = isLoading;
+  }, [isLoading, error, last?.role]);
+  useEffect(() => () => setChatMood("idle"), []);
 
   const handleClearChat = () => {
     chatIdRef.current = null;

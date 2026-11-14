@@ -1,19 +1,37 @@
-import { Bot } from "lucide-react";
+"use client";
 
+import dynamic from "next/dynamic";
+import FrogAvatar from "./FrogAvatar";
+import { useChatMood } from "@/lib/chat-mood";
+
+// The live 3D frog loads with the open chat, in its own chunk; the flat frog stands in until then.
+const FrogMascot = dynamic(() => import("@/components/ui/ai-agent-mascot").then((m) => m.FrogMascot), {
+  ssr: false,
+  loading: () => <FrogAvatar className="size-11" />,
+});
+
+const MOOD_LINE: Record<string, string> = {
+  idle: "Answers from his real portfolio",
+  thinking: "Thinking…",
+  working: "Typing a reply…",
+  done: "Done",
+  limit: "Hit a snag",
+};
+
+/** The chat's top bar: the twin, acting out what the chat is doing, and a line that says it. */
 export default function ChatHeader() {
+  const mood = useChatMood();
   return (
     <section className="flex w-full items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
-          <Bot className="size-5" aria-hidden="true" />
-          <span className="absolute -bottom-0.5 -right-0.5 flex size-3">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
-            <span className="relative inline-flex size-3 rounded-full border-2 border-background bg-primary" />
-          </span>
+        <span className="relative -my-2 size-12 shrink-0">
+          <FrogMascot state={mood} size={48} showTag={false} />
         </span>
         <div className="flex flex-col items-start">
-          <p className="text-sm font-medium leading-tight text-foreground">Sahil&apos;s AI Twin</p>
-          <p className="text-micro leading-tight text-muted-foreground">Answers from his real portfolio</p>
+          <p className="text-sm font-semibold leading-tight tracking-tight text-foreground">Sahil&apos;s AI Twin</p>
+          <p aria-live="polite" className="text-micro leading-tight text-muted-foreground">
+            {MOOD_LINE[mood]}
+          </p>
         </div>
       </div>
     </section>
