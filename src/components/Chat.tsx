@@ -1,6 +1,6 @@
 import { useChatbot } from "@/contexts/ChatContext";
 import { Suspense, lazy, useCallback, useState } from "react";
-import { Bot } from "lucide-react";
+import FrogAvatar from "./FrogAvatar";
 import ChatHeader from "./ChatHeader";
 import {
   Accordion,
@@ -94,7 +94,7 @@ export default function Chat() {
               <ChatHeader />
             ) : (
               <div style={{ animation: "bob 2s ease-in-out infinite" }}>
-                <Bot className="size-6 text-foreground" />
+                <FrogAvatar className="size-11" />
               </div>
             )}
           </AccordionTrigger>
