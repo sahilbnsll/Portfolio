@@ -78,7 +78,7 @@ export default function Projects({ projects: allProjects, showFilters = true, co
                   key={cat}
                   onClick={() => handleCategoryClick(cat === "All" ? null : cat)}
                   type="button"
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-quick ease-enter active:scale-[0.97] ${
+                  className={`touch-target rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-quick ease-enter active:scale-[0.97] ${
                     isActive
                       ? "border-primary/30 bg-accent-soft text-accent-text"
                       : "border-border bg-card text-foreground hover:border-input hover:bg-secondary"

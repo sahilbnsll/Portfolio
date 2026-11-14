@@ -87,7 +87,7 @@ export function SegmentedControl<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative inline-flex min-w-fit items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-small font-medium outline-none transition-colors duration-quick ease-enter focus-visible:ring-2 focus-visible:ring-ring",
+              "touch-target relative inline-flex min-w-fit items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-small font-medium outline-none transition-colors duration-quick ease-enter focus-visible:ring-2 focus-visible:ring-ring",
               stretch && "flex-1",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}

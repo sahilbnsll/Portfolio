@@ -456,7 +456,7 @@ export default function InteractiveResume() {
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                  className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                 >
                   <Github className="size-3.5" />
                   <span>GitHub</span>
@@ -466,7 +466,7 @@ export default function InteractiveResume() {
                   href={LINKEDIN_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                  className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                 >
                   <Linkedin className="size-3.5" />
                   <span>LinkedIn</span>
@@ -476,7 +476,7 @@ export default function InteractiveResume() {
                   href={X_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+                  className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                 >
                   <XLogo className="size-3.5" />
                   <span>@sahilbansalll</span>
@@ -863,7 +863,7 @@ export default function InteractiveResume() {
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
           >
             <Github className="size-3.5" />
             <span>GitHub</span>
@@ -873,7 +873,7 @@ export default function InteractiveResume() {
             href={LINKEDIN_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
           >
             <Linkedin className="size-3.5" />
             <span>LinkedIn</span>
@@ -883,7 +883,7 @@ export default function InteractiveResume() {
             href={X_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
           >
             <XLogo className="size-3.5" />
             <span>X (Twitter)</span>

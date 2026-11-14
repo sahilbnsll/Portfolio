@@ -170,7 +170,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd }} />
       <Link
         href="/projects"
-        className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+        className="touch-target mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <Icon name="arrow_back" size={16} />
         All projects
@@ -339,13 +339,13 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
       <footer className="mt-14 flex flex-wrap gap-4 border-t border-border/40 pt-8">
         <Link
           href="/contact"
-          className="text-sm font-semibold text-primary hover:underline"
+          className="touch-target text-sm font-semibold text-primary hover:underline"
         >
           Discuss this project →
         </Link>
         <Link
           href="/projects"
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="touch-target text-sm text-muted-foreground hover:text-foreground"
         >
           Back to grid
         </Link>

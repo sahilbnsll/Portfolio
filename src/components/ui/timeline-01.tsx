@@ -149,7 +149,7 @@ function Entry({
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpen((v) => !v)}
-              className="-ml-1.5 mt-1 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-quick ease-enter hover:bg-hover active:scale-[0.97]"
+              className="touch-target -ml-1.5 mt-1 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-quick ease-enter hover:bg-hover active:scale-[0.97]"
             >
               {open
                 ? "Show less"
