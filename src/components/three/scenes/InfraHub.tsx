@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { Scene3D } from "@/components/three/Scene3D";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 
@@ -16,8 +15,9 @@ import { Icon } from "@/components/ui/icon";
  * HTML) the stage list, the log and the buttons are the whole thing.
  */
 
-// three.js and the board load in their own chunk, only once the section is near the screen.
-const PipelineBoard = dynamic(() => import("./InfraHubScene"), { ssr: false });
+// The 3D slot (drei, three.js and the board) loads in its own chunk after first paint: nothing from
+// three.js may land in the home page's first bundle.
+const PipelineSlot = dynamic(() => import("./InfraHubSlot"), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
 export type StageStatus = "pending" | "run" | "ok" | "fail" | "rollback" | "skipped";
 
@@ -245,13 +245,9 @@ export default function InfraHub({ className }: { className?: string }) {
       <div className="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         {/* The board */}
         <div className="relative">
-          <Scene3D
-            label="The delivery pipeline in 3D: blocks for commit, test, build, plan, sync, canary, verify and promote, lit in turn as a change ships."
-            className="h-[20rem] w-full sm:h-[26rem] lg:h-full lg:min-h-[30rem]"
-            fallback={<div className="h-full w-full" />}
-          >
-            <PipelineBoard status={status} sim={sim} phase={phase} />
-          </Scene3D>
+          <div className="h-[20rem] w-full sm:h-[26rem] lg:h-full lg:min-h-[30rem]">
+            <PipelineSlot status={status} sim={sim} phase={phase} className="h-full w-full" />
+          </div>
           <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-micro font-semibold uppercase tracking-[0.14em] text-ink-3">
