@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 @layer base {
-  /* Desk & Paper palette from Reactive Resume (MIT): warm neutrals (hue ~48) and one green
-     accent. Mapped onto the shadcn token names so every component picks it up. */
+  /* Cool graphite neutrals with the Lush Forest green accent: one glowing colour on a near-black
+     field. Mapped onto the shadcn token names so every component picks it up. */
   :root {
-    --background: 48 26.3% 96.3%; /* #F8F7F3 desk */
-    --foreground: 51.4 14.3% 9.6%; /* #1C1B15 ink */
-    --card: 30 50% 99.2%; /* #FEFDFC surface */
-    --card-foreground: 51.4 14.3% 9.6%;
-    --popover: 0 0% 100%; /* raised */
+    --background: 60 11.1% 94.7%; /* #F3F3F0 */
+    --foreground: 240 5.6% 7.1%; /* #111113 */
+    --card: 60 20% 98%; /* #FBFBF9 */
+    --card-foreground: 240 5.6% 7.1%; /* #111113 */
+    --popover: 0 0% 100%; /* #FFFFFF */
     --primary: 136.6 41.4% 30.8%; /* #2E6F40 Lush Forest accent */
     --primary-foreground: 135 100% 98.2%;
-    --secondary: 48 14.3% 93.1%; /* #F0EFEB sunken */
-    --secondary-foreground: 51.4 14.3% 9.6%;
-    --muted: 48 14.3% 93.1%;
-    --muted-foreground: 45 5.3% 29.4%; /* #4F4D47 ink-2 */
-    --accent: 48 14.3% 93.1%;
-    --accent-foreground: 51.4 14.3% 9.6%;
+    --secondary: 60 8.3% 90.6%; /* #E9E9E5 */
+    --secondary-foreground: 240 5.6% 7.1%; /* #111113 */
+    --muted: 60 8.3% 90.6%; /* #E9E9E5 */
+    --muted-foreground: 240 3.9% 30.2%; /* #4A4A50 */
+    --accent: 60 8.3% 90.6%; /* #E9E9E5 */
+    --accent-foreground: 240 5.6% 7.1%; /* #111113 */
     --destructive: 2.6 59% 45.9%;
     --destructive-foreground: 0 0% 100%;
-    --border: 48 7.2% 86.5%; /* #DFDEDA line */
-    --input: 51.4 5.7% 75.9%; /* #C5C4BE line-2 */
+    --border: 60 6.7% 85.3%; /* #DCDCD7 */
+    --input: 60 4.5% 73.7%; /* #BFBFB9 */
     --ring: 136.6 41.4% 30.8%;
     --radius: 0.625rem;
-    --ink-3: 52.5 3.8% 41.2%; /* meta text */
+    --ink-3: 240 2.9% 41.2%; /* #66666C */
     --accent-soft: 136.3 100% 90.6%; /* #CFFFDC Lush Forest soft mint */
     --accent-text: 137.5 45% 20%; /* #1C482A deep forest text on mint (WCAG AAA) */
     --forest-deep: 137.5 24.5% 19.2%; /* #253D2C Lush Forest deep pine */
@@ -91,26 +91,26 @@
   }
 
   .dark {
-    --background: 45 14.3% 5.5%; /* #100F0C */
-    --foreground: 45 11.1% 92.9%; /* #EFEEEB */
-    --card: 45 9.5% 8.2%; /* #171613 */
-    --card-foreground: 45 11.1% 92.9%;
-    --popover: 48 8.8% 11.2%; /* #1F1E1A */
-    --popover-foreground: 45 11.1% 92.9%;
+    --background: 240 10% 3.9%; /* #09090B */
+    --foreground: 60 7.7% 92.4%; /* #EDEDEA */
+    --card: 240 8.1% 7.3%; /* #111114 */
+    --card-foreground: 60 7.7% 92.4%; /* #EDEDEA */
+    --popover: 240 7.7% 10.2%; /* #18181C */
+    --popover-foreground: 60 7.7% 92.4%; /* #EDEDEA */
     --primary: 134.1 39.1% 59.4%; /* #6FC082 Reactive Resume dark accent */
     --primary-foreground: 132.9 50% 5.5%; /* #07150A Reactive Resume on-accent */
-    --secondary: 48 8.8% 11.2%;
-    --secondary-foreground: 45 11.1% 92.9%;
-    --muted: 48 8.8% 11.2%;
-    --muted-foreground: 42.9 5% 72.4%; /* #BCBAB5 */
-    --accent: 48 8.8% 11.2%;
-    --accent-foreground: 45 11.1% 92.9%;
+    --secondary: 240 7.7% 10.2%; /* #18181C */
+    --secondary-foreground: 60 7.7% 92.4%; /* #EDEDEA */
+    --muted: 240 7.7% 10.2%; /* #18181C */
+    --muted-foreground: 240 4.5% 65.5%; /* #A3A3AB */
+    --accent: 240 7.7% 10.2%; /* #18181C */
+    --accent-foreground: 60 7.7% 92.4%; /* #EDEDEA */
     --destructive: 3.8 65.1% 57.3%;
     --destructive-foreground: 0 0% 100%;
-    --border: 48 6% 16.3%; /* #2C2B27 */
-    --input: 50 4.3% 27.5%; /* #494843 */
+    --border: 240 7.7% 15.3%; /* #24242A */
+    --input: 240 6.5% 24.3%; /* #3A3A42 */
     --ring: 134.1 39.1% 59.4%;
-    --ink-3: 42.9 3.3% 57.8%;
+    --ink-3: 240 3.4% 53.7%; /* #85858D */
     --accent-soft: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume dark green surface */
     --accent-text: 132.3 48.3% 70.4%; /* #8FD89E Reactive Resume dark green text */
     --forest-deep: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume deep green */
@@ -191,6 +191,19 @@
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+}
+
+/* Display type: the old serif slot now points at the grotesk, set heavy and tightly tracked, the
+   oversized-headline look of the best portfolio sites. Utilities (font-bold, tracking-*) still win. */
+body {
+  --font-serif: var(--font-sans);
+}
+@layer components {
+  .font-serif {
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    font-feature-settings: "ss01", "cv11";
+  }
 }
 
 /* Smooth scrolling */
@@ -1367,7 +1380,8 @@ body:has(#terminal-window[data-state="open"]) .story-rail {
   opacity: 0;
   pointer-events: none;
 }
-/* Not over the laptop intro; it appears once the page does. */
+/* Not over the laptop intro; they appear once the page does. */
+html.mb-on:not(.mb-finished) .hud-frame,
 html.mb-on:not(.mb-finished) .story-rail {
   display: none;
 }

@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Providers from "@/components/Providers";
 import ScrollToTop from "@/components/ScrollToTop";
 import PageRail from "@/components/PageRail";
+import HudFrame from "@/components/HudFrame";
 import PageTransition from "@/components/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { cn } from "@/lib/utils";
@@ -31,8 +32,8 @@ import { setIntroGeometry } from "@/lib/intro";
 // old scroll position.
 const INTRO_GEOMETRY_SCRIPT = `try{var d=document.documentElement,off=false;try{off=localStorage.getItem("mb-intro")==="off"}catch(e){}if(!off&&!location.hash&&innerHeight<=1800&&!/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram/i.test(navigator.userAgent)){d.classList.add("mb-on");if(location.pathname==="/"&&"scrollRestoration" in history)history.scrollRestoration="manual"}}catch(e){}try{(${setIntroGeometry.toString()})()}catch(e){}`;
 
-// Typography from Reactive Resume's design system: Hanken Grotesk for UI and reading,
-// Newsreader (variable, with optical sizes) for display headings and lead paragraphs.
+// Typography: Hanken Grotesk (variable) for everything. Display headings use it heavy and tightly
+// tracked ("font-serif" is kept as the display-type class name; see globals.css).
 // Both are self-hosted (latin subsets of the Google Fonts variable files, SIL OFL 1.1, see
 // src/fonts/README.md) so dev, build and CI never depend on fonts.googleapis.com.
 const hanken = localFont({
@@ -49,17 +50,6 @@ const icons = localFont({
   variable: "--font-icons",
   weight: "300",
   display: "block",
-});
-const newsreader = localFont({
-  src: [
-    { path: "../fonts/newsreader-latin.woff2", weight: "200 800", style: "normal" },
-    { path: "../fonts/newsreader-italic-latin.woff2", weight: "200 800", style: "italic" },
-  ],
-  variable: "--font-serif",
-  display: "swap",
-  // Georgia is a close serif fallback, used as-is (no size-adjusted fallback face).
-  adjustFontFallback: false,
-  fallback: ["Georgia", "serif"],
 });
 
 export const metadata: Metadata = {
@@ -119,8 +109,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f7f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#100f0c" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f3f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 
@@ -135,7 +125,6 @@ export default function RootLayout({
         className={cn(
           "min-h-screen bg-background font-sans antialiased",
           hanken.variable,
-          newsreader.variable,
           icons.variable,
         )}
       >
@@ -163,6 +152,7 @@ export default function RootLayout({
               </MainContentProvider>
             </div>
             <PageRail />
+            <HudFrame />
             <Footer />
           </div>
           {/* The intro's scroll room, then the outro (it plays past the footer once the intro is done). */}
