@@ -33,12 +33,12 @@ export function SectionHeader({ title, description, eyebrow, action, headingId, 
             {eyebrow}
           </p>
         ) : null}
-        <h2 id={headingId} className="title text-2xl sm:text-title">
+        <h2 id={headingId} className="title text-3xl leading-[1.05] sm:text-[2.5rem]">
           {/* Plain-text titles pull up word by word; anything richer wipes up as one piece */}
           {typeof title === "string" ? <PullUpWords text={title} /> : <span data-animate="mask" className="inline-block">{title}</span>}
         </h2>
         {description ? (
-          <p data-animate="fade" className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          <p data-animate="fade" className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {description}
           </p>
         ) : null}
