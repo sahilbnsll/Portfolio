@@ -42,6 +42,13 @@ const RECENT_POSTS = ((blogData.posts ?? []) as BlogPost[]).slice(0, 2);
 
 const CURRENT_STACK = ["AWS", "Terraform", "Kubernetes", "GitHub Actions", "Prometheus"];
 
+/** Three proof numbers under the introduction, read like an instrument panel. */
+const HERO_METRICS = [
+  { value: "40%", label: "AWS spend cut" },
+  { value: "99.99%", label: "Ingress uptime" },
+  { value: "15→6m", label: "Deploy time" },
+];
+
 const CODE = "rounded bg-secondary px-1 py-0.5 font-mono text-[0.85em] text-foreground";
 
 export default function HomePage({ contributions }: { contributions: GitHubContributions | null }) {
@@ -61,9 +68,23 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
             <SwipeCards className="mx-auto md:mr-2 lg:mr-8" />
           </div>
 
-          <div className="hero-cascade animate-fade-in-up-d1 relative z-10 flex w-full max-w-2xl flex-col items-center text-center opacity-0 md:max-w-[32rem] md:items-start md:text-left">
+          <div className="hero-cascade animate-fade-in-up-d1 relative z-10 flex w-full max-w-2xl flex-col items-center text-center opacity-0 md:max-w-[36rem] md:items-start md:text-left">
+            {/* Telemetry line: where and what, set like an instrument readout. */}
+            <p className="mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-micro uppercase tracking-widest text-muted-foreground md:justify-start">
+              <span className="inline-flex items-center gap-1.5 text-accent-text">
+                <span aria-hidden="true" className="relative flex size-1.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-70" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+                </span>
+                Online
+              </span>
+              <span aria-hidden="true" className="h-3 w-px bg-border" />
+              <span>Gurugram, IN · 28.46°N 77.03°E</span>
+              <span aria-hidden="true" className="hidden h-3 w-px bg-border sm:block" />
+              <span className="hidden sm:inline">DevOps / Platform / SRE</span>
+            </p>
             <div className="mb-3 flex flex-col items-center gap-2 sm:items-start">
-              <h1 className="title text-balance text-[clamp(1.9rem,5.5vw,3rem)] leading-[1.08] sm:text-4xl lg:text-5xl">
+              <h1 className="title text-balance font-serif text-[clamp(2.6rem,9vw,4.75rem)] leading-[0.95]">
                 <CharacterReveal text="hi, sahil here. " delay={0.1} />
                 <Wave />
                 {/* The full name and role, for screen readers and search engines; the greeting stays as drawn. */}
@@ -83,26 +104,17 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
               {homeContent.introduction.description}
             </p>
 
-            {/* Status + secondary CTA card */}
-            <div className="mt-3 max-w-xl overflow-hidden rounded-xl border border-border/50 bg-card/70">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4">
-                <div className="flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-flex size-2.5 rounded-full bg-primary" />
-                  <span className="text-xs font-semibold text-accent-text">Open to work</span>
-                  <span aria-hidden="true" className="mx-1.5 h-3 w-px bg-border/60" />
-                  <span className="text-xs text-muted-foreground">DevOps / Platform / SRE</span>
+            <dl className="mt-5 grid w-full max-w-xl grid-cols-3 border-y border-border/70">
+              {HERO_METRICS.map((m, i) => (
+                <div key={m.label} className={`flex flex-col items-center gap-1 py-3 md:items-start ${i ? "border-l border-border/70 md:pl-4" : ""}`}>
+                  <dt className="order-2 font-mono text-micro uppercase tracking-widest text-muted-foreground">{m.label}</dt>
+                  <dd className="order-1 font-serif text-2xl leading-none text-foreground sm:text-3xl">{m.value}</dd>
                 </div>
-                <a
-                  data-magnetic
-                  href="https://cal.com/sahilbansal/quick-chat-with-sahil"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="touch-target inline-flex items-center gap-1.5 rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs font-semibold text-foreground transition-[background-color] duration-quick ease-enter hover:bg-secondary"
-                >
-                  Book a call →
-                </a>
-              </div>
-              <div aria-hidden="true" className="mx-3.5 h-px bg-border/30 sm:mx-4" />
+              ))}
+            </dl>
+
+            {/* What I run today */}
+            <div className="mt-4 w-full max-w-xl overflow-hidden rounded-xl border border-border/50 bg-card/70">
               <div className="px-3.5 py-2.5 sm:px-4">
                 <p className="font-mono text-micro tracking-widest text-muted-foreground">$ current-stack</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -120,6 +132,15 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
               <a href="/Sahil_Bansal_Resume.pdf" download="Sahil_Bansal_Resume.pdf" data-magnetic className={buttonVariants({ className: "group" })}>
                 <Icon name="download" size={16} className="transition-transform duration-standard ease-enter group-hover:scale-110" />
                 <span className="font-semibold">Download Resume</span>
+              </a>
+              <a
+                data-magnetic
+                href="https://cal.com/sahilbansal/quick-chat-with-sahil"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", className: "font-semibold" })}
+              >
+                Book a call →
               </a>
               <ProfileLinks />
             </div>
