@@ -196,12 +196,12 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
         </ChapterGroup>
 
         <ChapterGroup n={4}>
-          <Reveal id="control-plane" className="scroll-mt-28 space-y-5">
+          <Reveal id="ship" className="scroll-mt-28 space-y-5">
             <div>
-              <p className="font-mono text-micro uppercase tracking-widest text-accent-text">The control plane</p>
-              <h2 className="mt-2 font-serif text-3xl leading-tight text-foreground sm:text-4xl">what production runs on.</h2>
+              <h2 className="font-serif text-3xl leading-tight text-foreground sm:text-4xl">ship a change.</h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Every service I run comes back to the same hub. Pick a tool to light its line.
+                Every change is tested, scanned, planned, synced by GitOps and proven on a canary before users see it, in about six
+                minutes. Ship one and watch it go, or ship a bad one and watch the system catch it and roll itself back.
               </p>
             </div>
             <InfraHub />
