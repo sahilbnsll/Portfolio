@@ -199,6 +199,21 @@ html {
   /* Jumps (the page guide, in-page links) stop below the sticky header, not under it. */
   scroll-padding-top: 5.5rem;
 }
+/* Lenis (src/components/SmoothScroll.tsx) does the easing itself while it runs: the native smooth
+   behaviour would ease on top of it and lag. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
 
 /* Theme switch curtain (src/lib/theme.ts): the browser holds a still picture of the old theme
    while the page restyles, then the new theme sweeps down over it. Only the two snapshots move,

@@ -13,6 +13,7 @@ import Chat from "./Chat";
 import ErrorBoundary from "./ErrorBoundary"; // Import the ErrorBoundary
 import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
 import MotionEngine from "./MotionEngine";
+import SmoothScroll from "./SmoothScroll";
 import dynamic from "next/dynamic";
 
 // The WebGL layers (background field + every 3D scene): three.js loads in its own chunk, after
@@ -41,6 +42,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 <TerminalProvider>
                   {children}
                   <MotionEngine />
+                  <SmoothScroll />
                   <GLRoot />
                   <ClientOnly>
                     <Chat />
