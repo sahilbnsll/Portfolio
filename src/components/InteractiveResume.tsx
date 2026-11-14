@@ -535,7 +535,7 @@ export default function InteractiveResume() {
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">$40K+/yr cut via Fargate Spot &amp; rightsizing</p>
           </div>
           <div data-spotlight data-tilt="3" className="rounded-2xl border border-border/50 bg-background/60 p-4 sm:p-5">
-            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">15m → 6m</span>
+            <span className="block font-serif text-3xl leading-none tracking-tight text-foreground sm:text-4xl">15→6m</span>
             <span className="mt-2 block font-mono text-micro uppercase tracking-widest text-accent-text">CI/CD</span>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">60% deployment lead time improvement</p>
           </div>
