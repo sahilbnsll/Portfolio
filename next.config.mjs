@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A production build can go to its own folder (NEXT_DIST_DIR=.next-prod) so it never collides
+  // with a running dev server in .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Which commit this build is, for the terminal's `neofetch` and `git log`. Set by Vercel
   // at build time; empty in local development.
   env: {
