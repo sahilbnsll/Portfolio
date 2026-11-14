@@ -25,6 +25,7 @@ import type { GitHubContributions } from "@/lib/github-contributions";
 import { ContributionsProvider } from "@/contexts/ContributionsContext";
 import PhilosophyBento from "@/components/philosophy/PhilosophyBento";
 import TerminalLauncher from "@/components/terminal/TerminalLauncher";
+import InfraHub from "@/components/three/scenes/InfraHub";
 import { HashScroll, HeroAge, Reveal, ViewSwitch, Wave } from "./islands";
 import { ChapterGroup } from "./Story";
 
@@ -195,6 +196,17 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
         </ChapterGroup>
 
         <ChapterGroup n={4}>
+          <Reveal id="control-plane" className="scroll-mt-28 space-y-5">
+            <div>
+              <p className="font-mono text-micro uppercase tracking-widest text-accent-text">The control plane</p>
+              <h2 className="mt-2 font-serif text-3xl leading-tight text-foreground sm:text-4xl">what production runs on.</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Every service I run comes back to the same hub. Pick a tool to light its line.
+              </p>
+            </div>
+            <InfraHub />
+          </Reveal>
+
           <Reveal id="skills" className="scroll-mt-28 space-y-6 sm:space-y-8">
             <CoreSkillsExpertiseSection />
           </Reveal>
