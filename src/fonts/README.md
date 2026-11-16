@@ -15,4 +15,4 @@ To refresh a file, request the family's `css2` URL with a current Chrome user ag
 
 ## Share-card fonts (`og/`)
 
-`og/Newsreader-Medium.ttf`, `og/HankenGrotesk-Regular.ttf`, `og/HankenGrotesk-SemiBold.ttf`: static TTF instances (Google Fonts, SIL OFL 1.1) used only by `src/lib/og.tsx` to draw the per-page Open Graph images. Satori cannot read woff2 or variable fonts, so these are separate from the files above, and they are never sent to the browser.
+`og/HankenGrotesk-Regular.ttf`, `og/HankenGrotesk-SemiBold.ttf`: static TTF instances (Google Fonts, SIL OFL 1.1) used only by `src/lib/og.tsx` to draw the per-page Open Graph images. Satori cannot read woff2 or variable fonts, so these are separate from the files above, and they are never sent to the browser.

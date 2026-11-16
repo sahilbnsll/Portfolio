@@ -8,7 +8,7 @@ import { JOB_TITLE, SITE_URL } from "@/lib/seo";
  * assets on Windows (invalid file URL), which broke local builds.
  *
  * One template in two tones: "light" (the site's Desk & Paper colours) for pages, "dark" (the
- * site's dark theme) for writing. Every card has the forest rule on the left, a kicker, a serif
+ * site's dark theme) for writing. Every card has the forest rule on the left, a kicker, a heavy grotesk
  * headline, and a footer with the name, the job title and the domain. Type is large enough to read
  * when the card is shown at a third of its size in a feed.
  *
@@ -26,23 +26,23 @@ const FOREST = "#2E6F40";
 
 const TONES = {
   light: {
-    bg: "#F8F7F3",
-    ink: "#1C1B15",
-    ink2: "#4F4D47",
-    ink3: "#6B6A63",
+    bg: "#F3F3F0",
+    ink: "#111113",
+    ink2: "#4A4A50",
+    ink3: "#66666C",
     card: "#FFFFFF",
-    line: "#DFDEDA",
+    line: "#DCDCD7",
     accent: FOREST,
     accentSoft: "#E3EEE5",
-    shadow: "rgba(28,27,21,0.16)",
+    shadow: "rgba(17,17,19,0.16)",
   },
   dark: {
-    bg: "#100F0C",
-    ink: "#F3F1EA",
-    ink2: "#C9C6BC",
-    ink3: "#9C998F",
-    card: "#1A1915",
-    line: "#34322B",
+    bg: "#09090B",
+    ink: "#EDEDEA",
+    ink2: "#BDBDC4",
+    ink3: "#8E8E96",
+    card: "#141417",
+    line: "#26262C",
     accent: "#6FC082",
     accentSoft: "rgba(111,192,130,0.14)",
     shadow: "rgba(0,0,0,0.5)",
@@ -51,7 +51,6 @@ const TONES = {
 
 // Static URLs so the bundler ships the font files with the edge function.
 const FONTS = {
-  serif: new URL("../fonts/og/Newsreader-Medium.ttf", import.meta.url),
   sans: new URL("../fonts/og/HankenGrotesk-Regular.ttf", import.meta.url),
   sansBold: new URL("../fonts/og/HankenGrotesk-SemiBold.ttf", import.meta.url),
 };
@@ -139,7 +138,7 @@ export async function ogCard({
   tone = "light",
   footerNote,
 }: OgCardInput) {
-  const [serif, sans, sansBold] = await Promise.all([font(FONTS.serif), font(FONTS.sans), font(FONTS.sansBold)]);
+  const [sans, sansBold] = await Promise.all([font(FONTS.sans), font(FONTS.sansBold)]);
   const t = TONES[tone];
   const tiles = (grid ?? []).filter((p): p is ArrayBuffer => Boolean(p)).slice(0, 4);
   const side = Boolean(picture) || tiles.length >= 2;
@@ -213,7 +212,7 @@ export async function ogCard({
           {/* Middle: headline, text, chips or flows; picture on the right */}
           <div style={{ display: "flex", alignItems: "center", gap: 48 }}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
-              <div style={{ display: "flex", fontFamily: "Newsreader", fontSize: titleSize, lineHeight: 1.14, letterSpacing: -1.5, color: t.ink }}>
+              <div style={{ display: "flex", fontWeight: 600, fontSize: titleSize, lineHeight: 1.04, letterSpacing: -2.6, color: t.ink }}>
                 {title}
               </div>
               {subtitle ? (
@@ -311,7 +310,6 @@ export async function ogCard({
     {
       ...OG_SIZE,
       fonts: [
-        { name: "Newsreader", data: serif, weight: 500, style: "normal" },
         { name: "Hanken", data: sans, weight: 400, style: "normal" },
         { name: "Hanken", data: sansBold, weight: 600, style: "normal" },
       ],
