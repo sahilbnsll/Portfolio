@@ -1291,6 +1291,9 @@ html.mb-finished .mb-page {
       width: var(--mb-sw);
       height: var(--mb-sh);
       transform-origin: 0 0;
+      /* Its matrix3d changes every frame of the intro: a layer of its own, so that never relayouts. */
+      will-change: transform;
+      backface-visibility: hidden;
       opacity: 0;
       pointer-events: auto;
       overflow: hidden;

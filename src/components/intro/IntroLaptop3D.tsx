@@ -294,13 +294,16 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
  *  the model is ready, and for good where WebGL is unavailable. */
 export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
   const [wanted, setWanted] = React.useState(false);
+  const [tier, setTier] = React.useState<"off" | "low" | "high">("low");
   const [ready, setReady] = React.useState(false);
   const screenEl = React.useRef<HTMLDivElement>(null);
   const onReady = React.useCallback(() => setReady(true), []);
 
   React.useEffect(() => {
     // The 3D laptop needs WebGL; the CSS laptop is the fallback when it is off or the model is late.
-    const want = detectGLTier() !== "off";
+    const t = detectGLTier();
+    setTier(t);
+    const want = t !== "off";
     setWanted(want);
     const css = mode === "intro" ? "mb-css" : "mb-css-out";
     const root = document.documentElement;
@@ -327,7 +330,9 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
         // Measure the canvas by its layout size: the overlay is scaled by CSS (the final zoom), and a
         // measure that included the scale would resize the drawing buffer mid-zoom.
         resize={{ offsetSize: true, scroll: false }}
-        dpr={[1, 2]}
+        // Phones and slower machines draw at up to 1.5x: the laptop stays sharp at that size and each
+        // frame of the scroll costs about half the pixels.
+        dpr={[1, tier === "high" ? 2 : 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         camera={{ fov: FOV, near: 0.01, far: 20 }}
         style={{ position: "absolute", inset: 0 }}

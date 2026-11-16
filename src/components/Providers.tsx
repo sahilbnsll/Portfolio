@@ -20,6 +20,31 @@ import dynamic from "next/dynamic";
 // first paint, and never on the server.
 const GLRoot = dynamic(() => import("./three/GLRoot"), { ssr: false });
 
+/**
+ * Mounts the WebGL layers only once the page has loaded and the browser is idle, so three.js never
+ * competes with first paint, hydration or the load event (the home page budget counts all three).
+ * The backdrop fades in a moment later; section scenes already show their still pictures until then.
+ */
+function AfterLoad({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const go = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(() => setReady(true), { timeout: 2500 });
+      else timer = window.setTimeout(() => setReady(true), 600);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  }, []);
+  return ready ? <>{children}</> : null;
+}
+
 // framer-motion's features arrive in their own chunk after first paint (Reactive Resume
 // uses the same LazyMotion setup). Components use `m.*`; `strict` throws if a full
 // `motion.*` component sneaks back in and re-bundles everything.
@@ -43,7 +68,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                   {children}
                   <MotionEngine />
                   <SmoothScroll />
-                  <GLRoot />
+                  <AfterLoad>
+                    <GLRoot />
+                  </AfterLoad>
                   <ClientOnly>
                     <Chat />
                     <TerminalHost />

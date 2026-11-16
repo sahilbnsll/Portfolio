@@ -45,6 +45,9 @@ export default function HeroMap() {
     if (live) return;
     const el = ref.current;
     if (!el) return;
+    // Phones and tablets keep the picture until the map is touched: the live map's engine and
+    // tiles are the heaviest download on the page, and most visitors on a phone only look at it.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     let idleId = 0;
     let timer = 0;
     let visible = true;
