@@ -103,6 +103,9 @@ export default function ContactCards({
   emailClassName,
 }: Props) {
   const [open, setOpen] = useState(false);
+  /** Cards are built on the first open, not in every page load (the GitHub one alone is a year of
+   *  day cells), and then stay mounted so closing can fade them out. */
+  const [built, setBuilt] = useState(false);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   /** The card being replaced, kept mounted until its exit animation ends. */
@@ -170,6 +173,7 @@ export default function ContactCards({
     setMorphing(open);
     setIndex(next);
     setEntryKey((key) => key + 1);
+    setBuilt(true);
     setOpen(true);
   }
 
@@ -255,7 +259,7 @@ export default function ContactCards({
             }
             className="absolute"
           >
-            {items[index]?.card}
+            {built && items[index]?.card}
           </div>
         </div>
 
