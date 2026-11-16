@@ -43,7 +43,7 @@ export function ChapterGroup({ n, children }: { n: number; children: ReactNode }
       <div ref={pin} className="story-pin sticky top-0 z-0 -mb-[100svh] flex h-[100svh] items-center justify-center pb-[8svh]">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-4 text-center">
           <p className="story-eyebrow font-mono text-micro tracking-widest text-muted-foreground">
-            CHAPTER {String(n).padStart(2, "0")} · {c.label.toUpperCase()}
+            {String(n).padStart(2, "0")} / {String(CHAPTERS.length).padStart(2, "0")} · {c.label.toUpperCase()}
           </p>
           <span aria-hidden="true" className="story-rule h-px w-16 bg-primary/60" />
           <p className="story-line font-serif text-3xl leading-snug text-foreground sm:text-4xl">
