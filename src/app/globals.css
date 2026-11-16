@@ -404,6 +404,18 @@ html {
   accent-color: hsl(var(--primary));
   scrollbar-color: hsl(var(--foreground) / 0.22) hsl(var(--background));
 }
+/* The page scrollbar's colours stay on html: inherited, Chrome restarts a scrollbar-color transition
+   on every `transition: all` element whenever html's class or style changes (the values are equal),
+   so hovering a card would set hundreds of transitions running. Inner scrollers draw the browser's
+   own scrollbar in the theme's scheme (color-scheme), or set their own colours. */
+html.dark {
+  color-scheme: dark;
+}
+@layer base {
+  body * {
+    scrollbar-color: auto;
+  }
+}
 
 @layer components {
   /* In the components layer so utilities (hidden, size-*, dark:...) can override it. */
