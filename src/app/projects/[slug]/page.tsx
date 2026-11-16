@@ -221,7 +221,7 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <StoryStrip description={project.description} />
         </div>
       ) : (
-        <div className="prose prose-neutral dark:prose-invert mt-10 max-w-none">
+        <div className="rich-text mt-10">
           <Markdown>{normalizeCaseStudyDescription(project.description)}</Markdown>
         </div>
       )}

@@ -248,7 +248,6 @@ const config: Config = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    require("@tailwindcss/typography"),
     // Custom plugin for iOS-specific improvements and state variants
     function ({ addUtilities, addVariant }: { addUtilities: any; addVariant: any }) {
       addUtilities({

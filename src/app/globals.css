@@ -386,58 +386,8 @@ html.lenis body {
   .link {
     @apply text-muted-foreground transition-colors hover:text-foreground;
   }
-  .prose pre {
-    @apply overflow-x-auto rounded-lg bg-accent px-5 py-4 text-sm;
-  }
-  .prose pre code {
-    @apply p-0 leading-[1.75];
-  }
-  .prose code {
-    @apply rounded-lg px-1 py-0.5;
-  }
-  .prose code span {
-    @apply font-medium;
-  }
   .input-error {
     @apply ml-1 mt-2 text-sm text-rose-400;
-  }
-}
-
-@layer components {
-  /* Minimal prose customizations */
-  .prose {
-    --tw-prose-links: hsl(var(--primary));
-    --tw-prose-headings: hsl(var(--foreground));
-    --tw-prose-body: hsl(var(--foreground) / 0.9);
-    --tw-prose-bold: hsl(var(--foreground));
-    --tw-prose-code: hsl(var(--foreground));
-    --tw-prose-pre-code: hsl(var(--muted-foreground));
-    --tw-prose-pre-bg: hsl(var(--muted));
-    --tw-prose-th-borders: hsl(var(--border));
-    --tw-prose-td-borders: hsl(var(--border));
-    --tw-prose-quotes: hsl(var(--muted-foreground));
-    --tw-prose-quote-borders: hsl(var(--primary));
-    --tw-prose-hr: hsl(var(--border));
-  }
-
-  .prose blockquote {
-    @apply rounded-r-lg border-l-4;
-  }
-
-  .prose pre {
-    @apply rounded-xl border shadow-lg;
-  }
-
-  .prose code {
-    @apply rounded-md;
-  }
-
-  .prose img {
-    @apply rounded-xl shadow-lg;
-  }
-
-  .prose table {
-    @apply border-separate border-spacing-0 overflow-hidden rounded-lg border;
   }
 }
 
@@ -1482,4 +1432,71 @@ html.mb-on:not(.mb-finished) .story-rail {
     margin-bottom: 0;
     padding: 3rem 0;
   }
+}
+
+/* Long-form Markdown (the privacy page, a case study's summary): only the elements it uses, styled
+   from the type system. Replaces the typography plugin, whose styles shipped to every page. */
+@layer components {
+.rich-text {
+  color: hsl(var(--muted-foreground));
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.rich-text > * + * {
+  margin-top: 1.1em;
+}
+.rich-text :is(h1, h2, h3) {
+  margin-top: 1.8em;
+  color: hsl(var(--foreground));
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.rich-text > :first-child {
+  margin-top: 0;
+}
+.rich-text h1 {
+  font-size: 1.875rem;
+}
+.rich-text h2 {
+  font-size: 1.5rem;
+}
+.rich-text h3 {
+  font-size: 1.2rem;
+}
+.rich-text :is(h1, h2, h3) + * {
+  margin-top: 0.6em;
+}
+.rich-text strong {
+  color: hsl(var(--foreground));
+  font-weight: 650;
+}
+.rich-text a {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary));
+  text-underline-offset: 0.2em;
+}
+.rich-text :is(ul, ol) {
+  padding-left: 1.25em;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text li + li {
+  margin-top: 0.4em;
+}
+.rich-text li::marker {
+  color: hsl(var(--primary));
+}
+.rich-text code {
+  border-radius: 0.3rem;
+  background: hsl(var(--secondary));
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+  color: hsl(var(--foreground));
+}
 }
