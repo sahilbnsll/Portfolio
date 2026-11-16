@@ -38,8 +38,8 @@ import { ChapterGroup } from "./Story";
  * reach the page, not the whole blog index.
  */
 
-type BlogPost = { title: string; date: string; comingSoon?: boolean; href?: string; external?: boolean };
-const RECENT_POSTS = ((blogData.posts ?? []) as BlogPost[]).slice(0, 2);
+type BlogPost = { title: string; date: string; description?: string; topic?: string; readingTime?: number; comingSoon?: boolean; href?: string; external?: boolean };
+const RECENT_POSTS = ((blogData.posts ?? []) as BlogPost[]).slice(0, 3);
 
 const CURRENT_STACK = ["AWS", "Terraform", "Kubernetes", "GitHub Actions", "Prometheus"];
 
@@ -239,37 +239,68 @@ export default function HomePage({ contributions }: { contributions: GitHubContr
 
           {RECENT_POSTS.length > 0 && (
             <Reveal id="posts" className="scroll-mt-28">
-              <SectionHeader title="recent posts" />
-              <ul className="mt-4 flex flex-col">
-                {RECENT_POSTS.map((post) => (
-                  <li key={post.title} className="flex items-baseline justify-between gap-4 border-b border-border/30 py-3 last:border-0">
-                    <span className="text-sm font-medium text-foreground">
-                      {post.href && !post.comingSoon ? (
-                        isExternalBlogPost(post) ? (
-                          <a href={post.href} target="_blank" rel="noreferrer" className="hover:text-primary hover:underline">
-                            {post.title}
-                          </a>
-                        ) : (
-                          <Link href={post.href} className="hover:text-primary hover:underline">
-                            {post.title}
-                          </Link>
-                        )
-                      ) : (
-                        post.title
-                      )}
+              <SectionHeader
+                title="recent posts"
+                description="Notes from production: what broke, what held, and what I would do again."
+                action={
+                  <Link href="/blog" className="touch-target inline-flex items-center gap-1 text-sm font-semibold text-accent-text hover:underline">
+                    All posts <Icon name="arrow_forward" size={16} />
+                  </Link>
+                }
+              />
+              {/* Each post is one row: big title, its summary, a data line; the whole row is the link. */}
+              <ul className="mt-6 flex flex-col border-t border-border/70">
+                {RECENT_POSTS.map((post) => {
+                  const live = post.href && !post.comingSoon;
+                  const external = live && isExternalBlogPost(post);
+                  const title = (
+                    <>
+                      {post.title}
                       {post.comingSoon && (
-                        <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-micro font-normal text-muted-foreground">soon</span>
+                        <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 align-middle text-micro font-medium text-muted-foreground">
+                          soon
+                        </span>
                       )}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                    </span>
-                  </li>
-                ))}
+                    </>
+                  );
+                  return (
+                    <li key={post.title} className="group relative border-b border-border/70">
+                      <div className="flex items-start gap-4 py-5 transition-[padding] duration-standard ease-enter sm:gap-6 sm:group-hover:pl-2">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-serif text-xl leading-snug text-foreground transition-colors group-hover:text-accent-text sm:text-2xl">
+                            {live ? (
+                              external ? (
+                                <a href={post.href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0 focus-visible:outline-none">
+                                  {title}
+                                </a>
+                              ) : (
+                                <Link href={post.href!} className="after:absolute after:inset-0 focus-visible:outline-none">
+                                  {title}
+                                </Link>
+                              )
+                            ) : (
+                              title
+                            )}
+                          </h3>
+                          {post.description && <p className="mt-1.5 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{post.description}</p>}
+                          <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-micro uppercase tracking-[0.12em] text-ink-3">
+                            <time dateTime={post.date}>
+                              {new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            </time>
+                            {post.readingTime ? <span>{post.readingTime} min read</span> : null}
+                            {post.topic ? <span className="text-accent-text">{post.topic}</span> : null}
+                          </p>
+                        </div>
+                        <Icon
+                          name={external ? "arrow_outward" : "arrow_forward"}
+                          size={22}
+                          className="mt-1 shrink-0 text-muted-foreground transition-[transform,color] duration-standard ease-enter group-hover:translate-x-1 group-hover:text-accent-text"
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
-              <Link href="/blog" className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">
-                All posts →
-              </Link>
             </Reveal>
           )}
         </ChapterGroup>
