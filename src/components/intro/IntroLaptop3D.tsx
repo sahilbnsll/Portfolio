@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as THREE from "three";
 import { Canvas, invalidate, useFrame, useThree } from "@react-three/fiber";
+import dynamic from "next/dynamic";
 import { useGLTF } from "@react-three/drei";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MacScreen } from "./MacScreen";
@@ -290,12 +291,16 @@ function Rig({ screenEl, onReady, mode }: { screenEl: React.RefObject<HTMLDivEle
   );
 }
 
+// The CSS laptop's stylesheet, fetched only if this switches to it.
+const FallbackStyles = dynamic(() => import("./MacbookFallbackStyles"), { ssr: false });
+
 /** The 3D laptop and its pinned macOS screen. Falls back to the CSS laptop (rendered alongside) until
  *  the model is ready, and for good where WebGL is unavailable. */
 export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
   const [wanted, setWanted] = React.useState(false);
   const [tier, setTier] = React.useState<"off" | "low" | "high">("low");
   const [ready, setReady] = React.useState(false);
+  const [fallbackStyles, setFallbackStyles] = React.useState(false);
   const screenEl = React.useRef<HTMLDivElement>(null);
   const onReady = React.useCallback(() => setReady(true), []);
 
@@ -307,9 +312,16 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
     setWanted(want);
     const css = mode === "intro" ? "mb-css" : "mb-css-out";
     const root = document.documentElement;
-    if (!want) root.classList.add(css);
+    // Switching to the CSS laptop: load its stylesheet (not part of the 3D path) and show it. Only
+    // where the laptop scene runs at all (wide screens, motion allowed; macbook-intro.css).
+    const fallback = () => {
+      if (!window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches) return;
+      setFallbackStyles(true);
+      root.classList.add(css);
+    };
+    if (!want) fallback();
     const late = window.setTimeout(() => {
-      if (!root.classList.contains(mode === "intro" ? "mb-3d" : "mb-3d-out")) root.classList.add(css);
+      if (!root.classList.contains(mode === "intro" ? "mb-3d" : "mb-3d-out")) fallback();
     }, 15000);
     return () => {
       window.clearTimeout(late);
@@ -322,9 +334,10 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
     return () => document.documentElement.classList.remove(cls);
   }, [wanted, ready, mode]);
 
-  if (!wanted) return null;
+  if (!wanted) return fallbackStyles ? <FallbackStyles /> : null;
   return (
     <div className="mb3-layer" data-ready={ready}>
+      {fallbackStyles && <FallbackStyles />}
       <Canvas
         frameloop="demand"
         // Measure the canvas by its layout size: the overlay is scaled by CSS (the final zoom), and a

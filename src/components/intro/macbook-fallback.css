@@ -1,0 +1,374 @@
+/* The CSS-drawn MacBook (deck, keyboard, trackpad, hinge, lid, logo): only the fallback for when the
+   3D laptop cannot run (no WebGL, or its model did not arrive). Loaded on demand by IntroLaptop3D at
+   the moment it switches to the fallback, so the 3D path never downloads these rules. The wrappers
+   repeat the ones these rules sit in inside macbook-intro.css. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    /* ── Base: a deck reaching toward you from the hinge ─────────────────────── */
+    .mb-deck {
+      --alu: linear-gradient(180deg, #aeb2b8 0%, #c2c5ca 16%, #c8cbd0 58%, #b8bcc1 100%);
+      --well: #0a0a0b;
+      /* The front corners' radius: the same as the lid's top corners, so the shut laptop's outline is
+         one shape, lid on base. The front wall (.mb-lip, .mb-lip-seg) turns round these corners. */
+      --r: calc(var(--mb-bezel) * 2.4);
+      position: absolute;
+      left: 0;
+      top: 100%;
+      width: var(--mb-lid-w);
+      height: var(--mb-deck);
+      transform-origin: 50% 0;
+      /* A hair below the hinge, so the shut lid lies on top of the deck instead of in the same plane
+         (two surfaces in one plane flicker, and at some sizes the deck drew over the lid). */
+      transform: translateY(calc(var(--mb-sw) * 0.006)) rotateX(90deg);
+      transform-style: preserve-3d;
+      border-radius: 1.2% 1.2% var(--r) var(--r) / 1.7% 1.7% var(--r) var(--r);
+      background: var(--alu);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+        inset 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+    /* Dark: Space Gray aluminium, light enough to stand off the dark page */
+    .dark .mb-deck {
+      --alu: linear-gradient(180deg, #55585e 0%, #6a6d73 18%, #70737a 60%, #62656b 100%);
+      --well: #050506;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+    /* Soft contact shadow on the table, just under the deck */
+    .mb-floor {
+      position: absolute;
+      inset: -5% -6% -16% -6%;
+      transform: translateZ(-1px);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.08) 60%, transparent);
+      pointer-events: none;
+    }
+    .dark .mb-floor {
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25) 60%, transparent);
+    }
+    /* Premium Lush Forest Green leather desk mat beneath the MacBook (matching brand #2E6F40) */
+    .mb-desk-mat {
+      position: absolute;
+      inset: -14% -18% -24% -18%;
+      transform: translateZ(-2px);
+      border-radius: calc(var(--mb-bezel) * 3);
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(200, 245, 215, 0.22), transparent 70%),
+        linear-gradient(175deg, #265538 0%, #1e452c 55%, #153320 100%);
+      box-shadow:
+        0 26px 55px -12px rgba(18, 48, 28, 0.35),
+        0 8px 22px -6px rgba(0, 0, 0, 0.15),
+        0 0 0 1px rgba(15, 42, 24, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 0 0 3px rgba(18, 48, 28, 0.5);
+      animation: mb-desk-mat-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 140vh 210vh;
+    }
+    .dark .mb-desk-mat {
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(111, 192, 130, 0.16), transparent 70%),
+        linear-gradient(175deg, #1b3824 0%, #142a1b 55%, #0c1c11 100%);
+      box-shadow:
+        0 35px 75px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1.5px rgba(111, 192, 130, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+        inset 0 0 0 3px rgba(8, 20, 12, 0.6);
+    }
+    @keyframes mb-desk-mat-fade {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    /* Bead-blasted aluminium: a soft sheen where the light falls, darker toward the sides, and the
+       polished edge catching the light all the way round */
+    .mb-deck-top {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(90% 60% at 50% 18%, rgba(255, 255, 255, 0.32), transparent 70%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.06), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.06));
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+    .dark .mb-deck-top {
+      background:
+        radial-gradient(90% 60% at 50% 18%, rgba(255, 255, 255, 0.1), transparent 70%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.14));
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.2),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.12);
+    }
+    /* Speaker grilles either side of the keyboard: fine perforations, as tall as the keyboard */
+    .mb-speaker {
+      position: absolute;
+      top: 4.2%;
+      width: 5.4%;
+      aspect-ratio: 1 / 4.6;
+      border-radius: 4px;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.5) 0 0.6px, transparent 0.95px) 0 0 / 4px 4px;
+    }
+    .dark .mb-speaker {
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.8) 0 0.6px, transparent 0.95px) 0 0 / 4px 4px;
+    }
+    .mb-speaker-l {
+      left: 2.2%;
+    }
+    .mb-speaker-r {
+      right: 2.2%;
+    }
+    /* The keyboard at its real proportions (Laptop.tsx draws it 1024 x 400): 83% of the deck's width */
+    .mb-keyboard {
+      position: absolute;
+      left: 8.6%;
+      right: 8.6%;
+      top: 4.2%;
+      aspect-ratio: 1024 / 400;
+    }
+    .mb-keys {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .mb-keys-well {
+      fill: var(--well);
+    }
+    /* Each key: a darker skirt with the cap face set a little high on it, so the bottom edge reads as
+       the key's side, and a hairline highlight round the face */
+    .mb-key {
+      fill: #050506;
+    }
+    .mb-key-face {
+      fill: #1c1c1e;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 1;
+    }
+    .dark .mb-key-face {
+      fill: #18181a;
+    }
+    .mb-legend {
+      fill: rgba(255, 255, 255, 0.84);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "Segoe UI Symbol", system-ui, sans-serif;
+      font-weight: 500;
+    }
+    .mb-key-icon {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.84);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .mb-key-solid {
+      fill: rgba(255, 255, 255, 0.84);
+    }
+    .mb-key-icon.mb-key-solid {
+      stroke: none;
+    }
+    .mb-key-led {
+      fill: rgba(255, 255, 255, 0.16);
+    }
+    /* The dark hinge bar along the back of the deck, between it and the open screen */
+    .mb-hinge {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 0;
+      height: 2%;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(180deg, #0c0d0f, #26272a);
+    }
+    .mb-touchid {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 1.5;
+    }
+    /* Force Touch trackpad: one sheet of glass, flush with the deck */
+    .mb-trackpad {
+      position: absolute;
+      left: 29.5%;
+      right: 29.5%;
+      top: 58%;
+      height: 37%;
+      border-radius: 2.2% / 3.4%;
+      background:
+        linear-gradient(170deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 55%, rgba(0, 0, 0, 0.02));
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .dark .mb-trackpad {
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.05));
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    /* The front wall, facing you: one straight run between the rounded front corners, and four short
+       pieces round each corner (Laptop.tsx), so the base reads as one solid slab with its top flush on
+       the wall all the way round. A polished chamfer catches the light along the top; the side curves
+       away into shadow toward the table, where a soft contact line grounds it. */
+    .mb-lip,
+    .mb-lip-seg {
+      position: absolute;
+      top: 100%;
+      height: var(--mb-lip);
+      transform-origin: 50% 0;
+      background: linear-gradient(180deg, #f1f2f4 0%, #c9ccd1 9%, #b3b7bd 45%, #9da1a8 80%, #7f838a 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 1px 1.5px rgba(0, 0, 0, 0.28);
+    }
+    .dark .mb-lip,
+    .dark .mb-lip-seg {
+      background: linear-gradient(180deg, #a3a6ac 0%, #6f7278 9%, #5d6066 45%, #4c4f55 80%, #36383d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .mb-lip {
+      left: var(--r);
+      right: var(--r);
+      transform: rotateX(-90deg);
+    }
+    /* Each piece is a chord of the corner's quarter circle (0.39 radii, a little longer so neighbours
+       meet without a gap), standing on its point of the curve and turned to face out */
+    .mb-lip-seg {
+      top: calc(100% - var(--r) * var(--sy));
+      width: calc(var(--r) * 0.43);
+      filter: brightness(var(--shade));
+    }
+    .mb-lip-seg-l {
+      left: calc(var(--r) * var(--sx) - var(--r) * 0.215);
+      transform: rotateZ(var(--a)) rotateX(-90deg);
+    }
+    .mb-lip-seg-r {
+      left: calc(100% - var(--r) * var(--sx) - var(--r) * 0.215);
+      transform: rotateZ(calc(var(--a) * -1)) rotateX(-90deg);
+    }
+    /* The thumb scoop for opening the lid: a shallow cut into the top of the front edge */
+    .mb-lip-notch {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 9.5%;
+      height: 42%;
+      transform: translateX(-50%);
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.05) 70%, rgba(255, 255, 255, 0.12));
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ── Lid: hinged at the bottom, lying flat on the deck when shut ──────────── */
+    .mb-lid {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 100%;
+      transform-style: preserve-3d;
+      animation: mb-lid var(--mb-ease) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 95vh;
+    }
+    @keyframes mb-lid {
+      from { transform: rotateX(-90deg); }
+      to { transform: rotateX(0deg); }
+    }
+    .mb-lid-front,
+    .mb-lid-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: calc(var(--mb-bezel) * 2.4) calc(var(--mb-bezel) * 2.4) calc(var(--mb-bezel) * 0.8)
+        calc(var(--mb-bezel) * 0.8);
+    }
+    /* Black glass bezel inside a thin aluminium rim */
+    .mb-lid-front {
+      background: #050506;
+      box-shadow:
+        inset 0 0 0 calc(var(--mb-bezel) * 0.12) #c4c7cc,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.17) #8a8d93,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.2) #1a1a1c,
+        0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.4);
+    }
+    .dark .mb-lid-front {
+      box-shadow:
+        inset 0 0 0 calc(var(--mb-bezel) * 0.12) #8a8d93,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.17) #45474c,
+        inset 0 0 0 calc(var(--mb-bezel) * 0.2) #121214,
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 1.6vw 4vw -1.6vw rgba(0, 0, 0, 0.75);
+    }
+    /* Which face shows is set explicitly as well as by backface-visibility: Safari does not always
+       hide a back face, and the shut lid flickered to its screen side. The lid is edge-on to the camera
+       at 42vh of scroll (lid, laptop tilt and camera together), so the faces swap there. */
+    .mb-lid-front {
+      animation: mb-face-in steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 42vh;
+    }
+    .mb-lid-back {
+      animation: mb-face-out steps(1, end) both;
+      animation-timeline: scroll(root);
+      animation-range: 0vh 42vh;
+    }
+    @keyframes mb-face-in {
+      from { visibility: hidden; }
+      to { visibility: visible; }
+    }
+    @keyframes mb-face-out {
+      from { visibility: visible; }
+      to { visibility: hidden; }
+    }
+    /* Flipped over the hinge axis, so the logo reads the right way round when the lid is shut, and set
+       back by the lid's thickness so the two faces never share a plane (they z-fought in Safari) */
+    .mb-lid-back {
+      transform: rotateX(180deg) translateZ(calc(var(--mb-sw) * 0.004));
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.18) 48%, transparent 70%),
+        linear-gradient(170deg, #b8bcc2 0%, #a8acb3 50%, #9ba0a7 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.08);
+    }
+    .dark .mb-lid-back {
+      background:
+        linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.12) 45%, transparent 70%),
+        linear-gradient(170deg, #7a7d84, #63666c 50%, #55585e);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 calc(var(--mb-bezel) * 0.35) rgba(0, 0, 0, 0.12),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    /* The lid's Apple logo: mirror-polished stainless steel inlay, accurate to an authentic MacBook */
+    .mb-monogram {
+      width: calc(var(--mb-sw) * 0.082);
+      height: auto;
+      transform: rotate(180deg);
+      filter:
+        drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.25))
+        drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.65));
+      transition: filter 0.3s ease;
+    }
+    /* Each laptop copy names its own gradients (Laptop.tsx) and passes them in */
+    .mb-apple-path {
+      fill: var(--mb-apple-l);
+    }
+    /* Dark mode: mirror-polished dark chrome inlay reflecting ambient highlights against Space Gray lid */
+    .dark .mb-monogram {
+      filter:
+        drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.65))
+        drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.18));
+    }
+    .dark .mb-apple-path {
+      fill: var(--mb-apple-d);
+    }
+
+  }
+}
