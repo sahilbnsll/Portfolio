@@ -1,5 +1,6 @@
 "use client";
 
+import "./mac-screen.css";
 import "./macbook-fallback.css";
 
 /**

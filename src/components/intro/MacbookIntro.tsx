@@ -1,5 +1,4 @@
 import "./macbook-intro.css";
-import Laptop from "./Laptop";
 import IntroControls from "./IntroControls";
 import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
 
@@ -22,8 +21,8 @@ export default function MacbookIntro() {
           <p className="mb-name">Sahil Bansal</p>
           <p className="mb-role">DevOps &amp; Cloud Engineer</p>
         </div>
-        <Laptop id="mb-in" />
-        {/* The 3D laptop (real model); takes over from the CSS one above once loaded (html.mb-3d) */}
+        {/* The 3D laptop (real model), shown once loaded (html.mb-3d). It renders the CSS laptop itself
+            where it has to fall back to it, so that markup is not in every page load. */}
         <IntroLaptop3DLoader />
       </div>
       <IntroControls />

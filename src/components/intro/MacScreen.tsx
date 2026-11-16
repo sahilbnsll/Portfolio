@@ -1,4 +1,5 @@
-import "./mac-screen.css";
+// Styles: mac-screen.css, imported by the lazily loaded modules that show this screen
+// (IntroLaptop3D, MacbookFallbackStyles), so phones, which never play the intro, never download it.
 import { LiveBattery, LiveClock } from "./MacStatusLive";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";

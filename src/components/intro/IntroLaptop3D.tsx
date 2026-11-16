@@ -7,6 +7,8 @@ import dynamic from "next/dynamic";
 import { useGLTF } from "@react-three/drei";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MacScreen } from "./MacScreen";
+import Laptop from "./Laptop";
+import "./mac-screen.css";
 import { detectGLTier } from "@/components/three/gl-store";
 import { clamp01, ease, lerp, matrix3dFor } from "@/components/three/scenes/macbook/introMath";
 
@@ -334,35 +336,45 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
     return () => document.documentElement.classList.remove(cls);
   }, [wanted, ready, mode]);
 
-  if (!wanted) return fallbackStyles ? <FallbackStyles /> : null;
+  // The CSS laptop, only once switched to it: a sibling of this layer, since the scene CSS addresses
+  // it as the overlay's direct child.
+  const cssLaptop = fallbackStyles ? (
+    <>
+      <FallbackStyles />
+      <Laptop id={mode === "intro" ? "mb-in" : "mb-out"} />
+    </>
+  ) : null;
+  if (!wanted) return cssLaptop;
   return (
-    <div className="mb3-layer" data-ready={ready}>
-      {fallbackStyles && <FallbackStyles />}
-      <Canvas
-        frameloop="demand"
-        // Measure the canvas by its layout size: the overlay is scaled by CSS (the final zoom), and a
-        // measure that included the scale would resize the drawing buffer mid-zoom.
-        resize={{ offsetSize: true, scroll: false }}
-        // Phones and slower machines draw at up to 1.5x: the laptop stays sharp at that size and each
-        // frame of the scroll costs about half the pixels.
-        dpr={[1, tier === "high" ? 2 : 1.5]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        camera={{ fov: FOV, near: 0.01, far: 20 }}
-        style={{ position: "absolute", inset: 0 }}
-      >
-        <React.Suspense fallback={null}>
-          <Rig screenEl={screenEl} onReady={onReady} mode={mode} />
-        </React.Suspense>
-      </Canvas>
-      {/* The macOS screen: laid out flat at the display's final size, then bent onto the 3D display */}
-      <div ref={screenEl} className="mb3-screen">
-        <div className="mb-display" style={{ left: 0, top: 0 }}>
-          <MacScreen />
-          <div className="mb-screen-off" />
-          <div className="mb-glare" />
+    <>
+      {cssLaptop}
+      <div className="mb3-layer" data-ready={ready}>
+        <Canvas
+          frameloop="demand"
+          // Measure the canvas by its layout size: the overlay is scaled by CSS (the final zoom), and a
+          // measure that included the scale would resize the drawing buffer mid-zoom.
+          resize={{ offsetSize: true, scroll: false }}
+          // Phones and slower machines draw at up to 1.5x: the laptop stays sharp at that size and each
+          // frame of the scroll costs about half the pixels.
+          dpr={[1, tier === "high" ? 2 : 1.5]}
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          camera={{ fov: FOV, near: 0.01, far: 20 }}
+          style={{ position: "absolute", inset: 0 }}
+        >
+          <React.Suspense fallback={null}>
+            <Rig screenEl={screenEl} onReady={onReady} mode={mode} />
+          </React.Suspense>
+        </Canvas>
+        {/* The macOS screen: laid out flat at the display's final size, then bent onto the 3D display */}
+        <div ref={screenEl} className="mb3-screen">
+          <div className="mb-display" style={{ left: 0, top: 0 }}>
+            <MacScreen />
+            <div className="mb-screen-off" />
+            <div className="mb-glare" />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

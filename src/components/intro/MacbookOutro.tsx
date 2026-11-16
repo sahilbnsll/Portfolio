@@ -1,5 +1,4 @@
 import "./macbook-intro.css";
-import Laptop from "./Laptop";
 import OutroCard from "./OutroCard";
 import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
 
@@ -19,8 +18,7 @@ export default function MacbookOutro() {
       <div className="mb-outro">
         <div className="mb-backdrop" aria-hidden="true" />
         <div className="mb-outro-scene" aria-hidden="true">
-          <Laptop id="mb-out" />
-          {/* the same 3D laptop as the intro, once loaded (html.mb-3d-out) */}
+          {/* the same 3D laptop as the intro, once loaded (html.mb-3d-out); CSS laptop as its fallback */}
           <IntroLaptop3DLoader mode="outro" />
         </div>
         <OutroCard />
