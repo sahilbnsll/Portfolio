@@ -91,8 +91,10 @@ export default function InfraHub({ className }: { className?: string }) {
   };
   React.useEffect(() => clear, []);
   React.useEffect(() => {
+    // Follow the newest line. Not on mount: the log then holds one line, and reading its height
+    // would force a layout of the whole page in the middle of hydration.
     const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && lines.length > 1) el.scrollTop = el.scrollHeight;
   }, [lines]);
 
   const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));

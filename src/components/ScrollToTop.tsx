@@ -12,14 +12,22 @@ export default function ScrollToTop() {
         // Show past 320px, hide below 260px. The gap (hysteresis) stops the button popping
         // in and out when the scroll position hovers around a single threshold.
         const toggleVisibility = () => {
+            // Near the top it stays hidden whatever the intro's length (which only subtracts), so
+            // skip measuring it: that read forces a layout, and at mount it lands mid-hydration.
+            if (window.scrollY <= 260) return setIsVisible(false);
             // On the home page the page starts after the MacBook intro's stretch of scroll.
             const y = window.scrollY - introLength();
             setIsVisible((visible) => (visible ? y > 260 : y > 320));
         };
 
-        toggleVisibility();
+        // The first check waits a frame: reading the scroll position forces a style and layout pass,
+        // and during hydration that pass would land inside the hydration task.
+        const first = window.requestAnimationFrame(toggleVisibility);
         window.addEventListener("scroll", toggleVisibility, { passive: true });
-        return () => window.removeEventListener("scroll", toggleVisibility);
+        return () => {
+            window.cancelAnimationFrame(first);
+            window.removeEventListener("scroll", toggleVisibility);
+        };
     }, []);
 
     const scrollToTop = () => {
