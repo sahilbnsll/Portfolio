@@ -15,6 +15,7 @@ import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
 import MotionEngine from "./MotionEngine";
 import SmoothScroll from "./SmoothScroll";
 import dynamic from "next/dynamic";
+import { useAfterLoad } from "@/hooks/useAfterLoad";
 
 // The WebGL layers (background field + every 3D scene): three.js loads in its own chunk, after
 // first paint, and never on the server.
@@ -26,23 +27,7 @@ const GLRoot = dynamic(() => import("./three/GLRoot"), { ssr: false });
  * The backdrop fades in a moment later; section scenes already show their still pictures until then.
  */
 function AfterLoad({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = React.useState(false);
-  React.useEffect(() => {
-    let idle = 0;
-    let timer = 0;
-    const go = () => {
-      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(() => setReady(true), { timeout: 2500 });
-      else timer = window.setTimeout(() => setReady(true), 600);
-    };
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
-    return () => {
-      window.removeEventListener("load", go);
-      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
-      clearTimeout(timer);
-    };
-  }, []);
-  return ready ? <>{children}</> : null;
+  return useAfterLoad() ? <>{children}</> : null;
 }
 
 // framer-motion's features arrive in their own chunk after first paint (Reactive Resume
