@@ -58,24 +58,43 @@ function glow() {
   return glowTexture;
 }
 
-/** Loads the tools' logos once; the faces are drawn when they arrive. */
+/**
+ * Loads the tools' logos once; the faces are drawn when they arrive. Each SVG is fetched as text and
+ * given an explicit size before it becomes an image: mobile browsers (Safari above all) draw nothing
+ * into a canvas from an SVG without a width and height of its own, which left the tiles blank.
+ */
 function useLogos() {
   const [imgs, setImgs] = React.useState<HTMLImageElement[] | null>(null);
   React.useEffect(() => {
     let live = true;
+    const urls: string[] = [];
+    const sized = (svg: string) =>
+      svg.replace(/<svg\b([^>]*)>/, (_tag, attrs: string) => {
+        const clean = attrs.replace(/\s(width|height)="[^"]*"/g, "");
+        return `<svg${clean} width="256" height="256">`;
+      });
+    const load = (src: string) =>
+      new Promise<HTMLImageElement>((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(img); // a missing logo just leaves the tile plain
+        img.src = src;
+      });
     Promise.all(
-      STAGES.map(
-        (s) =>
-          new Promise<HTMLImageElement>((resolve) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(img); // a missing logo just leaves the tile plain
-            img.src = s.logo;
-          }),
+      STAGES.map((s) =>
+        fetch(s.logo)
+          .then((r) => r.text())
+          .then((svg) => {
+            const url = URL.createObjectURL(new Blob([sized(svg)], { type: "image/svg+xml" }));
+            urls.push(url);
+            return load(url);
+          })
+          .catch(() => load(s.logo)),
       ),
     ).then((all) => live && setImgs(all));
     return () => {
       live = false;
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
   }, []);
   return imgs;

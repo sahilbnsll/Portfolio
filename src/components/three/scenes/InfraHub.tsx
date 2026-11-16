@@ -220,12 +220,12 @@ export default function InfraHub({ className }: { className?: string }) {
           </span>
           <span className="hidden text-small text-muted-foreground sm:inline">main → production · eu-central-1</span>
         </div>
-        <div className="flex gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <button
             type="button"
             disabled={busy}
             onClick={() => run(false)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary py-2 pl-3 pr-4 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_-10px_hsl(var(--primary)/0.8)] transition-[filter,opacity,transform] duration-quick hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-2 pl-3 pr-4 text-[0.8rem] sm:text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_-10px_hsl(var(--primary)/0.8)] transition-[filter,opacity,transform] duration-quick hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             <Icon name="play_arrow" size={18} />
             {phase === "idle" ? "Ship a change" : "Ship again"}
@@ -234,10 +234,11 @@ export default function InfraHub({ className }: { className?: string }) {
             type="button"
             disabled={busy}
             onClick={() => run(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background py-2 pl-3 pr-4 text-sm font-semibold text-foreground transition-[border-color,color,background-color,transform] duration-quick hover:border-danger/60 hover:bg-danger-soft hover:text-danger-text active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background py-2 pl-3 pr-4 text-[0.8rem] sm:text-sm font-semibold text-foreground transition-[border-color,color,background-color,transform] duration-quick hover:border-danger/60 hover:bg-danger-soft hover:text-danger-text active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon name="warning" size={18} />
-            Ship a bad change
+            <span className="sm:hidden">Bad change</span>
+            <span className="hidden sm:inline">Ship a bad change</span>
           </button>
         </div>
       </div>
@@ -258,7 +259,7 @@ export default function InfraHub({ className }: { className?: string }) {
                 {focus >= 0 && <span className="font-normal text-muted-foreground"> · {STAGES[focus].tool}</span>}
               </p>
             </div>
-            <div aria-hidden="true" className="flex shrink-0 gap-1">
+            <div aria-hidden="true" className="hidden shrink-0 gap-1 sm:flex">
               {STAGES.map((s, i) => (
                 <span
                   key={s.id}
