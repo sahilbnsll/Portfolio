@@ -210,7 +210,7 @@ export default function ContactForm() {
       <div className="flex flex-col gap-3">
         <Button
           type="submit"
-          variant="black_white"
+          variant="default"
           size="lg"
           disabled={isSubmitting}
           loading={isSubmitting}

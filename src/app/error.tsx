@@ -24,7 +24,7 @@ export default function Error({
         <Button onClick={() => reset()} variant="outline">
           Try again
         </Button>
-        <Button onClick={() => (window.location.href = "/")} variant="black_white">
+        <Button onClick={() => (window.location.href = "/")} variant="default">
           Back to home
         </Button>
       </div>

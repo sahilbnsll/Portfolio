@@ -65,7 +65,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
             </Button>
             <Button
               onClick={() => window.location.reload()}
-              variant="black_white"
+              variant="default"
               size="sm"
             >
               Reload page
