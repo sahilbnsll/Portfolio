@@ -446,17 +446,13 @@ html.lenis body {
   background-color: hsl(var(--accent-soft));
   color: hsl(var(--foreground));
 }
-/* The parts no component draws, themed from the palette: the text caret, the page scrollbar and a
-   keyboard focus ring for anything that does not style its own. */
+/* The parts no component draws, themed from the palette: the text caret, form controls and the
+   page scrollbar. (Focus rings stay with each component: some, like project cards, draw the ring on
+   the card, not on the link inside it.) */
 html {
   caret-color: hsl(var(--primary));
   accent-color: hsl(var(--primary));
   scrollbar-color: hsl(var(--foreground) / 0.22) hsl(var(--background));
-}
-:where(a, button, [role="button"], [tabindex]):focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 3px;
-  border-radius: 6px;
 }
 
 @layer components {

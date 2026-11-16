@@ -345,25 +345,25 @@ export default function InfraHub({ className }: { className?: string }) {
 
 function StatusIcon({ s }: { s: StageStatus }) {
   const base = "flex size-4 shrink-0 items-center justify-center rounded-full";
-  if (s === "run") return <span aria-label="running" className={cn(base, "border-2 border-primary border-t-transparent motion-safe:animate-spin")} />;
+  if (s === "run") return <span role="img" aria-label="running" className={cn(base, "border-2 border-primary border-t-transparent motion-safe:animate-spin")} />;
   if (s === "ok")
     return (
-      <span aria-label="passed" className={cn(base, "bg-primary text-primary-foreground")}>
+      <span role="img" aria-label="passed" className={cn(base, "bg-primary text-primary-foreground")}>
         <Icon name="check" size={12} />
       </span>
     );
   if (s === "fail")
     return (
-      <span aria-label="failed" className={cn(base, "bg-danger text-white")}>
+      <span role="img" aria-label="failed" className={cn(base, "bg-danger text-white")}>
         <Icon name="close" size={12} />
       </span>
     );
   if (s === "rollback")
     return (
-      <span aria-label="rolled back" className={cn(base, "bg-warn text-black")}>
+      <span role="img" aria-label="rolled back" className={cn(base, "bg-warn text-black")}>
         <Icon name="undo" size={12} />
       </span>
     );
-  if (s === "skipped") return <span aria-label="skipped" className={cn(base, "border border-dashed border-input")} />;
-  return <span aria-label="pending" className={cn(base, "border border-input")} />;
+  if (s === "skipped") return <span role="img" aria-label="skipped" className={cn(base, "border border-dashed border-input")} />;
+  return <span role="img" aria-label="pending" className={cn(base, "border border-input")} />;
 }
