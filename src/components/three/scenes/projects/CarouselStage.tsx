@@ -4,6 +4,22 @@ import * as React from "react";
 import { Scene3D } from "../../Scene3D";
 import { useGL } from "../../gl-store";
 import CarouselScene from "./CarouselScene";
+
+/** A cover that fails to load leaves the ring out, not the page: the strip of covers under the
+ *  slot stays, as it does on screens without WebGL. (Errors in the scene would otherwise reach the
+ *  site-wide boundary, since the shared canvas renders it.) */
+class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn("[projects carousel] 3D covers unavailable:", error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 import type { CarouselMotion } from "./motion";
 
 /**
@@ -27,9 +43,11 @@ export default function CarouselStage({
   const { tier } = useGL();
   return (
     <Scene3D label="Case study covers on a turning ring" className={className}>
-      <React.Suspense fallback={null}>
-        <CarouselScene images={images} motion={motion} lowTier={tier === "low"} onOpen={onOpen} onReady={onReady} />
-      </React.Suspense>
+      <SceneBoundary>
+        <React.Suspense fallback={null}>
+          <CarouselScene images={images} motion={motion} lowTier={tier === "low"} onOpen={onOpen} onReady={onReady} />
+        </React.Suspense>
+      </SceneBoundary>
     </Scene3D>
   );
 }
