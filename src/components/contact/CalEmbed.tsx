@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Script from "next/script";
 import { useTheme } from "next-themes";
+import { useNearOnce } from "@/hooks/useNearOnce";
 
 const CAL_LINK = "sahilbansal/quick-chat-with-sahil";
 
@@ -20,6 +21,9 @@ const CAL_LINK = "sahilbansal/quick-chat-with-sahil";
  */
 export default function CalEmbed() {
   const { resolvedTheme } = useTheme();
+  // Cal's scripts (about half a megabyte) load as the calendar comes near the screen, not with the
+  // page; its box keeps its height meanwhile, so nothing moves when it arrives.
+  const [boxRef, near] = useNearOnce<HTMLDivElement>("800px");
 
   useEffect(() => {
     const syncCal = () => {
@@ -57,7 +61,10 @@ export default function CalEmbed() {
 
   return (
     <>
-      <div className="cal-embed-container min-h-[580px] w-full sm:min-h-[520px]">
+      <div
+        ref={boxRef}
+        className="cal-embed-container min-h-[580px] w-full sm:min-h-[520px]"
+      >
         <div
           id="my-cal-inline"
           role="region"
@@ -65,11 +72,12 @@ export default function CalEmbed() {
           className="min-h-[580px] w-full sm:min-h-[520px]"
         />
       </div>
-      <Script
-        id="cal-embed"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
+      {near && (
+        <Script
+          id="cal-embed"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
             (function (C, A, L) {
               let p = function (a, ar) { a.q.push(ar); };
               let d = C.document;
@@ -115,8 +123,9 @@ export default function CalEmbed() {
               layout: "month_view",
             });
           `,
-        }}
-      />
+          }}
+        />
+      )}
     </>
   );
 }
