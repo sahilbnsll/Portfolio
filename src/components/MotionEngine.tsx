@@ -81,10 +81,10 @@ export default function MotionEngine() {
     // Show an element: at once (on screen at start) or with its arrival.
     const arrive = (el: Element, delay: number, instant = false) => {
       const kind = el.getAttribute("data-animate") || "up";
-      const ms = instant ? 0 : 900;
+      const ms = instant ? 0 : 640;
       if (kind === "words") {
         const words = [...el.querySelectorAll(".pull-word > span")].map((w, i) =>
-          play(w, { opacity: 0, translate: "0 105%" }, SHOWN, instant ? 0 : delay + i * 60, ms),
+          play(w, { opacity: 0, translate: "0 105%" }, SHOWN, instant ? 0 : delay + i * 45, ms),
         );
         settle(el, words);
         return;
@@ -103,7 +103,7 @@ export default function MotionEngine() {
         for (const el of entering) {
           const i = perParent.get(el.parentElement) ?? 0;
           perParent.set(el.parentElement, i + 1);
-          arrive(el, Math.min(i, 8) * 70);
+          arrive(el, Math.min(i, 8) * 55);
           io.unobserve(el);
         }
       },

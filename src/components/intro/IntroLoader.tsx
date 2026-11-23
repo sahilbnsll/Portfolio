@@ -19,6 +19,8 @@ const GREETINGS = ["Hello", "नमस्ते", "Bonjour", "Hola", "Ciao", "Ha
 const LANGS = ["en", "hi", "fr", "es", "it", "de", "ja", "ko"];
 const STEP_MS = 700; // per greeting; the CSS cycle is GREETINGS.length * STEP_MS
 const MIN_MS = 2_800;
+/** Back again in the same visit (everything cached): the curtain only waits for the laptop. */
+const MIN_REPEAT_MS = 1_200;
 /** After this the laptop switches to its CSS stand-in (if the 3D one is still not ready) and the
  *  curtain lifts as soon as that is on the page; HARD_MS lifts it whatever happens. */
 const MAX_MS = 25_000;
@@ -70,6 +72,15 @@ export default function IntroLoader() {
     const start = nav?.responseStart ?? 0;
     const elapsed = () => performance.now() - start;
 
+    let repeat = false;
+    try {
+      repeat = sessionStorage.getItem("mb-greeted") === "1";
+      sessionStorage.setItem("mb-greeted", "1");
+    } catch {
+      /* storage blocked: treat as a first visit */
+    }
+    const minMs = repeat ? MIN_REPEAT_MS : MIN_MS;
+
     let fonts = false;
     document.fonts?.ready.then(() => (fonts = true));
 
@@ -118,7 +129,7 @@ export default function IntroLoader() {
       paint(shown);
       if (shown === 100) {
         fullAt ||= elapsed();
-        if (elapsed() - fullAt > 350 && elapsed() > MIN_MS) return lift();
+        if (elapsed() - fullAt > 350 && elapsed() > minMs) return lift();
       }
       if (elapsed() > MAX_MS && !askedFallback) {
         askedFallback = true;

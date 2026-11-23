@@ -138,7 +138,7 @@ export default function Header() {
       data-hidden={isHidden}
       data-lifted={lifted}
       className={cn(
-        "sticky top-0 z-50 border-b border-transparent bg-background/70 backdrop-blur-xl [transition:transform_250ms_var(--ease-out-strong),box-shadow_350ms_ease,background-color_350ms_ease,border-color_350ms_ease] data-[hidden=true]:-translate-y-full data-[lifted=true]:border-border/60 data-[lifted=true]:bg-background/75 data-[lifted=true]:shadow-[0_14px_34px_-24px_rgba(0,0,0,0.45)]",
+        "sticky top-0 z-50 border-b border-transparent bg-background/80 backdrop-blur-md [transition:transform_250ms_var(--ease-out-strong),box-shadow_350ms_ease,background-color_350ms_ease,border-color_350ms_ease] data-[hidden=true]:-translate-y-full data-[lifted=true]:border-border/60 data-[lifted=true]:bg-background/75 data-[lifted=true]:shadow-[0_14px_34px_-24px_rgba(0,0,0,0.45)]",
         !prefersReducedMotion && "animate-slide-down-fade-in",
       )}
     >
@@ -167,7 +167,7 @@ export default function Header() {
 
         {/* Routes */}
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-0.5 rounded-full border border-border/70 bg-card/70 p-1 shadow-e1 backdrop-blur">
+          <ul className="flex items-center gap-0.5 rounded-full border border-border/70 bg-card/80 p-1 shadow-e1">
             {navLinks.map((nav) => {
               const active = isNavActive(currentPathname, hash, nav.href);
               return (
@@ -199,7 +199,7 @@ export default function Header() {
 
         {/* Tools */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-border/70 bg-card/70 px-1.5 py-1 shadow-e1 backdrop-blur sm:gap-2 sm:px-2">
+          <div className="flex items-center gap-1 rounded-full border border-border/70 bg-card/80 px-1.5 py-1 shadow-e1 sm:gap-2 sm:px-2">
             {showViewToggle && (
               <div className="hidden items-center min-[380px]:flex">
                 <ViewModeToggle />
