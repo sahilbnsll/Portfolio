@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/collapsible";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
-import { useGL } from "@/components/three/gl-store";
+import { useGL, useWantGLNear } from "@/components/three/gl-store";
 
 // The 3D model of the same tour. Loaded only where WebGL is on; elsewhere the 2D walkthrough
 // below is the whole section.
@@ -93,6 +93,7 @@ export default function SystemWalkthrough() {
   const railRef = useRef<HTMLOListElement>(null);
   const mounted = useRef(false);
   const gl = useGL();
+  const wantGL = useWantGLNear<HTMLDivElement>();
   const show3D = gl.ready && gl.tier !== "off";
 
   // On narrow screens the rail scrolls sideways: keep the current stop in view. Scrolls only
@@ -159,7 +160,7 @@ export default function SystemWalkthrough() {
   const StepIcon = step.icon;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-e1">
+    <div ref={wantGL} className="overflow-hidden rounded-xl border border-border bg-card shadow-e1">
       {/* Tour picker and position */}
       <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <SegmentedControl

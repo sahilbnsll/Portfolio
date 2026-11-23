@@ -249,6 +249,21 @@ export default function NetworkField({ count, animate, path = "/" }: { count: nu
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
+  // How far the page scrolls, measured when its size changes rather than every frame (reading the
+  // document's height in a frame can force a layout of the whole page mid-scroll).
+  const scrollRoom = React.useRef(1);
+  React.useEffect(() => {
+    const measure = () => (scrollRoom.current = Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
   useFrame((_, delta) => {
     // Reduced motion: one still frame (the layer renders on demand), no parallax, no drift.
     if (!animate) {
@@ -286,8 +301,7 @@ export default function NetworkField({ count, animate, path = "/" }: { count: nu
     p.x += (p.tx - p.x) * Math.min(1, dt * 2.5);
     p.y += (p.ty - p.y) * Math.min(1, dt * 2.5);
     // Scroll parallax: the whole page maps onto most of the slab, travelled more slowly than the page.
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, window.scrollY / max);
+    const progress = Math.min(1, window.scrollY / scrollRoom.current);
     const targetY = -progress * (field.span - 14);
     const g = group.current;
     if (g) {

@@ -13,9 +13,11 @@ import Chat from "./Chat";
 import ErrorBoundary from "./ErrorBoundary"; // Import the ErrorBoundary
 import ClientOnly from "./ClientOnly"; // Import the new ClientOnly component
 import MotionEngine from "./MotionEngine";
+import OffscreenPause from "./OffscreenPause";
 import SmoothScroll from "./SmoothScroll";
 import dynamic from "next/dynamic";
 import { useAfterLoad } from "@/hooks/useAfterLoad";
+import { detectGLTier, useGL } from "./three/gl-store";
 
 // The WebGL layers (background field + every 3D scene): three.js loads in its own chunk, after
 // first paint, and never on the server.
@@ -28,6 +30,21 @@ const GLRoot = dynamic(() => import("./three/GLRoot"), { ssr: false });
  */
 function AfterLoad({ children }: { children: React.ReactNode }) {
   return useAfterLoad() ? <>{children}</> : null;
+}
+
+/**
+ * Loads the WebGL layers where they pay for themselves: on capable machines always (the backdrop
+ * shows on every page); on phones and modest machines only once a page has a 3D scene near the
+ * screen (they get no backdrop), so pages without scenes never download three.js there.
+ */
+function GLGate() {
+  const { wanted } = useGL();
+  const [tier] = React.useState(() => detectGLTier());
+  const [on, setOn] = React.useState(false);
+  React.useEffect(() => {
+    if (tier === "high" || (tier === "low" && wanted > 0)) setOn(true);
+  }, [tier, wanted]);
+  return on ? <GLRoot /> : null;
 }
 
 // framer-motion's features arrive in their own chunk after first paint (Reactive Resume
@@ -52,9 +69,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 <TerminalProvider>
                   {children}
                   <MotionEngine />
+                  <OffscreenPause />
                   <SmoothScroll />
                   <AfterLoad>
-                    <GLRoot />
+                    <GLGate />
                   </AfterLoad>
                   <ClientOnly>
                     <Chat />

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { useGL } from "../gl-store";
+import { useGL, useWantGLNear } from "../gl-store";
 import { CarouselMotion } from "./projects/motion";
 import CoverStrip from "./projects/CoverStrip";
 
@@ -33,6 +33,7 @@ export default function ProjectsCarousel({ slides }: { slides: CarouselSlide[] }
   const router = useRouter();
   const reduced = usePrefersReducedMotion();
   const { ready, tier } = useGL();
+  const wantGL = useWantGLNear<HTMLElement>();
   const motion = React.useMemo(() => new CarouselMotion(slides.length), [slides.length]);
   const [front, setFront] = React.useState(0);
   const [stepped, setStepped] = React.useState(false);
@@ -76,6 +77,7 @@ export default function ProjectsCarousel({ slides }: { slides: CarouselSlide[] }
 
   return (
     <section
+      ref={wantGL}
       aria-roledescription="carousel"
       aria-label="Case studies"
       className="-mx-4 flex flex-col gap-2 sm:mx-0"

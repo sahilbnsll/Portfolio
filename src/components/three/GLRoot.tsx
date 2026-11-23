@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, View } from "@react-three/drei";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { usePathname } from "next/navigation";
@@ -51,20 +51,26 @@ export default function GLRoot() {
 
   if (tier === "off") return null;
   const maxDpr = 1.5;
-  const bgLoop = !visible || introCovering ? "never" : reduced ? "demand" : "always";
+  // The backdrop draws on demand, at most BACKDROP_FPS while it moves: a slow drifting field looks
+  // the same at 30 frames a second, and every frame it skips leaves the page's own work room.
+  const bgLoop = !visible || introCovering ? "never" : "demand";
 
   return (
     <>
-      <div aria-hidden="true" className="gl-backdrop">
-        <Canvas
-          frameloop={bgLoop}
-          dpr={Math.min(dpr, 1.25)}
-          gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
-          camera={{ position: [0, 0, 10], fov: 55, near: 0.1, far: 60 }}
-        >
-          <NetworkField count={tier === "high" ? 300 : 150} animate={!reduced} path={path} />
-        </Canvas>
-      </div>
+      {/* The backdrop is for capable machines; phones and modest machines get the plain page. */}
+      {tier === "high" && (
+        <div aria-hidden="true" className="gl-backdrop">
+          <Canvas
+            frameloop={bgLoop}
+            dpr={Math.min(dpr, 1.25)}
+            gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
+            camera={{ position: [0, 0, 10], fov: 55, near: 0.1, far: 60 }}
+          >
+            <NetworkField count={300} animate={!reduced} path={path} />
+            {bgLoop === "demand" && !reduced && <FrameCap fps={BACKDROP_FPS} />}
+          </Canvas>
+        </div>
+      )}
       <div aria-hidden="true" className="gl-scenes">
         <Canvas
           eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -83,6 +89,27 @@ export default function GLRoot() {
       </div>
     </>
   );
+}
+
+const BACKDROP_FPS = 30;
+
+/** Asks its canvas for a frame at most `fps` times a second (the canvas renders on demand). */
+function FrameCap({ fps }: { fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  React.useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const step = (t: number) => {
+      if (t - last >= 1000 / fps - 2) {
+        last = t;
+        invalidate();
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [fps, invalidate]);
+  return null;
 }
 
 /** True while the home page's MacBook intro covers the page (the backdrop has nothing to show). */

@@ -47,6 +47,8 @@ export function Scene3D({
     return () => io.disconnect();
   }, [margin]);
 
+  // Near the screen: ask for the scene layer (on phones it is only loaded for pages with scenes).
+  React.useEffect(() => (near ? glStore.want() : undefined), [near]);
   const live = ready && tier !== "off" && near;
   React.useEffect(() => (live ? glStore.claim() : undefined), [live]);
 

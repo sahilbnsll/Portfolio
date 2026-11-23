@@ -9,7 +9,7 @@ import SkillNavigator from "./SkillNavigator";
 import SkillBento from "./skills/SkillBento";
 import { START_ID, nodeById } from "@/lib/skill-graph";
 import { SKILL_EXPLORE_EVENT } from "@/lib/skill-explore";
-import { useGL } from "@/components/three/gl-store";
+import { useGL, useWantGLNear } from "@/components/three/gl-store";
 
 // d3 is only fetched if someone switches to the force graph.
 const SkillDependenciesGraph = dynamic(() => import("./SkillDependenciesGraph"), {
@@ -39,6 +39,7 @@ export default function SkillsExplorer() {
   const [trail, setTrail] = useState<string[]>([START_ID]);
   // The Graph tab is 3D by default; the switch only appears where WebGL is available.
   const { ready, tier } = useGL();
+  const wantGL = useWantGLNear<HTMLElement>();
   const canSee3d = ready && tier !== "off";
   const [dim, setDim] = useState<Dim>("3d");
   const show3d = canSee3d && dim === "3d";
@@ -59,7 +60,7 @@ export default function SkillsExplorer() {
   }, []);
 
   return (
-    <section id="skill-graph" className="flex scroll-mt-28 flex-col gap-5 sm:gap-6">
+    <section ref={wantGL} id="skill-graph" className="flex scroll-mt-28 flex-col gap-5 sm:gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeader title="skill dependencies" description={mode === "graph" && show3d ? GRAPH_3D : DESCRIPTIONS[mode]} />
         <SegmentedControl

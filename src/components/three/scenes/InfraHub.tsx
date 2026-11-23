@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
+import { useNearOnce } from "@/hooks/useNearOnce";
 
 /**
  * "Ship a change": the delivery path Sahil builds, run live. A commit travels through test, build
@@ -84,6 +85,7 @@ export default function InfraHub({ className }: { className?: string }) {
   const sim = React.useRef<SimState>({ stage: -1, t: 0, reverse: false, running: false });
   const timers = React.useRef<number[]>([]);
   const logRef = React.useRef<HTMLOListElement>(null);
+  const [boardRef, boardNear] = useNearOnce<HTMLDivElement>();
 
   const clear = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -248,8 +250,9 @@ export default function InfraHub({ className }: { className?: string }) {
       <div className="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         {/* The board */}
         <div className="relative">
-          <div className="h-[20rem] w-full sm:h-[26rem] lg:h-full lg:min-h-[30rem]">
-            <PipelineSlot status={status} sim={sim} phase={phase} className="h-full w-full" />
+          <div ref={boardRef} className="h-[20rem] w-full sm:h-[26rem] lg:h-full lg:min-h-[30rem]">
+            {/* The 3D board's code (and three.js) loads as the section comes near, not with the page */}
+            {boardNear && <PipelineSlot status={status} sim={sim} phase={phase} className="h-full w-full" />}
           </div>
           <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
