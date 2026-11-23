@@ -10,9 +10,10 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { STAGES, type Phase, type SimState, type StageStatus } from "./InfraHub";
 
 /**
- * The 3D board for "Ship a change" (src/components/three/scenes/InfraHub.tsx): eight blocks laid
- * out as a snake, front row left to right, back row right to left, wired in order. The running
- * stage rises and glows, a packet of light carries the change along each pipe, finished stages
+ * The 3D board for "Ship a change" (src/components/three/scenes/InfraHub.tsx): eight building
+ * blocks laid out as a snake, front row left to right, back row right to left, wired in order.
+ * Each block sits on a plinth: a body with a status light strip, labelled sides (stage and tool)
+ * and the tool's app tile on top. The running stage lifts off its plinth and glows, a packet of light carries the change along each pipe, finished stages
  * stay lit, and a failed check turns red while the packet runs back to the sync block.
  */
 
@@ -31,6 +32,11 @@ const segment = (i: number) => {
   return new THREE.LineCurve3(a, b);
 };
 
+/** A block: plinth, body, light strip (world units). The body's top is BODY_TOP. */
+const BLOCK = { plinth: 1.78, plinthH: 0.16, body: 1.4, bodyH: 0.92, strip: 0.1 };
+const BODY_BASE = BLOCK.plinthH;
+const BODY_TOP = BODY_BASE + BLOCK.bodyH;
+
 /** Lays a plane flat on a block's top, turned so its text reads upright from the isometric camera. */
 const FACE_UP: [number, number, number] = [-Math.PI / 2, 0, Math.PI / 4];
 
@@ -38,7 +44,7 @@ type Palette = { plate: string; block: string; edge: string; accent: string; pip
 
 /** The board's palette, one per theme, read again whenever the theme switches. */
 const DARK: Palette = { plate: "#111317", block: "#1c1f25", edge: "#2b2f37", accent: "#6fc082", pipe: "#4b515b", danger: "#ff6b5e", warn: "#f2b544", ink: "#e9e9e6", onAccent: "#07150a" };
-const LIGHT: Palette = { plate: "#f6f6f3", block: "#ffffff", edge: "#d9d9d4", accent: "#2e6f40", pipe: "#a9aaa4", danger: "#d1453b", warn: "#e3a21a", ink: "#1b1b1d", onAccent: "#f7fcf8" };
+const LIGHT: Palette = { plate: "#ecece7", block: "#ffffff", edge: "#cfcfc8", accent: "#2e6f40", pipe: "#a9aaa4", danger: "#d1453b", warn: "#e3a21a", ink: "#1b1b1d", onAccent: "#f7fcf8" };
 const readPalette = () => (isDarkTheme() ? DARK : LIGHT);
 
 /** A soft round light, tinted by each material's colour: the pools under lit blocks. */
@@ -138,6 +144,33 @@ function faceTexture(logo: HTMLImageElement | undefined, caption: string, frame:
   return tex;
 }
 
+/** A block's side: a small engraved label, like the plate on a rack unit. */
+function sideTexture(big: string, small: string, ink: string, muted: string, family: string) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 168;
+  const g = c.getContext("2d")!;
+  g.textBaseline = "alphabetic";
+  g.fillStyle = muted;
+  g.font = "600 24px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  g.fillText(small.toUpperCase(), 20, 44, 216);
+  g.fillStyle = ink;
+  g.font = `700 54px ${family}`;
+  g.fillText(big, 18, 108, 220);
+  // vent slots along the bottom
+  g.fillStyle = muted;
+  g.globalAlpha = 0.45;
+  for (let k = 0; k < 6; k++) {
+    g.beginPath();
+    g.roundRect(22 + k * 22, 132, 12, 6, 3);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export default function PipelineBoard({
   status,
   sim,
@@ -168,7 +201,9 @@ export default function PipelineBoard({
   const geo = React.useMemo(
     () => ({
       plate: new RoundedBoxGeometry(11.2, 0.22, 6.6, 4, 0.2),
-      node: new RoundedBoxGeometry(1.5, 0.4, 1.5, 3, 0.14),
+      plinth: new RoundedBoxGeometry(BLOCK.plinth, BLOCK.plinthH, BLOCK.plinth, 3, 0.06),
+      body: new RoundedBoxGeometry(BLOCK.body, BLOCK.bodyH, BLOCK.body, 4, 0.12),
+      strip: new RoundedBoxGeometry(BLOCK.body + 0.03, BLOCK.strip, BLOCK.body + 0.03, 3, 0.05),
       packet: new THREE.SphereGeometry(0.12, 16, 12),
       pipes: Array.from({ length: N - 1 }, (_, k) => new THREE.TubeGeometry(segment(k + 1), 8, 0.045, 8, false)),
     }),
@@ -177,7 +212,9 @@ export default function PipelineBoard({
   React.useEffect(
     () => () => {
       geo.plate.dispose();
-      geo.node.dispose();
+      geo.plinth.dispose();
+      geo.body.dispose();
+      geo.strip.dispose();
       geo.packet.dispose();
       geo.pipes.forEach((g) => g.dispose());
     },
@@ -199,6 +236,24 @@ export default function PipelineBoard({
   }, [status, pal, logos]);
   React.useEffect(() => () => faces.forEach((t) => t.dispose()), [faces]);
 
+  // Side labels: the stage (its number and name) facing right, the tool facing the viewer.
+  const sides = React.useMemo(() => {
+    const family = getComputedStyle(document.body).fontFamily || "sans-serif";
+    const muted = pal === LIGHT ? "#8a8a86" : "#80858f";
+    return STAGES.map((s, i) => ({
+      stage: sideTexture(s.name, `${String(i + 1).padStart(2, "0")} · stage`, pal.ink, muted, family),
+      tool: sideTexture(s.tool.length > 10 ? s.short : s.tool, "tool", pal.ink, muted, family),
+    }));
+  }, [pal]);
+  React.useEffect(
+    () => () =>
+      sides.forEach((t) => {
+        t.stage.dispose();
+        t.tool.dispose();
+      }),
+    [sides],
+  );
+
   const anim = React.useRef({ time: 0, lift: new Float32Array(N), fitW: 0, fitH: 0 });
   const tmp = React.useMemo(() => new THREE.Vector3(), []);
 
@@ -218,7 +273,7 @@ export default function PipelineBoard({
       cam.updateMatrixWorld();
       let w = 0;
       let h = 0;
-      for (const x of [-5.6, 5.6]) for (const z of [-3.3, 3.3]) for (const y of [-0.3, 0.8]) {
+      for (const x of [-5.6, 5.6]) for (const z of [-3.3, 3.3]) for (const y of [-0.3, BODY_TOP + 0.5]) {
         tmp.set(x, y, z).project(cam);
         w = Math.max(w, Math.abs(tmp.x));
         h = Math.max(h, Math.abs(tmp.y));
@@ -241,8 +296,7 @@ export default function PipelineBoard({
       const g = blocks.current[i];
       if (g) {
         g.position.y = a.lift[i];
-        const shake = status[i] === "fail" && !reduced ? Math.sin(a.time * 40) * 0.02 : 0;
-        g.position.x = nodePos(i).x + shake;
+        g.position.x = status[i] === "fail" && !reduced ? Math.sin(a.time * 40) * 0.02 : 0;
       }
     }
 
@@ -298,8 +352,9 @@ export default function PipelineBoard({
   return (
     <>
       <OrthographicCamera ref={camera} makeDefault position={[7, 8.6, 9]} near={0.1} far={100} zoom={40} onUpdate={(c) => c.lookAt(0, 0, 0)} />
-      <ambientLight intensity={pal === LIGHT ? 1.5 : 0.9} />
-      <directionalLight position={[5, 10, 4]} intensity={1.1} />
+      {/* key light from the right and above, so each block's top, right and front read as three tones */}
+      <ambientLight intensity={pal === LIGHT ? 0.95 : 0.75} />
+      <directionalLight position={[6, 10, 2.5]} intensity={pal === LIGHT ? 1.7 : 1.3} />
       <directionalLight position={[-6, 4, -5]} intensity={0.3} />
 
       <group ref={board} position={[0, -0.25, 0]}>
@@ -321,35 +376,69 @@ export default function PipelineBoard({
           );
         })}
 
-        {STAGES.map((s, i) => (
-          <group
-            key={s.id}
-            ref={(el) => {
-              blocks.current[i] = el;
-            }}
-            position={nodePos(i).toArray()}
-          >
-            <mesh position={[0, -0.02, 0]} rotation-x={-Math.PI / 2}>
-              <planeGeometry args={[3.2, 3.2]} />
-              <meshBasicMaterial
-                map={glow()}
-                color={status[i] === "fail" ? pal.danger : status[i] === "rollback" ? pal.warn : pal.accent}
-                transparent
-                opacity={(status[i] === "run" ? 0.75 : status[i] === "pending" || status[i] === "skipped" ? 0 : 0.32) * (pal === LIGHT ? 0.55 : 1)}
-                blending={THREE.AdditiveBlending}
-                depthWrite={false}
-                toneMapped={false}
-              />
-            </mesh>
-            <mesh geometry={geo.node} position={[0, 0.2, 0]}>
-              <meshStandardMaterial color={pal.block} roughness={0.5} metalness={0.15} />
-            </mesh>
-            <mesh position={[0, 0.405, 0]} rotation={FACE_UP}>
-              <planeGeometry args={[1.32, 1.32]} />
-              <meshBasicMaterial map={faces[i]} transparent toneMapped={false} />
-            </mesh>
-          </group>
-        ))}
+        {STAGES.map((s, i) => {
+          const st = status[i];
+          const statusColor =
+            st === "fail" ? pal.danger : st === "rollback" ? pal.warn : st === "pending" || st === "skipped" ? pal.edge : pal.accent;
+          const lit = st !== "pending" && st !== "skipped";
+          const half = BLOCK.body / 2 + 0.002;
+          const sideY = BODY_BASE + BLOCK.strip + (BLOCK.bodyH - BLOCK.strip) / 2;
+          const sideSize: [number, number] = [BLOCK.body * 0.9, (BLOCK.bodyH - BLOCK.strip) * 0.82];
+          return (
+            <group key={s.id} position={nodePos(i).toArray()}>
+              {/* light pooling on the board under a lit block */}
+              <mesh position={[0, -0.02, 0]} rotation-x={-Math.PI / 2}>
+                <planeGeometry args={[3.4, 3.4]} />
+                <meshBasicMaterial
+                  map={glow()}
+                  color={statusColor}
+                  transparent
+                  opacity={(st === "run" ? 0.75 : lit ? 0.32 : 0) * (pal === LIGHT ? 0.55 : 1)}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                  toneMapped={false}
+                />
+              </mesh>
+              {/* the plinth stays on the board */}
+              <mesh geometry={geo.plinth} position={[0, BLOCK.plinthH / 2, 0]}>
+                <meshStandardMaterial color={pal.edge} roughness={0.7} metalness={0.15} />
+              </mesh>
+              {/* the block lifts off it while its stage runs */}
+              <group
+                ref={(el) => {
+                  blocks.current[i] = el;
+                }}
+              >
+                <mesh geometry={geo.body} position={[0, BODY_BASE + BLOCK.bodyH / 2, 0]}>
+                  <meshStandardMaterial color={pal.block} roughness={0.45} metalness={0.1} />
+                </mesh>
+                {/* status light strip round the foot of the block */}
+                <mesh geometry={geo.strip} position={[0, BODY_BASE + BLOCK.strip / 2 + 0.02, 0]}>
+                  <meshStandardMaterial
+                    color={statusColor}
+                    emissive={statusColor}
+                    emissiveIntensity={st === "run" ? 1.4 : lit ? 0.7 : 0}
+                    roughness={0.4}
+                  />
+                </mesh>
+                {/* labelled sides: the stage to the right, the tool towards the viewer */}
+                <mesh position={[half, sideY, 0]} rotation-y={Math.PI / 2}>
+                  <planeGeometry args={sideSize} />
+                  <meshBasicMaterial map={sides[i].stage} transparent toneMapped={false} />
+                </mesh>
+                <mesh position={[0, sideY, half]}>
+                  <planeGeometry args={sideSize} />
+                  <meshBasicMaterial map={sides[i].tool} transparent toneMapped={false} />
+                </mesh>
+                {/* the tool's app tile on top */}
+                <mesh position={[0, BODY_TOP + 0.004, 0]} rotation={FACE_UP}>
+                  <planeGeometry args={[1.24, 1.24]} />
+                  <meshBasicMaterial map={faces[i]} transparent toneMapped={false} />
+                </mesh>
+              </group>
+            </group>
+          );
+        })}
 
         {[0, 1, 2, 3].map((k) => (
           <mesh
