@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import Image from "@/components/ui/image";
-import { useState, useMemo } from "react";
-import { m } from "framer-motion";
+import { useState, useMemo, type CSSProperties } from "react";
 import careerData from "@/data/career.json";
 import educationData from "@/data/education.json";
 import skillsData from "@/data/skills.json";
@@ -135,12 +134,6 @@ function Highlight({ text, filters }: { text: string; filters: string[] }) {
     </>
   );
 }
-
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
-const fadeUp = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.3 } },
-};
 
 export default function InteractiveResume() {
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
@@ -398,16 +391,9 @@ export default function InteractiveResume() {
   }, [allFilters, hasFilters]);
 
   return (
-    <m.div
-      className="space-y-12"
-      initial="hidden"
-      animate="show"
-      variants={stagger}
-    >
+    <div className="space-y-12">
       {/* ── Executive Profile & Action Card ── */}
-      <m.section
-        variants={fadeUp}
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card/80 via-card/50 to-background p-6 shadow-sm sm:p-8"
+      <section className="arrive relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card/80 via-card/50 to-background p-6 shadow-sm sm:p-8" style={{ "--arrive-i": 0 } as CSSProperties}
       >
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -550,10 +536,10 @@ export default function InteractiveResume() {
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Zero-downtime enterprise Auth0 migration</p>
           </div>
         </div>
-      </m.section>
+      </section>
 
       {/* ── Search & Filter Controls (NON-STICKY, normal document flow) ── */}
-      <m.section variants={fadeUp} className="relative">
+      <section className="arrive relative" style={{ "--arrive-i": 1 } as CSSProperties}>
         <div className="shadow-xs rounded-2xl border border-border/70 bg-card/40 p-4 sm:p-5">
           {/* Search bar input matching user screenshot */}
           <div className="shadow-2xs flex items-center gap-2.5 rounded-xl border border-border/60 bg-background/80 px-3.5 py-2.5">
@@ -635,10 +621,10 @@ export default function InteractiveResume() {
             </div>
           )}
         </div>
-      </m.section>
+      </section>
 
       {/* ── Core Skills Matrix ── */}
-      <m.section variants={fadeUp} className="space-y-4">
+      <section className="arrive space-y-4" style={{ "--arrive-i": 2 } as CSSProperties}>
         <div className="flex items-center justify-between">
           <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Core Competencies &amp; Technical Stack
@@ -684,19 +670,19 @@ export default function InteractiveResume() {
             </div>
           ))}
         </div>
-      </m.section>
+      </section>
 
       {/* ── Career & Education Journey Timeline (Aceternity Animated Beam) ── */}
-      <m.section variants={fadeUp} className="pt-2">
+      <section className="arrive pt-2" style={{ "--arrive-i": 3 } as CSSProperties}>
         <Timeline
           title="Career Journey &amp; Milestones"
           description="Chronological engineering track record spanning cloud architecture, platform delivery, and systems reliability."
           data={careerTimelineData}
         />
-      </m.section>
+      </section>
 
       {/* ── Featured Projects Tied to Resume ── */}
-      <m.section variants={fadeUp} className="space-y-6">
+      <section className="arrive space-y-6" style={{ "--arrive-i": 4 } as CSSProperties}>
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -766,10 +752,10 @@ export default function InteractiveResume() {
             </Link>
           ))}
         </div>
-      </m.section>
+      </section>
 
       {/* ── Certifications & Credentials ── */}
-      <m.section variants={fadeUp} className="space-y-4">
+      <section className="arrive space-y-4" style={{ "--arrive-i": 5 } as CSSProperties}>
         <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Industry Certifications &amp; Accreditations
         </h3>
@@ -809,12 +795,10 @@ export default function InteractiveResume() {
             </a>
           ))}
         </div>
-      </m.section>
+      </section>
 
       {/* ── Recruiter & Engineering Connect CTA ── */}
-      <m.section
-        variants={fadeUp}
-        className="rounded-3xl border border-border/70 bg-gradient-to-r from-card/80 via-card/50 to-background p-6 text-center sm:p-8"
+      <section className="arrive rounded-3xl border border-border/70 bg-gradient-to-r from-card/80 via-card/50 to-background p-6 text-center sm:p-8" style={{ "--arrive-i": 6 } as CSSProperties}
       >
         <h3 className="font-serif text-xl font-bold text-foreground sm:text-2xl">
           Interested in working together?
@@ -890,7 +874,7 @@ export default function InteractiveResume() {
             <ExternalLink className="size-2.5 opacity-50" />
           </a>
         </div>
-      </m.section>
-    </m.div>
+      </section>
+    </div>
   );
 }

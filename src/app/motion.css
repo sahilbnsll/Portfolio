@@ -24,6 +24,22 @@
   }
 }
 
+/* A page's opening lines: they rise in on the first paint, in CSS, so they never wait for the
+   JavaScript (an entrance played by script keeps server-rendered text hidden until it runs).
+   --arrive-i staggers them. Reduced motion: shown as they are. */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(min(var(--arrive-i, 0), 6) * 45ms);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* ── Arrivals: the starting pose only. MotionEngine plays each element from here to its place
      with the Web Animations API; once it has landed (and the page has loaded) it is marked
