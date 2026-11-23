@@ -1,6 +1,7 @@
 import "./macbook-intro.css";
 import IntroControls from "./IntroControls";
 import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
+import IntroLoader from "./IntroLoader";
 
 /**
  * The home page's opening: a closed MacBook that opens as you scroll, wakes to the macOS desktop,
@@ -14,6 +15,7 @@ import IntroLaptop3DLoader from "./IntroLaptop3DLoader";
 export default function MacbookIntro() {
   return (
     <>
+      <IntroLoader />
       <div className="mb-overlay" aria-hidden="true">
         <div className="mb-backdrop" />
         <div className="mb-title">

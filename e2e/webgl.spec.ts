@@ -66,6 +66,8 @@ test("the home page opens on the 3D laptop, its screen pinned to the display, an
   await page.addInitScript(() => localStorage.removeItem("mb-intro"));
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/mb-3d/, { timeout: 120_000 });
+  // ...and the loading curtain has lifted off it.
+  await page.locator(".mb-loader").waitFor({ state: "detached", timeout: 45_000 });
   // The CSS laptop steps aside; the pinned macOS screen shows once the lid is open.
   await page.evaluate(() => window.scrollTo({ top: 1.65 * innerHeight, behavior: "instant" }));
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector(".mb3-screen")!).opacity)).toBe("1");

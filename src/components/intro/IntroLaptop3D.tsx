@@ -322,11 +322,16 @@ export default function IntroLaptop3D({ mode = "intro" }: { mode?: Mode }) {
       root.classList.add(css);
     };
     if (!want) fallback();
-    const late = window.setTimeout(() => {
+    const lateFallback = () => {
       if (!root.classList.contains(mode === "intro" ? "mb-3d" : "mb-3d-out")) fallback();
-    }, 15000);
+    };
+    const late = window.setTimeout(lateFallback, 15000);
+    // The loading curtain asks for it when it cannot wait any longer (IntroLoader), so it never
+    // lifts onto an empty desk.
+    window.addEventListener("mb:fallback", lateFallback);
     return () => {
       window.clearTimeout(late);
+      window.removeEventListener("mb:fallback", lateFallback);
       root.classList.remove(css);
     };
   }, [mode]);

@@ -8,6 +8,12 @@ test.use({
   storageState: { cookies: [], origins: [{ origin: "http://localhost:3000", localStorage: [{ name: "gl", value: "off" }] }] },
 });
 
+/** The home page once its loading curtain (IntroLoader) has lifted, as a visitor first meets it. */
+const openHome = async (page: Page) => {
+  await page.goto("/");
+  await page.locator(".mb-loader").waitFor({ state: "detached", timeout: 45_000 });
+};
+
 const state = (page: Page) =>
   page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>(".mb-overlay");
@@ -28,7 +34,7 @@ test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("starts as a shut laptop over a held, hidden page and hands over to the page itself", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const start = await state(page);
     expect(start.overlay).toBe("block");
     expect(start.position).toBe("sticky");
@@ -47,7 +53,7 @@ test.describe("desktop", () => {
   });
 
   test("once finished, scrolling back up shows the page, not the laptop; a reload starts again", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const { track } = await state(page);
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), track);
     await expect.poll(async () => (await state(page)).finished).toBe(true);
@@ -63,7 +69,7 @@ test.describe("desktop", () => {
   });
 
   test("Skip intro goes straight to the top of the page", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     await page.getByRole("button", { name: "Skip intro" }).click();
     await expect.poll(async () => (await state(page)).finished).toBe(true);
     await expect.poll(async () => (await state(page)).scrollY).toBe(0);
@@ -78,7 +84,7 @@ test.describe("desktop", () => {
   });
 
   test("Safari's start page links to the real profiles and projects", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     // Safari is open on its start page here (see the timeline in macbook-intro.css).
     await page.evaluate(() => window.scrollTo({ top: 1.65 * innerHeight, behavior: "instant" }));
     await page.waitForTimeout(400);
@@ -94,14 +100,14 @@ test.describe("desktop", () => {
   });
 
   test("the menu bar clock shows the visitor's own time", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const expected = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date()));
     // Filled in once the page's scripts run (the server cannot know the visitor's time).
     await expect(page.locator(".mb-overlay .mb-clock")).toContainText(expected.split(/\s/)[0]); // "11:46" (locales put different spaces before AM/PM)
   });
 
   test("past the footer the page shrinks back into the laptop, which closes on a thank-you note", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const { track } = await state(page);
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), track);
     await expect.poll(async () => (await state(page)).finished).toBe(true);
@@ -172,7 +178,7 @@ test.describe("desktop", () => {
 test("phones get the page, no intro", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
   const page = await ctx.newPage();
-  await page.goto("/");
+  await openHome(page);
   const s = await state(page);
   expect(s.overlay).toBe("none");
   expect(s.track).toBe(0);
@@ -183,7 +189,7 @@ test("phones get the page, no intro", async ({ browser }) => {
 test("reduced motion gets the page, no intro", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto("/");
+  await openHome(page);
   const s = await state(page);
   expect(s.overlay).toBe("none");
   expect(s.track).toBe(0);
