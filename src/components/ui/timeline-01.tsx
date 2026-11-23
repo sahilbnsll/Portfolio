@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/icon";
 import {

@@ -7,6 +7,7 @@ import { PerspectiveCamera, useTexture } from "@react-three/drei";
 import { useSceneSlot } from "../../Scene3D";
 import { isDarkTheme, themeColor } from "../../gl-store";
 import type { CarouselMotion } from "./motion";
+import { optimizedImageUrl } from "@/lib/image-loader";
 import {
   PANEL_H,
   PANEL_W,
@@ -25,9 +26,8 @@ const STEP = (29 * Math.PI) / 180;
 const FRONT_SCALE = 0.12;
 const FOV = 30;
 
-/** The cover through Next's image optimiser, at a width that suits a texture. */
-export const textureUrl = (src: string, width: number) =>
-  `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+/** The cover's resized copy (the same files next/image serves), at a width that suits a texture. */
+export const textureUrl = (src: string, width: number) => optimizedImageUrl(src, width);
 
 type Hover = { on: boolean; x: number; y: number; tiltX: number; tiltY: number; glow: number };
 

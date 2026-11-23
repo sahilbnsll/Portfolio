@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { MessageSquareText, ShieldCheck, UserPlus } from "lucide-react";
 import ContactCards, { LinkedinIcon, MediumIcon, XIcon } from "@/components/ui/contact-cards";
 import socialsData from "@/data/socials.json";

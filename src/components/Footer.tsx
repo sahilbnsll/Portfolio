@@ -3,7 +3,7 @@
 import { FlowLines } from "@/components/ui/flow-lines";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { Globe, Github, Linkedin, Coffee } from "lucide-react";
 import SystemStatus from "./SystemStatus";
 import ReportIssueDialog from "./ReportIssueDialog";

@@ -1,7 +1,7 @@
 "use client";
 
 import skillsData from "@/data/skills.json";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 import { m } from "framer-motion";
 import { D2, EASE } from "@/lib/motion";

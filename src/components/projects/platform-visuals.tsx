@@ -1,5 +1,5 @@
 import "./platform-visuals.css";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import type { CSSProperties, ReactNode } from "react";
 import {
   Archive,

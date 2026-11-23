@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 import { getToolIcon } from "@/lib/tool-icons";
 import { initials } from "@/lib/logo-grid";

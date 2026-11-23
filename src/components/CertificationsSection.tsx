@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { siAtlassian, siPostman } from "simple-icons";
 import certificationsData from "@/data/certifications.json";
 import { SectionHeader } from "@/components/ui/section-header";

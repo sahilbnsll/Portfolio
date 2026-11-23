@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { usePlay } from "@/components/ui/play-card";
 import { vars } from "@/components/projects/visual-kit";
 import { toStackItems, type StackItem } from "@/lib/stack-tiles";

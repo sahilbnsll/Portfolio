@@ -1,5 +1,5 @@
 import "./ops-visuals.css";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {

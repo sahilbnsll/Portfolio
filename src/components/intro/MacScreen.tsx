@@ -2,7 +2,7 @@
 // (IntroLaptop3D, MacbookFallbackStyles), so phones, which never play the intro, never download it.
 import { LiveBattery, LiveClock } from "./MacStatusLive";
 import type { CSSProperties, ReactNode } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { siGithub, siMedium, siX } from "simple-icons";
 import projectsData from "@/data/projects.json";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/seo";

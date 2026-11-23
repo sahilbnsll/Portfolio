@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Markdown from "react-markdown";
 import data from "@/data/projects.json";
 import { projectSchema } from "@/lib/schemas";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { useState, useMemo } from "react";
 import { m } from "framer-motion";
 import careerData from "@/data/career.json";

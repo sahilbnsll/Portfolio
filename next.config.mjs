@@ -10,7 +10,9 @@ const nextConfig = {
     NEXT_PUBLIC_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF ?? "",
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Our own resized copies (scripts/optimize-images.mjs), not the host's metered optimiser:
+    // every Image goes through src/components/ui/image.tsx, which passes the loader.
+    loader: "custom",
     remotePatterns: [
       {
         protocol: "https",
