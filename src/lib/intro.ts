@@ -9,6 +9,7 @@
  * it. Every animation is a CSS scroll-driven animation (macbook-intro.css), so it runs on the
  * compositor. This module only sizes things once per window size.
  */
+import { jumpScroll } from "@/lib/smooth-scroll";
 
 /** Scroll distance the intro takes up, in px; 0 when it is not running (other pages, phones,
  *  reduced motion, browsers without scroll-driven animations). */
@@ -32,7 +33,9 @@ export function finishIntro() {
   const y = window.scrollY;
   root.classList.add("mb-finished");
   measurePage(); // the column is full height now; the outro pins it by that height
-  if (length) window.scrollTo({ top: Math.max(0, y - length), behavior: "instant" as ScrollBehavior });
+  // jumpScroll also carries the smooth-scroll glide across the jump; a plain scrollTo mid-glide got
+  // undone on the next frame and threw the visitor a whole intro's length down, past chapter 1.
+  if (length) jumpScroll(Math.max(0, y - length));
 }
 
 /** Writes the page column's height to --mb-page-h: the outro pins the column with its bottom at the

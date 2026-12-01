@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { setGlide } from "@/lib/smooth-scroll";
 
 /**
  * Inertial page scrolling (Lenis), the eased glide most award-winning sites have: the wheel sets a
@@ -34,6 +35,7 @@ export default function SmoothScroll() {
         allowNestedScroll: true,
         anchors: true, // in-page links glide too; scroll-padding-top in globals.css keeps them below the header
       });
+      setGlide(lenis); // so the intro's hand-over jump can keep the glide in step (src/lib/smooth-scroll.ts)
 
       let raf = 0;
       const frame = (time: number) => {
@@ -53,6 +55,7 @@ export default function SmoothScroll() {
       cleanup = () => {
         cancelAnimationFrame(raf);
         mo.disconnect();
+        setGlide(null);
         lenis.destroy();
       };
     });
