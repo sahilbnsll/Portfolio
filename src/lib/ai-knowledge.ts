@@ -23,13 +23,15 @@ import routesData from "@/data/routes.json";
 import { PRINCIPLES } from "@/data/philosophy";
 import type { Project } from "@/lib/schemas";
 
-/** Facts that are not in a data file. Location and "immediate joiner" come from the site's SEO data and LinkedIn headline. */
+/** Facts that are not in a data file. Location comes from the site's SEO data. */
 export const PROFILE = {
   name: "Sahil Bansal",
   role: "DevOps, Cloud & Infrastructure Engineer",
   location: "Gurugram, Haryana, India",
   lookingFor: "DevOps, Platform Engineering, SRE and Cloud Infrastructure roles",
-  joining: "can join immediately",
+  // From Sahil himself (1 Dec 2026): employed at BNY Finserv since Aug 2026, still exploring.
+  joining: "is employed, so his start date depends on notice period (discussed one to one)",
+  whyLooking: "he wants a better work culture and room to grow in knowledge and career",
   // From Sahil himself (31 Oct 2026), for the questions people ask about him.
   born: "24 August 2002",
   hometown: "Bari, Rajasthan, India",
@@ -180,7 +182,7 @@ export function coreKnowledge(): string {
 
   return `PROFILE
 - ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.
-- Status: open to ${PROFILE.lookingFor}; ${PROFILE.joining} (LinkedIn headline: "Immediate Joiner"). Most recently ${latest.title} at ${latest.company} (${latest.start} – ${latest.end ?? "Present"}).
+- Status: ${latest.end ? `Most recently ${latest.title} at ${latest.company} (${latest.start} – ${latest.end})` : `Currently ${latest.title} at ${latest.company} (since ${latest.start})`}; open to ${PROFILE.lookingFor}: ${PROFILE.whyLooking}. He ${PROFILE.joining}.
 - Experience: ${PROFILE.experience} (professionally since 2023, plus a 2022 internship).
 - Looking for: ${PROFILE.seniority}.
 - Work setting and location: ${PROFILE.workMode}; currently lives in Gurugram; hometown ${PROFILE.hometown}.

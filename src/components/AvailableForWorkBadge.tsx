@@ -71,7 +71,7 @@ export default function AvailableForWorkBadge() {
                         }}
                         className="inline-block"
                     >
-                        Available for work
+                        Open to opportunities
                     </m.span>
 
                     <m.span

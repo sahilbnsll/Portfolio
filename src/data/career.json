@@ -1,6 +1,21 @@
 {
   "career": [
     {
+      "name": "BNY Finserv Pvt. Ltd.",
+      "href": "https://bnypay.in",
+      "logo": "/img/bny-finserv.svg",
+      "positions": [
+        {
+          "title": "DevOps Engineer",
+          "start": "Aug 2026",
+          "description": [
+            "Established multi-account AWS infrastructure for BNYPay: secure environment isolation, VPC networking, IAM access controls and reusable Terraform-based provisioning across production and non-production environments",
+            "Built GitHub Actions CI/CD and repository governance with protected branches, mandatory pull requests and controlled deployment workflows across development, UAT and production"
+          ]
+        }
+      ]
+    },
+    {
       "name": "Buyogo AG",
       "href": "https://www.buyogo.com",
       "logo": "/img/buyogo.png",

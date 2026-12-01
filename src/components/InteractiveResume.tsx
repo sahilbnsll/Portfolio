@@ -165,16 +165,18 @@ export default function InteractiveResume() {
     // 1. Work positions from career.json
     (careerData.career ?? []).forEach((company) => {
       (company.positions ?? []).forEach((pos) => {
-        const endDate = "end" in pos && pos.end ? pos.end : "Present";
+        const endDate: string = (pos as { end?: string }).end || "Present";
         const periodStr = `${pos.start} – ${endDate}`;
 
         entries.push({
           title: periodStr,
           subtitle: company.name,
           badge:
-            endDate === "Present" || endDate.includes("2026")
-              ? "Recent Role"
-              : undefined,
+            endDate === "Present"
+              ? "Current Role"
+              : endDate.includes("2026")
+                ? "Recent Role"
+                : undefined,
           content: (
             <div data-animate data-spotlight data-tilt="2.5" className="shadow-xs rounded-2xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-border sm:p-6">
               {/* Header row */}
@@ -249,6 +251,17 @@ export default function InteractiveResume() {
               </ul>
 
               {/* Contextual Case Study Link */}
+              {company.name === "BNY Finserv Pvt. Ltd." && (
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/40 pt-3">
+                  <Link
+                    href="/projects/bnypay-jira-service-desk"
+                    className="inline-flex items-center gap-1.5 text-micro font-medium text-accent-text hover:underline"
+                  >
+                    <span>View BnyPay Service Desk Case Study</span>
+                    <ExternalLink className="size-3" />
+                  </Link>
+                </div>
+              )}
               {company.name === "Buyogo AG" && (
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-border/40 pt-3">
                   <Link

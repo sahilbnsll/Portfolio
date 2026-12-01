@@ -66,8 +66,12 @@ describe("chat knowledge base: core facts from the data files", () => {
   });
 
   it("works out the latest role and years of experience from the career data", () => {
-    expect(latestRole()).toMatchObject({ company: careerData.career[0].name, end: careerData.career[0].positions[0].end });
-    expect(core).toContain(`Most recently ${latestRole().title} at ${latestRole().company}`);
+    expect(latestRole()).toMatchObject({ company: careerData.career[0].name, end: (careerData.career[0].positions[0] as { end?: string }).end });
+    const latest = latestRole();
+    expect(core).toContain(`${latest.end ? "Most recently" : "Currently"} ${latest.title} at ${latest.company}`);
+    // Employed but still exploring: the assistant must not call him an immediate joiner.
+    expect(core).toContain(PROFILE.whyLooking);
+    expect(core).not.toMatch(/immediate joiner|join immediately/i);
     expect(yearsOfExperience()).toBeGreaterThanOrEqual(3);
   });
 

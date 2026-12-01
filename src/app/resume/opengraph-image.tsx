@@ -11,7 +11,7 @@ export default async function Image() {
     kicker: "Interactive resume",
     title: "Building and running cloud platforms on AWS",
     body: "Experience, skills and certifications, filterable by technology.",
-    chips: ["Buyogo AG", "Capgemini", "Qapita Fintech", "Xebia"],
+    chips: ["BNY Finserv", "Buyogo AG", "Capgemini", "Qapita Fintech"],
     picture: await ogPicture("avatar"),
     pictureShape: "portrait",
   });

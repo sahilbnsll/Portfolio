@@ -18,7 +18,7 @@ function examples(): string {
   const metrics = (flagship.metrics ?? []).slice(0, 2).join(", ");
   const book = `<<<ACTION:{"type":"book_call","calLink":"${CAL}","label":"Book a 15-min call"}>>>`;
   return `Q: Is he available?
-A: Yes. Sahil is open to ${PROFILE.lookingFor} and ${PROFILE.joining}; most recently he was ${latest.title} at ${latest.company}.
+A: Yes. ${latest.end ? `Most recently he was ${latest.title} at ${latest.company}` : `He's currently ${latest.title} at ${latest.company}`}, and still open to ${PROFILE.lookingFor}.
 ${book}
 
 Q: What's your best project?

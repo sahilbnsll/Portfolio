@@ -25,7 +25,7 @@ export const PAGES = {
     path: "/resume",
     title: "Sahil Bansal Resume | DevOps, Cloud & Infrastructure",
     description:
-      "Interactive resume of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer: AWS, Terraform and Kubernetes work at Buyogo AG, Capgemini and Qapita Fintech.",
+      "Interactive resume of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer: AWS, Terraform and Kubernetes work at BNY Finserv, Buyogo AG, Capgemini and Qapita Fintech.",
     keywords: ["Sahil Bansal resume", "DevOps Engineer resume", "Cloud Engineer resume", "AWS", "Terraform", "Kubernetes"],
   },
   contact: {

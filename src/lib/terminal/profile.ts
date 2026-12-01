@@ -15,8 +15,15 @@ export function profileLines(): TLine[] {
     ...section("whoami", [
       "Sahil Bansal — DevOps & Cloud Infrastructure Engineer",
       "AWS · Terraform · Kubernetes (EKS) · GitOps · Observability · FinOps",
-      ...(org && role ? [`Most recently: ${role.title} at ${org.name} (${role.start} – ${role.end ?? "Present"})`] : []),
+      ...(org && role
+        ? [
+            role.end
+              ? `Most recently: ${role.title} at ${org.name} (${role.start} – ${role.end})`
+              : `Currently: ${role.title} at ${org.name} (since ${role.start})`,
+          ]
+        : []),
       "Based in Gurugram, Haryana, India",
+      "Open to new opportunities: a team with a strong culture where I can keep growing",
     ]),
     tip("Try `stats` for outcomes, `neofetch` for this site's stack, or `contact` to get in touch."),
   ];

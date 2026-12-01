@@ -6,12 +6,13 @@
 - Name: Sahil Bansal
 - Role: DevOps, Cloud & Infrastructure Engineer
 - Location: Gurugram, Haryana, India (IST)
-- Status: open to DevOps, Platform, SRE and Cloud Infrastructure roles; most recently at Buyogo AG through June 2026
+- Status: DevOps Engineer at BNY Finserv Pvt. Ltd. since August 2026; still open to DevOps, Platform, SRE and Cloud Infrastructure roles at an organisation with a strong work culture and room to grow
 - Education: B.Tech in Computer Science and Engineering, University of Petroleum and Energy Studies (UPES), 2019 to 2023
 - Certifications: DevOps on AWS Specialization (AWS, 2024); Postman API Fundamentals Student Expert (2024); Agile with Atlassian Jira (2024)
 - Contact: connect@sahilbansal.net
 
 ## Experience
+- BNY Finserv Pvt. Ltd.: DevOps Engineer, BNYPay (Aug 2026 to present)
 - Buyogo AG: Software Engineer, DevOps & Cloud Infrastructure (Jun 2024 to Jun 2026)
 - ZabeSync: Workflow Automation Engineer, freelance (Mar 2026 to Apr 2026)
 - Capgemini: Analyst Trainee, Cloud & DevOps (Jan 2024 to Jun 2024)

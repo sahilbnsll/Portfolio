@@ -61,11 +61,13 @@ const org = ({ name, href }: Org) => ({ "@type": "Organization", name, ...(href 
 
 export function personSchema() {
   const school = (educationData.education as Org[]).map((s) => ({ ...org(s), "@type": "CollegeOrUniversity" }));
-  // Past employers, newest first (career.json order), leaving out freelance work. None is current,
-  // so there is no worksFor.
-  const employers = (careerData.career as (Org & { positions: { title: string }[] })[])
-    .filter((c) => !c.positions.every((p) => /freelance/i.test(p.title)))
-    .map(org);
+  // Employers, newest first (career.json order), leaving out freelance work. One with an open
+  // position (no end date) is the current employer (worksFor); the rest are past (alumniOf).
+  const companies = (careerData.career as (Org & { positions: { title: string; end?: string }[] })[])
+    .filter((c) => !c.positions.every((p) => /freelance/i.test(p.title)));
+  const isCurrent = (c: (typeof companies)[number]) => c.positions.some((p) => !p.end);
+  const current = companies.filter(isCurrent).map(org);
+  const employers = companies.filter((c) => !isCurrent(c)).map(org);
   const credentials = (certificationsData.certifications as Cert[]).map((c) => ({
     "@type": "EducationalOccupationalCredential",
     name: c.name,
@@ -98,6 +100,7 @@ export function personSchema() {
     email: `mailto:${CONTACT_EMAIL}`,
     knowsAbout: KNOWS_ABOUT,
     knowsLanguage: "en",
+    ...(current.length ? { worksFor: current.length === 1 ? current[0] : current } : {}),
     alumniOf: [...school, ...employers],
     hasCredential: credentials,
     sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github, SOCIAL_LINKS.x, SOCIAL_LINKS.medium],
