@@ -10,9 +10,24 @@ const log = (page: Page) => page.getByRole("log", { name: "Terminal output" });
 
 async function openTerminal(page: Page, path = "/") {
   await page.goto(path);
-  await page.locator("#terminal-toggle").click();
+  await clickToggle(page);
   await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 30_000 }); // intro finished
   await expect(win(page)).toBeVisible();
+}
+
+/**
+ * Click the header's terminal button. On the home page the header stays out of view until the hero
+ * has scrolled away (the hero has its own nav bar), so scroll past the hero first.
+ */
+async function clickToggle(page: Page) {
+  const toggle = page.locator("#terminal-toggle");
+  if (new URL(page.url()).pathname === "/") {
+    await page.evaluate(() => {
+      if (window.scrollY <= window.innerHeight * 0.85) window.scrollTo(0, window.innerHeight);
+    });
+    await expect(toggle).toBeInViewport();
+  }
+  await toggle.click();
 }
 
 async function run(page: Page, command: string) {
@@ -24,7 +39,7 @@ test.describe("desktop", () => {
   test("opens from the header, types its own neofetch intro, and focuses the prompt", async ({ page }) => {
     await page.goto("/");
     await expect(win(page)).toHaveCount(0); // nothing loaded until it is asked for
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(page.getByRole("dialog", { name: "Terminal" })).toBeVisible();
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
     await expect(log(page)).toContainText("Last login:");
@@ -114,7 +129,7 @@ test.describe("desktop", () => {
     await run(page, "pwd");
     await page.keyboard.press("Escape");
     await expect(win(page)).toBeHidden();
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toBeVisible();
     await expect(log(page)).toContainText("/Users/sahil");
     await expect(log(page).getByText(/Last login:/)).toHaveCount(1);
@@ -139,7 +154,7 @@ test.describe("desktop", () => {
     await openTerminal(page);
     await run(page, "open github");
     await expect(win(page)).toHaveAttribute("data-state", "minimized");
-    await expect.poll(() => page.evaluate(() => document.getElementById("github")!.getBoundingClientRect().top < innerHeight)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.getElementById("activity")!.getBoundingClientRect().top < innerHeight)).toBe(true);
     await page.getByRole("button", { name: "Restore terminal" }).last().click();
     await run(page, "exit");
     await expect(win(page)).toHaveAttribute("data-state", "closed");
@@ -170,7 +185,7 @@ test.describe("desktop", () => {
 
   test("a key press skips the typed intro", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toBeVisible();
     await page.keyboard.press("x"); // focus is in the window; the intro has not finished typing yet
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 10_000 });
@@ -183,7 +198,7 @@ test.describe("phone", () => {
 
   test("is a bottom sheet with a scrim that does not pop the keyboard open", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
     const box = (await win(page).boundingBox())!;
     expect(box.width).toBeGreaterThan(385); // full width
@@ -199,7 +214,7 @@ test.describe("phone", () => {
 
   test("quick-command chips run without typing", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
     await win(page).getByRole("button", { name: "contact" }).tap();
     await expect(log(page)).toContainText("connect@sahilbansal.net");
@@ -207,7 +222,7 @@ test.describe("phone", () => {
 
   test("full screen covers the viewport", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
     await win(page).getByRole("button", { name: "Enter full screen" }).tap();
     await expect.poll(async () => (await win(page).boundingBox())!.height, { timeout: 5000 }).toBeGreaterThan(830);
@@ -218,7 +233,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("opens with the intro already done", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#terminal-toggle").click();
+    await clickToggle(page);
     await expect(win(page)).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
     await expect(log(page)).toContainText("Packages");
   });

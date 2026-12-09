@@ -1,5 +1,4 @@
-// The photos in the hero deck, front card first. `alt` describes what is in the picture (it is read
-// out as the card comes to the front); `title` is the short label shown beside the buttons.
+// Photos of Sahil, with descriptive alt text. Used on /about.
 export type Photo = { src: string; title: string; alt: string };
 
 export const PHOTOS: Photo[] = [

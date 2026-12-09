@@ -19,8 +19,10 @@ import * as React from "react"
  * Canvas + DOM, React is the only import. Pass `data` as `{ date, count }[]`;
  * without it a seeded, believable year is generated so the demo is never empty.
  *
- * Portfolio notes: colours read the shadcn HSL tokens (`hsl(var(--card))` etc.)
- * from globals.css, and the `emerald` palette matches the site's accent.
+ * Portfolio notes: restored from the previous site and re-inked for the manga
+ * theme. Colours read the site's RGB tokens (`rgb(var(--paper))` etc.), the
+ * `manga` palette runs from paper-orange to rust, and in 3D every bar is drawn
+ * with an ink outline like a panel in a comic.
  */
 
 // #region contributions
@@ -243,11 +245,13 @@ export const depthOf = (c: Cam, x: number, y: number): number => x * c.sn + y * 
 export const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 export const luminance = (c: RGB): number => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255
 
-export type PaletteName = "github" | "emerald" | "halloween" | "ocean" | "ember" | "grape" | "mono"
+export type PaletteName = "manga" | "github" | "emerald" | "halloween" | "ocean" | "ember" | "grape" | "mono"
 export type PaletteInput = PaletteName | string[] | { light: string[]; dark: string[] }
 
 /** Four colours per theme, lightest activity → heaviest. */
 export const PALETTES: Record<PaletteName, { light: string[]; dark: string[] }> = {
+  // The site's accent, from a light wash to deep rust: ink on paper in light, embers in dark.
+  manga: { light: ["#fed7aa", "#fb923c", "#ea580c", "#9a3412"], dark: ["#5a2a10", "#9a3412", "#ea580c", "#fdba74"] },
   github: { light: ["#c6e48b", "#7bc96f", "#239a3b", "#196127"], dark: ["#0e4429", "#006d32", "#26a641", "#39d353"] },
   // Tailwind emerald — the portfolio's accent (open-to-work dot, section badges).
   emerald: { light: ["#a7f3d0", "#34d399", "#059669", "#065f46"], dark: ["#064e3b", "#047857", "#10b981", "#6ee7b7"] },
@@ -310,11 +314,11 @@ export interface ContributionSkylineProps {
 const FG_FALLBACK: RGB = [23, 23, 23]
 const BG_FALLBACK: RGB = [255, 255, 255]
 
-// shadcn tokens from globals.css (HSL triplets), read through hsl().
-const BG = "hsl(var(--card))"
-const FG = "hsl(var(--foreground))"
-const BORDER = "hsl(var(--border))"
-const MUTED = "hsl(var(--muted-foreground))"
+// The site's tokens from globals.css (RGB triplets), read through rgb().
+const BG = "rgb(var(--paper))"
+const FG = "rgb(var(--ink))"
+const BORDER = "rgb(var(--frame))"
+const MUTED = "rgb(var(--ink-2))"
 
 // Any CSS colour → sRGB, by letting the browser paint it. Handles oklch, color-mix, names…
 let probe: CanvasRenderingContext2D | null = null
@@ -405,7 +409,7 @@ function Stat({
   if (align === "stack") {
     return (
       <div className="min-w-0">
-        <div className="text-small leading-tight" style={{ color: MUTED }}>
+        <div className="text-sm leading-tight" style={{ color: MUTED }}>
           {label}
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
@@ -415,9 +419,9 @@ function Stat({
           >
             {value}
           </span>
-          <span className="text-ui">{unit}</span>
+          <span className="text-sm">{unit}</span>
         </div>
-        <div className="mt-0.5 truncate text-caption" style={{ color: MUTED }}>
+        <div className="mt-0.5 truncate text-xs" style={{ color: MUTED }}>
           {sub}
         </div>
       </div>
@@ -427,13 +431,13 @@ function Stat({
     <div className="grid grid-cols-[auto_auto] items-end gap-x-2" style={{ justifyContent: align }}>
       {align === "end" ? (
         <>
-          <div className="text-right text-small leading-tight" style={{ color: MUTED }}>
+          <div className="text-right text-sm leading-tight" style={{ color: MUTED }}>
             {label}
           </div>
           <div />
         </>
       ) : (
-        <div className="col-span-2 text-small leading-tight" style={{ color: MUTED }}>
+        <div className="col-span-2 text-sm leading-tight" style={{ color: MUTED }}>
           {label}
         </div>
       )}
@@ -444,8 +448,8 @@ function Stat({
         {value}
       </div>
       <div className="pb-[0.15em] leading-tight">
-        <div className="text-body">{unit}</div>
-        <div className="whitespace-nowrap text-small" style={{ color: MUTED }}>
+        <div className="text-base">{unit}</div>
+        <div className="whitespace-nowrap text-sm" style={{ color: MUTED }}>
           {sub}
         </div>
       </div>
@@ -561,6 +565,7 @@ export default function ContributionSkyline({
     const colGoal = new Float32Array(15)
     let colReady = false
     let fg: RGB = FG_FALLBACK
+    let edge: RGB = FG_FALLBACK
     let bg: RGB = BG_FALLBACK
     let isDark = false
     // cells
@@ -631,6 +636,8 @@ export default function ContributionSkyline({
       const b = toRGB(cs.backgroundColor, null)
       bg = b ?? (luminance(fg) > 0.5 ? [10, 10, 10] : BG_FALLBACK)
       isDark = luminance(bg) < 0.45
+      // Inked edges: the ink colour on paper; true black on the dark page, where light lines glare.
+      edge = isDark ? [0, 0, 0] : fg
       font = "400 10px " + (cs.fontFamily || "sans-serif")
       const pal = resolvePalette(cfg.current.palette, isDark)
       const empty = mixRGB(bg, fg, isDark ? 0.11 : 0.075)
@@ -736,7 +743,9 @@ export default function ContributionSkyline({
       const w = lerp(0.78, 0.9, e)
       const off = (1 - w) / 2
       const radius = lerp(0.17, 0.03, e) * s
-      const outline = (1 - e) * 0.07
+      // faint cell edges when flat; heavy ink edges on the bars once they stand up, a light touch on the floor
+      const outline = lerp(0.08, 0.85, e)
+      const floorOutline = lerp(0.06, isDark ? 0.55 : 0.22, e)
       const lift = 0.7 * e
       const ex = col[0]
       const ey = col[1]
@@ -794,19 +803,30 @@ export default function ContributionSkyline({
           quadPath(ctx, polys, o + 8, 0)
           ctx.fillStyle = rgbString(r * 0.84, g * 0.84, bl * 0.84)
           ctx.fill()
+          if (lv[i] > 0 && outline > 0.2) {
+            ctx.strokeStyle = "rgba(" + edge[0] + "," + edge[1] + "," + edge[2] + "," + outline.toFixed(3) + ")"
+            ctx.lineWidth = 1
+            ctx.stroke()
+          }
         }
         if (f & 2) {
           ctx.beginPath()
           quadPath(ctx, polys, o + 16, 0)
           ctx.fillStyle = rgbString(r * 0.68, g * 0.68, bl * 0.68)
           ctx.fill()
+          if (lv[i] > 0 && outline > 0.2) {
+            ctx.strokeStyle = "rgba(" + edge[0] + "," + edge[1] + "," + edge[2] + "," + outline.toFixed(3) + ")"
+            ctx.lineWidth = 1
+            ctx.stroke()
+          }
         }
         ctx.beginPath()
         quadPath(ctx, polys, o, radius)
         ctx.fillStyle = rgbString(r, g, bl)
         ctx.fill()
-        if (outline > 0.004) {
-          ctx.strokeStyle = "rgba(" + fg[0] + "," + fg[1] + "," + fg[2] + "," + outline.toFixed(3) + ")"
+        const oa = lv[i] > 0 ? outline : floorOutline
+        if (oa > 0.004) {
+          ctx.strokeStyle = "rgba(" + edge[0] + "," + edge[1] + "," + edge[2] + "," + oa.toFixed(3) + ")"
           ctx.lineWidth = 1
           ctx.stroke()
         }
@@ -1206,11 +1226,11 @@ export default function ContributionSkyline({
   return (
     <section
       ref={rootRef}
-      className={"relative w-full rounded-xl border p-4 font-sans sm:p-5 " + className}
+      className={"comic-panel relative w-full rounded-md p-4 font-sans sm:p-5 " + className}
       style={{ background: BG, color: FG, borderColor: BORDER }}
     >
       <header className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 className="m-0 text-body font-normal leading-snug">
+        <h3 className="m-0 text-base font-normal leading-snug">
           {title ?? (
             <>
               <span className="font-semibold tabular-nums">{nf.format(stats.total)}</span> {noun(stats.total)} in the last year
@@ -1221,7 +1241,7 @@ export default function ContributionSkyline({
           <div
             role="group"
             aria-label="Chart view"
-            className="relative inline-flex rounded-md border p-0.5"
+            className="relative inline-flex rounded-md border-2 p-0.5"
             style={{ borderColor: BORDER }}
           >
             <span
@@ -1254,7 +1274,7 @@ export default function ContributionSkyline({
         )}
       </header>
 
-      <div className="relative rounded-lg border" style={{ borderColor: BORDER }}>
+      <div className="relative rounded-md border-2" style={{ borderColor: BORDER }}>
         <div className="relative px-3 pt-3 sm:px-4 sm:pt-4">
           <div
             ref={stageRef}
@@ -1311,7 +1331,7 @@ export default function ContributionSkyline({
             ref={tipRef}
             role="tooltip"
             aria-hidden={active < 0}
-            className="pointer-events-none absolute left-3 top-3 z-20 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption leading-none shadow-lg transition-opacity duration-150 motion-reduce:transition-none sm:left-4 sm:top-4"
+            className="pointer-events-none absolute left-3 top-3 z-20 whitespace-nowrap rounded-md border-2 border-frame px-2.5 py-1.5 text-xs leading-none shadow-[3px_3px_0_rgb(var(--shade))] transition-opacity duration-150 motion-reduce:transition-none sm:left-4 sm:top-4"
             style={{
               opacity: active >= 0 ? 1 : 0,
               background: FG,
@@ -1363,7 +1383,7 @@ export default function ContributionSkyline({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pb-3 pt-3 text-caption sm:px-4" style={{ color: MUTED }}>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pb-3 pt-3 text-xs sm:px-4" style={{ color: MUTED }}>
           {footer === undefined ? (
             <span className="relative grid flex-1">
               {hints.map((h) => (

@@ -1,10 +1,9 @@
-// The "engineering philosophy" principles on the home page: four defaults, in the owner's words.
-// `visual` names the small animated picture each one gets (src/components/philosophy/visuals.tsx).
+// Engineering principles: four defaults, in the owner's words. Shown on /about and given to the assistant.
 
-export type VisualId = "stateless" | "failure" | "observability" | "iac";
+export type PrincipleId = "stateless" | "failure" | "observability" | "iac";
 
 export type Principle = {
-  id: VisualId;
+  id: PrincipleId;
   title: string;
   body: string;
 };

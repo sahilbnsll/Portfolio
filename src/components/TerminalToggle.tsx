@@ -2,21 +2,21 @@
 
 import { Terminal } from "lucide-react";
 import { useTerminal } from "@/contexts/TerminalContext";
-import { Button } from "./ui/Button";
 
 /**
  * Header button for the terminal window: the icon alone, like the chat button beside it.
  * Opens the window, closes it when open, and restores it when minimized. A dot on the icon
  * shows that a session is open or minimized.
  */
-export default function TerminalToggle() {
+export default function TerminalToggle({ id }: { id?: string }) {
   const { state, toggle, preload } = useTerminal();
   const label = state === "open" ? "Close terminal" : state === "minimized" ? "Restore terminal" : "Open terminal";
 
   return (
-    <Button
-      id="terminal-toggle"
-      variant="ghost"
+    <button
+      type="button"
+      id={id}
+      className="grid size-10 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
       onClick={toggle}
       onPointerEnter={preload}
       onFocus={preload}
@@ -26,14 +26,13 @@ export default function TerminalToggle() {
       aria-haspopup="dialog"
       aria-keyshortcuts="Control+Backquote"
       title={`${label} (Ctrl+\`)`}
-      size="icon"
     >
       <span className="relative grid place-items-center">
-        <Terminal className="size-5" aria-hidden="true" />
+        <Terminal className="size-[18px]" aria-hidden="true" />
         {state !== "closed" ? (
-          <span aria-hidden="true" className="absolute -right-1 -top-1 size-1.5 rounded-full bg-primary ring-2 ring-background" />
+          <span aria-hidden="true" className="absolute -right-1 -top-1 size-1.5 rounded-full bg-accent ring-2 ring-paper" />
         ) : null}
       </span>
-    </Button>
+    </button>
   );
 }

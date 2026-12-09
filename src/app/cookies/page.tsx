@@ -1,0 +1,75 @@
+import LegalPage from "@/components/legal/LegalPage";
+import { metadataFor } from "@/lib/seo-pages";
+import { CONTACT_EMAIL } from "@/lib/seo";
+
+export const metadata = metadataFor("cookies");
+
+const STORAGE = [
+  { name: "theme", where: "Local storage", purpose: "Remembers light or dark mode if you pick one.", kept: "Until you clear it" },
+  { name: "theme-cord-used", where: "Local storage", purpose: "Stops the theme switch's pull cord swaying as a hint once you've used it.", kept: "Until you clear it" },
+  { name: "eh-splash", where: "Session storage", purpose: "Plays the opening animation only once per visit.", kept: "Until you close the tab" },
+  { name: "Chat conversation", where: "Session storage", purpose: "Keeps your conversation with the assistant when you change page.", kept: "Until you close the tab" },
+  { name: "Terminal history", where: "Memory", purpose: "Lets you press ↑ for earlier commands in the site terminal.", kept: "Until you reload" },
+];
+
+export default function CookiesPage() {
+  return (
+    <LegalPage
+      path="/cookies"
+      eyebrow="Cookies"
+      title="Cookie policy"
+      updated="9 December 2026"
+      summary={
+        <p>
+          This site sets no cookies of its own, and no tracking or advertising cookies from anyone else. That&apos;s why there is no cookie
+          banner. It keeps a few small, functional settings in your browser, listed below.
+        </p>
+      }
+    >
+      <h2>What is stored in your browser</h2>
+      <p>These are strictly functional. None of them identify you or are sent to a server.</p>
+      <div className="not-prose overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Where</th>
+              <th scope="col">Why</th>
+              <th scope="col">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STORAGE.map((s) => (
+              <tr key={s.name}>
+                <th scope="row" className="font-mono text-xs font-medium">
+                  {s.name}
+                </th>
+                <td>{s.where}</td>
+                <td>{s.purpose}</td>
+                <td>{s.kept}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Analytics</h2>
+      <p>
+        Vercel Web Analytics and Speed Insights measure page views and loading times without cookies and without identifying you. See the{" "}
+        <a href="/privacy">privacy policy</a> for details.
+      </p>
+
+      <h2>Other sites</h2>
+      <p>
+        When you follow a link to LinkedIn, GitHub, X, Medium or Cal.com, those sites may set their own cookies under their own policies. This
+        site does not embed their widgets, so they can&apos;t set cookies while you are here.
+      </p>
+
+      <h2>Clearing it</h2>
+      <p>
+        You can remove everything above from your browser settings, under site data for sahilbansal.net. The site keeps working; it just forgets
+        your theme choice. Questions: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </LegalPage>
+  );
+}

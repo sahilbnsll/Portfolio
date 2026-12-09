@@ -63,7 +63,12 @@ function LineView({ line }: { line: TLine }) {
   switch (line.kind) {
     case "heading":
       return (
-        <div className="my-1 rounded-md border border-term-line bg-term-key px-2 py-1 font-semibold text-term-fg">{line.text}</div>
+        // a comic caption: cream box, ink text, hard orange shadow
+        <div className="my-2">
+          <span className="inline-block border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 text-[0.78rem] font-bold uppercase tracking-[0.1em] text-[#15171a] shadow-[3px_3px_0_#fb923c]">
+            {line.text}
+          </span>
+        </div>
       );
     case "row": {
       const key = line.style === "key";
@@ -71,7 +76,7 @@ function LineView({ line }: { line: TLine }) {
         <div className={cn("grid gap-x-4 sm:items-baseline", key ? "grid-cols-[6.25rem_1fr] sm:grid-cols-[8rem_1fr]" : "sm:grid-cols-[minmax(0,15rem)_1fr]")}>
           <span
             className={cn(
-              "break-all",
+              "break-words",
               line.style === "dir" ? "font-medium text-term-info" : key ? "text-term-accent" : "text-term-fg",
             )}
           >
@@ -87,8 +92,11 @@ function LineView({ line }: { line: TLine }) {
     }
     case "tip":
       return (
-        <div className="mt-1 border-l-2 border-term-warn pl-2 text-term-warn">
-          Tip: <Linked text={line.text} />
+        <div className="mt-2 flex items-baseline gap-2 text-term-warn">
+          <span className="shrink-0 bg-term-info px-1.5 text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#15171a]">Tip</span>
+          <span>
+            <Linked text={line.text} />
+          </span>
         </div>
       );
     default:

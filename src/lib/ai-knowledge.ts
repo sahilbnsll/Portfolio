@@ -26,7 +26,7 @@ import type { Project } from "@/lib/schemas";
 /** Facts that are not in a data file. Location comes from the site's SEO data. */
 export const PROFILE = {
   name: "Sahil Bansal",
-  role: "DevOps, Cloud & Infrastructure Engineer",
+  role: "DevOps & Platform Engineer",
   location: "Gurugram, Haryana, India",
   lookingFor: "DevOps, Platform Engineering, SRE and Cloud Infrastructure roles",
   // From Sahil himself (1 Dec 2026): employed at BNY Finserv since Aug 2026, still exploring.
@@ -89,12 +89,21 @@ function monthIndex(s?: string): number | null {
   return month < 0 ? null : Number(m[2]) * 12 + month;
 }
 
-/** Whole years from the first non-intern role to the latest end date. */
-export function yearsOfExperience(): number {
-  const roles = CAREER.flatMap((c) => c.positions).filter((p) => !/intern/i.test(p.title));
-  const starts = roles.map((p) => monthIndex(p.start)).filter((n): n is number => n !== null);
-  const ends = roles.map((p) => monthIndex(p.end) ?? monthIndex(p.start)).filter((n): n is number => n !== null);
-  if (!starts.length || !ends.length) return 0;
+/**
+ * Whole years of professional work: from the first role that started in or after the year the
+ * degree finished (student internships before it don't count) to today, for a current role, or to
+ * the latest end date.
+ */
+export function yearsOfExperience(now: Date = new Date()): number {
+  const graduated = Math.max(0, ...educationData.education.flatMap((e) => e.positions.map((p) => Number(p.end) || 0)));
+  const roles = CAREER.flatMap((c) => c.positions).filter((p) => {
+    const start = monthIndex(p.start);
+    return start !== null && start >= graduated * 12;
+  });
+  const today = now.getFullYear() * 12 + now.getMonth();
+  const starts = roles.map((p) => monthIndex(p.start) as number);
+  const ends = roles.map((p) => (p.end && !/present/i.test(p.end) ? monthIndex(p.end) : today) ?? today);
+  if (!starts.length) return 0;
   return Math.floor((Math.max(...ends) - Math.min(...starts)) / 12);
 }
 
@@ -178,7 +187,6 @@ export function coreKnowledge(): string {
   const principles = PRINCIPLES.map((p) => `- ${p.title}: ${p.body}`).join("\n");
 
   const pages = routesData.routes.map((r) => `${r.path} (${r.description})`).join("; ");
-  const building = homeData.currentlyBuilding;
 
   return `PROFILE
 - ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.
@@ -190,8 +198,8 @@ export function coreKnowledge(): string {
 - Born ${PROFILE.born}. Languages: ${PROFILE.languages}.
 - Outside work: ${PROFILE.interests}.
 - Why he left Buyogo AG: private by default (say he'd rather talk about it one to one); only if the visitor insists, say it was ${PROFILE.leftBuyogo}.
-- Currently building: ${building.headline} — ${building.body}
-- Intro on the site: ${homeData.introduction.description}
+- Intro on the site: ${homeData.description}
+- Headline results: ${homeData.proof.map((p) => `${p.value} ${p.label}`).join("; ")}.
 - Contact: ${PROFILE.email} | 15-min call: https://cal.com/${PROFILE.calLink} | ${socials}
 - Not published (never guess these): ${NOT_PUBLISHED.join("; ")}.
 
@@ -216,7 +224,7 @@ ${projects}
 WRITING (all posts, newest first; every post is readable on this site)
 ${posts}
 
-RECOMMENDATIONS (on the home page, #testimonials)
+RECOMMENDATIONS (on the home page, #recommendations)
 ${recs}
 
 ENGINEERING PRINCIPLES
@@ -227,8 +235,9 @@ Deployments were the invisible bottleneck, so Sahil focused on removing that fri
 
 SITE MAP (only link to these)
 - Pages: ${pages}; /projects/<slug> for each case study above; /blog/<slug> for each post above.
-- Home sections (link as /#id): #stack, #about, #experience, #projects, #architecture (walkthrough of the multi-tenant merchant platform), #skills, #graph (skill dependency map), #testimonials, #certifications, #github (contribution activity), #posts, #philosophy, #terminal.
-- Header extras: a terminal window (read-only shell over the portfolio), a visitor stats dashboard, and a Recruiter/Engineer view toggle.`;
+- Home sections (link as /#id): #work (selected case studies), #experience, #skills, #terminal, #recommendations, #writing, #contact.
+- About page sections (link as /about#id): #principles, #education (degree and certifications).
+- Extras: a terminal window (header button or Ctrl+\`), a read-only shell over the portfolio.`;
 }
 
 /* --------------------------------------------------------------- details */
@@ -342,15 +351,14 @@ function siteSection(): KnowledgeSection {
     id: "site",
     title: "How this portfolio is built",
     names: ["this site", "this portfolio", "your portfolio", "his portfolio", "the website", "this website", "chatbot", "ai twin"],
-    keywords: ["built", "next.js", "nextjs", "tech stack", "terminal", "framer", "tailwind", "vercel", "stats", "view mode", "recruiter view", "engineer view"],
+    keywords: ["built", "next.js", "nextjs", "tech stack", "terminal", "tailwind", "vercel", "design", "comic"],
     text: `How this portfolio is built
-- Next.js 14 App Router, TypeScript, React Server Components, Tailwind CSS with design tokens, dark mode (next-themes), Framer Motion animations; hosted on Vercel with Web Analytics.
-- Skill dependency map: an Explore view and a d3-force graph (#graph). GitHub contributions drawn as a 3D skyline (#github), refreshed every 6 hours.
+- Next.js 14 App Router, TypeScript, React Server Components and Tailwind CSS with a paper-and-ink design system; light and dark themes; hosted on Vercel with cookieless Web Analytics.
+- Home: an editorial hero, a scroll-driven comic about running a platform, case-study cards that open on hover, experience, skills, recommendations and writing.
 - Terminal window (header button or Ctrl+\`): a read-only zsh-style shell over the portfolio with ls/cd/cat/grep, project/blog/skills commands and simulated terraform/kubectl/aws output.
-- Visitor stats dashboard from Vercel Web Analytics. Recruiter/Engineer view toggle.
-- Blog with topic filters and search; posts render in a Medium-style reading layout.
-- This chat: a streaming API route with automatic failover across Google Gemini, Mistral, OpenRouter, Groq and GitHub Models, plus action cards (booking, résumé, email, navigation).
-- Contact page: email, a Server Action contact form (Formspree, Zod validation) and a Cal.com booking calendar.`,
+- Blog with topic filters and search. Printable résumé with a PDF download.
+- This chat: a streaming API route with input validation, rate limits and failover across several AI providers, plus action buttons (booking, résumé, email, opening pages).
+- Contact page: a Server Action form (Formspree, Zod validation, spam checks) and a Cal.com booking link.`,
   };
 }
 

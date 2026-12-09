@@ -1,33 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error("Application error caught by boundary:", error);
+    console.error(error);
   }, [error]);
-
   return (
-    <article className="mt-8 flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center px-4">
-      <h2 className="text-xl font-bold tracking-tight">Something went wrong</h2>
-      <p className="text-sm text-muted-foreground max-w-md">
-        An unexpected error occurred while loading this page.
+    <section className="container-page flex min-h-[70svh] flex-col justify-center pb-16 pt-32" role="alert">
+      <p aria-hidden className="sfx mb-6 -rotate-3 self-start text-[clamp(3.5rem,11vw,7rem)]">
+        Krrk!
       </p>
-      <div className="flex gap-3">
-        <Button onClick={() => reset()} variant="outline">
+      <p className="comic-caption mb-5 self-start">Something broke</p>
+      <h1 className="display max-w-3xl text-[clamp(2.5rem,7vw,5.5rem)]">
+        This page hit an error. <span className="italic text-accent">It&apos;s on me.</span>
+      </h1>
+      <p className="mt-6 max-w-prose text-ink-2">
+        Try again. If it keeps happening, the rest of the site should still work.
+        {error.digest && <span className="mt-2 block font-mono text-xs text-ink-3">Reference: {error.digest}</span>}
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <button type="button" onClick={reset} className="btn-primary">
           Try again
-        </Button>
-        <Button onClick={() => (window.location.href = "/")} variant="default">
-          Back to home
-        </Button>
+        </button>
+        <Link href="/" className="btn-ghost">
+          Back home
+        </Link>
       </div>
-    </article>
+    </section>
   );
 }

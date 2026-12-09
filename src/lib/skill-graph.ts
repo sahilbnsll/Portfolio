@@ -18,7 +18,6 @@ import {
 import graph from "@/data/skill-graph.json";
 import skills from "@/data/skills.json";
 import projects from "@/data/projects.json";
-import { getToolIcon } from "@/lib/tool-icons";
 
 export type Cat = "language" | "platform" | "tool" | "outcome" | "hub";
 
@@ -82,8 +81,6 @@ export const LUCIDE_ICONS: Record<string, LucideIcon> = {
 const BY_ID = new Map(SKILL_NODES.map((n) => [n.id, n]));
 export const nodeById = (id: string): SkillNode | undefined => BY_ID.get(id);
 export const labelOf = (n: SkillNode): string => n.label ?? n.id;
-export const iconUrlOf = (n: SkillNode): string | null =>
-  getToolIcon(n.iconKey ?? n.id)?.url ?? null;
 
 const CAT_ORDER: Cat[] = ["outcome", "platform", "tool", "language", "hub"];
 

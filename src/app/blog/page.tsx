@@ -1,131 +1,80 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import BlogIndex from "@/components/blog/BlogIndex";
-import { BLOG_INTRO, MEDIUM_PROFILE, POSTS, featuredPost, formatDate, hrefOf, isExternal } from "@/lib/blog";
-import socials from "@/data/socials.json";
-import { SITE_URL, absoluteUrl, breadcrumbSchema, jsonLd as toJsonLd, personRef } from "@/lib/seo";
+import { ArrowRight } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import JsonLd from "@/components/JsonLd";
+import BlogIndex, { type IndexPost } from "@/components/blog/BlogIndex";
+import { MEDIUM_PROFILE, POSTS, TOPICS, formatDate, hrefOf, readingLabel, searchText, sourceLabel, topicOf } from "@/lib/blog";
 import { metadataFor } from "@/lib/seo-pages";
-import { Icon } from "@/components/ui/icon";
+import { breadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = metadataFor("blog");
-
-const LINKEDIN = socials.socials.find((s) => s.name === "LinkedIn")?.href ?? "https://linkedin.com";
+export const metadata = metadataFor("blog");
 
 export default function BlogPage() {
-  // The announcement pill points at the newest post that is not already featured below.
-  const featured = featuredPost();
-  const newest = POSTS.find((p) => p !== featured);
-
-  // Blog structured data: every post, wherever it is published (this site, Medium or LinkedIn).
-  // `<` is escaped so text can never close the script tag.
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Blog",
-    name: "Sahil Bansal's blog",
-    url: `${SITE_URL}/blog`,
-    author: personRef,
-    blogPost: POSTS.filter((p) => !p.comingSoon).map((p) => ({
-      "@type": "BlogPosting",
-      headline: p.title,
-      description: p.description,
-      datePublished: p.date,
-      url: isExternal(p) ? hrefOf(p) : absoluteUrl(hrefOf(p)),
-      keywords: p.tags.join(", "),
-    })),
-  }).replace(/</g, "\\u003c");
+  const live = POSTS.filter((p) => !p.comingSoon);
+  const [featured, ...rest] = live;
+  const toIndex = (p: (typeof live)[number]): IndexPost => ({
+    title: p.title,
+    description: p.description,
+    href: hrefOf(p),
+    date: p.date,
+    dateLabel: formatDate(p.date),
+    topic: p.topic,
+    topicLabel: topicOf(p).short,
+    meta: [readingLabel(p), sourceLabel(p)].filter(Boolean).join(" · "),
+    haystack: searchText(p),
+  });
+  const topics = TOPICS.filter((t) => live.some((p) => p.topic === t.id)).map((t) => ({ id: t.id, label: t.short }));
 
   return (
-    <article className="flex flex-col gap-14 pb-20 pt-8 sm:gap-16 sm:pt-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema([["Blog", "/blog"]])) }} />
-      <header className="relative flex flex-col items-start gap-6 border-b border-border/60 pb-12 sm:pb-14">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-32 -z-10 size-[20rem] rounded-full opacity-50 blur-3xl sm:size-[28rem]"
-          style={{ background: "radial-gradient(circle, #10b98126, transparent 65%)" }}
-        />
-
-        {newest && (
-          <NewPill
-            href={hrefOf(newest)}
-            external={isExternal(newest)}
-            title={newest.title}
-            date={formatDate(newest.date)}
-          />
-        )}
-
-        <h1 className="title">blog.</h1>
-        <p className="max-w-[56ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {BLOG_INTRO ?? "Notes on infrastructure, automation and the things that break in production."}
-        </p>
-      </header>
-
-      <BlogIndex posts={POSTS} />
-
-      <section className="relative overflow-hidden rounded-[1.75rem] border border-border/70 bg-card p-6 shadow-[0_24px_60px_-44px_rgba(0,0,0,0.45)] dark:bg-card/50 sm:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full opacity-70 blur-3xl"
-          style={{ background: "radial-gradient(circle, #10b98133, transparent 70%)" }}
-        />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-serif text-2xl tracking-wide text-foreground sm:text-[1.75rem]">
-              New articles land on Medium first.
-            </h2>
-            <p className="mt-2 max-w-[50ch] text-sm leading-relaxed text-muted-foreground sm:text-body">
-              Follow along there, or say hello on LinkedIn if one of these saved you a late night.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={MEDIUM_PROFILE}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Follow on Medium
-              <Icon name="arrow_outward" size={16} />
-            </a>
-            <a
-              href={LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-border/80 bg-background/60 px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Connect on LinkedIn
-              <Icon name="arrow_outward" size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-    </article>
-  );
-}
-
-function NewPill({ href, external, title, date }: { href: string; external: boolean; title: string; date: string }) {
-  const inner = (
     <>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2 py-0.5 text-micro font-semibold text-accent-text">
-        <span className="relative flex size-1.5">
-          <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-        </span>
-        Latest
-      </span>
-      <span className="min-w-0 truncate text-small text-foreground/85">{title}</span>
-      <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{date}</span>
-      <Icon name="arrow_forward" size={14} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <JsonLd data={breadcrumbSchema([["Blog", "/blog"]])} />
+      <PageHeader
+        eyebrow="Writing"
+        title={
+          <>
+            Notes from production, <span className="italic text-accent">written down.</span>
+          </>
+        }
+        lead={
+          <p>
+            Terraform, Kubernetes, CI/CD security, migrations and on-call, from real work. Also on{" "}
+            <a href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+              Medium
+            </a>{" "}
+            and via the{" "}
+            <a href="/feed.xml" className="text-accent underline underline-offset-4">
+              RSS feed
+            </a>
+            .
+          </p>
+        }
+      />
+
+      {featured && (
+        <section aria-label="Latest article" className="container-page pb-16">
+          <Link
+            href={hrefOf(featured)}
+            className="comic-panel-link group relative block overflow-hidden rounded-md bg-night p-8 text-night-ink sm:p-12 dark:bg-panel dark:text-ink"
+          >
+            <span aria-hidden className="speed-lines pointer-events-none absolute inset-0 opacity-60 [--ink:236_233_226]" />
+            <span aria-hidden className="sfx pointer-events-none absolute right-8 top-8 hidden rotate-[-8deg] text-6xl lg:block">
+              New!
+            </span>
+            <p className="comic-caption comic-caption-light relative">
+              Latest issue · {formatDate(featured.date, "long")} · {topicOf(featured).label}
+            </p>
+            <h2 className="display relative mt-6 max-w-4xl text-[clamp(2rem,5vw,3.75rem)] transition-colors group-hover:text-[#fb923c]">{featured.title}</h2>
+            <p className="relative mt-5 max-w-2xl text-night-ink/75 dark:text-ink-2">{featured.description}</p>
+            <span className="relative mt-8 inline-flex items-center gap-2 border-2 border-[#15171a] bg-[#fb923c] px-4 py-2 text-sm font-bold text-[#15171a] shadow-[3px_3px_0_#15171a] transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
+              Read the article <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </span>
+          </Link>
+        </section>
+      )}
+
+      <section aria-label="All articles" className="container-page pb-12">
+        <BlogIndex posts={rest.map(toIndex)} topics={topics} />
+      </section>
     </>
-  );
-  const cls =
-    "group inline-flex max-w-full items-center gap-2.5 rounded-full border border-border/70 bg-card/70 py-1 pl-1 pr-3 shadow-sm backdrop-blur transition-colors hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
-      {inner}
-    </a>
-  ) : (
-    <Link href={href} className={cls}>
-      {inner}
-    </Link>
   );
 }

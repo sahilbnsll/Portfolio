@@ -21,9 +21,8 @@ const newestProjectDate = parsedProjects.projects
   .filter((d): d is string => Boolean(d))
   .sort()
   .pop();
-// When pages without dated content last changed (from their commit history): the résumé and
-// contact page took the new role and details on 2026-11-01; the privacy policy on 2026-09-18.
-const PAGE_UPDATED = { resume: "2026-11-01", contact: "2026-11-01", privacy: "2026-09-18", home: "2026-11-01" };
+// When pages without dated content last changed: the redesign rewrote all of them on 2026-12-09.
+const PAGE_UPDATED = { resume: "2026-12-09", contact: "2026-12-09", about: "2026-12-09", legal: "2026-12-09", home: "2026-12-09" };
 
 const newestOf = (...dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().pop();
@@ -47,7 +46,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: `${SITE_URL}/resume`, lastModified: new Date(PAGE_UPDATED.resume), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/contact`, lastModified: new Date(PAGE_UPDATED.contact), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/privacy`, lastModified: new Date(PAGE_UPDATED.privacy), changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/about`, lastModified: new Date(PAGE_UPDATED.about), changeFrequency: "monthly", priority: 0.7 },
+    ...["privacy", "terms", "cookies"].map((p) => ({
+      url: `${SITE_URL}/${p}`,
+      lastModified: new Date(PAGE_UPDATED.legal),
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
   ];
 
   // lastModified only where a project records `updated` (no invented dates).

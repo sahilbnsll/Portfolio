@@ -1,92 +1,43 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import Image from "@/components/ui/image";
-import Markdown from "react-markdown";
-import data from "@/data/projects.json";
-import { projectSchema } from "@/lib/schemas";
-import { getProjectSlug } from "@/lib/project-utils";
-import { Badge } from "@/components/ui/Badge";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import BrowserFrame from "@/components/BrowserFrame";
-import ProjectFeatures from "@/components/projects/ProjectFeatures";
-import StoryStrip from "@/components/case-study/StoryStrip";
-import MetricTiles from "@/components/case-study/MetricTiles";
-import BeforeAfter from "@/components/case-study/BeforeAfter";
-import StackTiles from "@/components/case-study/StackTiles";
-import DecisionCards from "@/components/case-study/DecisionCards";
-import ArchitectureDiagram from "@/components/case-study/ArchitectureDiagram";
-import PipelineTrack from "@/components/case-study/PipelineTrack";
-import IncidentCards from "@/components/case-study/IncidentCards";
-import { parseStory } from "@/lib/story-strip";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Markdown from "react-markdown";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import Image from "@/components/ui/image";
+import { RequestWalkthrough, ShipSimulator } from "@/components/projects/SystemWalkthrough";
+import ShareLinks from "@/components/ui/share-links";
+import JsonLd from "@/components/JsonLd";
+import ProjectMorphCard from "@/components/ui/project-morph-card";
+import { PROJECTS } from "@/lib/projects";
+import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
 import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
-import { Icon } from "@/components/ui/icon";
+import type { Project } from "@/lib/schemas";
 
-const parsed = projectSchema.parse(data);
+type Props = { params: { slug: string } };
 
-function normalizeCaseStudyDescription(markdown: string) {
-  return markdown
-    .replace(/\n\*\*Solution:\*\*/g, "\n\n**Solution:**")
-    .replace(/\n\*\*Impact:\*\*/g, "\n\n**Impact:**");
-}
+const find = (slug: string) => PROJECTS.find((p) => getProjectSlug(p)?.toLowerCase() === slug.toLowerCase());
 
-function CaseStudySection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="mt-12 rounded-2xl border border-border/50 bg-card/30 p-6 sm:p-7">
-      <div className="mb-6 space-y-2">
-        <h2 className="font-serif text-2xl font-bold">{title}</h2>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function SectionEmptyState({ message }: { message: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-border/60 bg-background/40 p-4">
-      <p className="text-sm leading-relaxed text-muted-foreground">{message}</p>
-    </div>
-  );
-}
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return parsed.projects
-    .map((p) => getProjectSlug(p))
+  return PROJECTS.map((p) => getProjectSlug(p))
     .filter((s): s is string => Boolean(s))
     .map((slug) => ({ slug }));
 }
 
-type Props = { params: { slug: string } | Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const project = parsed.projects.find((p) => getProjectSlug(p) === slug);
-  if (!project) return { title: "Project not found", robots: { index: false, follow: true }, alternates: { canonical: null } };
-
-  // "<name> Case Study | Sahil Bansal" when that stays within 60 characters, else just the name.
+export function generateMetadata({ params }: Props): Metadata {
+  const project = find(params.slug);
+  if (!project) return { title: "Project not found", robots: { index: false, follow: true } };
   const title = project.name.length <= 34 ? `${project.name} Case Study` : project.name;
-  // The one-line summary reads better in a search result than the start of "Problem: ...".
   const description = metaDescription(project.summary ?? project.description, [
     `A case study by Sahil Bansal, ${JOB_TITLE}.`,
     "A case study by Sahil Bansal.",
   ]);
-  // The share image is ./opengraph-image.tsx (a 1200x630 card per case study); Next adds it to
-  // og:image and twitter:image, so none is set here.
   return pageMetadata({
     title,
     description,
-    path: `/projects/${slug}`,
+    path: `/projects/${params.slug}`,
     keywords: [...project.tags, ...(project.category ? [project.category] : []), "case study", "Sahil Bansal"],
     ogType: "article",
     article: {
@@ -97,259 +48,356 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function ProjectCaseStudyPage({ params }: Props) {
-  const { slug } = await params;
-  const requestedSlug = slug
-    .trim()
-    .toLowerCase()
-    // Be tolerant if someone passes `/projects/<slug>`-like values.
-    .replace(/^\/?projects\//, "")
-    .replace(/^\//, "")
-    .split("/")[0];
+/** Inline markdown only (bold, code, links): the data uses **bold** for emphasis. */
+function Md({ children }: { children: string }) {
+  return (
+    <Markdown
+      components={{
+        p: ({ children }) => <>{children}</>,
+        a: ({ href, children }) => (
+          <a href={href} className="text-accent underline underline-offset-4" {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            {children}
+          </a>
+        ),
+        code: ({ children }) => <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.88em]">{children}</code>,
+      }}
+      allowedElements={["p", "strong", "em", "code", "a"]}
+      unwrapDisallowed
+    >
+      {children}
+    </Markdown>
+  );
+}
 
-  const project = parsed.projects.find((p) => {
-    const slugA = getProjectSlug(p)?.toLowerCase();
-    const slugB = p.slug?.trim().toLowerCase();
-    const slugFromHref = p.href?.trim().startsWith("/projects/")
-      ? p.href.trim().replace(/^\/projects\//, "").split("/")[0].toLowerCase()
-      : undefined;
-    return (
-      slugA === requestedSlug ||
-      slugB === requestedSlug ||
-      slugFromHref === requestedSlug
-    );
-  });
+function Block({ index, title, children }: { index: string; title: string; children: ReactNode }) {
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return (
+    <section aria-labelledby={id} className="grid gap-6 border-t-2 border-frame py-14 lg:grid-cols-[14rem_1fr] lg:gap-12">
+      <div>
+        <p className="comic-caption">Panel {index}</p>
+        <h2 id={id} className="display mt-4 text-3xl">
+          {title}
+        </h2>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function related(project: Project) {
+  return PROJECTS.filter((p) => p !== project)
+    .map((p) => ({ p, score: (p.category === project.category ? 5 : 0) + p.tags.filter((t) => project.tags.includes(t)).length }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.p);
+}
+
+export default function CaseStudyPage({ params }: Props) {
+  const project = find(params.slug);
   if (!project) notFound();
-
-  const detail = project.detail;
-  const caseStudySlug = getProjectSlug(project)!;
-  // The neighbours in the projects list, so a visitor can keep reading case studies in order.
-  const linked = parsed.projects
-    .map((p) => ({ slug: getProjectSlug(p), name: p.name, metric: p.metrics?.[0] }))
-    .filter((p): p is { slug: string; name: string; metric: string | undefined } => !!p.slug);
-  const at = linked.findIndex((p) => p.slug === caseStudySlug);
-  const prev = at > 0 ? linked[at - 1] : undefined;
-  const next = at >= 0 && at < linked.length - 1 ? linked[at + 1] : undefined;
-  const architecture = detail?.architecture ?? [];
-  const decisions = detail?.decisions ?? [];
-  const pipeline = detail?.pipeline ?? [];
-  const incidents = detail?.incidents ?? [];
-  const results = detail?.results && detail.results.length > 0 ? detail.results : (project.metrics ?? []);
-  const hasDepth = decisions.length + architecture.length + pipeline.length + incidents.length > 0;
-  const architectureMermaid = detail?.architectureMermaid?.trim();
-
-  // Structured data (P3-38): a case study is a TechArticle about the tools it names.
-  // `<` is escaped so content can never close the script tag.
-  const caseStudyUrl = `${SITE_URL}/projects/${caseStudySlug}`;
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: project.name,
-    description: (project.summary ?? project.description).replace(/\*\*/g, "").slice(0, 300),
-    url: caseStudyUrl,
-    mainEntityOfPage: { "@type": "WebPage", "@id": caseStudyUrl },
-    image: `${caseStudyUrl}/opengraph-image`,
-    ...(project.category ? { articleSection: project.category } : {}),
-    keywords: project.tags.join(", "),
-    about: project.tags.map((name) => ({ "@type": "Thing", name })),
-    ...(project.updated ? { dateModified: project.updated } : {}),
-    author: personRef,
-    publisher: personRef,
-    isPartOf: { "@id": WEBSITE_ID },
-  }).replace(/</g, "\\u003c");
-  const breadcrumbLd = JSON.stringify(
-    breadcrumbSchema([
-      ["Projects", "/projects"],
-      [project.name, `/projects/${caseStudySlug}`],
-    ]),
-  ).replace(/</g, "\\u003c");
+  const slug = getProjectSlug(project)!;
+  const d = project.detail ?? {};
+  const url = `${SITE_URL}/projects/${slug}`;
+  let n = 0;
+  const idx = () => String(++n).padStart(2, "0");
 
   return (
-    <article className="mx-auto max-w-3xl pb-16 pt-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd }} />
-      <Link
-        href="/projects"
-        className="touch-target mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-      >
-        <Icon name="arrow_back" size={16} />
-        All projects
-      </Link>
+    <article>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: project.name,
+          description: (project.summary ?? project.description).replace(/\*\*/g, "").slice(0, 300),
+          url,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          image: `${url}/opengraph-image`,
+          ...(project.category ? { articleSection: project.category } : {}),
+          keywords: project.tags.join(", "),
+          ...(project.updated ? { dateModified: project.updated } : {}),
+          author: personRef,
+          publisher: personRef,
+          isPartOf: { "@id": WEBSITE_ID },
+        }}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          ["Projects", "/projects"],
+          [project.name, `/projects/${slug}`],
+        ])}
+      />
 
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {project.category && (
-            <Badge variant="secondary">{project.category}</Badge>
-          )}
-          <span className="font-mono text-xs text-muted-foreground">
-            /projects/{caseStudySlug}
-          </span>
+      <header className="container-page relative isolate pb-10 pt-28 sm:pt-32">
+        <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
+        <Link href="/projects" className="-ml-1 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> All case studies
+        </Link>
+        <p className="comic-caption mb-6 mt-7">{project.category ?? "Case study"}</p>
+        <h1 className="display max-w-4xl text-[clamp(2.4rem,6.5vw,5.25rem)]">{project.name}</h1>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
+          <Md>{project.summary ?? project.description}</Md>
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-2">
+          {project.tags.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
         </div>
-        <h1 className="title text-3xl sm:text-4xl">{project.name}</h1>
+        {project.links.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-3">
+            {project.links.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                {l.name} <ArrowUpRight className="size-4" aria-hidden />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
+        )}
       </header>
 
-      {project.image &&
-        (project.imageFit === "contain" ? (
-          // A logo, not a screenshot: shown whole on white, with no browser frame around it.
-          <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-white">
+      {project.image && (
+        <div className="container-page">
+          <div className="comic-panel relative aspect-[16/9] overflow-hidden rounded-md bg-panel">
             <Image
               src={project.image}
-              alt={`${project.name}: logo`}
+              alt={`${project.name}: cover picture`}
               fill
-              className="object-contain p-12 sm:p-20"
-              sizes="(max-width: 896px) 100vw, 896px"
               priority
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className={project.imageFit === "contain" ? "object-contain p-8" : "object-cover"}
             />
           </div>
-        ) : (
-          <BrowserFrame url={`project.${caseStudySlug}.local`} className="mt-10">
-            <div className="relative aspect-[16/9] w-full bg-muted">
-              <Image
-                src={project.image}
-                alt={`${project.name} project screenshot`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 896px) 100vw, 896px"
-                priority
-              />
+        </div>
+      )}
+
+      {project.metrics && project.metrics.length > 0 && (
+        <section aria-label="Results at a glance" className="container-page">
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {project.metrics.slice(0, 4).map((m) => (
+              <li key={m} className="comic-panel rounded-md bg-paper p-6 text-[0.95rem] font-medium leading-snug">
+                {m}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="container-page mt-16">
+        {(d.overview || d.problem || d.solution) && (
+          <Block index={idx()} title="Overview">
+            <div className="prose-site">
+              {d.overview && (
+                <p>
+                  <Md>{d.overview}</Md>
+                </p>
+              )}
+              {d.problem && (
+                <>
+                  <h3>The problem</h3>
+                  <p>
+                    <Md>{d.problem}</Md>
+                  </p>
+                </>
+              )}
+              {d.solution && (
+                <>
+                  <h3>The approach</h3>
+                  <p>
+                    <Md>{d.solution}</Md>
+                  </p>
+                </>
+              )}
             </div>
-          </BrowserFrame>
-        ))}
+          </Block>
+        )}
 
-      {parseStory(project.description).length >= 2 ? (
-        <div className="mt-10">
-          <StoryStrip description={project.description} />
+        {d.beforeAfter && d.beforeAfter.length > 0 && (
+          <Block index={idx()} title="Before and after">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[36rem] border-collapse text-left text-[0.95rem]">
+                <thead>
+                  <tr className="border-b border-frame/20 font-mono text-xs uppercase tracking-wider text-ink-2">
+                    <th scope="col" className="py-3 pr-4 font-medium">
+                      Area
+                    </th>
+                    <th scope="col" className="py-3 pr-4 font-medium">
+                      Before
+                    </th>
+                    <th scope="col" className="py-3 font-medium text-accent">
+                      After
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.beforeAfter.map((r) => (
+                    <tr key={r.label} className="border-b border-line align-top">
+                      <th scope="row" className="py-4 pr-4 font-semibold">
+                        {r.label}
+                      </th>
+                      <td className="py-4 pr-4 text-ink-2">{r.before}</td>
+                      <td className="py-4">{r.after}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Block>
+        )}
+
+        {d.architecture && d.architecture.length > 0 && (
+          <Block index={idx()} title="Architecture">
+            <ol className="grid gap-4 sm:grid-cols-2">
+              {d.architecture.map((a, i) => (
+                <li key={a.title} className="comic-panel rounded-md bg-paper p-5">
+                  <p className="font-mono text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="mt-2 font-semibold">{a.title}</h3>
+                  <p className="mt-1 font-mono text-xs text-accent">{a.component}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{a.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </Block>
+        )}
+
+        {slug === "merchant-platform" && (
+          <>
+            <Block index={idx()} title="Walk a request through it">
+              <p className="mb-6 max-w-2xl text-ink-2">
+                Pick a hop to see what was hard there, what I chose, and the Terraform behind it.
+              </p>
+              <RequestWalkthrough />
+            </Block>
+            <Block index={idx()} title="Ship a change">
+              <p className="mb-6 max-w-2xl text-ink-2">
+                Every change takes the same six gates to production. Run one, then break a test and watch the deploy never start.
+              </p>
+              <ShipSimulator />
+            </Block>
+          </>
+        )}
+
+        {d.pipeline && d.pipeline.length > 0 && (
+          <Block index={idx()} title="Delivery pipeline">
+            <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.85rem] text-term-fg">
+              <div className="flex items-center gap-1.5 border-b border-term-line bg-term-chrome px-4 py-2.5">
+                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+                <span className="size-2.5 rounded-full bg-[#febc2e]" />
+                <span className="size-2.5 rounded-full bg-[#28c840]" />
+                <span className="ml-3 text-xs text-term-muted">pipeline: {slug}</span>
+              </div>
+              <ol className="space-y-3 p-5">
+                {d.pipeline.map((s, i) => (
+                  <li key={s.stage} className="grid gap-1 sm:grid-cols-[11rem_1fr]">
+                    <span>
+                      <span className="text-term-accent">✓</span> <span className="text-term-muted">[{i + 1}/{d.pipeline!.length}]</span> {s.stage}
+                    </span>
+                    <span className="text-term-fg-2">
+                      <span className="text-term-info">{s.tool}</span> — {s.detail}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Block>
+        )}
+
+        {d.decisions && d.decisions.length > 0 && (
+          <Block index={idx()} title="Decisions">
+            {/* each decision is a speech bubble: the call, in my words */}
+            <ul className="space-y-10">
+              {d.decisions.map((x) => (
+                <li key={x.title} className="speech">
+                  <h3 className="text-lg font-semibold">{x.title}</h3>
+                  <p className="mt-2 text-ink-2">
+                    <span className="font-mono text-xs uppercase tracking-wider text-ink-3">Context · </span>
+                    {x.context}
+                  </p>
+                  <p className="mt-1">
+                    <span className="font-mono text-xs uppercase tracking-wider text-accent">Decision · </span>
+                    {x.decision}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {d.tradeoffs && (
+              <p className="comic-panel screentone mt-10 rounded-md bg-panel p-5 text-[0.95rem] leading-relaxed">
+                <span className="font-semibold">Trade-offs. </span>
+                <Md>{d.tradeoffs}</Md>
+              </p>
+            )}
+          </Block>
+        )}
+
+        {d.incidents && d.incidents.length > 0 && (
+          <Block index={idx()} title="Incidents and lessons">
+            <ul className="grid gap-4 md:grid-cols-2">
+              {d.incidents.map((x) => (
+                <li key={x.title} className="comic-panel rounded-md bg-paper p-5">
+                  <p className="inline-block bg-accent px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">{x.severity}</p>
+                  <h3 className="mt-2 font-semibold">{x.title}</h3>
+                  <p className="mt-3 text-sm text-ink-2">{x.resolution}</p>
+                  <p className="mt-3 text-sm">
+                    <span className="font-semibold">Lesson: </span>
+                    {x.lesson}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
+
+        {d.results && d.results.length > 0 && (
+          <Block index={idx()} title="Results">
+            <ul className="space-y-3 text-[1.05rem]">
+              {d.results.map((r) => (
+                <li key={r} className="relative pl-6 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-3 before:bg-accent">
+                  <Md>{r}</Md>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
+
+        {d.stackHighlights && d.stackHighlights.length > 0 && (
+          <Block index={idx()} title="Stack">
+            <ul className="flex flex-wrap gap-2">
+              {d.stackHighlights.map((s) => (
+                <li key={s} className="tag text-[0.8rem] text-ink">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
+        <ShareLinks url={url} title={project.name} label="Share this case study" className="mt-14 border-t-2 border-frame pt-8" />
+      </div>
+
+      {/* the next chapter: the same orange screentone page the home comic floods into */}
+      <section aria-labelledby="related-title" className="halftone mt-16 border-t-2 border-[#15171a] bg-flood py-20 text-flood-ink">
+        <div className="container-page">
+          <p className="comic-caption comic-caption-light mb-6">Next chapter</p>
+          <h2 id="related-title" className="display mb-10 text-4xl">
+            More case studies
+          </h2>
+          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {related(project).map((p) => (
+              <li key={p.name} className="[--pmc-ink:#15171a] [--pmc-shade:#15171a]">
+                <ProjectMorphCard
+                  project={{
+                    name: p.name,
+                    category: p.category ?? "Case study",
+                    summary: p.summary ?? p.description,
+                    image: p.image,
+                    href: getProjectDetailUrl(p) ?? "/projects",
+                    metrics: p.metrics ?? [],
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
-      ) : (
-        <div className="rich-text mt-10">
-          <Markdown>{normalizeCaseStudyDescription(project.description)}</Markdown>
-        </div>
-      )}
-
-      {detail?.overview && (
-        <section className="mt-12">
-          <h2 className="mb-3 font-serif text-2xl font-bold">Overview</h2>
-          <p className="text-muted-foreground leading-relaxed">{detail.overview}</p>
-        </section>
-      )}
-
-      {results.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 font-serif text-2xl font-bold">Results & metrics</h2>
-          <MetricTiles items={results} />
-        </section>
-      )}
-
-      {detail?.beforeAfter && detail.beforeAfter.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 font-serif text-2xl font-bold">Before / after</h2>
-          <BeforeAfter rows={detail.beforeAfter} />
-        </section>
-      )}
-
-      {detail?.features && detail.features.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-3 font-serif text-2xl font-bold">What I built</h2>
-          <ProjectFeatures features={detail.features} />
-        </section>
-      )}
-
-      {detail?.stackHighlights && detail.stackHighlights.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-3 font-serif text-2xl font-bold">Stack</h2>
-          <StackTiles items={detail.stackHighlights} />
-        </section>
-      )}
-
-      {/* A project with none of this written up (a short entry) skips these four sections
-          instead of showing placeholder sentences about it. */}
-      {hasDepth && (
-        <>
-          <CaseStudySection
-            title="Decisions"
-            description="Key trade-offs and design calls that shaped the final delivery."
-          >
-            {decisions.length > 0 ? (
-              <DecisionCards decisions={decisions} />
-            ) : (
-              <SectionEmptyState message="Decision records were not published for this case study, but the project summary above captures the main outcome." />
-            )}
-          </CaseStudySection>
-
-          <CaseStudySection
-            title="Architecture"
-            description="The primary system boundaries, runtime pieces, and how the project was structured in production."
-          >
-            {architecture.length > 0 || architectureMermaid ? (
-              <ArchitectureDiagram
-                mermaid={architectureMermaid}
-                components={architecture}
-              />
-            ) : (
-              <SectionEmptyState message="Architecture specifics are intentionally summarized for this project, but the overview and stack sections above outline the implementation shape." />
-            )}
-          </CaseStudySection>
-
-          <CaseStudySection
-            title="Pipeline"
-            description="How changes moved from development through validation and deployment."
-          >
-            {pipeline.length > 0 ? (
-              <PipelineTrack steps={pipeline} />
-            ) : (
-              <SectionEmptyState message="The delivery pipeline is not fully documented for this project, but deployment details are reflected in the shipped outcome and supporting notes above." />
-            )}
-          </CaseStudySection>
-
-          <CaseStudySection
-            title="Incidents"
-            description="Operational failures, rehearsals, or recovery moments that changed how the system was run."
-          >
-            {incidents.length > 0 ? (
-              <IncidentCards incidents={incidents} />
-            ) : (
-              <SectionEmptyState message="No public incident notes were added for this case study. The implementation was stable enough that there were no notable production learnings to document here." />
-            )}
-          </CaseStudySection>
-        </>
-      )}
-
-      {(prev || next) && (
-        <nav aria-label="More case studies" className="mt-14 grid gap-3 sm:grid-cols-2">
-          {[
-            prev && { p: prev, label: "Previous project", align: "" },
-            next && { p: next, label: "Next project", align: "sm:text-right sm:items-end" },
-          ].map((it) =>
-            it ? (
-              <Link
-                key={it.p.slug}
-                href={`/projects/${it.p.slug}`}
-                data-spotlight
-                className={`group flex flex-col gap-1 rounded-2xl border border-border/60 bg-card/40 p-5 transition-colors hover:border-border hover:bg-card/70 ${it.align}`}
-              >
-                <span className="font-mono text-micro uppercase tracking-widest text-muted-foreground">{it.label}</span>
-                <span className="font-serif text-lg leading-snug text-foreground transition-colors group-hover:text-accent-text">{it.p.name}</span>
-                {it.p.metric && <span className="text-sm text-muted-foreground">{it.p.metric}</span>}
-              </Link>
-            ) : null,
-          )}
-        </nav>
-      )}
-
-      <footer className="mt-14 flex flex-wrap gap-4 border-t border-border/40 pt-8">
-        <Link
-          href="/contact"
-          className="touch-target text-sm font-semibold text-primary hover:underline"
-        >
-          Discuss this project →
-        </Link>
-        <Link
-          href="/projects"
-          className="touch-target text-sm text-muted-foreground hover:text-foreground"
-        >
-          Back to grid
-        </Link>
-      </footer>
+      </section>
     </article>
   );
 }

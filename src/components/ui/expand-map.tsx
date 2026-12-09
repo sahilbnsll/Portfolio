@@ -1,173 +1,201 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { useTheme } from "next-themes";
-import { MapCloudscape } from "@/components/ui/cloudscape";
-// Map styles live with the map. This module is only reached through HeroMap's dynamic
-// import, so no other route (and no first paint) pays for the 70 KB stylesheet.
-import "maplibre-gl/dist/maplibre-gl.css";
-
-export interface LocationMapProps {
-  className?: string;
-  /** Called once the map has rendered its first complete frame (MapLibre `load`). */
-  onReady?: () => void;
-}
-
-// Sector 24, DLF Phase 3, Gurugram [lng, lat]
-const SECTOR24_COORDS: [number, number] = [77.0516, 28.4725];
-
-const STYLE_DARK  = "https://tiles.openfreemap.org/styles/dark";
-const STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron";
-
-/*
- * Both map styles are fetched once and kept as objects. A theme switch then hands MapLibre a
- * ready style synchronously, so the swap happens while the theme curtain holds the old picture
- * (src/lib/theme.ts) instead of landing as a network round trip and a long task mid-sweep.
- */
-const loadedStyles = new Map<string, object>();
-function prefetchStyle(url: string) {
-  if (loadedStyles.has(url)) return;
-  fetch(url)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((style) => { if (style) loadedStyles.set(url, style); })
-    .catch(() => { /* the URL still works as a fallback */ });
-}
-
 /**
- * The live map layer: MapLibre canvas + WebGL clouds, filling its positioned parent.
- * Framing (size, border, clock, fade, static placeholder) lives in src/components/HeroMap.tsx.
+ * Location map, adapted from the "expand map" reference and drawn as a manga panel.
+ *
+ * A picture of the real streets around Gurugram (public/img/map-{light,dark}.webp, OpenStreetMap
+ * data) printed in black and white under a screentone, inside an inked frame. It tilts toward the
+ * pointer; click it (or press Enter) and the panel opens out: the camera settles, an inked route
+ * draws itself in to the pin, the pin drops with a bounce and the coordinates are typed in.
+ *
+ * Everything is local (no map engine, no tiles from another host), so it is light and passes the
+ * site's content security policy. Under reduced motion nothing tilts or draws; it just opens.
  */
-export function LocationMap({ className = "", onReady }: LocationMapProps) {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef          = useRef<any>(null);
-  const initializedRef  = useRef(false);
-  const onReadyRef      = useRef(onReady);
-  onReadyRef.current    = onReady;
-  const { resolvedTheme } = useTheme();
 
-  /* ── Map init — runs ONCE on mount, fly-in included ─────── */
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { cn } from "@/lib/utils";
+
+const IST = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: true,
+});
+
+/** Live IST clock, ticking once a second. Empty until mounted, so server and client HTML match. */
+function useIst() {
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
 
-    const styleUrl = resolvedTheme === "dark" ? STYLE_DARK : STYLE_LIGHT;
-    // The import is async: if this effect is cleaned up first (unmount, or React's dev
-    // double-mount), the late resolution must not create a second, orphaned map.
-    let cancelled = false;
+export type LocationMapProps = {
+  location?: string;
+  coordinates?: string;
+  className?: string;
+};
 
-    import("maplibre-gl").then((mod) => {
-      if (cancelled || !mapContainerRef.current) return;
-      const mgl = (mod as any).default || mod;
+export function LocationMap({ location = "Gurugram, India", coordinates = "28.47° N, 77.05° E", className }: LocationMapProps) {
+  const reduce = useReducedMotion() ?? false;
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const now = useIst();
 
-      const map = new mgl.Map({
-        container: mapContainerRef.current,
-        style: styleUrl,
-        center: SECTOR24_COORDS,
-        zoom: 7.5,
-        pitch: 0,
-        bearing: 0,
-        attributionControl: false,
-        scrollZoom: true,
-        dragPan: true,
-        dragRotate: false,
-        touchZoomRotate: true,
-        doubleClickZoom: true,
-      });
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-60, 60], [6, -6]), { stiffness: 300, damping: 30 });
+  const rotateY = useSpring(useTransform(mx, [-60, 60], [-6, 6]), { stiffness: 300, damping: 30 });
 
-      mapRef.current = map;
+  const onMove = (e: ReactMouseEvent) => {
+    if (reduce || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set(Math.max(-60, Math.min(60, e.clientX - (r.left + r.width / 2))));
+    my.set(Math.max(-60, Math.min(60, e.clientY - (r.top + r.height / 2))));
+  };
+  const onLeave = () => {
+    mx.set(0);
+    my.set(0);
+    setHovered(false);
+  };
 
-      /* Sector 24 marker */
-      const el = document.createElement("div");
-      el.style.cssText = "position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;";
-      el.innerHTML = `
-        <span class="map-ping-ring"></span>
-        <span style="position:relative;width:11px;height:11px;border-radius:50%;background:#0ea5e9;border:2.5px solid white;box-shadow:0 2px 10px rgba(14,165,233,0.6);"></span>
-      `;
-
-      new mgl.Marker({ element: el }).setLngLat(SECTOR24_COORDS).addTo(map);
-
-      /* Fly-in on first load only */
-      map.on("load", () => {
-        onReadyRef.current?.();
-        // Fetch both themes' styles in the background, ready for the first switch.
-        prefetchStyle(STYLE_DARK);
-        prefetchStyle(STYLE_LIGHT);
-        setTimeout(() => {
-          if (!mapRef.current) return;
-          mapRef.current.flyTo({
-            center: SECTOR24_COORDS,
-            zoom: 11.5,
-            speed: 0.78,
-            curve: 1.3,
-            essential: true,
-          });
-        }, 350);
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-      initializedRef.current = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // intentionally empty — init ONCE
-
-  /* ── Theme change: swap style, NO fly-in ────────────────── */
-  useEffect(() => {
-    if (!mapRef.current) return;
-    const url = resolvedTheme === "dark" ? STYLE_DARK : STYLE_LIGHT;
-    try { mapRef.current.setStyle(loadedStyles.get(url) ?? url); } catch { /* map not ready */ }
-  }, [resolvedTheme]);
-
-  /* ── Cloud colours per theme ─────────────────────────────── */
-  // Dark mode: clouds must be BRIGHTER than the dark map background
-  //   → medium-light blue-gray base + near-white peaks = luminous moonlit clouds
-  // Light mode: pure white at high opacity blocks the map completely
-  //   → muted blue-gray tint + very light peak + lower opacity = natural daytime
-  const cloudBase    = resolvedTheme === "dark" ? "#8ab2cc" : "#a0bdd4";
-  const cloudPeak    = resolvedTheme === "dark" ? "#d8eef8" : "#e8f4fc";
-  const cloudOpacity = resolvedTheme === "dark" ? 0.54      : 0.38;
+  const hour = now ? Number(now.toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })) : 12;
+  const awake = hour >= 9 && hour < 22;
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 34 };
 
   return (
-    <div className={`absolute inset-0 ${className}`}>
-      {/* Marker ping keyframe only */}
-      <style>{`
-        .map-ping-ring {
-          position: absolute;
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          background: rgba(14,165,233,0.28);
-          animation: map-ping-anim 1.6s cubic-bezier(0,0,0.2,1) infinite;
-        }
-        @keyframes map-ping-anim {
-          0%  { transform: scale(0.8); opacity: 1; }
-          75% { transform: scale(2.2); opacity: 0; }
-          100%{ transform: scale(2.2); opacity: 0; }
-        }
-      `}</style>
+    <div ref={ref} className={cn("relative [perspective:1000px]", className)} onMouseMove={onMove} onMouseEnter={() => setHovered(true)} onMouseLeave={onLeave}>
+      <motion.button
+        type="button"
+        aria-expanded={open}
+        aria-label={`${location}, ${coordinates}. ${open ? "Close" : "Open"} the map`}
+        onClick={() => setOpen((v) => !v)}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        animate={{ height: open ? 300 : 168 }}
+        transition={spring}
+        className="group relative block w-full overflow-hidden rounded-md border-2 border-[#15171A] bg-panel text-left text-ink shadow-[5px_5px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        {/* the streets, printed like a manga background plate */}
+        <motion.span
+          aria-hidden
+          className="manga-photo absolute inset-0 bg-[url('/img/map-light.webp')] bg-cover bg-center dark:bg-[url('/img/map-dark.webp')]"
+          animate={{ scale: open ? 1 : 1.35 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <span aria-hidden className="screentone absolute inset-0 opacity-60" />
+        <span aria-hidden className="absolute inset-0 bg-[radial-gradient(transparent_45%,rgb(var(--paper)/0.55))]" />
 
-      {/* MapLibre canvas */}
-      <div
-        ref={mapContainerRef}
-        className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
-      />
+        {/* opened: an inked route draws in to the pin, and rings go out from it */}
+        <AnimatePresence>
+          {open && !reduce && (
+            <motion.svg
+              key="route"
+              aria-hidden
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 size-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.path
+                d="M0 82 C 18 78, 22 60, 34 58 S 44 50, 50 50"
+                fill="none"
+                stroke="rgb(var(--ink))"
+                vectorEffect="non-scaling-stroke"
+                style={{ strokeWidth: 5 }}
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.8, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
+              />
+              <motion.path
+                d="M0 82 C 18 78, 22 60, 34 58 S 44 50, 50 50"
+                fill="none"
+                stroke="rgb(var(--accent))"
+                vectorEffect="non-scaling-stroke"
+                style={{ strokeWidth: 2.5 }}
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.8, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
+              />
+            </motion.svg>
+          )}
+        </AnimatePresence>
 
-      {/* WebGL cloud overlay — geo-anchored, reads mapRef every frame */}
-      <MapCloudscape
-        mapInstance={mapRef}
-        cloudBase={cloudBase}
-        cloudPeak={cloudPeak}
-        opacity={cloudOpacity}
-        speed={0.32}
-        className="z-[2]"
-      />
+        {/* the pin. Everything hangs off one zero-size point at the centre of the panel: the ring and
+            the dot are centred on it, the dropped marker stands with its tip on it. (Centring with a
+            translate on the ring itself broke: the ping animation's scale replaces that transform.) */}
+        <span aria-hidden className="absolute left-1/2 top-1/2 size-0">
+          <span className="absolute -left-5 -top-5 size-10">
+            <span className="block size-full rounded-full border-2 border-accent motion-safe:animate-ping" />
+          </span>
+          <AnimatePresence initial={false} mode="wait">
+            {open ? (
+              <motion.svg
+                key="pin"
+                width="34"
+                height="42"
+                viewBox="0 0 24 30"
+                className="absolute -left-[17px] -top-[39px] origin-bottom drop-shadow-[3px_3px_0_rgb(var(--shade))]"
+                initial={reduce ? false : { y: -40, scale: 0.4, opacity: 0 }}
+                animate={{ y: 0, scale: 1, opacity: 1 }}
+                exit={{ scale: 0.4, opacity: 0 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18, delay: 0.55 }}
+              >
+                <path d="M12 1.5C6.8 1.5 2.8 5.5 2.8 10.6c0 6.8 9.2 17.4 9.2 17.4s9.2-10.6 9.2-17.4c0-5.1-4-9.1-9.2-9.1z" fill="rgb(var(--accent))" stroke="#15171A" strokeWidth="2" />
+                <circle cx="12" cy="10.5" r="3.3" fill="rgb(var(--paper))" stroke="#15171A" strokeWidth="1.6" />
+              </motion.svg>
+            ) : (
+              <motion.span
+                key="dot"
+                className="absolute -left-2 -top-2 block size-4 rounded-full border-[3px] border-[#15171A] bg-accent"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0 }}
+              />
+            )}
+          </AnimatePresence>
+        </span>
+
+        {/* captions, typed onto the panel like a manga page */}
+        <span className="comic-caption absolute left-3 top-3 z-10">Based in</span>
+        {now && (
+          <span className="comic-caption absolute right-3 top-3 z-10 tabular-nums">
+            {IST.format(now).toUpperCase()} IST
+          </span>
+        )}
+        <span className="absolute bottom-3 left-3 z-10 max-w-[75%] border-2 border-frame bg-paper px-2.5 py-1.5 shadow-[3px_3px_0_rgb(var(--shade))]">
+          <motion.span className="block text-sm font-semibold leading-tight" animate={{ x: hovered && !reduce ? 3 : 0 }}>
+            {location}
+          </motion.span>
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.span
+                className="block overflow-hidden font-mono text-[0.68rem] text-ink-2"
+                initial={reduce ? false : { height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                {coordinates} · {awake ? "probably at a keyboard" : "probably asleep"}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 z-10 bg-ink px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          {open ? "Click to close" : "Click to open"}
+        </span>
+      </motion.button>
     </div>
   );
 }
-
-export default LocationMap;

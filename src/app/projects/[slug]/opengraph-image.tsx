@@ -9,7 +9,7 @@ import { getProjectSlug } from "@/lib/project-utils";
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "Case study by Sahil Bansal, DevOps, Cloud & Infrastructure Engineer";
+export const alt = "Case study by Sahil Bansal, DevOps & Platform Engineer";
 
 type CardData = { name: string; description: string; summary?: string; category?: string; slug?: string; href?: string; tags?: string[]; image?: string };
 const PROJECTS = data.projects as CardData[];

@@ -1,6 +1,15 @@
 {
   "testimonials": [
     {
+      "name": "Astha Shah",
+      "title": "Social Media Manager @ BNY",
+      "quote": "I had a wonderful experience working with Sahil on my portfolio. He did an excellent job of turning my ideas into a visually appealing, professional, and well-structured portfolio. I genuinely loved his attention to detail, creative approach, and the overall quality of his work. He understood the vision and delivered something that truly reflects my professional identity. I highly recommend Sahil to anyone looking for someone creative, dedicated, and committed to quality work.",
+      "avatar": "AS",
+      "rating": 5,
+      "linkedInUrl": "https://www.linkedin.com/in/astha-shah-465a92230/",
+      "project": { "label": "See the portfolio I built", "href": "/projects/astha-portfolio" }
+    },
+    {
       "name": "Yash Garg",
       "title": "Founder @ Zabe.in",
       "quote": "Sahil is a sharp, highly effective Automation Engineer whose work with n8n has been instrumental in streamlining our operations at Zabe. He possesses a deep understanding of complex workflow logic, API integrations, and data routing, transforming manual, time-consuming bottlenecks into reliable, automated pipelines.\n\nBeyond his technical command of n8n, Sahil approaches architecture with scalability and error-handling in mind—ensuring critical synchronization flows run smoothly under pressure. He is proactive, quick to troubleshoot edge cases, and consistently delivers solutions that save engineering hours and operational overhead.\n\nSahil would be an outstanding asset to any team looking for a dependable engineer to build robust, scalable integrations and workflow infrastructure.",

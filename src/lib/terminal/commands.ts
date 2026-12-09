@@ -1,7 +1,7 @@
 import pkg from "../../../package.json";
 import { infoFor, labelOf, neighborsOf, nodeById, routeTo, START_ID } from "@/lib/skill-graph";
 import { formatDate, topicOf, searchText } from "@/lib/blog";
-import { HOME_SECTIONS, ROUTES } from "./content";
+import { HOME_SECTIONS, ROUTES, SECTION_ALIASES } from "./content";
 import {
   PROJECT_SLUGS,
   POSTS,
@@ -193,7 +193,8 @@ const tree: Command = {
 // ── open · clear · exit · theme ─────────────────────────────────────────────
 
 function open(env: Env, rawName: string): Result {
-  const key = rawName.replace(/^#/, "").trim().toLowerCase();
+  const asked = rawName.replace(/^#/, "").trim().toLowerCase();
+  const key = SECTION_ALIASES[asked] ?? asked;
   if (PROJECT_SLUGS.has(key)) return withEffect([out(`Opening case study: /projects/${key}`)], { type: "navigate", path: `/projects/${key}` });
   if (SITE_POST_SLUGS.has(key)) return withEffect([out(`Opening article: /blog/${key}`)], { type: "navigate", path: `/blog/${key}` });
   if (ROUTES[key]) return withEffect([out(`Opening ${ROUTES[key]}`)], { type: "navigate", path: ROUTES[key] });
@@ -283,10 +284,10 @@ const neofetch: Command = {
       row("Host", "sahilbansal.net", "key"),
       row("Shell", "zsh (simulated, read-only)", "key"),
       row("Stack", `React ${major(d.react)}, TypeScript ${major(dev.typescript)}, Tailwind CSS ${major(dev.tailwindcss, 2)}`, "key"),
-      row("Motion", `framer-motion ${major(d["framer-motion"])}`, "key"),
-      row("Fonts", "Hanken Grotesk, Newsreader", "key"),
-      row("Icons", "Material Symbols Rounded", "key"),
-      row("Theme", `Desk & Paper (${r.theme})`, "key"),
+      row("Motion", `motion ${major(d.motion)}`, "key"),
+      row("Fonts", "Hanken Grotesk, Newsreader, Comic Neue, Bangers", "key"),
+      row("Icons", "Lucide", "key"),
+      row("Theme", `Manga: paper & ink (${r.theme})`, "key"),
       ...(r.viewport ? [row("Viewport", `${r.viewport.width}×${r.viewport.height}`, "key")] : []),
       row("Locale", `${r.locale ?? "en-US"}, ${r.timeZone ?? "UTC"}`, "key"),
       row("Uptime", `${uptime(r.uptimeMs)} (this visit)`, "key"),

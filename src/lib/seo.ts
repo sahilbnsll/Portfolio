@@ -4,12 +4,12 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://www.sahilbansal.net";
 export const SITE_NAME = "Sahil Bansal";
 /** The job title used everywhere: metadata, share cards and structured data. */
-export const JOB_TITLE = "DevOps, Cloud & Infrastructure Engineer";
+export const JOB_TITLE = "DevOps & Platform Engineer";
 export const LOCATION = "Gurugram, India";
 /** Shown in search results: the name first, then the role people search for (54 chars). */
 export const SITE_TITLE = `${SITE_NAME} | ${JOB_TITLE}`;
 export const SITE_DESCRIPTION =
-  "Sahil Bansal, DevOps, Cloud & Infrastructure Engineer in Gurugram, India: reliable, cost-efficient AWS platforms with Terraform, Kubernetes and GitOps.";
+  "Sahil Bansal, DevOps & Platform Engineer in Gurugram, India: cost-efficient, reliable AWS platforms with Terraform, Kubernetes and GitOps. 3+ years in production.";
 /** Roles he is open to (from the contact page and home page copy). */
 export const OPEN_TO = ["DevOps", "Platform", "SRE", "Cloud Infrastructure"] as const;
 /** Search keywords for the root layout. Kept to what the site actually covers. */
@@ -59,6 +59,8 @@ export const SOCIAL_LINKS = {
 };
 
 export const CONTACT_EMAIL = "connect@sahilbansal.net";
+/** The 15-minute intro call. */
+export const BOOKING_URL = "https://cal.com/sahilbansal/quick-chat-with-sahil";
 /** X handle, for share-card attribution (twitter:site / twitter:creator). */
 export const X_HANDLE = "@sahilbansalll";
 
