@@ -1,0 +1,40 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { GitHubContributions } from "@/lib/github-contributions";
+
+// The skyline is a canvas engine near the bottom of the page: loaded on the client only, with a
+// placeholder the height of the rendered card so nothing shifts when it arrives.
+const SLOT = "h-[540px] sm:h-[600px] lg:h-[654px]";
+const ContributionSkyline = dynamic(() => import("@/components/ui/contribution-skyline"), {
+  ssr: false,
+  loading: () => <div aria-hidden className={`comic-panel screentone rounded-md ${SLOT}`} />,
+});
+
+/** A year of GitHub activity as a heat map that folds up into an isometric skyline. */
+export default function GitHubActivity({ data }: { data: GitHubContributions | null }) {
+  if (!data) {
+    return (
+      <div className="comic-panel screentone rounded-md bg-paper p-8 text-center">
+        <p aria-hidden className="sfx mb-3 text-4xl">
+          Zzz…
+        </p>
+        <p className="display text-2xl">The activity chart is napping.</p>
+        <p className="mt-2 text-ink-2">GitHub didn&apos;t send the calendar on the last refresh (every 6 hours). The profile has it all in the meantime.</p>
+      </div>
+    );
+  }
+  return (
+    <ContributionSkyline
+      data={data.days}
+      palette="manga"
+      lastStat="active-days"
+      title={
+        <>
+          <span className="font-semibold tabular-nums">{data.total.toLocaleString("en-US")}</span>{" "}
+          {data.total === 1 ? "contribution" : "contributions"} in the last year
+        </>
+      }
+    />
+  );
+}

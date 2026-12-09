@@ -8,7 +8,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, clip, ogCard } from "@/lib/og";
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "Article by Sahil Bansal, DevOps, Cloud & Infrastructure Engineer";
+export const alt = "Article by Sahil Bansal, DevOps & Platform Engineer";
 
 const POSTS = (blogData.posts ?? []) as (BlogPost & { readingTime?: number; tags?: string[] })[];
 

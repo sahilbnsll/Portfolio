@@ -43,6 +43,7 @@
     },
     {
       "title": "Terragrunt Is Not a Silver Bullet: The Real Operational Trade-offs of Scaling Terraform Across Environments",
+      "seoTitle": "Terragrunt Is Not a Silver Bullet: Real Trade-offs",
       "description": "Terragrunt ends copy-pasted environments and drift, but adds a layer of its own to operate. Where it pays off and when to skip it.",
       "date": "2026-06-09",
       "topic": "iac",
@@ -88,6 +89,7 @@
     },
     {
       "title": "Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts",
+      "seoTitle": "Dynamic LoRA Swapping for Multi-Tenant LLM Serving",
       "description": "Serving many fine-tuned models from one resident base model by hot-swapping adapters, and the memory and storage trade-offs.",
       "date": "2026-06-02",
       "topic": "ai",
@@ -110,6 +112,7 @@
     },
     {
       "title": "The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026",
+      "seoTitle": "Autonomous CI/CD: Self-Healing Codebases in 2026",
       "description": "A narrow loop from telemetry to patch to canary: what self-healing pipelines need, and where they break.",
       "date": "2026-05-25",
       "topic": "cicd",
@@ -154,6 +157,7 @@
     },
     {
       "title": "Stop treating SSH as just a remote terminal; it’s actually the most versatile encrypted transport layer in your stack",
+      "seoTitle": "SSH Is More Than a Remote Terminal",
       "description": "SSH tunnels as a lightweight alternative to VPNs and public exposure for databases, dashboards and staging.",
       "date": "2026-05-15",
       "topic": "security",
@@ -176,6 +180,7 @@
     },
     {
       "title": "The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database",
+      "seoTitle": "The HPA Connection Tax: Scaling vs Your Database",
       "description": "Autoscaled pods can exhaust database connections and cascade into an outage. Pooling and scaling guardrails that prevent it.",
       "date": "2026-05-14",
       "topic": "kubernetes",
@@ -242,7 +247,7 @@
     },
     {
       "title": "From ClickOps to Terraform: what we measured",
-      "description": "How we cut MTTR and why state files deserve respect.",
+      "description": "Moving AWS from console clicks to Terraform without downtime: import then plan, naming first, remote state, and the 40% drop in MTTR.",
       "date": "2026-02-01",
       "topic": "iac",
       "tags": [
@@ -250,7 +255,7 @@
         "AWS",
         "MTTR"
       ],
-      "readingTime": 1,
+      "readingTime": 5,
       "source": "Site",
       "cover": [
         "Terraform",
@@ -262,7 +267,8 @@
     },
     {
       "title": "Running LinkedIn automation without losing your mind (or API limits)",
-      "description": "n8n, idempotency, and state in Supabase—patterns from ZabeSync.",
+      "seoTitle": "Running LinkedIn Automation Within API Limits",
+      "description": "Patterns from ZabeSync: n8n workflows, Discord as the control plane, idempotent state in Supabase, and living within API limits.",
       "date": "2026-01-18",
       "topic": "automation",
       "tags": [
@@ -270,7 +276,7 @@
         "Supabase",
         "Idempotency"
       ],
-      "readingTime": 1,
+      "readingTime": 4,
       "source": "Site",
       "cover": [
         "n8n",
@@ -282,7 +288,7 @@
     },
     {
       "title": "Observability that on-call actually uses",
-      "description": "Prometheus + Grafana SLIs: alerts humans can act on.",
+      "description": "Golden-signal dashboards, severity-routed alerts and tested alert routes: how detection time fell 60% with Prometheus and Grafana.",
       "date": "2025-12-10",
       "topic": "observability",
       "tags": [
@@ -290,7 +296,7 @@
         "Grafana",
         "SLIs"
       ],
-      "readingTime": 1,
+      "readingTime": 4,
       "source": "Site",
       "cover": [
         "Prometheus",

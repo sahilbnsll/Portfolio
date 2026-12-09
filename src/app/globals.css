@@ -2,294 +2,563 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  /* Cool graphite neutrals with the Lush Forest green accent: one glowing colour on a near-black
-     field. Mapped onto the shadcn token names so every component picks it up. */
-  :root {
-    --background: 60 11.1% 94.7%; /* #F3F3F0 */
-    --foreground: 240 5.6% 7.1%; /* #111113 */
-    --card: 60 20% 98%; /* #FBFBF9 */
-    --card-foreground: 240 5.6% 7.1%; /* #111113 */
-    --popover: 0 0% 100%; /* #FFFFFF */
-    --primary: 136.6 41.4% 30.8%; /* #2E6F40 Lush Forest accent */
-    --primary-foreground: 135 100% 98.2%;
-    --secondary: 60 8.3% 90.6%; /* #E9E9E5 */
-    --secondary-foreground: 240 5.6% 7.1%; /* #111113 */
-    --muted: 60 8.3% 90.6%; /* #E9E9E5 */
-    --muted-foreground: 240 3.9% 30.2%; /* #4A4A50 */
-    --accent: 60 8.3% 90.6%; /* #E9E9E5 */
-    --accent-foreground: 240 5.6% 7.1%; /* #111113 */
-    --destructive: 2.6 59% 45.9%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 60 6.7% 85.3%; /* #DCDCD7 */
-    --input: 60 4.5% 73.7%; /* #BFBFB9 */
-    --ring: 136.6 41.4% 30.8%;
-    --radius: 0.625rem;
-    --ink-3: 240 2.9% 41.2%; /* #66666C */
-    --accent-soft: 136.3 100% 90.6%; /* #CFFFDC Lush Forest soft mint */
-    --accent-text: 137.5 45% 20%; /* #1C482A deep forest text on mint (WCAG AAA) */
-    --forest-deep: 137.5 24.5% 19.2%; /* #253D2C Lush Forest deep pine */
-    --accent-card-bg: 136.6 41.4% 30.8%; /* #2E6F40 deep forest green */
-    --accent-card-fg: 135 100% 98.2%; /* #F7FCF8 crisp white */
-    --accent-card-border: 136.6 41.4% 38%; /* subtle green outline */
-    --accent-card-muted: 136 60% 88%; /* readable light subtitle */
-    --hover: 51.4 14.3% 9.6% / 0.05;
-    --press: 51.4 14.3% 9.6% / 0.09;
-    --shadow-1: 0 1px 2px rgb(28 27 21 / 0.07);
-    --shadow-2:
-      0 1px 2px rgb(28 27 21 / 0.06), 0 10px 28px -8px rgb(28 27 21 / 0.18);
-    --shadow-3:
-      0 2px 6px rgb(28 27 21 / 0.08), 0 28px 64px -16px rgb(28 27 21 / 0.3);
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-
-    --warn: 41.1 95.8% 47.1%;
-    --warn-soft: 42.6 92.5% 89.6%;
-    --warn-text: 36.7 85.7% 27.5%;
-    --danger: 2.6 59% 45.9%;
-    --danger-soft: 5.7 100% 94.7%;
-    --danger-text: 1.2 67.2% 39.8%;
-    --info: 208.3 66.9% 44%;
-    --info-soft: 207.8 100% 93.9%;
-    --info-text: 208.3 66.9% 34.3%;
-
-    /* Terminal / code surfaces: always dark (the dark theme's warm inks), in both themes. */
-    --term-bg: 45 14.3% 5.5%;
-    --term-chrome: 45 9.5% 8.2%;
-    --term-key: 48 8.8% 11.2%;
-    --term-line: 48 6% 16.3%;
-    --term-fg: 45 11.1% 92.9%;
-    --term-fg-2: 42.9 5% 72.4%;
-    --term-muted: 42.9 3.3% 57.8%;
-    --term-accent: 132.3 48.3% 70.4%;
-    --term-warn: 41.2 80% 72.5%;
-    --term-info: 190 55% 70%;
-    --term-error: 4 85% 72%;
-    --shadow-page:
-      0 1px 2px rgb(28 27 21 / 0.08), 0 12px 36px -12px rgb(28 27 21 / 0.25);
-
-    --sh-identifier: #354150;
-    --sh-keyword: #f47067;
-    --sh-string: #00a99a;
-    --sh-class: #8d85ff;
-    --sh-property: #4e8fdf;
-    --sh-entity: #6eafad;
-    --sh-jsxliterals: #bf7db6;
-    --sh-sign: #8996a3;
-    --sh-comment: #a19595;
-
-    /* Motion tokens (from Reactive Resume, MIT). Mirrored in src/lib/motion.ts. */
-    --d1: 120ms;
-    --d2: 200ms;
-    --d3: 320ms;
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  .dark {
-    --background: 240 10% 3.9%; /* #09090B */
-    --foreground: 60 7.7% 92.4%; /* #EDEDEA */
-    --card: 240 8.1% 7.3%; /* #111114 */
-    --card-foreground: 60 7.7% 92.4%; /* #EDEDEA */
-    --popover: 240 7.7% 10.2%; /* #18181C */
-    --popover-foreground: 60 7.7% 92.4%; /* #EDEDEA */
-    --primary: 134.1 39.1% 59.4%; /* #6FC082 Reactive Resume dark accent */
-    --primary-foreground: 132.9 50% 5.5%; /* #07150A Reactive Resume on-accent */
-    --secondary: 240 7.7% 10.2%; /* #18181C */
-    --secondary-foreground: 60 7.7% 92.4%; /* #EDEDEA */
-    --muted: 240 7.7% 10.2%; /* #18181C */
-    --muted-foreground: 240 4.5% 65.5%; /* #A3A3AB */
-    --accent: 240 7.7% 10.2%; /* #18181C */
-    --accent-foreground: 60 7.7% 92.4%; /* #EDEDEA */
-    --destructive: 3.8 65.1% 57.3%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 7.7% 15.3%; /* #24242A */
-    --input: 240 6.5% 24.3%; /* #3A3A42 */
-    --ring: 134.1 39.1% 59.4%;
-    --ink-3: 240 3.4% 53.7%; /* #85858D */
-    --accent-soft: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume dark green surface */
-    --accent-text: 132.3 48.3% 70.4%; /* #8FD89E Reactive Resume dark green text */
-    --forest-deep: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume deep green */
-    --accent-card-bg: 133.3 34.2% 15.5%; /* #1A3520 Reactive Resume dark green card */
-    --accent-card-fg: 45 11.1% 94%; /* #F2F1EE high-contrast light ink */
-    --accent-card-border: 134.1 39.1% 32%; /* #2B5735 subtle green border */
-    --accent-card-muted: 132.3 48.3% 70.4%; /* #8FD89E Reactive Resume green text */
-    --warn: 41.6 86.8% 60.4%;
-    --warn-soft: 39.1 59% 15.3%;
-    --warn-text: 41.2 80% 72.5%;
-    --danger: 3.8 65.1% 57.3%;
-    --danger-soft: 5.8 41.5% 19.4%;
-    --danger-text: 5.6 96.6% 79%;
-    --info: 211.8 70% 62%;
-    --info-soft: 211.5 47.7% 18.8%;
-    --info-text: 211.8 89.7% 79.4%;
-    --hover: 0 0% 100% / 0.06;
-    --press: 0 0% 100% / 0.1;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.55);
-    --shadow-3: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px -12px rgb(0 0 0 / 0.7);
-    --shadow-page:
-      0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -12px rgb(0 0 0 / 0.6);
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-
-    --sh-class: #4c97f8;
-    --sh-identifier: white;
-    --sh-keyword: #f47067;
-    --sh-string: #0fa295;
-  }
-
-  /* Reduced Motion Support for Accessibility */
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --d1: 1ms;
-      --d2: 1ms;
-      --d3: 1ms;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-    /* Spinners are status indicators, not decoration: freezing them makes a loading app look hung */
-    .animate-spin {
-      animation-duration: 1.5s !important;
-      animation-iteration-count: infinite !important;
-    }
-  }
+/*
+ * Design tokens. Warm paper, near-black ink and one rust accent; "night" is the dark band used for
+ * the selected-work section in both themes. Values are RGB triplets (see tailwind.config.ts).
+ * Accent on paper is 5.3:1 (AA for text); white on accent is 5.0:1. --ink-3, the quietest text,
+ * still clears 4.5:1 on paper and on panel in both themes.
+ */
+:root {
+  --paper: 246 243 236;
+  --panel: 237 232 221;
+  --ink: 21 23 26;
+  /* Manga ink. --frame draws panel borders, --shade the hard offset shadow under them, --tone the
+     screentone dots. In light they are all the ink; dark mode softens each (see html.dark). */
+  --frame: 21 23 26;
+  --shade: 21 23 26;
+  --tone: 0.16;
+  /* The chapter pages the comic's status light floods into, and the ink printed on them. */
+  --flood: 251 146 60;
+  --flood-ink: 21 23 26;
+  --ink-2: 82 84 88;
+  --ink-3: 102 99 93;
+  --line: 214 207 193;
+  --accent: 194 65 12;
+  --accent-ink: 255 255 255;
+  --ok: 21 128 61;
+  --night: 20 22 25;
+  --night-2: 34 37 41;
+  --night-ink: 236 233 226;
+  /* Terminal surface: always dark, in both themes. Printed in the site's inks: warm black paper,
+     bone text, the orange for the prompt and commands, the contact yellow for paths and links. */
+  --term-bg: 19 18 16;
+  --term-chrome: 28 26 23;
+  --term-key: 38 35 31;
+  --term-line: 62 57 51;
+  --term-fg: 240 235 225;
+  --term-fg-2: 196 189 177;
+  --term-muted: 150 143 132;
+  --term-accent: 251 146 60;
+  --term-warn: 233 213 161;
+  --term-info: 252 211 77;
+  --term-error: 248 113 113;
+  color-scheme: light;
 }
 
-/* Custom Scrollbar Styles for Webkit (Chrome, Safari, Edge) */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/*
+ * Dark mode is a manga page printed in reverse: warm black paper, bone-white type, and the ink of
+ * the frames dimmed to a soft grey so panels read as drawn lines, not glowing white boxes. Shadows
+ * drop into true black, the orange chapter pages deepen to rust, and the screentone is quieter.
+ */
+html.dark {
+  --paper: 20 19 17;
+  --panel: 31 29 26;
+  --ink: 236 231 221;
+  --frame: 120 114 104;
+  --shade: 3 3 2;
+  --tone: 0.09;
+  --flood: 154 52 18;
+  --flood-ink: 253 246 236;
+  --ink-2: 176 170 160;
+  --ink-3: 146 140 131;
+  --line: 54 51 46;
+  --accent: 251 146 60;
+  --accent-ink: 20 14 8;
+  --ok: 74 222 128;
+  --night: 9 10 12;
+  --night-2: 26 29 33;
+  --night-ink: 236 233 226;
+  color-scheme: dark;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 20px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 0.5);
-}
-
-/* For Firefox */
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
-}
-
-/* Display type: the old serif slot now points at the grotesk, set heavy and tightly tracked, the
-   oversized-headline look of the best portfolio sites. Utilities (font-bold, tracking-*) still win. */
-body {
-  --font-serif: var(--font-sans);
-}
-@layer components {
-  .font-serif {
-    font-weight: 650;
-    letter-spacing: -0.035em;
-    font-feature-settings: "ss01", "cv11";
-  }
-}
-
-/* Type system (DESIGN.md): one grotesk in a clear ladder, Geist Mono for data.
-   - Headings balance their lines and step down in weight and tracking as they get smaller.
-   - Body copy reads at 1.7 with a comfortable measure; small print never goes below 11 px.
-   - Every monospace and data figure uses tabular numerals, so counters and times do not jitter. */
 @layer base {
   html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    font-kerning: normal;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 2px;
   }
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
     text-wrap: balance;
   }
-  h3 {
-    letter-spacing: -0.02em;
-  }
-  h4 {
-    letter-spacing: -0.01em;
-  }
   p {
-    hanging-punctuation: first;
-  }
-  code,
-  kbd,
-  samp,
-  pre,
-  .font-mono {
-    font-variant-numeric: tabular-nums slashed-zero;
-    font-feature-settings: "liga" 0;
-  }
-  small {
-    font-size: max(0.75rem, 80%);
+    text-wrap: pretty;
   }
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-  /* Jumps (the page guide, in-page links) stop below the sticky header, not under it. */
-  scroll-padding-top: 5.5rem;
-}
-/* Lenis (src/components/SmoothScroll.tsx) does the easing itself while it runs: the native smooth
-   behaviour would ease on top of it and lag. */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: clip;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
+  }
+  /* Serif display headings: Newsreader at its display optical size. */
+  .display {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  /* Mono section labels: "01 — Experience". */
+  .eyebrow {
+    @apply font-mono text-[0.72rem] font-medium uppercase tracking-[0.16em] text-ink-2;
+  }
+  .link-underline {
+    background-image: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 2px;
+  }
+  /*
+   * Buttons are inked like comic panels: a heavy frame and a hard offset shadow that the button
+   * lifts off on hover and presses into on click. Plain .btn takes its colours from the call site.
+   */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost {
+    @apply btn border-2 border-frame;
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+  }
+  .btn-primary:hover,
+  .btn-accent:hover,
+  .btn-ghost:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 rgb(var(--shade));
+  }
+  .btn-primary:active,
+  .btn-accent:active,
+  .btn-ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgb(var(--shade));
+  }
+  /* In dark mode a bone-white slab glares: the primary button turns orange there instead. */
+  .btn-primary {
+    @apply bg-ink text-paper hover:bg-accent hover:text-accent-ink dark:bg-accent dark:text-accent-ink dark:hover:bg-ink dark:hover:text-paper;
+  }
+  .btn-accent {
+    @apply bg-accent text-accent-ink hover:bg-ink hover:text-paper;
+  }
+  /* ghost buttons fill with ink from the left, like a brush stroke */
+  .btn-ghost {
+    @apply bg-paper text-ink hover:text-paper;
+    background-image: linear-gradient(rgb(var(--ink)), rgb(var(--ink)));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.2s ease;
+  }
+  .btn-ghost:hover {
+    background-size: 100% 100%;
+  }
+  /* icons in buttons nudge the way they point */
+  .btn svg,
+  .btn-primary svg,
+  .btn-accent svg,
+  .btn-ghost svg,
+  .cta-link svg {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.btn, .btn-primary, .btn-accent, .btn-ghost, .cta-link):hover svg {
+    transform: translate(2px, -1px);
+  }
+  /* a secondary call to action: a boxed caption that lifts and turns accent on hover */
+  .cta-link {
+    @apply inline-flex items-center gap-2 rounded-md border-2 border-frame bg-paper px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink;
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .cta-link:hover {
+    @apply bg-accent text-accent-ink;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 rgb(var(--shade));
+  }
+  .cta-link:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgb(var(--shade));
+  }
+  .tag {
+    @apply inline-flex items-center rounded-sm border border-frame/60 px-2 py-0.5 font-mono text-[0.7rem] text-ink-2;
+  }
+  /* toggle chips (filters, topics): inked boxes that press in when chosen */
+  .chip {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-md border-2 border-frame bg-paper px-4 text-sm font-medium text-ink-2 hover:text-ink;
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"],
+  .chip[aria-current="page"],
+  .chip:has(input:checked) {
+    @apply bg-ink text-paper dark:bg-accent dark:text-accent-ink;
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgb(var(--shade));
+  }
+  .field {
+    @apply w-full rounded-md border-2 border-frame/80 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] focus:border-frame focus:outline-none sm:text-sm;
+  }
+  .field:focus {
+    box-shadow: 3px 3px 0 rgb(var(--accent));
+  }
+  /* Long-form text: blog posts, case studies, policies. */
+  .prose-site {
+    @apply max-w-prose text-[1.0625rem] leading-[1.75] text-ink;
+  }
+  .prose-site > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-site h2 {
+    @apply display mt-14 text-3xl;
+  }
+  /* a short inked rule over each section of an article, like a panel border */
+  .prose-site h2::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 4px;
+    margin-bottom: 1rem;
+    background: rgb(var(--accent));
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+  }
+  .prose-site h3 {
+    @apply mt-8 text-lg font-semibold;
+  }
+  /* buttons inside prose keep their own look */
+  .prose-site a:not(.btn-primary, .btn-accent, .btn-ghost, .chip) {
+    @apply text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
+    /* a bare URL is one long word: let it break rather than push the page sideways */
+    overflow-wrap: anywhere;
+  }
+  .prose-site ul,
+  .prose-site ol {
+    @apply space-y-2 pl-5;
+  }
+  .prose-site ul {
+    list-style: disc;
+  }
+  .prose-site ol {
+    list-style: decimal;
+  }
+  .prose-site li::marker {
+    color: rgb(var(--ink-3));
+  }
+  /* quotes are speech bubbles */
+  .prose-site blockquote {
+    @apply speech italic text-ink;
+  }
+  .prose-site code:not(pre code) {
+    @apply rounded-sm border border-frame/25 bg-panel px-1.5 py-0.5 font-mono text-[0.875em];
+    overflow-wrap: anywhere;
+  }
+  /* long lines scroll inside the block (it takes focus for the keyboard), never the page */
+  .prose-site pre {
+    @apply comic-panel max-w-full overflow-x-auto overscroll-x-contain rounded-md bg-night p-5 font-mono text-[0.85rem] leading-relaxed text-night-ink;
+  }
+  .prose-site pre:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+  /* wide tables scroll sideways on phones */
+  .prose-site table {
+    @apply block w-full max-w-full overflow-x-auto border-collapse text-sm;
+  }
+  .prose-site th,
+  .prose-site td {
+    @apply border-b border-line px-3 py-2 text-left align-top;
+  }
+  /* a scene break: a strip of screentone */
+  .prose-site hr {
+    @apply screentone my-12 h-3 border-0;
+  }
+  .prose-site img {
+    @apply comic-panel rounded-md;
+  }
+  /*
+   * The manga kit. The comic on the home page sets the look; these carry it through the site.
+   * Captions: boxed mono labels with a hard ink shadow. Panels: a heavy ink frame and offset shadow.
+   * Screentone: the dot screen manga uses for shading. Speech: a bubble with a tail.
+   * Speed lines: radial strokes for a page that should feel like an impact.
+   */
+  .comic-caption {
+    display: inline-block;
+    border: 2px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+    padding: 0.3rem 0.65rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: rgb(var(--ink));
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+  }
+  /* the same caption on the orange chapter pages, where the ink stays dark in both themes */
+  .comic-caption-light {
+    border-color: #15171a;
+    background: #f4efe4;
+    color: #15171a;
+    box-shadow: 3px 3px 0 #15171a;
+  }
+  .comic-panel {
+    border: 2px solid rgb(var(--frame));
+    box-shadow: 6px 6px 0 rgb(var(--shade));
+  }
+  /* a panel that lifts toward the reader on hover: for cards that are links */
+  .comic-panel-link {
+    @apply comic-panel;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .comic-panel-link:hover,
+  .comic-panel-link:focus-within {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 rgb(var(--accent));
+  }
+  .halftone {
+    background-image: radial-gradient(rgb(21 23 26 / 0.13) 1px, transparent 1.4px);
+    background-size: 9px 9px;
+    /* pinned to the viewport so the dots line up across the flood and the section after it */
+    background-attachment: fixed;
+  }
+  /* theme-aware screentone for ordinary pages */
+  .screentone {
+    background-image: radial-gradient(rgb(var(--ink) / var(--tone)) 1px, transparent 1.4px);
+    background-size: 8px 8px;
+  }
+  /* screentone that fades out to the left, for the corner of a page header */
+  .screentone-fade {
+    @apply screentone;
+    -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 75%);
+    mask-image: linear-gradient(to left, #000 10%, transparent 75%);
+  }
+  /* photos printed like manga screentone: black and white, high contrast, a touch of paper */
+  .manga-photo {
+    filter: grayscale(1) contrast(1.3) sepia(0.12) brightness(1.03);
+    transition: filter 0.5s ease;
+  }
+  .manga-photo-reveal:hover {
+    filter: none;
+  }
+  .speech {
+    position: relative;
+    border: 2px solid rgb(var(--frame));
+    border-radius: 1.4rem;
+    background: rgb(var(--paper));
+    padding: 1rem 1.25rem;
+    box-shadow: 4px 4px 0 rgb(var(--shade));
+  }
+  /* the tail: an inked triangle with a paper triangle inside it */
+  .speech::before,
+  .speech::after {
+    content: "";
+    position: absolute;
+    left: 2.2rem;
+    border-style: solid;
+  }
+  .speech::before {
+    bottom: -16px;
+    border-width: 16px 14px 0 0;
+    border-color: rgb(var(--frame)) transparent transparent transparent;
+  }
+  .speech::after {
+    bottom: -11px;
+    left: calc(2.2rem + 2px);
+    border-width: 11px 9px 0 0;
+    border-color: rgb(var(--paper)) transparent transparent transparent;
+  }
+  /* a bubble whose tail points right: the reader's side of a conversation */
+  .speech-right::before {
+    left: auto;
+    right: 2.2rem;
+    border-width: 16px 0 0 14px;
+  }
+  .speech-right::after {
+    left: auto;
+    right: calc(2.2rem + 2px);
+    border-width: 11px 0 0 9px;
+  }
+  .speed-lines {
+    background-image: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgb(var(--ink) / 0.09) 0deg 1.2deg,
+      transparent 1.2deg 6deg
+    );
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
+  }
+  /* manga sound effects: heavy italic letters with an ink outline and a hard shadow */
+  .sfx {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.04em;
+    line-height: 0.85;
+    text-transform: uppercase;
+    color: rgb(var(--accent));
+    /* always near-black: a pale outline around orange reads as a glow, not ink */
+    -webkit-text-stroke: 2px #15171a;
+    paint-order: stroke fill;
+    text-shadow: 5px 5px 0 rgb(var(--shade));
+  }
 }
 
-/* Theme switch curtain (src/lib/theme.ts): the browser holds a still picture of the old theme
-   while the page restyles, then the new theme sweeps down over it. Only the two snapshots move,
-   so nothing on the page is restyled mid-sweep. The theme switch is the site's only view
-   transition; if another is added, scope these rules with a view transition type. */
+
+/* sugar-high code colours, tuned for the dark code block. */
+pre {
+  --sh-class: #fdba74;
+  --sh-identifier: #ece9e2;
+  --sh-sign: #a8a8aa;
+  --sh-property: #93c5fd;
+  --sh-entity: #86efac;
+  --sh-jsxliterals: #c4b5fd;
+  --sh-string: #fcd34d;
+  --sh-keyword: #fb923c;
+  --sh-comment: #a39d96;
+}
+
+/* The terminal's scrollback: a faint screentone, like the dark panels of a manga page. */
+.term-tone {
+  background-image: radial-gradient(rgb(var(--term-fg) / 0.045) 1px, transparent 1.4px);
+  background-size: 8px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--term-accent) / 0.55) transparent;
+}
+/* Terminal block cursor: steps, not a fade, like a real terminal. */
+.term-cursor {
+  animation: term-blink 1.05s steps(1, end) infinite;
+}
+@keyframes term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-cursor {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header[data-site-header],
+  footer[data-site-footer],
+  [data-chat],
+  [data-no-print] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
+
+/* Scroll comic page: one wide panel over two. Sized to fit the viewport at any aspect ratio. */
+.sc-page {
+  grid-template-areas: "a a" "b c";
+  grid-template-rows: 47fr 53fr;
+  grid-template-columns: 1fr 1fr;
+  width: min(94vw, calc((100svh - 96px) * 1.55));
+  aspect-ratio: 1.55;
+  will-change: transform;
+}
+@media (max-aspect-ratio: 1/1) {
+  .sc-page {
+    width: 94vw;
+    height: min(calc(100svh - 96px), 94vw * 1.7);
+    aspect-ratio: auto;
+    grid-template-rows: 40fr 60fr;
+  }
+}
+
+
+/*
+ * Theme switch (lib/theme.ts): the new theme is printed over a still picture of the old page like a
+ * manga screentone. Halftone dots grow everywhere at once while a solid iris spreads from the pull
+ * cord; the two masks are added together, so the page reads dotted, then inked in.
+ */
+@property --t-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --t-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation: theme-sweep 560ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  -webkit-mask-image:
+    radial-gradient(circle at var(--theme-x, 100%) var(--theme-y, 0%), #000 var(--t-iris), transparent calc(var(--t-iris) + 1px)),
+    radial-gradient(circle, #000 var(--t-dot), transparent calc(var(--t-dot) + 0.75px));
+  mask-image:
+    radial-gradient(circle at var(--theme-x, 100%) var(--theme-y, 0%), #000 var(--t-iris), transparent calc(var(--t-iris) + 1px)),
+    radial-gradient(circle, #000 var(--t-dot), transparent calc(var(--t-dot) + 0.75px));
+  -webkit-mask-size: 100% 100%, 16px 16px;
+  mask-size: 100% 100%, 16px 16px;
+  -webkit-mask-repeat: no-repeat, repeat;
+  mask-repeat: no-repeat, repeat;
+  animation: theme-screentone 760ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
-@keyframes theme-sweep {
-  from {
-    clip-path: inset(0 0 100% 0);
+@keyframes theme-screentone {
+  0% {
+    --t-dot: 0px;
+    --t-iris: 0px;
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  55% {
+    --t-dot: 5px;
+  }
+  100% {
+    --t-dot: 12px;
+    --t-iris: 160vmax;
   }
 }
-
-/* Theme switch: the new icon turns in (a keyframe, so it still plays while the one-frame
-   theme swap has transitions turned off). */
 @keyframes icon-turn-in {
   from {
     opacity: 0;
@@ -301,1214 +570,228 @@ html.lenis body {
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  /* Typography (Reactive Resume): Hanken Grotesk for UI and reading, Newsreader for
-     display. Headings sit tight and balanced; body text wraps without orphans. */
-  html {
-    @apply font-sans;
-    text-rendering: optimizeLegibility;
-    -webkit-text-size-adjust: 100%;
-  }
-  /* Big monitors and TVs: the whole rem-based scale (type, spacing, the content column) steps up,
-     so the page reads at a comfortable size instead of a narrow strip in the middle. */
-  @media (min-width: 1680px) {
-    html {
-      font-size: 17px;
-    }
-  }
-  @media (min-width: 1920px) {
-    html {
-      font-size: 18px;
-    }
-  }
-  @media (min-width: 2400px) {
-    html {
-      font-size: 20px;
-    }
-  }
-  @media (min-width: 3200px) {
-    html {
-      font-size: 24px;
-    }
-  }
-  /* Prevent iOS automatic page zoom on focus on touch screens */
-  @media (pointer: coarse) {
-    input,
-    select,
-    textarea {
-      font-size: max(16px, 1rem);
-    }
-  }
-  body {
-    @apply overflow-x-hidden bg-background text-foreground antialiased;
-    font-variant-numeric: proportional-nums;
-    overflow-x: clip;
-    width: 100%;
-    max-width: 100vw;
-  }
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
-  p,
-  li {
-    text-wrap: pretty;
-  }
-  .title {
-    @apply font-serif tracking-[-0.04em] decoration-border/75 decoration-2;
-    font-weight: 650;
-    font-size: clamp(2rem, 5.2vw + 0.5rem, 3.25rem);
-    line-height: 1.08;
-  }
-  .section-title {
-    @apply font-serif tracking-[-0.03em];
-    font-weight: 620;
-    font-size: clamp(1.35rem, 2.4vw + 0.3rem, 1.875rem);
-    line-height: 1.2;
-  }
-  /* Lead paragraph: the display serif at reading size, like RR's section intros. */
-  .lead {
-    @apply font-serif text-[clamp(1.0625rem,1.4vw,1.3125rem)] leading-relaxed text-muted-foreground;
-  }
-  /* One focus treatment everywhere: a 2px accent ring with a 2px gap. */
-  :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
-  .link {
-    @apply text-muted-foreground transition-colors hover:text-foreground;
-  }
-  .input-error {
-    @apply ml-1 mt-2 text-sm text-rose-400;
-  }
+/* Footer wordmark (components/footer/FooterWordmark.tsx). Every letter is drawn twice, cut at the waist. */
+.fw-l {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  padding: 0 0.04em;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 45ms),
+    opacity 0.5s ease calc(var(--i) * 45ms);
 }
-
-/* Selection: the soft accent, like Reactive Resume */
-::selection {
-  background-color: hsl(var(--accent-soft));
-  color: hsl(var(--foreground));
-}
-/* The parts no component draws, themed from the palette: the text caret, form controls and the
-   page scrollbar. (Focus rings stay with each component: some, like project cards, draw the ring on
-   the card, not on the link inside it.) */
-html {
-  caret-color: hsl(var(--primary));
-  accent-color: hsl(var(--primary));
-  scrollbar-color: hsl(var(--foreground) / 0.22) hsl(var(--background));
-}
-/* The page scrollbar's colours stay on html: inherited, Chrome restarts a scrollbar-color transition
-   on every `transition: all` element whenever html's class or style changes (the values are equal),
-   so hovering a card would set hundreds of transitions running. Inner scrollers draw the browser's
-   own scrollbar in the theme's scheme (color-scheme), or set their own colours. */
-html.dark {
-  color-scheme: dark;
-}
-@layer base {
-  body * {
-    scrollbar-color: auto;
-  }
-}
-
-@layer components {
-  /* In the components layer so utilities (hidden, size-*, dark:...) can override it. */
-  /* Material Symbols glyph (src/components/ui/icon.tsx). The glyph is the ligature of the
-     name in data-icon, drawn from a pseudo-element so the name stays out of the text. */
-  .material-symbol {
-    font-family: var(--font-icons), sans-serif;
-    font-weight: 300;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: nowrap;
-    direction: ltr;
-    font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-    display: inline-block;
-    flex-shrink: 0;
-    width: 1em;
-    height: 1em;
-    overflow: hidden;
-  }
-  .material-symbol::before {
-    content: attr(data-icon);
-  }
-}
-
-@layer utilities {
-  /* Touch screens: a control's hit area grows to at least 44×44, centred on it,
-     without changing desktop dimensions or layout (from Reactive Resume). */
-  .touch-target {
-    position: relative;
-  }
-  @media (pointer: coarse) {
-    .touch-target::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, 44px);
-      height: max(100%, 44px);
-      min-width: 44px;
-      min-height: 44px;
-      transform: translate(-50%, -50%);
-    }
-  }
-
-  /* Something popping into place (icon swap, status arriving): scale .9 → 1 and fade over D1.
-     Exposed to TS as POP_CLASS in src/lib/motion.ts. Reduced motion collapses --d1 to 1ms. */
-  .pop-in {
-    animation: pop-in var(--d1) var(--ease) both;
-  }
-
-  /* Hero greeting letters (CharacterReveal): rise 0.4em and fade in with a slight overshoot.
-     Per-letter animation-delay is set inline. Reduced motion: no animation, letters shown
-     (the global rule shortens durations but not delays, so opt out explicitly). */
-  .char-in {
-    animation: char-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .char-in {
-      animation: none;
-    }
-  }
-
-  /* Terminal block cursor (intro typing, launcher picture): steps, not a fade, like a real
-     terminal. Reduced motion: the global rule stops the loop and it stays visible. */
-  .term-cursor {
-    animation: term-blink 1.05s steps(1, end) infinite;
-  }
-
-  /* Footer wordmark rises from 60% below its slot as the footer enters (--p written by
-     src/lib/scroll-progress.ts). Reduced motion: shown in place. */
-  .wordmark-rise {
-    /* tips up out of the floor in perspective as it rises, with a faint reflection below */
-    transform: perspective(1100px) translate3d(0, calc((1 - var(--p, 1)) * 60%), 0) rotateX(calc((1 - var(--p, 1)) * 24deg));
-    transform-origin: 50% 100%;
-    -webkit-box-reflect: below -4px linear-gradient(to bottom, transparent 58%, hsl(var(--foreground) / 0.07));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wordmark-rise {
-      transform: none;
-    }
-  }
-
-  /* Footer name (components/footer/FooterWordmark.tsx): drawn letters. Each letter starts
-     --lift units lower and settles as --p (inherited from .wordmark-rise) reaches 1; the SVG
-     clips what has not risen yet. Hover slices a letter along its waist and lights it up;
-     a click flips it. Hover effects only where there is a hover. */
-  .fw-svg {
-    overflow: hidden;
-  }
-  .fw-rise {
-    transform: translateY(calc((1 - var(--p, 1)) * var(--lift, 0) * 1px));
-  }
-  .fw-letter,
-  .fw-shutter {
-    cursor: pointer;
-  }
-  .fw-letter {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-  }
-  .fw-letter.is-flip {
-    animation: fw-flip 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .fw-half {
-    transition: transform 450ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
-  }
-  .fw-glow {
-    opacity: 0;
-    transition: opacity 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (hover: hover) {
-    .fw-letter:hover .fw-up {
-      transform: translate(5px, -1.5px);
-    }
-    .fw-letter:hover .fw-dn {
-      transform: translate(-5px, 1.5px);
-    }
-    .fw-letter:hover .fw-glow,
-    .fw-shutter:hover .fw-glow {
-      opacity: 1;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fw-rise {
-      transform: none;
-    }
-    .fw-half,
-    .fw-glow {
-      transition: none;
-    }
-    .fw-letter.is-flip {
-      animation: none;
-    }
-  }
-}
-
-@keyframes fw-flip {
-  0% {
-    transform: scaleY(1);
-  }
-  45% {
-    transform: scaleY(-1);
-  }
-  100% {
-    transform: scaleY(1);
-  }
-}
-
-/* Smooth cursor (components/SmoothCursor.tsx). The native cursor is hidden only for fine
-   pointers, after the first mouse move (html.has-smooth-cursor), and never where it carries
-   meaning the arrow cannot: text fields, selects, frames, the map, data-cursor="native".
-   Keep this list in step with NATIVE in SmoothCursor.tsx. */
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  html.has-smooth-cursor
-    *:not(
-      input[type="text"],
-      input[type="email"],
-      input[type="search"],
-      input[type="url"],
-      input[type="tel"],
-      input[type="password"],
-      input[type="number"],
-      input:not([type]),
-      textarea,
-      select,
-      iframe,
-      [contenteditable=""],
-      [contenteditable="true"],
-      .maplibregl-map,
-      .maplibregl-map *,
-      [data-cursor="native"],
-      [data-cursor="native"] *
-    ) {
-    cursor: none !important;
-  }
-}
-.smooth-cursor-arrow {
-  fill: hsl(var(--foreground));
-  transition: fill var(--d2, 200ms) ease;
-}
-.smooth-cursor-edge {
-  stroke: hsl(var(--background));
-  stroke-width: 2.26px;
-  fill: none;
-}
-.smooth-cursor-shadow {
-  fill: hsl(var(--foreground));
-  opacity: 0.12;
-}
-.smooth-cursor[data-mode="link"] .smooth-cursor-arrow {
-  fill: hsl(var(--primary));
-}
-
-/* Certification cards (components/CertificationsSection.tsx): the ink panel opens from the
-   middle of the card, like a curtain, on hover or keyboard focus. It opens with a little
-   overshoot (the same curve as the reference) and closes faster. The text stays in the DOM
-   the whole time. Touch screens have no hover, so the panel is simply open there. */
-.cert-curtain {
-  clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%);
-  transition: clip-path 300ms ease-out;
-}
-@media (hover: hover) {
-  .cert-card:hover .cert-curtain,
-  .cert-card:focus-visible .cert-curtain {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transition: clip-path 400ms cubic-bezier(0.25, 1.5, 0.5, 1);
-  }
-}
-@media (hover: none) {
-  .cert-curtain {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .cert-idle {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cert-curtain {
-    transition: none;
-  }
-}
-
-/* Engineering philosophy pictures (components/philosophy). Each plays a short story, once, while
-   its panel has data-play="true": when the card scrolls into view and when the pointer enters it
-   (at most every 5 s). Transform and opacity only, never filters or layout properties. Delays
-   sequence the story (--i is an index, --d a delay, --t a duration). Every element RESTS in its
-   final state when nothing plays, so the static picture is the finished story; `both` fill holds
-   each first frame until its delay is over. Never under reduced motion. */
-.ph-old,
-.ph-ring,
-.ph-flow,
-.ph-pkt,
-.ph-cap-out,
-.ph-cap-blink,
-.ph-mon,
-.ph-bad,
-.ph-glow,
-.ph-hl,
-.ph-send {
+/* hidden only once script is there to bring the letters in */
+.fw[data-armed="true"]:not([data-in="true"]) .fw-l {
+  transform: translateY(0.55em);
   opacity: 0;
 }
-.ph-board-card {
-  transform: translateX(calc(200% + 2.5rem));
+/* holds the letter's width; the two halves sit over it */
+.fw-ghost {
+  visibility: hidden;
 }
-.ph-bar,
-.ph-grow {
-  transform-origin: bottom;
+.fw-half {
+  /* the box reaches past the letter on every side, padded back so the glyph stays put: italic
+     letters lean outside their own box, and the hover fill (a clipped background) only paints
+     inside it */
+  position: absolute;
+  inset: -0.2em -0.35em;
+  padding: 0.2em 0.39em;
+  /* the widened box overlaps the neighbouring letters: let the letter's own box take the pointer,
+     or hovering one letter would light up the next */
+  pointer-events: none;
+  color: rgb(var(--paper));
+  -webkit-text-stroke: 2px rgb(var(--ink) / 0.3);
+  paint-order: stroke fill;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease,
+    -webkit-text-stroke-color 0.25s ease,
+    text-shadow 0.25s ease;
 }
-.ph-grow {
-  transform-origin: left;
+.fw-top {
+  /* cut at the waist; the box already reaches past the letter (see .fw-half) */
+  clip-path: inset(0 0 51% 0);
 }
-.ph-type {
-  transform: scaleX(0);
-  transform-origin: right;
+.fw-bot {
+  clip-path: inset(49% 0 0 0);
 }
-
-/* Stateless: each pod is replaced in turn (out, in with a ring, then the store feeds it again). */
-.ph[data-play="true"] .ph-old {
-  animation: ph-pod-out 0.5s ease-in-out calc(var(--i, 0) * 1.4s) 1 both;
+.fw-l:hover .fw-half {
+  color: transparent;
+  background:
+    radial-gradient(rgb(21 23 26 / 0.55) 1.3px, transparent 1.8px) 0 0 / 7px 7px,
+    rgb(var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 3px rgb(var(--ink));
 }
-.ph[data-play="true"] .ph-new {
-  animation: ph-pod-in 0.7s
-    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    calc(var(--i, 0) * 1.4s + 0.25s) 1 both;
+.fw-l:hover .fw-top {
+  transform: translate(-0.05em, -0.02em);
 }
-.ph[data-play="true"] .ph-ring {
-  animation: ph-ring 1s ease-out calc(var(--i, 0) * 1.4s + 0.3s) 1 both;
+.fw-l:hover .fw-bot {
+  transform: translate(0.05em, 0.02em);
 }
-.ph[data-play="true"] .ph-flow {
-  animation: ph-flow 0.8s ease-in-out calc(var(--i, 0) * 1.4s + 0.9s) 1 both;
+.fw-l.is-flip {
+  animation: fw-flip 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-/* Failure: packets cross to the nodes, node-b drops out for a while (dimmed, red dot, no packets),
-   and comes back. */
-.ph[data-play="true"] .ph-pkt {
-  animation: ph-drop 0.75s ease-in-out var(--d, 0s) 1 both;
-}
-.ph[data-play="true"] .ph-ok {
-  animation: ph-ok 5s ease-in-out 0s 1 both;
-}
-.ph[data-play="true"] .ph-bad {
-  animation: ph-bad 5s ease-in-out 0s 1 both;
-}
-.ph[data-play="true"] .ph-dim {
-  animation: ph-dim 5s ease-in-out 0s 1 both;
-}
-
-/* Captions: the first fades out, a middle one comes and goes, the last stays. */
-.ph[data-play="true"] .ph-cap-out {
-  animation: ph-cap-out var(--t, 2s) ease-in-out var(--d, 0s) 1 both;
-}
-.ph[data-play="true"] .ph-cap-blink {
-  animation: ph-cap-blink var(--t, 2s) ease-in-out var(--d, 0s) 1 both;
-}
-.ph[data-play="true"] .ph-cap-in {
-  animation: ph-fade var(--t, 0.6s) ease-out var(--d, 0s) 1 both;
-}
-
-/* Observability: the monitoring chart climbs and alerts, then gives way to the trace, whose spans
-   grow in order and whose slow span lights up. */
-.ph[data-play="true"] .ph-mon {
-  animation: ph-cap-out 3.2s ease-in-out 0s 1 both;
-}
-.ph[data-play="true"] .ph-bar {
-  animation: ph-bar 0.6s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    calc(var(--i, 0) * 0.07s + 0.1s) 1 both;
-}
-.ph[data-play="true"] .ph-trace {
-  animation: ph-fade 0.6s ease-out 2.5s 1 both;
-}
-.ph[data-play="true"] .ph-grow {
-  animation: ph-grow 0.7s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    calc(var(--g, 2.9s) + var(--i, 0) * 0.3s) 1 both;
-}
-.ph[data-play="true"] .ph-glow {
-  animation: ph-glow 1.3s ease-out 4.2s 1 both;
-}
-.ph[data-play="true"] .ph-pop {
-  animation: ph-pop 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    var(--d, 0s) 1 both;
-}
-
-/* IaC: the command is typed, its output follows, the chain lights up in order. */
-.ph[data-play="true"] .ph-type {
-  animation: ph-type 0.9s steps(16, end) 0.25s 1 both;
-}
-.ph[data-play="true"] .ph-line {
-  animation: ph-line 0.5s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    calc(1.4s + var(--i, 0) * 0.5s) 1 both;
-}
-.ph[data-play="true"] .ph-lit {
-  animation: ph-fade 0.5s ease-out calc(2.6s + var(--i, 0) * 0.55s) 1 both;
-}
-
-/* Ticketing: the request form fills and is submitted, a dot carries it to the queue, a new ticket lands.
-   Board: a ticket moves To Do > In Progress > Done. (components/projects/jsm-visuals.tsx) */
-.ph[data-play="true"] .ph-field {
-  animation: ph-grow 0.55s
-    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1))
-    calc(0.3s + var(--i, 0) * 0.4s) 1 both;
-}
-.ph[data-play="true"] .ph-submit {
-  animation: ph-press 0.5s ease-in-out 1.5s 1 both;
-}
-.ph[data-play="true"] .ph-send {
-  animation: ph-send 0.9s ease-in-out 1.9s 1 both;
-}
-.ph[data-play="true"] .ph-row {
-  animation: ph-row-in 0.55s
-    var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) 2.7s 1 both;
-}
-.ph[data-play="true"] .ph-hl {
-  animation: ph-glow 1.2s ease-out 2.8s 1 both;
-}
-.ph[data-play="true"] .ph-board-card {
-  animation: ph-board 3.8s cubic-bezier(0.65, 0, 0.35, 1) 0.5s 1 both;
-}
-
-@keyframes ph-press {
-  0%,
-  100% {
-    transform: none;
-  }
-  45% {
-    transform: scale(0.93);
-  }
-}
-@keyframes ph-send {
-  0% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(1.6rem);
-  }
-}
-@keyframes ph-row-in {
+@keyframes fw-flip {
   from {
-    opacity: 0;
-    transform: translateY(-10px);
+    transform: perspective(600px) rotateX(0deg);
   }
   to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes ph-board {
-  0%,
-  12% {
-    transform: none;
-  }
-  40%,
-  56% {
-    transform: translateX(calc(100% + 1.25rem));
-  }
-  84%,
-  100% {
-    transform: translateX(calc(200% + 2.5rem));
-  }
-}
-@keyframes ph-pod-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(10px) scale(0.92);
-  }
-}
-@keyframes ph-pod-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes ph-ring {
-  0% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.14, 1.3);
-  }
-}
-@keyframes ph-flow {
-  0% {
-    opacity: 0;
-    transform: translateY(1.2rem);
-  }
-  25%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-0.2rem);
-  }
-}
-@keyframes ph-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  15%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(1.7rem);
-  }
-}
-@keyframes ph-ok {
-  0%,
-  30% {
-    opacity: 1;
-  }
-  38%,
-  82% {
-    opacity: 0;
-  }
-  90%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes ph-bad {
-  0%,
-  30% {
-    opacity: 0;
-  }
-  38%,
-  82% {
-    opacity: 1;
-  }
-  90%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes ph-dim {
-  0%,
-  30% {
-    opacity: 1;
-  }
-  38%,
-  82% {
-    opacity: 0.4;
-  }
-  90%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes ph-cap-out {
-  0%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes ph-cap-blink {
-  0% {
-    opacity: 0;
-  }
-  14%,
-  86% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes ph-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes ph-bar {
-  from {
-    transform: scaleY(0.06);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes ph-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes ph-glow {
-  0% {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  30% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-@keyframes ph-pop {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes ph-type {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-@keyframes ph-line {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: perspective(600px) rotateX(360deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ph [class*="ph-"] {
-    animation: none !important;
-  }
-}
-
-/* Small ambient loops, all transform/opacity so they run on the compositor. */
-@keyframes blob-drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-20px, 30px, 0);
-  }
-}
-@keyframes blob-drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(20px, -30px, 0);
-  }
-}
-@keyframes bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
-}
-@keyframes soft-pulse {
-  0%,
-  100% {
+  .fw-l {
+    transform: none;
     opacity: 1;
+    transition: none;
   }
-  50% {
-    opacity: 0.4;
+  .fw-l:hover .fw-top,
+  .fw-l:hover .fw-bot {
+    transform: none;
   }
-}
-
-/* Integration card + skill graph motion (pure CSS so it runs without JS timers) */
-@keyframes beam-travel {
-  from {
-    stroke-dashoffset: 14;
-  }
-  to {
-    stroke-dashoffset: -86;
-  }
-}
-@keyframes line-draw {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes tile-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes tile-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-@keyframes hub-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-@keyframes node-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes flow-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-@keyframes glow-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes panel-in {
-  from {
-    opacity: 0.55;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes flow-dash-rev {
-  to {
-    stroke-dashoffset: 24;
-  }
-}
-@keyframes char-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.4em);
-  }
-}
-@keyframes term-blink {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-@keyframes fade-in-soft {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* In-site articles: Medium-style reading column (see src/app/blog/[slug]/page.tsx) */
-.medium-body {
-  /* The site serif (Newsreader) at reading size: one type system across the site. */
-  font-family: var(--font-serif), Georgia, Cambria, serif;
-  font-size: 1.125rem;
-  line-height: 1.78;
-  letter-spacing: -0.003em;
-  color: hsl(var(--foreground) / 0.88);
-  overflow-wrap: break-word;
-}
-@media (min-width: 640px) {
-  .medium-body {
-    font-size: 1.25rem;
-    line-height: 1.6;
-  }
-}
-.medium-body > * + * {
-  margin-top: 1.55em;
-}
-.medium-body h2,
-.medium-body h3 {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 700;
-  color: hsl(var(--foreground));
-  letter-spacing: -0.016em;
-}
-.medium-body h2 {
-  font-size: 1.4rem;
-  line-height: 1.25;
-  margin-top: 2.1em;
-}
-.medium-body h3 {
-  font-size: 1.15rem;
-  line-height: 1.3;
-  margin-top: 1.8em;
-}
-.medium-body h2 + *,
-.medium-body h3 + * {
-  margin-top: 0.55em;
-}
-.medium-body strong {
-  font-weight: 600;
-  color: hsl(var(--foreground));
-}
-.medium-body em {
-  font-style: italic;
-}
-.medium-body a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  transition: color 0.15s;
-}
-.medium-body a:hover {
-  color: hsl(var(--foreground));
-}
-.medium-body blockquote {
-  border-left: 3px solid hsl(var(--foreground) / 0.9);
-  padding-left: 1.2rem;
-  font-style: italic;
-  color: hsl(var(--foreground) / 0.9);
-}
-.medium-body ul,
-.medium-body ol {
-  padding-left: 1.5em;
-}
-.medium-body ul {
-  list-style: disc;
-}
-.medium-body ol {
-  list-style: decimal;
-}
-.medium-body li {
-  padding-left: 0.3em;
-}
-.medium-body li + li {
-  margin-top: 0.55em;
-}
-.medium-body code {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82em;
-  background: hsl(var(--muted));
-  border-radius: 4px;
-  padding: 0.15em 0.35em;
-}
-.medium-body pre {
-  font-size: 0.85rem;
-  line-height: 1.65;
-  background: hsl(var(--muted));
-  border-radius: 6px;
-  padding: 1.1rem 1.25rem;
-  overflow-x: auto;
-}
-.medium-body pre code {
-  background: none;
-  padding: 0;
-  font-size: inherit;
-}
-.medium-body hr {
-  border: 0;
-  height: auto;
-  text-align: center;
-  margin-top: 2.5em;
-  margin-bottom: 2.5em;
-}
-.medium-body hr::before {
-  content: "...";
-  letter-spacing: 0.6em;
-  font-size: 1.75rem;
-  line-height: 1;
-  color: hsl(var(--foreground) / 0.6);
-}
-.medium-body img {
-  border-radius: 6px;
-}
-@keyframes stats-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
-
-/* Cal.com booking embed responsive layout: eliminate inner scrollbars and scroll trapping on mobile */
-.cal-embed-container {
-  width: 100%;
-  min-height: 580px;
-}
-@media (min-width: 640px) {
-  .cal-embed-container {
-    min-height: 520px;
-  }
-}
-.cal-embed-container #my-cal-inline {
-  width: 100%;
-  min-height: 580px;
-}
-@media (min-width: 640px) {
-  .cal-embed-container #my-cal-inline {
-    min-height: 520px;
-  }
-}
-.cal-embed-container iframe {
-  width: 100% !important;
-  min-height: 580px !important;
-  border: 0 !important;
-  color-scheme: unset !important;
-}
-@media (min-width: 640px) {
-  .cal-embed-container iframe {
-    min-height: 520px !important;
-  }
-}
-
-/* Chat replies typing out (src/components/ChatMessage.tsx): a slim caret at the end of the last
-   line, wherever that is (a paragraph or the last list item). */
-.chat-typing > :last-child:not(ul, ol)::after,
-.chat-typing > :is(ul, ol):last-child > li:last-child::after {
-  content: "";
-  display: inline-block;
-  width: 0.5em;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.16em;
-  border-radius: 1px;
-  background: hsl(var(--primary));
-  animation: term-blink 1.05s steps(1, end) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-typing > :last-child::after,
-  .chat-typing li::after {
+  .fw-l.is-flip {
     animation: none;
   }
 }
 
-/* Skill map tethers (src/components/ui/integration-card.tsx): a line grows out from the centre
-   when it first appears, and a light runs out along it, then rests, every few seconds. */
-@keyframes tether-grow {
+/* Social hover cards (ui/social-peek.tsx): a speech bubble whose tail points at the link. */
+.peek {
+  animation: peek-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: var(--tail) 100%;
+}
+.peek[data-at="below"] {
+  transform-origin: var(--tail) 0%;
+}
+.peek[data-at="right"] {
+  transform-origin: 0% var(--tail);
+}
+.peek[data-at="left"] {
+  transform-origin: 100% var(--tail);
+}
+/* the tail points at the link: down when above it, up when below, sideways when beside it */
+.peek::before,
+.peek::after {
+  content: "";
+  position: absolute;
+  border-style: solid;
+}
+.peek:is([data-at="above"], [data-at="below"])::before,
+.peek:is([data-at="above"], [data-at="below"])::after {
+  left: var(--tail);
+  transform: translateX(-50%);
+}
+.peek[data-at="above"]::before {
+  bottom: -14px;
+  border-width: 14px 10px 0;
+  border-color: rgb(var(--frame)) transparent transparent;
+}
+.peek[data-at="above"]::after {
+  bottom: -10px;
+  border-width: 11px 7px 0;
+  border-color: rgb(var(--paper)) transparent transparent;
+}
+.peek[data-at="below"]::before {
+  top: -14px;
+  border-width: 0 10px 14px;
+  border-color: transparent transparent rgb(var(--frame));
+}
+.peek[data-at="below"]::after {
+  top: -10px;
+  border-width: 0 7px 11px;
+  border-color: transparent transparent rgb(var(--paper));
+}
+.peek:is([data-at="right"], [data-at="left"])::before,
+.peek:is([data-at="right"], [data-at="left"])::after {
+  top: var(--tail);
+  transform: translateY(-50%);
+}
+.peek[data-at="right"]::before {
+  left: -14px;
+  border-width: 10px 14px 10px 0;
+  border-color: transparent rgb(var(--frame)) transparent transparent;
+}
+.peek[data-at="right"]::after {
+  left: -10px;
+  border-width: 7px 11px 7px 0;
+  border-color: transparent rgb(var(--paper)) transparent transparent;
+}
+.peek[data-at="left"]::before {
+  right: -14px;
+  border-width: 10px 0 10px 14px;
+  border-color: transparent transparent transparent rgb(var(--frame));
+}
+.peek[data-at="left"]::after {
+  right: -10px;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent rgb(var(--paper));
+}
+@keyframes peek-pop {
   from {
-    transform: scaleX(0);
-  }
-}
-@keyframes tether-run {
-  0% {
-    transform: translateX(-100%);
     opacity: 0;
+    transform: scale(0.85) rotate(-1.5deg);
   }
-  12% {
+  to {
     opacity: 1;
-  }
-  62% {
-    transform: translateX(278%);
-    opacity: 1;
-  }
-  72%,
-  100% {
-    transform: translateX(278%);
-    opacity: 0;
-  }
-}
-
-/* ── Story chapters (home page): words light up with scroll, --p written by useScrollProgress ── */
-.story-rail {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-.story-rail[data-visible="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-/* Out of the way while the chat or the terminal is open: they sit over the same edge of the screen. */
-body:has([data-chat][data-state="open"]) .story-rail,
-body:has(#terminal-window[data-state="open"]) .story-rail {
-  opacity: 0;
-  pointer-events: none;
-}
-/* Not over the laptop intro; they appear once the page does. */
-html.mb-on:not(.mb-finished) .hud-frame,
-html.mb-on:not(.mb-finished) .story-rail {
-  display: none;
-}
-/* Stillness folds the rail down to quiet dots; waking it (scroll, pointer, focus, hover) unfolds it. */
-.story-rail[data-idle="true"]:not(:hover, :focus-within) {
-  opacity: 0.45;
-}
-.story-rail[data-idle="true"]:not(:hover, :focus-within) .story-rail-page,
-.story-rail[data-idle="true"]:not(:hover, :focus-within) a > span:first-child {
-  opacity: 0;
-  transform: translateX(4px);
-}
-.story-rail-page {
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-.story-spacer {
-  display: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .story-group {
-    --lit: 0;
-  }
-  .story-pin {
-    --p: 0;
-    opacity: calc(1 - var(--p) * 1.25);
-    will-change: opacity;
-  }
-  .story-spacer {
-    display: block;
-    height: 62svh;
-  }
-  .story-word {
-    transition: opacity 0.18s linear;
-    will-change: opacity;
-    opacity: clamp(0.14, calc(var(--lit) * (var(--n) + 3) - var(--i)), 1);
-  }
-  .story-eyebrow {
-    opacity: clamp(0, calc(var(--lit) * 3), 1);
-    transform: translateY(calc((1 - var(--lit)) * 14px));
-  }
-  .story-rule {
-    transform: scaleX(clamp(0, calc(var(--lit) * 2), 1));
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .story-pin {
-    position: static;
-    height: auto;
-    margin-bottom: 0;
-    padding: 3rem 0;
+  .peek {
+    animation: none;
   }
 }
 
-/* Long-form Markdown (the privacy page, a case study's summary): only the elements it uses, styled
-   from the type system. Replaces the typography plugin, whose styles shipped to every page. */
-@layer components {
-.rich-text {
-  color: hsl(var(--muted-foreground));
-  font-size: 1rem;
-  line-height: 1.75;
+/* Chat launcher (chat/ChatLauncher.tsx): a speech bubble whose tail points right, at the assistant. */
+.chat-bubble {
+  position: relative;
 }
-.rich-text > * + * {
-  margin-top: 1.1em;
+.chat-bubble::before,
+.chat-bubble::after {
+  content: "";
+  position: absolute;
+  top: 55%;
+  border-style: solid;
 }
-.rich-text :is(h1, h2, h3) {
-  margin-top: 1.8em;
-  color: hsl(var(--foreground));
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+.chat-bubble::before {
+  right: -13px;
+  border-width: 7px 0 7px 13px;
+  border-color: transparent transparent transparent rgb(var(--frame));
 }
-.rich-text > :first-child {
-  margin-top: 0;
+.chat-bubble::after {
+  right: -9px;
+  top: calc(55% + 2px);
+  border-width: 5px 0 5px 9px;
+  border-color: transparent transparent transparent rgb(var(--paper));
 }
-.rich-text h1 {
-  font-size: 1.875rem;
+/* the bubble pops in once, when the button first appears */
+.chat-launch:not([aria-hidden]) .chat-bubble {
+  animation: peek-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
 }
-.rich-text h2 {
-  font-size: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .chat-launch .chat-bubble {
+    animation: none;
+  }
 }
-.rich-text h3 {
-  font-size: 1.2rem;
+
+/* Contact (contact/ContactSection.tsx): white speed lines bursting from behind the headline. */
+.contact-burst {
+  background-image: repeating-conic-gradient(from 0deg at 30% 42%, rgb(255 255 255 / 0.1) 0deg 1.4deg, transparent 1.4deg 7deg);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 42%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 42%, #000 10%, transparent 75%);
 }
-.rich-text :is(h1, h2, h3) + * {
-  margin-top: 0.6em;
+.contact-sfx {
+  -webkit-text-stroke: 2.5px #15171a;
+  color: #fcd34d;
+  text-shadow: 6px 6px 0 #15171a;
 }
-.rich-text strong {
-  color: hsl(var(--foreground));
-  font-weight: 650;
+@media (prefers-reduced-motion: no-preference) {
+  .contact-sfx {
+    animation: sfx-wobble 3.2s ease-in-out infinite;
+  }
 }
-.rich-text a {
-  color: hsl(var(--foreground));
-  text-decoration: underline;
-  text-decoration-color: hsl(var(--primary));
-  text-underline-offset: 0.2em;
-}
-.rich-text :is(ul, ol) {
-  padding-left: 1.25em;
-}
-.rich-text ul {
-  list-style: disc;
-}
-.rich-text ol {
-  list-style: decimal;
-}
-.rich-text li + li {
-  margin-top: 0.4em;
-}
-.rich-text li::marker {
-  color: hsl(var(--primary));
-}
-.rich-text code {
-  border-radius: 0.3rem;
-  background: hsl(var(--secondary));
-  padding: 0.1em 0.35em;
-  font-size: 0.875em;
-  color: hsl(var(--foreground));
-}
+@keyframes sfx-wobble {
+  0%, 100% { transform: rotate(-8deg) scale(1); }
+  50% { transform: rotate(-5deg) scale(1.05); }
 }

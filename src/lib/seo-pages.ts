@@ -23,29 +23,39 @@ export const PAGES = {
   },
   resume: {
     path: "/resume",
-    title: "Sahil Bansal Resume | DevOps, Cloud & Infrastructure",
+    title: "Sahil Bansal Resume | DevOps & Platform Engineer",
     description:
-      "Interactive resume of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer: AWS, Terraform and Kubernetes work at BNY Finserv, Buyogo AG, Capgemini and Qapita Fintech.",
+      "Resume of Sahil Bansal, DevOps & Platform Engineer: AWS, Terraform and Kubernetes work at BNY Finserv, Buyogo AG, Capgemini and Qapita Fintech.",
     keywords: ["Sahil Bansal resume", "DevOps Engineer resume", "Cloud Engineer resume", "AWS", "Terraform", "Kubernetes"],
   },
   contact: {
     path: "/contact",
     title: "Contact: DevOps, Platform & SRE Roles",
     description:
-      "Contact Sahil Bansal, DevOps, Cloud & Infrastructure Engineer in Gurugram, India, open to DevOps, platform, SRE and cloud roles. Email or book a call.",
+      "Contact Sahil Bansal, DevOps & Platform Engineer in Gurugram, India, open to DevOps, platform, SRE and cloud roles. Email or book a call.",
     keywords: ["Hire DevOps Engineer", "DevOps Engineer Gurugram", "Platform Engineer", "SRE", "Cloud Infrastructure Engineer"],
   },
   privacy: {
     path: "/privacy",
     title: "Privacy Policy",
     description:
-      "How sahilbansal.net handles visitor data: no tracking cookies, chatbot messages kept only to improve the site, and email used only to reply.",
+      "How sahilbansal.net handles your data: no tracking cookies, chat messages sent to AI providers but not stored by the site, and contact details used only to reply.",
   },
-  architecture: {
-    path: "/architecture",
-    title: "Cloud Architecture & Delivery Pipeline",
+  about: {
+    path: "/about",
+    title: "About Sahil Bansal | DevOps & Platform Engineer",
     description:
-      "How a request moves through a multi-tenant AWS platform (NLB, ALB, EKS, SQS, observability) and how a change reaches production through GitOps.",
+      "Sahil Bansal is a DevOps and platform engineer from Rajasthan, based in Gurugram: how he works, what he believes about reliability, his education and certifications.",
+  },
+  terms: {
+    path: "/terms",
+    title: "Terms of Use",
+    description: "The terms for using sahilbansal.net: its content, the AI assistant and the contact form.",
+  },
+  cookies: {
+    path: "/cookies",
+    title: "Cookie Policy",
+    description: "sahilbansal.net sets no tracking or advertising cookies. What it does store in your browser, and why.",
   },
 } as const;
 
@@ -56,8 +66,8 @@ export function metadataFor(key: PageKey, extra: Partial<Parameters<typeof pageM
   const page = PAGES[key];
   return pageMetadata({
     title: page.title,
-    // The resume title already carries the name.
-    absoluteTitle: key === "resume",
+    // These titles already carry the name.
+    absoluteTitle: key === "resume" || key === "about",
     description: page.description,
     path: page.path,
     ...("keywords" in page ? { keywords: [...page.keywords] } : {}),

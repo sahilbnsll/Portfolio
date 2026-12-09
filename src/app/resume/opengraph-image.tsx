@@ -4,7 +4,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, ogCard, ogPicture } from "@/lib/og";
 export const runtime = "edge";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "Interactive resume of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer";
+export const alt = "Resume of Sahil Bansal, DevOps & Platform Engineer";
 
 export default async function Image() {
   return ogCard({

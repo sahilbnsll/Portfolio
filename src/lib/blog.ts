@@ -1,23 +1,5 @@
-import {
-  Activity,
-  Bell,
-  Bot,
-  Boxes,
-  Cpu,
-  Database,
-  KeyRound,
-  Layers,
-  Lock,
-  Mail,
-  Network,
-  Scaling,
-  ScrollText,
-  ShieldCheck,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react";
+import { Activity, Bot, Boxes, Cpu, Database, Layers, ShieldCheck, Workflow, type LucideIcon } from "lucide-react";
 import blogData from "@/data/blog.json";
-import { getToolIcon } from "@/lib/tool-icons";
 import { getBlogSlug, isExternalBlogPost } from "@/lib/blog-utils";
 
 export type TopicId =
@@ -34,14 +16,15 @@ export type PostSource = "Medium" | "LinkedIn" | "Site";
 
 export interface Post {
   title: string;
+  /** A shorter title for search results and the browser tab, when `title` runs past ~60 characters. */
+  seoTitle?: string;
   description: string;
   date: string;
   topic: TopicId;
   tags: string[];
   readingTime?: number;
   source: PostSource;
-  /** Icon keys: a `tool-icons.ts` key, or `lucide:Name`. First one leads the cover. */
-  cover: string[];
+  cover?: string[];
   featured?: boolean;
   comingSoon?: boolean;
   external?: boolean;
@@ -72,41 +55,6 @@ export const TOPICS: Topic[] = [
 
 const TOPIC_BY_ID = new Map(TOPICS.map((t) => [t.id, t]));
 export const topicOf = (post: Pick<Post, "topic">): Topic => TOPIC_BY_ID.get(post.topic) ?? TOPICS[0];
-
-const LUCIDE: Record<string, LucideIcon> = {
-  Activity,
-  Bell,
-  Bot,
-  Boxes,
-  Cpu,
-  Database,
-  KeyRound,
-  Layers,
-  Lock,
-  Mail,
-  Network,
-  Scaling,
-  ScrollText,
-  ShieldCheck,
-  Workflow,
-};
-
-export type CoverIcon =
-  | { kind: "brand"; key: string; src: string; label: string }
-  | { kind: "glyph"; key: string; Icon: LucideIcon; label: string };
-
-/** Resolve a post's cover keys into drawable icons, skipping anything unknown. */
-export function coverIcons(post: Pick<Post, "cover">): CoverIcon[] {
-  return (post.cover ?? []).flatMap<CoverIcon>((key) => {
-    if (key.startsWith("lucide:")) {
-      const name = key.slice(7);
-      if (!Object.prototype.hasOwnProperty.call(LUCIDE, name)) return [];
-      return [{ kind: "glyph", key, Icon: LUCIDE[name], label: name }];
-    }
-    const tool = getToolIcon(key);
-    return tool ? [{ kind: "brand", key, src: tool.url, label: tool.name }] : [];
-  });
-}
 
 /** All posts, newest first. */
 export const POSTS: Post[] = ((blogData.posts ?? []) as Post[])

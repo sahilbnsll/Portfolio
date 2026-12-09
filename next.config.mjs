@@ -1,61 +1,65 @@
 /** @type {import('next').NextConfig} */
+
+// Content Security Policy for production. Next.js injects inline bootstrap scripts, and the theme
+// script runs before paint, so scripts need 'unsafe-inline' (no eval). Everything else is
+// same-origin, plus Vercel's analytics endpoints. Development keeps no CSP so HMR works.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+  "media-src 'self'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://formspree.io",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig = {
   // A production build can go to its own folder (NEXT_DIST_DIR=.next-prod) so it never collides
   // with a running dev server in .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // Which commit this build is, for the terminal's `neofetch` and `git log`. Set by Vercel
-  // at build time; empty in local development.
-  env: {
-    NEXT_PUBLIC_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
-    NEXT_PUBLIC_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF ?? "",
-  },
+  poweredByHeader: false,
+  reactStrictMode: true,
   images: {
     // Our own resized copies (scripts/optimize-images.mjs), not the host's metered optimiser:
     // every Image goes through src/components/ui/image.tsx, which passes the loader.
     loader: "custom",
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.simpleicons.org",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.21st.dev",
-        pathname: "/**",
-      },
-    ],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
-  transpilePackages: ["maplibre-gl"],
   async rewrites() {
     return [
-      // Short alias: /resume.pdf serves the same file as /Sahil_Bansal_Resume.pdf
       { source: "/resume.pdf", destination: "/Sahil_Bansal_Resume.pdf" },
-      // The web app manifest moved to src/app/manifest.ts (/manifest.webmanifest); old links still work.
       { source: "/manifest.json", destination: "/manifest.webmanifest" },
     ];
   },
+  async redirects() {
+    // The old site's architecture walkthrough now lives in the merchant-platform case study.
+    return [{ source: "/architecture", destination: "/projects/merchant-platform#architecture", permanent: true }];
+  },
   async headers() {
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+    ];
+    if (isProd) security.push({ key: "Content-Security-Policy", value: csp });
     return [
+      { source: "/:path*", headers: security },
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains; preload",
-          },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
+        source: "/img-opt/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

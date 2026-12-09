@@ -10,7 +10,7 @@ export default function Image() {
   return ogCard({
     kicker: "Privacy",
     title: "Privacy policy",
-    body: "No tracking cookies. What the chatbot and contact form keep, why, and who to ask about it.",
+    body: "No tracking cookies. What the contact form and the assistant send where, and how to ask for deletion.",
     chips: ["No ads", "No tracking cookies", "Never sold or shared"],
   });
 }

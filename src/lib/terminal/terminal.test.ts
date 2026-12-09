@@ -144,7 +144,10 @@ describe("open", () => {
     const post = [...SITE_POST_SLUGS][0];
     expect(run(`open ${post}`).effects).toEqual([{ type: "navigate", path: `/blog/${post}` }]);
     expect(run("open contact").effects).toEqual([{ type: "navigate", path: "/contact" }]);
-    expect(run("open #github").effects).toEqual([{ type: "scroll", id: "github" }]);
+    expect(run("open #services").effects).toEqual([{ type: "scroll", id: "services" }]);
+    // old section names still land on the section that replaced them
+    expect(run("open #github").effects).toEqual([{ type: "scroll", id: "activity" }]);
+    expect(run("open architecture").effects).toEqual([{ type: "navigate", path: "/projects/merchant-platform#architecture" }]);
     expect(run("resume").effects).toEqual([{ type: "navigate", path: "/resume" }]);
   });
 

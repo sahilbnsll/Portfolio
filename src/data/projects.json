@@ -166,6 +166,82 @@
       }
     },
     {
+      "name": "Astha Shah: Portfolio for a Social Media Manager",
+      "slug": "astha-portfolio",
+      "description": "**Problem:** Astha, a social media manager, had her work spread across LinkedIn, Instagram and YouTube, and nothing that showed a hiring manager or a client what she plans, shoots and delivers in one place.\n**Solution:** Designed and built her portfolio from her brief: a bold editorial home page in nine chapters, three brand case studies, a platform playbook, a six-step process with a sample content calendar, and 20 of her published posts that play right on the page, with a downloadable résumé and portfolio PDF.\n**Impact:** One link she can send instead of five, with structured data, share images and a web manifest so it reads well in search and in a LinkedIn preview. In her words, it \"truly reflects my professional identity\".",
+      "summary": "A client portfolio for a social media manager: nine editorial chapters, three brand case studies and 20 real posts that play in place.",
+      "image": "/img/project-astha-portfolio.jpg",
+      "category": "Web Apps",
+      "updated": "2026-12-09",
+      "metrics": [
+        "20 published posts, playable in place",
+        "3 brand case studies",
+        "9-chapter editorial home page",
+        "Résumé and portfolio PDFs"
+      ],
+      "tags": [
+        "Next.js 14",
+        "React",
+        "Responsive design",
+        "SEO",
+        "JSON-LD",
+        "Vercel"
+      ],
+      "href": "/projects/astha-portfolio",
+      "links": [
+        {
+          "name": "Live",
+          "href": "https://astha-shah.vercel.app/",
+          "icon": "external-link"
+        }
+      ],
+      "detail": {
+        "overview": "A portfolio I designed and built for Astha Shah, a social media manager in Gurugram, from her own brief. The home page runs in chapters: a hero with her handles and two download buttons, an about with a photo carousel, a platform playbook (LinkedIn, Instagram, YouTube, Meta ads and leads), what she does, selected work, her process from audit to report, the real posts, experience and contact. Each brand she has worked with (BNYPay, RegisterKaro, JSR Developers) has its own case-study page.",
+        "stackHighlights": [
+          "Next.js 14 App Router on Vercel, with self-hosted fonts",
+          "Per-page metadata, generated share images and a web manifest",
+          "JSON-LD graph: WebSite, Person (role, location, skills, employer, education) and ProfilePage",
+          "A filterable wall of 20 published posts by brand, each playable on the page",
+          "Résumé and portfolio downloads as PDFs, plus a privacy page"
+        ],
+        "beforeAfter": [
+          {
+            "label": "Showing the work",
+            "before": "Posts scattered across three platforms",
+            "after": "20 posts on one wall, filtered by brand, played in place"
+          },
+          {
+            "label": "Explaining the job",
+            "before": "A job title on LinkedIn",
+            "after": "A platform playbook and a six-step process, from plan to review"
+          },
+          {
+            "label": "Applying",
+            "before": "A résumé sent separately",
+            "after": "Résumé and portfolio PDFs one tap from the hero"
+          }
+        ],
+        "decisions": [
+          {
+            "title": "Show the real posts, not thumbnails",
+            "context": "For a content role, the posts are the proof; a grid of thumbnails that leave the site loses the reader to another app.",
+            "decision": "Play each post on the page, grouped by brand and format, so a hiring manager sees the work without leaving."
+          },
+          {
+            "title": "Write the process down",
+            "context": "Social media work is often judged by the feed alone, which hides the planning, ads and lead follow-up behind it.",
+            "decision": "Six numbered steps (plan, create, publish, promote, convert, review) and a sample month of the content calendar."
+          }
+        ],
+        "results": [
+          "Live at astha-shah.vercel.app, with case studies for BNYPay, RegisterKaro and JSR Developers",
+          "20 published posts across LinkedIn, Instagram and YouTube, playable on the page",
+          "Structured data and share images on every page, so links preview cleanly",
+          "Her recommendation is the first one on this site"
+        ]
+      }
+    },
+    {
       "name": "My Postcards: Personal Photo Journal",
       "slug": "mypostcards",
       "description": "**Problem:** Travel and café photos sit unsorted in a camera roll or get lost in a social feed, with no sense of where they were taken, which trip they belong to, or the story behind them.\n**Solution:** Built a photo-first journal where every postcard is a file in the repository: a build-time pipeline validates each entry, measures every photo, reads places from the photographs' own GPS, and generates a static site with trips, cafés, places, a WebGL globe, a live route map, search and a visitor guest book.\n**Impact:** 282 postcards (28 of them silent video clips), 3 trips, 11 cafés and 18 places, prerendered as 665 static pages with per-page share images, an image and video sitemap, an RSS feed and 0 npm audit vulnerabilities.",

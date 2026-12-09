@@ -1,23 +1,139 @@
 {
-  "currentlyBuilding": 
-  {
-    "title": "Currently building",
-    "headline": "AI Resume Intelligence Platform",
-    "body": "Open-source resume builder with anti-hallucination fact validation, deterministic ATS scoring, and native Typst PDF typesetting.",
-    "tags": ["AI", "LLMs", "Next.js", "Typst"]
+  "availability": {
+    "open": true,
+    "label": "Open to opportunities",
+    "detail": "DevOps · Platform · SRE"
   },
-  "introduction": {
-    "greeting": "infrastructure that scales automatically.",
-    "description": "I build cloud systems that don't break at 3am. From zero-downtime migrations to cost-optimized infrastructure. I obsess over reliability, automation, and giving teams the confidence to deploy. Currently a DevOps Engineer at BNY Finserv, building BNYPay's multi-account AWS platform — and open to new opportunities where I can keep growing, in knowledge and in career.",
-    "chatPrompt": "Questions about DevOps, reliability, or cloud infrastructure? Ask the chat.",
-    "escalation": {
-      "text": "For anything else, let's",
-      "linkText": "connect directly",
-      "suffix": "."
+  "headline": [
+    "Cloud platforms",
+    "that ship fast",
+    "and stay up."
+  ],
+  "roles": [
+    "DevOps",
+    "Platform",
+    "SRE"
+  ],
+  "description": "DevOps engineer with 3+ years on AWS, Kubernetes and Terraform. I cut cloud bills, shorten deploys and keep production boring. Now at BNY Finserv, building BNYPay's platform.",
+  "proof": [
+    {
+      "value": "40%",
+      "label": "AWS spend cut",
+      "detail": "Buyogo · $40K+ a year, 20+ services"
+    },
+    {
+      "value": "15→6",
+      "label": "minute deploys",
+      "detail": "Buyogo · GitHub Actions, ArgoCD, Helm"
+    },
+    {
+      "value": "70%",
+      "label": "faster provisioning",
+      "detail": "Buyogo · reusable Terraform modules"
+    },
+    {
+      "value": "99.99%",
+      "label": "availability",
+      "detail": "Buyogo · multi-tenant SaaS, 100+ suppliers"
     }
+  ],
+  "letter": {
+    "eyebrow": "Note to the next on-call",
+    "greeting": "Dear on-call,",
+    "stamp": "Ship it",
+    "postmark": "Prod",
+    "seal": "SB",
+    "sealing": "Merged for tomorrow",
+    "counter": "Note",
+    "messages": [
+      "If I did it by hand twice, the third time it is a Terraform module.",
+      "Every alert that wakes you will say what broke and what to do next.",
+      "The rollback is one command, and I have run it before you need it.",
+      "Least privilege first. The pipeline gets no more access than you do."
+    ]
   },
-  "escalationLink": {
-    "href": "mailto:connect@sahilbansal.net",
-    "title": "Get in touch"
-  }
+  "services": [
+    {
+      "title": "AWS cost audit",
+      "body": "Find where the bill goes and cut it without slowing anyone down.",
+      "deliverables": [
+        "Spend broken down by service, environment and team",
+        "A Savings Plans, Spot and rightsizing plan, ranked by saving",
+        "Tags, budgets and alerts so it stays down"
+      ],
+      "proof": "Cut AWS spend 40% at Buyogo ($40K+ a year)"
+    },
+    {
+      "title": "ClickOps to Terraform",
+      "body": "Bring hand-built infrastructure under code, one environment at a time.",
+      "deliverables": [
+        "Existing resources imported into Terraform state",
+        "Reusable modules for networking, IAM, ECS/EKS and RDS",
+        "Every change reviewed as a plan in a pull request"
+      ],
+      "proof": "Made provisioning 70% faster across 4 environments"
+    },
+    {
+      "title": "Faster, safer CI/CD",
+      "body": "Pipelines that are quick enough that people stop working around them.",
+      "deliverables": [
+        "GitHub Actions workflows with caching and parallel jobs",
+        "Security gates (Trivy, protected branches) that block real risk",
+        "Promotion from dev to UAT to production"
+      ],
+      "proof": "Brought deploys from 15 to 6 minutes on 20+ repos"
+    },
+    {
+      "title": "Kubernetes and GitOps",
+      "body": "An EKS platform teams can deploy to without a ticket.",
+      "deliverables": [
+        "EKS with Karpenter and the cluster autoscaler",
+        "ArgoCD and Helm, with Git as the source of truth",
+        "Environment and tenant isolation"
+      ],
+      "proof": "Ran multi-tenant workloads on EKS at Buyogo"
+    },
+    {
+      "title": "Observability and on-call",
+      "body": "Alerts that page for real problems, and dashboards people open.",
+      "deliverables": [
+        "Prometheus and Grafana dashboards per service",
+        "SLO-based alerts routed to the right channel",
+        "Runbooks and an incident review template"
+      ],
+      "proof": "Kept a multi-tenant platform at 99.99%"
+    },
+    {
+      "title": "Workflow automation",
+      "body": "Take a repetitive, manual process and make it run on its own.",
+      "deliverables": [
+        "n8n workflows on your own infrastructure",
+        "API integrations with retries and error alerts",
+        "Idempotent state, so nothing runs twice"
+      ],
+      "proof": "Built ZabeSync's LinkedIn content pipeline"
+    }
+  ],
+  "engagement": [
+    {
+      "step": "Audit",
+      "body": "I read the account, the pipelines and the alerts, then write down what costs money, time or sleep."
+    },
+    {
+      "step": "Plan",
+      "body": "A short written plan, and every infrastructure change as a terraform plan in a pull request."
+    },
+    {
+      "step": "Ship",
+      "body": "Small changes, behind a canary or a flag, in working hours, with a way back."
+    },
+    {
+      "step": "Observe",
+      "body": "Dashboards and alerts on what changed, checked against the numbers from the audit."
+    },
+    {
+      "step": "Hand over",
+      "body": "Runbooks, docs and a walkthrough, so your team owns it when I leave."
+    }
+  ]
 }

@@ -21,7 +21,8 @@ import {
 
 const core = coreKnowledge();
 // Section ids on the home page that the chat may link to as /#id.
-const HOME_SECTIONS = ["stack", "about", "experience", "projects", "architecture", "skills", "graph", "testimonials", "certifications", "github", "posts", "philosophy", "terminal"];
+const HOME_SECTIONS = ["work", "experience", "skills", "terminal", "recommendations", "writing", "contact"];
+const ABOUT_SECTIONS = ["principles", "education"];
 const ids = (q: string, history?: string) => selectSections({ question: q, history }).map((s) => s.id);
 
 describe("chat knowledge base: core facts from the data files", () => {
@@ -95,6 +96,7 @@ describe("chat knowledge base: core facts from the data files", () => {
       if (kind === "projects") expect(projectSlugs.has(slug), link).toBe(true);
       else if (kind === "blog") expect(postSlugs.has(slug), link).toBe(true);
       else if (link.startsWith("/#")) expect(HOME_SECTIONS, link).toContain(link.slice(2));
+      else if (link.startsWith("/about#")) expect(ABOUT_SECTIONS, link).toContain(link.slice(7));
       else expect(pages.has(link), link).toBe(true);
     }
   });

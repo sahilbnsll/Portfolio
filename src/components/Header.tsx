@@ -1,293 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import Image from "@/components/ui/image";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { m, AnimatePresence } from "framer-motion";
-import { Icon } from "@/components/ui/icon";
-import ChatToggle from "./ChatToggle";
-import TerminalToggle from "./TerminalToggle";
-import ThemeToggle from "./ThemeToggle";
-import VisitStats from "./VisitStats";
-import ViewModeToggle from "./ViewModeToggle";
-
-import routesData from "@/data/routes.json";
-import { TAB_SPRING } from "@/lib/motion";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { introLength } from "@/lib/intro";
+import { useEffect, useState } from "react";
+import { Download, Menu, X } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
+import TerminalToggle from "@/components/TerminalToggle";
+import { CONTACT_LINK, NAV } from "@/components/nav";
 import { cn } from "@/lib/utils";
 
-type NavLink = {
-  name: string;
-  href: string;
-  title: string;
-};
-
-const navLinks: NavLink[] = routesData.routes
-  .filter((route) => route.showInNav)
-  .map((route) => ({
-    name: route.name,
-    href: route.path,
-    title: route.description,
-  }));
-
-function activeHash(): string {
-  if (typeof window === "undefined") return "";
-  return window.location.hash || "";
-}
-
-function isNavActive(pathname: string, hash: string, href: string): boolean {
-  if (href === "/") {
-    return pathname === "/" && hash === "";
-  }
-  if (href.startsWith("/#")) {
-    return pathname === "/" && hash === href.slice(1);
-  }
-  return pathname === href || pathname.startsWith(href + "/");
-}
-
-/** State not by colour alone: routes are the current "page", home sections the current "location". */
-function currentFor(href: string, active: boolean): "page" | "location" | undefined {
-  if (!active) return undefined;
-  return href.startsWith("/#") ? "location" : "page";
-}
-
-/** Local time in Gurugram, for the readouts (minute precision, refreshed every 20 s). */
-function useIstClock() {
-  const [now, setNow] = useState<string>("");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
-    const tick = () => setNow(fmt.format(new Date()));
-    tick();
-    const id = window.setInterval(tick, 20_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
-
 /**
- * The control-room top bar: the brand on the left (monogram, name, live status), the routes as a
- * segmented pill with a sliding indicator, and the tools on the right. On phones the routes open as
- * a full-screen sheet of oversized links. Slides away while scrolling down and returns on the way up.
+ * Sticky site header. On the home page the hero carries its own nav bar, so this header stays out of
+ * view until the hero has scrolled away. Elsewhere it is always there, gaining a solid background
+ * once the page scrolls. The mobile menu closes on Escape, on navigation and locks page scroll.
  */
 export default function Header() {
   const pathname = usePathname();
-  const currentPathname = pathname ?? "";
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [hash, setHash] = useState("");
-  const showViewToggle = currentPathname === "/" || currentPathname === "/resume";
-  const clock = useIstClock();
+  const home = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(!home);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setHash(activeHash());
-    const onHash = () => setHash(activeHash());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      setPastHero(!home || window.scrollY > window.innerHeight * 0.85);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [home]);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    setHash(activeHash());
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
-  // The open sheet holds the page still and closes on Escape.
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileMenuOpen(false);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!open) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      document.documentElement.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [mobileMenuOpen]);
+  }, [open]);
 
-  // Slide away while scrolling down past the top, come back the moment you scroll up.
-  const [hidden, setHidden] = useState(false);
-  // Once the page has scrolled, the bar floats: deeper glass and a soft shadow.
-  const [lifted, setLifted] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        setLifted(y > introLength() + 12);
-        if (Math.abs(y - last) > 4) {
-          // On the home page the MacBook intro uses the first stretch of scroll; count from after it.
-          setHidden(y > introLength() + 64 && y > last);
-          last = y;
-        }
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  const isHidden = hidden && !mobileMenuOpen;
+  const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const hidden = home && !pastHero && !open;
+  // The contact page opens on its rust band, where the bare header's ink and orange would vanish.
+  const solid = scrolled || open || pathname === "/contact";
 
   return (
     <header
-      data-hidden={isHidden}
-      data-lifted={lifted}
+      data-site-header
       className={cn(
-        "sticky top-0 z-50 border-b border-transparent bg-background/80 backdrop-blur-md [transition:transform_250ms_var(--ease-out-strong),box-shadow_350ms_ease,background-color_350ms_ease,border-color_350ms_ease] data-[hidden=true]:-translate-y-full data-[lifted=true]:border-border/60 data-[lifted=true]:bg-background/75 data-[lifted=true]:shadow-[0_14px_34px_-24px_rgba(0,0,0,0.45)]",
-        !prefersReducedMotion && "animate-slide-down-fade-in",
+        "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300",
+        solid ? "border-b-2 border-frame bg-paper/95 backdrop-blur-md" : "border-b-2 border-transparent",
+        hidden && "-translate-y-full",
       )}
+      {...({ inert: hidden ? "" : undefined } as object)}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8">
-        {/* Brand */}
-        <Link href="/" className="group flex min-w-0 items-center gap-2.5 rounded-full pr-2" aria-label="Sahil Bansal, home">
-          <span className="relative size-9 shrink-0 rounded-full shadow-e1 ring-1 ring-border transition-transform duration-quick group-hover:scale-105">
-            <Image
-              src="/img/sahil1.jpeg"
-              alt=""
-              width={72}
-              height={72}
-              priority
-              className="size-9 rounded-full object-cover"
-            />
-            <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex size-2.5">
-              <span className="absolute inline-flex size-full rounded-full bg-primary opacity-70 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2.5 rounded-full border-2 border-background bg-primary" />
-            </span>
-          </span>
-          <span className="hidden min-w-0 flex-col leading-none sm:flex">
-            <span className="truncate text-sm font-semibold tracking-tight text-foreground">Sahil Bansal</span>
-            <span className="mt-1 truncate text-micro font-medium uppercase tracking-[0.14em] text-muted-foreground">Platform · DevOps · SRE</span>
-          </span>
+      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-6">
+        <Link href="/" className="font-sans text-lg font-black uppercase tracking-[-0.04em] text-accent">
+          Sahil Bansal
         </Link>
-
-        {/* Routes */}
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-0.5 rounded-full border border-border/70 bg-card/80 p-1 shadow-e1">
-            {navLinks.map((nav) => {
-              const active = isNavActive(currentPathname, hash, nav.href);
-              return (
-                <li key={nav.href} className="relative">
-                  <Link
-                    href={nav.href}
-                    title={nav.title}
-                    aria-current={currentFor(nav.href, active)}
-                    className={cn(
-                      "relative z-10 inline-flex h-8 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200",
-                      active ? "text-background" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {active && (
-                      <m.span
-                        layoutId="activeNav"
-                        aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-full bg-foreground shadow-e1"
-                        transition={TAB_SPRING}
-                      />
-                    )}
-                    {nav.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* Tools */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-border/70 bg-card/80 px-1.5 py-1 shadow-e1 sm:gap-2 sm:px-2">
-            {showViewToggle && (
-              <div className="hidden items-center min-[380px]:flex">
-                <ViewModeToggle />
-                <div className="mx-1 h-4 w-px bg-border/60" />
-              </div>
-            )}
-            <VisitStats />
-            <TerminalToggle />
-            <ChatToggle />
-          </div>
-          <button
-            className="touch-target inline-flex size-10 items-center justify-center rounded-full border border-border/70 bg-card/70 text-foreground shadow-e1 transition-colors hover:bg-secondary lg:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-menu"
-          >
-            <Icon name={mobileMenuOpen ? "close" : "menu"} size={20} />
-          </button>
-          {/* Pull-cord light, hanging from the top of the screen beside the toolbar */}
+        <ul className="hidden items-center gap-1 md:flex">
+          {NAV.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active(item.href) ? "page" : undefined}
+                className={cn(
+                  "relative px-3.5 py-2 text-sm font-medium transition-colors hover:text-ink",
+                  // the current page is underlined with an inked bar, like a panel's bottom edge
+                  "after:absolute after:inset-x-3.5 after:bottom-0.5 after:h-[3px] after:origin-left after:bg-accent after:transition-transform",
+                  active(item.href) ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0 hover:after:scale-x-100",
+                )}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-1">
+          <TerminalToggle id="terminal-toggle" />
           <ThemeToggle />
-        </div>
-      </div>
-
-      {/* Phones and tablets: a full-screen sheet of oversized links */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <m.nav
-            id="mobile-menu"
-            aria-label="Mobile"
-            initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
-            exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full z-40 flex h-[calc(100dvh-100%)] flex-col overflow-y-auto border-t border-border/60 bg-background px-5 pb-8 pt-6 lg:hidden"
+          <a
+            href="/resume.pdf"
+            download="Sahil_Bansal_Resume.pdf"
+            className="hidden min-h-10 items-center gap-1.5 rounded-md px-3 text-sm font-semibold text-ink-2 transition-colors hover:text-accent lg:inline-flex"
           >
-            <ul className="flex flex-col">
-              {navLinks.map((nav, i) => {
-                const active = isNavActive(currentPathname, hash, nav.href);
-                return (
-                  <m.li
-                    key={nav.href}
-                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: prefersReducedMotion ? 0 : 0.06 + i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="border-b border-border/60"
-                  >
-                    <Link
-                      href={nav.href}
-                      title={nav.title}
-                      aria-current={currentFor(nav.href, active)}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="group flex items-center justify-between py-4"
-                    >
-                      <span className={cn("title text-[2.6rem] leading-none", active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
-                        {nav.name}
-                      </span>
-                      <Icon
-                        name="arrow_forward"
-                        size={22}
-                        className={cn("transition-transform duration-quick group-hover:translate-x-1", active ? "text-primary" : "text-muted-foreground")}
-                      />
-                    </Link>
-                  </m.li>
-                );
-              })}
-            </ul>
-
-            {showViewToggle && (
-              <div className="mt-6 flex items-center justify-between rounded-2xl border border-border/70 bg-card px-4 py-3">
-                <span className="text-sm font-medium text-muted-foreground">Portfolio view</span>
-                <ViewModeToggle />
-              </div>
-            )}
-
-            <div className="mt-auto flex items-end justify-between gap-4 pb-16 pt-10">
-              <div>
-                <p className="text-micro font-semibold uppercase tracking-[0.14em] text-muted-foreground">Gurugram, India</p>
-                <p className="font-mono text-2xl font-semibold tabular-nums text-foreground">{clock} IST</p>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-accent-soft px-3 py-1.5 text-micro font-semibold uppercase tracking-[0.12em] text-accent-text">
-                <span className="size-1.5 rounded-full bg-primary" />
-                Open to work
-              </span>
-            </div>
-          </m.nav>
-        )}
-      </AnimatePresence>
+            <Download className="size-4" aria-hidden /> CV
+            <span className="sr-only">(PDF, one page)</span>
+          </a>
+          <Link href={CONTACT_LINK.href} className="btn-primary hidden min-h-10 sm:inline-flex">
+            {CONTACT_LINK.label}
+          </Link>
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-md border-2 border-frame text-ink md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          </button>
+        </div>
+      </nav>
+      {open && (
+        <div id="mobile-menu" className="container-page h-[calc(100dvh-4rem)] overflow-y-auto pb-10 md:hidden">
+          <ul className="flex flex-col divide-y-2 divide-frame border-y-2 border-frame">
+            {[...NAV, CONTACT_LINK].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active(item.href) ? "page" : undefined}
+                  className="display flex items-center justify-between py-5 text-3xl aria-[current=page]:italic aria-[current=page]:text-accent"
+                >
+                  {item.label}
+                  <span aria-hidden className="text-base text-accent">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/resume.pdf"
+            download="Sahil_Bansal_Resume.pdf"
+            className="btn-ghost mt-8 inline-flex min-h-12 w-full justify-center gap-2"
+          >
+            <Download className="size-4" aria-hidden /> Download CV (PDF)
+          </a>
+        </div>
+      )}
     </header>
   );
 }

@@ -1,215 +1,129 @@
-"use client";
-
-import { FlowLines } from "@/components/ui/flow-lines";
-import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "@/components/ui/image";
-import { Globe, Github, Linkedin, Coffee } from "lucide-react";
-import SystemStatus from "./SystemStatus";
-import ReportIssueDialog from "./ReportIssueDialog";
-import { Icon } from "@/components/ui/icon";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { CONTACT_LINK, NAV } from "@/components/nav";
+import { CONTACT_EMAIL, SITE_URL, SOCIAL_LINKS } from "@/lib/seo";
+import home from "@/data/home.json";
 import FooterWordmark from "@/components/footer/FooterWordmark";
+import RightNow from "@/components/footer/RightNow";
+import ShareLinks from "@/components/ui/share-links";
 
-const portfolioUrl = "https://www.sahilbansal.net/";
+const ISSUES_URL = "https://github.com/sahilbnsll/Portfolio/issues/new";
 
-type FooterLink = {
-  label: string;
-  href: string;
-  isExternal?: boolean;
-  isReportModal?: boolean;
-};
-
-type FooterColumn = {
-  title: string;
-  links: FooterLink[];
-};
-
-const COLUMNS: FooterColumn[] = [
-  {
-    title: "Explore",
-    links: [
-      { label: "Featured Projects", href: "/projects" },
-      { label: "Cloud Architecture", href: "/#architecture" },
-      { label: "Technical Blog", href: "/blog" },
-      { label: "Interactive Resume", href: "/resume" },
-    ],
-  },
-  {
-    title: "Connect & Support",
-    links: [
-      { label: "Book a Strategy Call", href: "https://cal.com/sahilbansal/quick-chat-with-sahil", isExternal: true },
-      { label: "Get in Touch", href: "/contact" },
-      { label: "Report an Issue", href: "#report", isReportModal: true },
-      { label: "Privacy Policy", href: "/privacy" },
-    ],
-  },
+const ELSEWHERE = [
+  { label: "LinkedIn", href: SOCIAL_LINKS.linkedin },
+  { label: "GitHub", href: SOCIAL_LINKS.github },
+  { label: "X", href: SOCIAL_LINKS.x },
+  { label: "Medium", href: SOCIAL_LINKS.medium },
 ];
 
-const SOCIAL_LINKS = [
-  { url: portfolioUrl, label: "Portfolio", icon: Globe },
-  {
-    url: "https://x.com/sahilbansalll",
-    label: "X",
-    icon: () => (
-      <svg className="size-[17px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-      </svg>
-    ),
-  },
-  { url: "https://github.com/sahilbnsll", label: "GitHub", icon: Github },
-  { url: "https://linkedin.com/in/sahilbansal24", label: "LinkedIn", icon: Linkedin },
-  { url: "https://buymeacoffee.com/sahilbansal", label: "Buy Me a Coffee", icon: Coffee },
+const LEGAL = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Cookies", href: "/cookies" },
+  { label: "RSS feed", href: "/feed.xml" },
 ];
 
 export default function Footer() {
-  const [reportOpen, setReportOpen] = useState(false);
-  // The drifting lines only move while the footer is on screen; off screen their animation
-  // would still cost a style pass every frame (and battery) for nothing.
-  const footerRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "100px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const year = new Date().getFullYear();
   return (
-    <footer ref={footerRef} id="footer" data-lines={inView ? "on" : "off"} className="relative isolate z-1 mt-20 overflow-clip border-t border-border/40 bg-transparent text-foreground">
-      {/* ─── Warm light pooling under the wordmark (LumaCV Signature Glow) ─── */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-[78%] bg-[radial-gradient(125%_100%_at_50%_100%,rgb(196_166_140/16%)_0%,rgb(166_143_184/9%)_36%,transparent_70%)] dark:bg-[radial-gradient(125%_100%_at_50%_100%,rgb(196_166_140/12%)_0%,rgb(166_143_184/7%)_36%,transparent_70%)]"
-      />
-      {/* Network-map contour lines drifting behind the footer, faded out toward the top */}
-      <FlowLines className="absolute inset-0 -z-1 size-full text-primary/60 [mask-image:linear-gradient(to_bottom,transparent,black_45%)] dark:text-primary/45" />
-
-      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1.7fr)_repeat(2,minmax(0,1fr))] gap-x-12 gap-y-12 px-6 pt-[76px] max-[850px]:grid-cols-2 max-[850px]:gap-y-10 max-[540px]:grid-cols-1 max-[540px]:pt-[52px]">
-        {/* ─── Brand Column ─── */}
-        <div className="max-[850px]:col-span-full">
-          <Link href="/" className="inline-flex items-center gap-[11px] text-section-heading font-semibold tracking-[-0.04em] text-foreground">
-            {/* Avatar / Logo */}
-            <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border/80 bg-muted/40 shadow-sm transition-transform duration-300 hover:scale-105">
-              <Image
-                src="/img/avatar.jpg"
-                alt="Sahil Bansal"
-                width={32}
-                height={32}
-                className="h-full w-full object-cover object-top"
-                priority
-              />
-            </div>
-            <span className="font-bold tracking-tight">Sahil Bansal</span>
-          </Link>
-
-          <p className="mt-[18px] max-w-[310px] text-ui leading-[1.7] text-muted-foreground">
-            DevOps, Cloud & Infrastructure Engineer. Designing resilient cloud architectures, Kubernetes clusters, and automated developer platforms.
-          </p>
-
-          {/* Social Links Row */}
-          <ul className="mt-6 flex flex-wrap gap-1 text-muted-foreground">
-            {SOCIAL_LINKS.map((s) => {
-              const Icon = s.icon;
-              return (
-                <li key={s.label}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="me noopener noreferrer"
-                    className="inline-grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
-                    aria-label={s.label}
-                  >
-                    <Icon className="size-[19px]" aria-hidden="true" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+    <footer data-site-footer className="mt-24 border-t-2 border-frame">
+      <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="space-y-5">
+          {home.availability.open && (
+            <p className="comic-caption inline-flex items-center gap-2">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full rounded-full bg-ok opacity-60 motion-safe:animate-ping" />
+                <span className="relative inline-flex size-2 rounded-full bg-ok" />
+              </span>
+              {home.availability.label}
+            </p>
+          )}
+          <p className="display max-w-xs text-2xl">Have a platform that needs to ship faster or stay up longer?</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-block text-sm font-semibold text-accent">
+            {CONTACT_EMAIL}
+          </a>
         </div>
-
-        {/* ─── 4 Nav Columns (Customized for Portfolio) ─── */}
-        {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title} data-animate>
-            <h2 className="text-body font-semibold tracking-[-0.03em] text-foreground">
-              {column.title}
-            </h2>
-            <ul className="mt-[18px] space-y-0.5">
-              {column.links.map((link) => (
-                <li key={link.label}>
-                  {link.isReportModal ? (
-                    <button
-                      type="button"
-                      onClick={() => setReportOpen(true)}
-                      className="group/link flex min-h-9 w-full items-center justify-start text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <span className="text-left">{link.label}</span>
-                    </button>
-                  ) : link.isExternal ? (
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="me noopener noreferrer"
-                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <span>{link.label}</span>
-                      <Icon name="arrow_outward" size={14} className="shrink-0 opacity-0 transition-[opacity,transform] duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-60" />
-                    </a>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      className="group/link inline-flex min-h-9 items-center gap-1 text-left text-ui leading-snug text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <span>{link.label}</span>
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <FooterColumn title="Explore" links={[{ label: "Home", href: "/" }, ...NAV, CONTACT_LINK]} />
+        <FooterColumn title="Elsewhere" links={ELSEWHERE} external />
+        <FooterColumn title="Small print" links={LEGAL} />
       </div>
-
-      {/* ─── Sub-Footer Line ─── */}
-      <div className="mx-auto mt-[68px] flex max-w-6xl items-center justify-between gap-x-8 gap-y-3 border-t border-border/50 px-6 pt-6 text-caption text-muted-foreground max-[700px]:flex-col max-[700px]:items-start max-[540px]:mt-12">
+      <div className="container-page grid gap-10 border-t-2 border-dashed border-frame/30 py-10 md:grid-cols-2 md:items-end">
+        <RightNow working="BNY Finserv · DevOps" based="Gurugram, India" />
+        <ShareLinks url={`${SITE_URL}/`} title="Sahil Bansal, DevOps & Platform Engineer" label="Share this portfolio" className="md:justify-end" />
+      </div>
+      <div className="container-page relative overflow-hidden pb-6 pt-6">
+        <span aria-hidden className="screentone-fade absolute inset-0" />
+        <div className="relative">
+          <FooterWordmark />
+        </div>
+      </div>
+      <div className="container-page flex flex-col gap-4 border-t-2 border-frame py-6 text-xs text-ink-2 lg:flex-row lg:items-center lg:justify-between">
         <p>
-          Engineered with Next.js, Tailwind CSS & TypeScript.
-          <br />
-          Released under the{" "}
-          <Link
-            href="/privacy"
-            className="text-foreground underline-offset-[3px] hover:underline"
-          >
-            MIT License
-          </Link>
-          .
+          Engineered with Next.js, Tailwind CSS and TypeScript.{" "}
+          <span className="whitespace-nowrap">© {year} Sahil Bansal.</span>
         </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <p>
-            Designed & Built by{" "}
-            <Link
-              href="/"
-              className="text-foreground underline-offset-[3px] hover:underline"
-            >
-              Sahil Bansal
-            </Link>{" "}
-            ·{" "}
-            <span className="font-mono tabular-nums text-muted-foreground">
-              v2.4.0
+        <ul className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.1em]">
+          <li className="inline-flex items-center gap-1.5 border-2 border-frame bg-paper px-2 py-0.5 text-ink">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full rounded-full bg-ok opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-ok" />
             </span>
-          </p>
-          <span aria-hidden="true" className="text-border">
-            ·
-          </span>
-          <SystemStatus />
-        </div>
+            All systems operational
+          </li>
+          <li className="border-2 border-frame bg-paper px-2 py-0.5 text-ink">Edge: Vercel</li>
+          <li>
+            <a
+              href={ISSUES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 border-2 border-frame bg-paper px-2 py-0.5 text-ink hover:text-accent"
+            >
+              Report an issue <ArrowUpRight className="size-3" aria-hidden />
+              <span className="sr-only">(opens GitHub in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="#main"
+              className="group inline-flex items-center gap-1.5 border-2 border-frame bg-ink px-2 py-0.5 text-paper shadow-[2px_2px_0_rgb(var(--accent))] dark:bg-accent dark:text-accent-ink dark:shadow-[2px_2px_0_rgb(var(--shade))] transition-transform hover:-translate-y-0.5"
+            >
+              Back to top <ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" aria-hidden />
+            </a>
+          </li>
+        </ul>
       </div>
-
-      {/* ─── The name, drawn large: rises in, slices and lights up on hover, with a pivoting shutter ─── */}
-      <FooterWordmark />
-
-      {/* ─── In-App Issue / Feedback Reporting Dialog Modal ─── */}
-      <ReportIssueDialog open={reportOpen} onOpenChange={setReportOpen} />
     </footer>
+  );
+}
+
+function FooterColumn({
+  title,
+  links,
+  external = false,
+}: {
+  title: string;
+  links: readonly { label: string; href: string }[];
+  external?: boolean;
+}) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="eyebrow mb-4">{title}</h2>
+      <ul className="space-y-0.5 text-sm">
+        {links.map((l) => (
+          <li key={l.href}>
+            {external ? (
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-ink-2 hover:text-ink">
+                {l.label} <ArrowUpRight className="size-3.5" aria-hidden />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link href={l.href} className="inline-flex min-h-9 items-center text-ink-2 hover:text-ink">
+                {l.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

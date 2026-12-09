@@ -9,15 +9,15 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${SITE_NAME} | ${JOB_TITLE}`,
     short_name: SITE_NAME,
     description:
-      "Portfolio of Sahil Bansal, DevOps, Cloud & Infrastructure Engineer: case studies, interactive resume and writing on AWS, Terraform, Kubernetes and CI/CD.",
+      "Portfolio of Sahil Bansal, DevOps & Platform Engineer: case studies, resume and writing on AWS, Terraform, Kubernetes and CI/CD.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     lang: "en",
     dir: "ltr",
     orientation: "any",
-    background_color: "#F8F7F3",
-    theme_color: "#F8F7F3",
+    background_color: "#F6F3EC",
+    theme_color: "#F6F3EC",
     categories: ["portfolio", "technology", "developer"],
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -26,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Projects", url: "/projects", description: "DevOps and cloud infrastructure case studies" },
-      { name: "Resume", url: "/resume", description: "Interactive resume" },
+      { name: "Resume", url: "/resume", description: "Printable resume" },
       { name: "Blog", url: "/blog", description: "Articles on DevOps, cloud and infrastructure" },
       { name: "Contact", url: "/contact", description: "Email or book a call" },
     ],

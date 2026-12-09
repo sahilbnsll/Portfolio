@@ -3,14 +3,15 @@
     {
       "name": "BNY Finserv Pvt. Ltd.",
       "href": "https://bnypay.in",
-      "logo": "/img/bny-finserv.svg",
+      "logo": "/img/bnypay.png",
       "positions": [
         {
           "title": "DevOps Engineer",
           "start": "Aug 2026",
           "description": [
-            "Established multi-account AWS infrastructure for BNYPay: secure environment isolation, VPC networking, IAM access controls and reusable Terraform-based provisioning across production and non-production environments",
-            "Built GitHub Actions CI/CD and repository governance with protected branches, mandatory pull requests and controlled deployment workflows across development, UAT and production"
+            "Established multi-account AWS infrastructure for BNYPay: environment isolation, VPC networking, IAM access controls and reusable Terraform provisioning across production and non-production",
+            "Built GitHub Actions CI/CD and repository governance (protected branches, mandatory pull requests, controlled promotion) across development, UAT and production",
+            "Set up Jira Service Management from scratch as the team's ticketing and delivery board"
           ]
         }
       ]
@@ -21,13 +22,16 @@
       "logo": "/img/buyogo.png",
       "positions": [
         {
-          "title": "Software Engineer — DevOps & Cloud Infrastructure",
+          "title": "DevOps Engineer",
           "start": "Jun 2024",
           "end": "Jun 2026",
           "description": [
-            "Architected a 99.99% available multi-tenant FTP ingress platform (500+ merchants) using SFTP-gateway and automated AWS provisioning",
-            "Led ClickOps → Terraform migration + CI/CD modernization (GitHub Actions, semantic versioning), reducing TTR by 40% and improving engineering velocity by 30%",
-            "Drove reliability + cost outcomes: 40% AWS spend reduction (~$40k/yr), stronger observability (Prometheus/Grafana), real-time ELT (Dagster/DLT/ClickHouse; minutes → ms), and zero-downtime Auth0 migration for 1,000+ users"
+            "Cut AWS spend by 40% ($40K+ a year) across 20+ production services with Fargate Spot, Savings Plans, rightsizing and FinOps reviews",
+            "Made environment provisioning 70% faster across 4 AWS environments with reusable Terraform modules for ECS, EKS, IAM, RDS, SQS and networking",
+            "Brought deployments from 15 to 6 minutes across 20+ repositories with GitHub Actions, ArgoCD and Helm-based GitOps",
+            "Operated EKS with Helm, ArgoCD, Karpenter and Cluster Autoscaler for multi-tenant workloads",
+            "Kept a multi-tenant SaaS platform at 99.99% availability for 100+ suppliers and 1,000+ daily ingestion requests",
+            "Led incident response and root-cause analysis with Prometheus, Grafana and CloudWatch"
           ]
         }
       ]
@@ -38,13 +42,12 @@
       "logo": "/img/zabe.png",
       "positions": [
         {
-          "title": "Workflow Automation Engineer - Freelance",
+          "title": "Workflow Automation Engineer (Freelance)",
           "start": "Mar 2026",
           "end": "Apr 2026",
           "description": [
-            "Designed and deployed ZabeSync: an end-to-end LinkedIn content automation pipeline (n8n on AWS EC2, Docker) with Discord as the human-in-the-loop control plane",
-            "Built AI-assisted daily ideation + research workflows with deduped content delivery via Discord and asset storage in Google Drive",
-            "Implemented draft → one-click publish by integrating LinkedIn API with Supabase-backed state (idempotency, workflow state, deduplication), unifying Discord/Drive/LinkedIn into one orchestration system"
+            "Designed and deployed an end-to-end LinkedIn content pipeline (n8n on AWS EC2 with Docker) with Discord as the human-in-the-loop control plane",
+            "Built draft-to-one-click-publish with the LinkedIn API and Supabase-backed state for idempotency and deduplication"
           ]
         }
       ]
@@ -55,12 +58,12 @@
       "logo": "/img/Capgemini.png",
       "positions": [
         {
-          "title": "Analyst Trainee — Cloud & DevOps",
+          "title": "DevOps Analyst",
           "start": "Jan 2024",
           "end": "Jun 2024",
           "description": [
-            "Refactored monolithic CI/CD pipelines into modular stages, increasing success rates by 15%",
-            "Integrated Prometheus alerting with Slack, reducing incident response time by 20%"
+            "Raised deployment success rate by 15% by splitting monolithic CI/CD pipelines into modular stages",
+            "Cut incident response time by 20% by routing Prometheus alerts to Slack"
           ]
         }
       ]
@@ -71,12 +74,12 @@
       "logo": "/img/qapita.png",
       "positions": [
         {
-          "title": "Software Engineer — DevSecOps",
+          "title": "Software Engineer, DevOps (Internship)",
           "start": "Jun 2023",
           "end": "Nov 2023",
           "description": [
-            "Embedded security gates in AWS CodeBuild, preventing 95% of critical CVEs",
-            "Migrated logging storage to AWS EFS, improving query performance by 30%"
+            "Added Trivy security gates to AWS CodeBuild that stopped 95% of critical vulnerabilities before release",
+            "Improved logging performance by 30% and cut storage cost by 45% by moving log storage to AWS EFS"
           ]
         }
       ]
@@ -90,9 +93,7 @@
           "title": "Software Engineer Intern",
           "start": "Jun 2022",
           "end": "Jul 2022",
-          "description": [
-            "Automated CI/CD workflows in Azure DevOps and improved front-end performance using ReactJS"
-          ]
+          "description": ["Automated CI/CD workflows in Azure DevOps and improved front-end performance in React"]
         }
       ]
     }

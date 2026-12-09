@@ -1,52 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
-import NotFoundScene from "@/components/three/scenes/NotFoundScene";
 
 export const metadata: Metadata = {
-  title: "Page Not Found",
-  description: "The page you're looking for doesn't exist. Head back to Sahil Bansal's portfolio for projects, writing and contact details.",
+  title: "Page not found",
   robots: { index: false, follow: true },
-  // No canonical: it would otherwise inherit the home page's.
-  alternates: { canonical: null },
 };
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70vh] items-center justify-center py-16 font-sans text-foreground">
-      <div className="container mx-auto px-4">
-        <div className="mx-auto w-full text-center sm:w-10/12 md:w-8/12">
-          <h1 className="font-serif text-6xl font-bold text-foreground sm:text-7xl md:text-8xl">404</h1>
-          {/* A packet lost between two networks; a still drawing without WebGL. */}
-          <NotFoundScene className="mx-auto mt-2 h-[200px] w-full sm:h-[260px] md:h-[300px]" />
-          <div className="mt-2">
-            <h2 className="mb-3 font-serif text-2xl font-semibold text-foreground sm:text-3xl">
-              Looks like you&apos;re lost
-            </h2>
-            <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground sm:mb-5 sm:text-base">
-              The page or route you are looking for does not exist or has been relocated.
-            </p>
-            <Button variant="default" asChild className="my-4 shadow-e2">
-              <Link href="/">Go to Home</Link>
-            </Button>
-            <p className="mt-6 font-mono text-micro uppercase tracking-widest text-muted-foreground">Or try one of these</p>
-            <nav aria-label="Pages" className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              {[
-                { href: "/projects", label: "Projects" },
-                { href: "/blog", label: "Blog" },
-                { href: "/resume", label: "Resume" },
-                { href: "/contact", label: "Contact" },
-              ].map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="rounded-full border border-border/70 bg-card/60 px-4 py-1.5 text-sm text-foreground transition-colors hover:border-foreground/30 hover:bg-card"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+    <section className="relative isolate overflow-hidden">
+      {/* a manga impact frame: speed lines rushing in, and the sound the missing page made */}
+      <span aria-hidden className="speed-lines absolute inset-0 -z-10" />
+      <div className="container-page flex min-h-[78svh] flex-col justify-center pb-16 pt-32">
+        <p
+          aria-hidden
+          className="sfx mb-6 -rotate-6 self-start text-[clamp(4.5rem,16vw,10rem)]"
+        >
+          404!
+        </p>
+        <p className="comic-caption mb-5 self-start">Error 404</p>
+        <h1 className="display max-w-3xl text-[clamp(2.75rem,8vw,6.5rem)]">
+          This route returned{" "}
+          <span className="italic text-accent">nothing.</span>
+        </h1>
+        <pre
+          aria-hidden
+          className="comic-panel mt-8 max-w-xl overflow-x-auto rounded-md bg-term p-5 font-mono text-sm leading-relaxed text-term-fg"
+        >
+          <span className="text-term-accent">$</span> curl -I sahilbansal.net
+          {"\n"}
+          <span className="text-term-error">HTTP/2 404</span>
+          {"\n"}
+          <span className="text-term-muted">
+            # the page moved, or never existed
+          </span>
+        </pre>
+        <p className="mt-8 max-w-prose text-ink-2">
+          The link may be old or mistyped. These are good places to start again:
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/" className="btn-primary">
+            Back home
+          </Link>
+          <Link href="/projects" className="btn-ghost">
+            Case studies
+          </Link>
+          <Link href="/blog" className="btn-ghost">
+            Writing
+          </Link>
         </div>
       </div>
     </section>

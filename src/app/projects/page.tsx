@@ -1,50 +1,48 @@
-import type { Metadata } from "next";
-import { SITE_URL, WEBSITE_ID, absoluteUrl, breadcrumbSchema, personRef } from "@/lib/seo";
+import PageHeader from "@/components/PageHeader";
+import JsonLd from "@/components/JsonLd";
+import ProjectGrid, { type GridProject } from "@/components/projects/ProjectGrid";
+import { PROJECTS } from "@/lib/projects";
+import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
 import { metadataFor } from "@/lib/seo-pages";
-import ProjectsClient from "./ProjectsClient";
-import { CARD_PROJECTS, PROJECTS } from "@/lib/projects";
+import { breadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = metadataFor("projects");
+export const metadata = metadataFor("projects");
 
-// Structured data: the page is a collection of case studies, each one a listed item, so search
-// engines can show the projects as a list and tie each one to this page. `<` is escaped so content
-// can never close the script tag.
-const COLLECTION_LD = JSON.stringify([
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `${SITE_URL}/projects#page`,
-    url: absoluteUrl("/projects"),
-    name: "Projects | Sahil Bansal",
-    isPartOf: { "@id": WEBSITE_ID },
-    author: personRef,
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: CARD_PROJECTS.map((p, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: p.name,
-        url: absoluteUrl(p.href ?? `/projects/${p.slug}`),
-      })),
-    },
-  },
-  breadcrumbSchema([["Projects", "/projects"]]),
-]).replace(/</g, "\\u003c");
+const ORDER = ["Infrastructure & DevOps", "CI/CD", "Security", "Data & Analytics", "Automation & AI", "Web Apps"];
 
-export default function ProjectPage() {
+export default function ProjectsPage() {
+  const projects: GridProject[] = PROJECTS.map((p) => ({
+    slug: getProjectSlug(p) ?? p.name,
+    name: p.name,
+    category: p.category ?? "Case study",
+    summary: p.summary ?? p.description,
+    image: p.image,
+    href: getProjectDetailUrl(p) ?? "/projects",
+    metrics: p.metrics ?? [],
+    tags: p.tags,
+  })).sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
+  const categories = ORDER.filter((c) => projects.some((p) => p.category === c));
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: COLLECTION_LD }} />
-      <ProjectsClient
-        projects={CARD_PROJECTS}
-        slides={PROJECTS.filter((p) => p.image).map((p) => ({
-          name: p.name,
-          category: p.category,
-          image: p.image!,
-          href: p.href ?? `/projects/${p.slug}`,
-          metric: p.metrics?.[0],
-        }))}
+      <JsonLd data={breadcrumbSchema([["Projects", "/projects"]])} />
+      <PageHeader
+        eyebrow="Work"
+        title={
+          <>
+            Case studies, <span className="italic text-accent">with the numbers.</span>
+          </>
+        }
+        lead={
+          <p>
+            {PROJECTS.length} write-ups from production work and side projects: the problem, the architecture, the decisions and trade-offs, and
+            what changed afterwards.
+          </p>
+        }
       />
+      <section aria-label="Case studies" className="container-page pb-12">
+        <ProjectGrid projects={projects} categories={categories} />
+      </section>
     </>
   );
 }

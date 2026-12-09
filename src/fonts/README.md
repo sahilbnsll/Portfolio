@@ -7,7 +7,8 @@ Loaded with `next/font/local` in `src/app/layout.tsx`, so no request to Google F
 | `hanken-grotesk-latin.woff2` (35 KB) | Hanken Grotesk, `--font-sans` | wght 100–900 | Google Fonts latin subset (v12) | SIL OFL 1.1 |
 | `newsreader-latin.woff2` (132 KB) | Newsreader, `--font-serif` | wght 200–800, opsz 6–72 | Google Fonts latin subset (v26) | SIL OFL 1.1 |
 | `newsreader-italic-latin.woff2` (147 KB) | Newsreader italic | wght 200–800, opsz 6–72 | Google Fonts latin subset (v26) | SIL OFL 1.1 |
-| `material-symbols-rounded.woff2` (52 KB) | Material Symbols Rounded 300, `--font-icons` | none (static subset of 150 glyphs) | Reactive Resume's subset (MIT project; font Apache 2.0) | Apache 2.0 |
+| `comic-neue-latin.woff2`, `comic-neue-bold-latin.woff2`, `comic-neue-bold-italic-latin.woff2` (~20 KB each) | Comic Neue 400 / 700 / 700 italic, `--font-hand`: manga lettering in the contact letter | none (static) | Google Fonts latin subset (v9) | SIL OFL 1.1 |
+| `bangers-latin.woff2` (24 KB) | Bangers, `--font-comic`: comic display caps (the letter's title, button and stamp) | none (static) | Google Fonts latin subset (v25) | SIL OFL 1.1 |
 
 The latin subset covers U+0000–00FF, general punctuation (U+2000–206F) and a few symbols; characters outside it fall back to the system font, as they did with `next/font/google` and `subsets: ["latin"]`.
 

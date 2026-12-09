@@ -1,461 +1,331 @@
-import Groq from "groq-sdk";
 import OpenAI from "openai";
-import { GoogleGenerativeAI, type GenerationConfig } from "@google/generative-ai";
+import { z } from "zod";
 import { buildSystemPrompt, fallbackReply } from "@/lib/ai-prompt";
 import { questionContext } from "@/lib/ai-knowledge";
+import { CONTACT_EMAIL, SITE_URL } from "@/lib/seo";
+
+/**
+ * The assistant's API. One POST with the recent conversation in, the reply streamed out as plain
+ * text. Every provider speaks the OpenAI chat API, so one client covers all of them; they are
+ * tried in order and the first one that starts answering wins.
+ *
+ * Defences, in order: same-origin only, JSON only, a size cap, a strict schema, per-IP burst and
+ * hourly limits, per-attempt timeouts, an output cap. Errors never echo internals: the visitor
+ * gets a short message and the main ways to reach Sahil instead.
+ */
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
-// Answers are meant to be short; this is a ceiling, not a target.
+const MAX_BODY_BYTES = 32 * 1024;
+const MAX_TURNS = 20;
+const MAX_USER_CHARS = 2000;
+const MAX_ASSISTANT_CHARS = 4000;
+/** Answers are meant to be short; this is a ceiling, not a target. */
 const MAX_OUTPUT_TOKENS = 800;
+const MAX_OUTPUT_CHARS = 6000;
 const TEMPERATURE = 0.4;
+/** How long one model may take to send its first token before the next one is tried. */
+const FIRST_TOKEN_MS = 12_000;
+/** The whole reply, all attempts included. */
+const TOTAL_MS = 45_000;
 
-function formatAIChunk(text: string): string {
-  return `0:"${text.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n")}"\n`;
+/* ------------------------------------------------------------------ input */
+
+const Turn = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+});
+
+const Body = z
+  .object({ messages: z.array(Turn).min(1).max(MAX_TURNS) })
+  .strict()
+  .superRefine(({ messages }, ctx) => {
+    messages.forEach((m, i) => {
+      const max = m.role === "user" ? MAX_USER_CHARS : MAX_ASSISTANT_CHARS;
+      if (m.content.length > max) ctx.addIssue({ code: "custom", path: ["messages", i, "content"], message: "too long" });
+    });
+    const last = messages[messages.length - 1];
+    if (last.role !== "user" || !last.content.trim()) ctx.addIssue({ code: "custom", path: ["messages"], message: "must end with a question" });
+  });
+
+type ChatTurn = z.infer<typeof Turn>;
+
+/** Drops action directives and empty turns, merges same-role runs, and starts on a user turn. */
+function cleanHistory(messages: ChatTurn[]): ChatTurn[] {
+  const out: ChatTurn[] = [];
+  for (const m of messages.slice(-12)) {
+    const content = m.content.replace(/<<<ACTION:[\s\S]*?>>>/g, "").trim();
+    if (!content) continue;
+    const prev = out[out.length - 1];
+    if (prev?.role === m.role) prev.content += `\n${content}`;
+    else out.push({ role: m.role, content });
+  }
+  while (out.length && out[0].role !== "user") out.shift();
+  return out;
 }
 
-// Fallback message generator when services are unavailable
-async function* fallbackMessageGenerator(message: string): AsyncGenerator<string> {
-  yield message;
+/* ------------------------------------------------------------- responses */
+
+const SECURITY_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+} as const;
+
+function json(status: number, error: string, message: string, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify({ error, message }), {
+    status,
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json", ...extra },
+  });
 }
 
-interface RateLimitRecord {
-  count: number;
-  resetAt: number;
-}
-const rateLimitMap = new Map<string, RateLimitRecord>();
+/* ------------------------------------------------------------ rate limits */
 
-function isRateLimited(ip: string, limit = 25, windowMs = 60_000): boolean {
+// Best effort and per server instance: enough to stop one client draining the provider quotas.
+const WINDOWS = [
+  { ms: 60_000, max: 8 },
+  { ms: 60 * 60_000, max: 60 },
+] as const;
+const hits = new Map<string, number[]>();
+
+/** Seconds until the visitor may ask again, or 0 when the request is allowed (and counted). */
+function retryAfter(ip: string): number {
   const now = Date.now();
-  const record = rateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
-    if (rateLimitMap.size > 1000) {
-      for (const [key, val] of rateLimitMap.entries()) {
-        if (now > val.resetAt) rateLimitMap.delete(key);
-      }
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOWS[WINDOWS.length - 1].ms);
+  for (const w of WINDOWS) {
+    const inWindow = recent.filter((t) => now - t < w.ms);
+    if (inWindow.length >= w.max) {
+      hits.set(ip, recent);
+      return Math.max(1, Math.ceil((inWindow[0] + w.ms - now) / 1000));
     }
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOWS[WINDOWS.length - 1].ms)) hits.delete(k);
+  }
+  return 0;
+}
+
+function clientIp(req: Request): string {
+  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+}
+
+/** Browsers send Origin on POST; it must be this site (or the dev/preview host serving it). */
+function sameOrigin(req: Request): boolean {
+  if (req.headers.get("sec-fetch-site") === "cross-site") return false;
+  const origin = req.headers.get("origin");
+  if (!origin) return process.env.NODE_ENV !== "production";
+  try {
+    const host = new URL(origin).host;
+    const allowed = new Set([new URL(SITE_URL).host, req.headers.get("host") ?? "", process.env.VERCEL_URL ?? ""]);
+    allowed.add(new URL(SITE_URL).host.replace(/^www\./, ""));
+    return allowed.has(host);
+  } catch {
     return false;
   }
-  if (record.count >= limit) {
-    return true;
-  }
-  record.count += 1;
-  return false;
 }
 
-/** One turn of conversation as sent to a model. */
-type ChatTurn = { role: "user" | "assistant"; content: string };
+/* -------------------------------------------------------------- providers */
 
-// Helper: sanitizes message history for clean LLM conversational memory. The request body is
-// untrusted, so anything that is not an array of { role, content } objects is ignored.
-function sanitizeMessagesForLLM(messages: unknown): ChatTurn[] {
-  if (!Array.isArray(messages)) return [];
-  // Retain the last 10 messages for focused multi-turn context
-  const sliced: unknown[] = messages.slice(-10);
-  const cleaned: ChatTurn[] = [];
+type Provider = { name: string; baseURL: string; key?: string; models: string[]; headers?: Record<string, string> };
 
-  for (const item of sliced) {
-    const m = item as { role?: unknown; content?: unknown } | null;
-    if (!m || typeof m !== "object" || !m.content) continue;
-    const role: "user" | "assistant" = m.role === "assistant" ? "assistant" : "user";
-    // Strip action tokens so previous internal directives don't clutter the LLM context,
-    // and cap content to 3,000 characters to prevent prompt bloat / denial-of-wallet.
-    const cleanContent = String(m.content)
-      .replace(/<<<ACTION:[\s\S]*?>>>/g, "")
-      .trim()
-      .slice(0, 3000);
+const withOverride = (env: string | undefined, models: string[]) => Array.from(new Set([...(env ? [env] : []), ...models]));
 
-    if (!cleanContent) continue;
-
-    // Merge consecutive messages with the same role
-    if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === role) {
-      cleaned[cleaned.length - 1].content += `\n${cleanContent}`;
-    } else {
-      cleaned.push({ role, content: cleanContent });
-    }
-  }
-
-  // Ensure conversation strictly starts with a user message
-  while (cleaned.length > 0 && cleaned[0].role !== "user") {
-    cleaned.shift();
-  }
-
-  return cleaned;
-}
-
-// 1. Groq Stream Generator
-async function* streamGroq(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error("Missing GROQ_API_KEY");
-  const groq = new Groq({ apiKey });
-  const sanitized = sanitizeMessagesForLLM(messages);
-  const response = await groq.chat.completions.create({
-    model,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...sanitized,
-    ],
-    stream: true,
-    temperature: TEMPERATURE,
-    max_tokens: MAX_OUTPUT_TOKENS,
-  });
-  for await (const chunk of response) {
-    const text = chunk.choices[0]?.delta?.content || "";
-    if (text) yield text;
-  }
-}
-
-// 2. Google Gemini Stream Generator
-async function* streamGemini(modelName: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-  if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({
-    model: modelName,
-    systemInstruction: systemPrompt,
-    generationConfig: {
-      temperature: TEMPERATURE,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
-      // Gemini 2.5 Flash "thinks" by default, which counts against the output budget and slows
-      // the first token. Short factual answers don't need it. Not in the SDK's types yet.
-      ...(/2[.]5-flash/.test(modelName) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-    } as GenerationConfig,
-  });
-
-  const sanitized = sanitizeMessagesForLLM(messages);
-  if (sanitized.length === 0) {
-    sanitized.push({ role: "user", content: "Hello" });
-  }
-
-  // Pop the final user prompt to send via sendMessageStream
-  const lastUser = sanitized.pop()!;
-  const history = sanitized.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }],
-  }));
-
-  const chat = model.startChat({ history });
-  const resultStream = await chat.sendMessageStream(lastUser.content);
-  for await (const chunk of resultStream.stream) {
-    const text = chunk.text();
-    if (text) yield text;
-  }
-}
-
-// 3. OpenRouter Stream Generator
-async function* streamOpenRouter(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) throw new Error("Missing OPENROUTER_API_KEY");
-  const openai = new OpenAI({
-    apiKey,
-    baseURL: "https://openrouter.ai/api/v1",
-    defaultHeaders: {
-      "HTTP-Referer": "https://sahilbansal.net",
-      "X-Title": "Sahil Bansal Portfolio",
+function providers(): Provider[] {
+  const e = process.env;
+  const list: Provider[] = [
+    {
+      name: "gemini",
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+      key: e.GEMINI_API_KEY || e.GOOGLE_GENERATIVE_AI_API_KEY,
+      models: withOverride(e.GEMINI_MODEL, ["gemini-2.5-flash", "gemini-flash-latest"]),
     },
-  });
-  const sanitized = sanitizeMessagesForLLM(messages);
-  const response = await openai.chat.completions.create({
-    model,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...sanitized,
-    ],
-    stream: true,
-    temperature: TEMPERATURE,
-    max_tokens: MAX_OUTPUT_TOKENS,
-  });
-  for await (const chunk of response) {
-    const text = chunk.choices[0]?.delta?.content || "";
-    if (text) yield text;
-  }
+    {
+      name: "mistral",
+      baseURL: "https://api.mistral.ai/v1",
+      key: e.MISTRAL_API_KEY,
+      models: withOverride(e.MISTRAL_MODEL, ["mistral-small-latest", "ministral-8b-latest", "open-mistral-nemo"]),
+    },
+    {
+      name: "openrouter",
+      baseURL: "https://openrouter.ai/api/v1",
+      key: e.OPENROUTER_API_KEY,
+      models: withOverride(e.OPENROUTER_MODEL, ["nvidia/nemotron-3.5-lightning:free", "nvidia/nemotron-3-super-120b-a12b:free"]),
+      headers: { "HTTP-Referer": SITE_URL, "X-Title": "Sahil Bansal Portfolio" },
+    },
+    {
+      name: "groq",
+      baseURL: "https://api.groq.com/openai/v1",
+      key: e.GROQ_API_KEY,
+      models: withOverride(e.GROQ_MODEL, ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "groq/compound-mini"]),
+    },
+    {
+      name: "github",
+      baseURL: "https://models.github.ai/inference",
+      key: e.GITHUB_MODELS_TOKEN,
+      models: withOverride(e.GITHUB_MODEL, ["openai/gpt-4o-mini"]),
+    },
+  ];
+  return list.filter((p) => p.key);
 }
 
-// 4. Mistral AI Stream Generator
-async function* streamMistral(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
-  const apiKey = process.env.MISTRAL_API_KEY;
-  if (!apiKey) throw new Error("Missing MISTRAL_API_KEY");
-  const openai = new OpenAI({
-    apiKey,
-    baseURL: "https://api.mistral.ai/v1",
-  });
-  const sanitized = sanitizeMessagesForLLM(messages);
-  const response = await openai.chat.completions.create({
-    model,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...sanitized,
-    ],
-    stream: true,
-    temperature: TEMPERATURE,
-    max_tokens: MAX_OUTPUT_TOKENS,
-  });
-  for await (const chunk of response) {
-    const text = chunk.choices[0]?.delta?.content || "";
-    if (text) yield text;
-  }
-}
-
-// 5. GitHub Models Stream Generator
-async function* streamGitHubModels(model: string, messages: unknown, systemPrompt: string): AsyncGenerator<string> {
-  const apiKey = process.env.GITHUB_MODELS_TOKEN || process.env.GITHUB_TOKEN;
-  if (!apiKey) throw new Error("Missing GITHUB_MODELS_TOKEN");
-  const openai = new OpenAI({
-    apiKey,
-    baseURL: "https://models.github.ai/inference",
-  });
-  const sanitized = sanitizeMessagesForLLM(messages);
-  const response = await openai.chat.completions.create({
-    model,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...sanitized,
-    ],
-    stream: true,
-    temperature: TEMPERATURE,
-    max_tokens: MAX_OUTPUT_TOKENS,
-  });
-  for await (const chunk of response) {
-    const text = chunk.choices[0]?.delta?.content || "";
-    if (text) yield text;
-  }
-}
-
-type ProviderCandidate = {
-  providerName: string;
-  models: string[];
-  createStream: (model: string, messages: unknown, systemPrompt: string) => AsyncGenerator<string>;
-};
-
-// A model that just answered "429 / quota / overloaded / not found" is skipped for a while, so
-// later requests don't wait on a provider that is known to be failing.
+// A model that just failed with a quota, overload or missing-model error is skipped for a while,
+// so later requests don't wait on it.
 const COOLDOWN_MS = 60_000;
 const coolingUntil = new Map<string, number>();
-const isTransientOrMissing = (msg: string) => /\b(429|503|404)\b|quota|rate.?limit|overloaded|high demand|does not exist/i.test(msg);
+const isTransient = (status?: number) => status === 429 || status === 404 || (status !== undefined && status >= 500);
 
-async function getWorkingStream(
-  providers: ProviderCandidate[],
-  messages: unknown,
-  systemPrompt: string,
-  reqId: string
-): Promise<{
-  stream: AsyncGenerator<string>;
-  initialChunk: string;
-  provider: string;
-  model: string;
-} | null> {
-  for (const provider of providers) {
-    for (const model of provider.models) {
-      const key = `${provider.providerName}:${model}`;
-      if ((coolingUntil.get(key) ?? 0) > Date.now()) continue;
+type Started = { first: string; rest: AsyncIterator<string>; abort: () => void; label: string };
+
+async function* deltas(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>): AsyncGenerator<string> {
+  for await (const chunk of stream) {
+    const text = chunk.choices[0]?.delta?.content;
+    if (text) yield text;
+  }
+}
+
+/** Tries each model in turn; returns the first stream that produced text. */
+async function start(history: ChatTurn[], system: string, deadline: number, signal: AbortSignal, reqId: string): Promise<Started | null> {
+  for (const p of providers()) {
+    const client = new OpenAI({ apiKey: p.key, baseURL: p.baseURL, defaultHeaders: p.headers, maxRetries: 0 });
+    for (const model of p.models) {
+      const label = `${p.name}:${model}`;
+      if ((coolingUntil.get(label) ?? 0) > Date.now()) continue;
+      const left = deadline - Date.now();
+      if (left < 2000 || signal.aborted) return null;
+
+      const ctrl = new AbortController();
+      const onAbort = () => ctrl.abort();
+      signal.addEventListener("abort", onAbort, { once: true });
+      const timer = setTimeout(() => ctrl.abort(), Math.min(FIRST_TOKEN_MS, left));
       try {
-        console.log(`[REQ-${reqId}] Trying ${provider.providerName} (${model})...`);
-        const gen = provider.createStream(model, messages, systemPrompt);
-        const first = await gen.next();
-        if (!first.done) {
-          console.log(`[REQ-${reqId}] SUCCESS with ${provider.providerName} (${model})!`);
-          return {
-            stream: gen,
-            initialChunk: typeof first.value === "string" ? first.value : "",
-            provider: provider.providerName,
+        const stream = await client.chat.completions.create(
+          {
             model,
-          };
+            messages: [{ role: "system", content: system }, ...history],
+            stream: true,
+            temperature: TEMPERATURE,
+            max_tokens: MAX_OUTPUT_TOKENS,
+          },
+          { signal: ctrl.signal },
+        );
+        const it = deltas(stream)[Symbol.asyncIterator]();
+        const first = await it.next();
+        clearTimeout(timer);
+        if (first.done || !first.value) {
+          ctrl.abort();
+          continue;
         }
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        if (isTransientOrMissing(msg)) coolingUntil.set(key, Date.now() + COOLDOWN_MS);
-        console.warn(`[REQ-${reqId}] Failover: ${provider.providerName} (${model}) failed: ${msg}. Trying next...`);
+        console.info(`[chat ${reqId}] ${label} answering`);
+        return {
+          first: first.value,
+          rest: it,
+          label,
+          abort: () => {
+            ctrl.abort();
+            signal.removeEventListener("abort", onAbort);
+          },
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", onAbort);
+        const status = err instanceof OpenAI.APIError ? err.status : undefined;
+        if (isTransient(status)) coolingUntil.set(label, Date.now() + COOLDOWN_MS);
+        // Status and class only: provider errors can quote the request.
+        console.warn(`[chat ${reqId}] ${label} failed: ${status ?? (ctrl.signal.aborted ? "timeout" : (err as Error)?.name ?? "error")}`);
       }
     }
   }
   return null;
 }
 
+/* ------------------------------------------------------------------ route */
+
 export async function POST(req: Request) {
-  try {
-    const forwarded = req.headers.get("x-forwarded-for");
-    const ip = forwarded ? forwarded.split(",")[0].trim() : req.headers.get("x-real-ip") || "127.0.0.1";
-
-    if (isRateLimited(ip)) {
-      return new Response(
-        JSON.stringify({
-          error: "Too Many Requests",
-          detail: "Rate limit exceeded. Please wait a minute before sending more messages.",
-        }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": "60",
-          },
-        }
-      );
-    }
-
-    const body: unknown = await req.json();
-    const messages = (body && typeof body === "object" && "messages" in body ? body.messages : []) ?? [];
-
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return new Response(
-        JSON.stringify({ error: "Bad Request", detail: "A non-empty messages array is required." }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // Only the details relevant to this question go into the prompt, which keeps requests small.
-    const systemPrompt = buildSystemPrompt(questionContext(messages));
-
-    const providers: ProviderCandidate[] = [];
-
-    // Prioritized failover order: Gemini -> Mistral -> OpenRouter -> Groq -> GitHub Models
-    if (process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-      const geminiModels = [
-        "gemini-2.5-flash",
-        "gemini-flash-latest",
-      ];
-      if (process.env.GEMINI_MODEL) {
-        geminiModels.unshift(process.env.GEMINI_MODEL);
-      }
-      providers.push({
-        providerName: "Google Gemini",
-        models: Array.from(new Set(geminiModels)),
-        createStream: streamGemini,
-      });
-    }
-
-    if (process.env.MISTRAL_API_KEY) {
-      const mistralModels = [
-        "codestral-latest",
-        "ministral-8b-latest",
-        "ministral-14b-latest",
-        "ministral-3b-latest",
-        "open-mistral-nemo",
-      ];
-      if (process.env.MISTRAL_MODEL) {
-        mistralModels.unshift(process.env.MISTRAL_MODEL);
-      }
-      providers.push({
-        providerName: "Mistral",
-        models: Array.from(new Set(mistralModels)),
-        createStream: streamMistral,
-      });
-    }
-
-    if (process.env.OPENROUTER_API_KEY) {
-      const openRouterModels = [
-        "nvidia/nemotron-3.5-lightning:free",
-        "nvidia/nemotron-3-super-120b-a12b:free",
-        "poolside/laguna-s-2.1:free",
-      ];
-      if (process.env.OPENROUTER_MODEL) {
-        openRouterModels.unshift(process.env.OPENROUTER_MODEL);
-      }
-      providers.push({
-        providerName: "OpenRouter",
-        models: Array.from(new Set(openRouterModels)),
-        createStream: streamOpenRouter,
-      });
-    }
-
-    if (process.env.GROQ_API_KEY) {
-      const groqModels = [
-        "openai/gpt-oss-120b",
-        "groq/compound-mini",
-        "groq/compound",
-        "qwen/qwen3.8-27b",
-        "qwen/qwen3.6-27b",
-        "allam-2-7b",
-        "openai/gpt-oss-20b",
-      ];
-      if (process.env.GROQ_MODEL) {
-        groqModels.unshift(process.env.GROQ_MODEL);
-      }
-      providers.push({
-        providerName: "Groq",
-        models: Array.from(new Set(groqModels)),
-        createStream: streamGroq,
-      });
-    }
-
-    if (process.env.GITHUB_MODELS_TOKEN || process.env.GITHUB_TOKEN) {
-      const githubModels = [
-        "gpt-4o-mini",
-        "Meta-Llama-3.1-8B-Instruct",
-        "Phi-3.5-mini-instruct",
-      ];
-      if (process.env.GITHUB_MODEL) {
-        githubModels.unshift(process.env.GITHUB_MODEL);
-      }
-      providers.push({
-        providerName: "GitHub Models",
-        models: Array.from(new Set(githubModels)),
-        createStream: streamGitHubModels,
-      });
-    }
-
-    const reqId = Math.random().toString(36).substring(2, 7);
-    const working = await getWorkingStream(providers, messages, systemPrompt, reqId);
-
-    let activeStream: AsyncGenerator<string>;
-    let initialChunk: string | null = null;
-
-    if (working) {
-      activeStream = working.stream;
-      initialChunk = working.initialChunk;
-      console.log(`[REQ-${reqId}] Ready to stream via ${working.provider} (${working.model})`);
-    } else {
-      console.log(`[REQ-${reqId}] No provider succeeded. Using fallback message.`);
-      initialChunk = fallbackReply(providers.length > 0);
-      activeStream = fallbackMessageGenerator("");
-    }
-
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        try {
-          if (initialChunk) {
-            controller.enqueue(encoder.encode(formatAIChunk(initialChunk)));
-          }
-          for await (const chunk of activeStream!) {
-            if (chunk) {
-              controller.enqueue(encoder.encode(formatAIChunk(chunk)));
-            }
-          }
-          controller.close();
-        } catch (error) {
-          console.error("[Stream Controller Error]:", error);
-          try {
-            controller.enqueue(
-              encoder.encode(
-                formatAIChunk(
-                  "\n\n*My reply got cut off by a provider limit. Ask again, or email me at connect@sahilbansal.net.*"
-                )
-              )
-            );
-            controller.close();
-          } catch (_) {}
-        }
-      },
-    });
-
-    return new Response(stream, {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-cache",
-        Connection: "keep-alive",
-      },
-    });
-  } catch (error) {
-    console.error("[API Chat Route Global Error]:", error);
-    const errorMessage =
-      error instanceof Error ? error.message : "An unexpected error occurred";
-    return new Response(
-      JSON.stringify({ error: "Internal Server Error", detail: errorMessage }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+  if (!sameOrigin(req)) return json(403, "forbidden", "This endpoint only answers the site itself.");
+  if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return json(415, "unsupported_media_type", "Send JSON.");
   }
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return json(413, "too_large", "That conversation is too long. Start a new one.");
+
+  const wait = retryAfter(clientIp(req));
+  if (wait) {
+    return json(429, "rate_limited", "You're asking faster than I can answer. Give it a minute and try again.", { "Retry-After": String(wait) });
+  }
+
+  let raw: string;
+  try {
+    raw = await req.text();
+  } catch {
+    return json(400, "bad_request", "That request didn't come through. Try again.");
+  }
+  if (raw.length > MAX_BODY_BYTES) return json(413, "too_large", "That conversation is too long. Start a new one.");
+
+  let parsed: z.infer<typeof Body>;
+  try {
+    const result = Body.safeParse(JSON.parse(raw));
+    if (!result.success) {
+      const tooLong = result.error.issues.some((i) => i.message === "too long");
+      return json(400, "invalid", tooLong ? `Keep questions under ${MAX_USER_CHARS} characters.` : "That request wasn't in the expected shape.");
+    }
+    parsed = result.data;
+  } catch {
+    return json(400, "invalid", "That request wasn't valid JSON.");
+  }
+
+  const history = cleanHistory(parsed.messages);
+  if (!history.length) return json(400, "invalid", "Ask a question first.");
+
+  const reqId = Math.random().toString(36).slice(2, 8);
+  const system = buildSystemPrompt(questionContext(history));
+  const configured = providers().length > 0;
+  const deadline = Date.now() + TOTAL_MS;
+  const started = configured ? await start(history, system, deadline, req.signal, reqId) : null;
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      if (!started) {
+        console.warn(`[chat ${reqId}] no provider answered (configured: ${configured})`);
+        controller.enqueue(encoder.encode(fallbackReply(configured)));
+        controller.close();
+        return;
+      }
+      let sent = 0;
+      const send = (text: string) => {
+        sent += text.length;
+        controller.enqueue(encoder.encode(text));
+      };
+      const stop = setTimeout(started.abort, Math.max(1000, deadline - Date.now()));
+      try {
+        send(started.first);
+        for (let r = await started.rest.next(); !r.done; r = await started.rest.next()) {
+          if (sent > MAX_OUTPUT_CHARS) break;
+          send(r.value);
+        }
+      } catch {
+        if (!req.signal.aborted) {
+          console.warn(`[chat ${reqId}] ${started.label} stream cut off`);
+          send(`\n\n*The answer got cut off. Ask again, or email ${new URL(SITE_URL).host.replace(/^www\./, "connect@")}.*`);
+        }
+      } finally {
+        clearTimeout(stop);
+        started.abort();
+        try {
+          controller.close();
+        } catch {
+          // Already closed by a disconnect.
+        }
+      }
+    },
+    cancel() {
+      started?.abort();
+    },
+  });
+
+  return new Response(body, {
+    headers: { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8", "X-Accel-Buffering": "no" },
+  });
 }

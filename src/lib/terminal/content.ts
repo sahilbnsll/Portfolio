@@ -68,20 +68,28 @@ export const REPO_URL = "https://github.com/sahilbnsll/Portfolio";
 
 /** Home page sections `open <name>` can scroll to, in page order. */
 export const HOME_SECTIONS = [
-  "stack",
-  "about",
+  "how-i-work",
+  "work",
   "experience",
-  "projects",
-  "architecture",
   "skills",
-  "graph",
-  "testimonials",
-  "certifications",
-  "github",
-  "posts",
-  "philosophy",
+  "activity",
   "terminal",
+  "recommendations",
+  "writing",
+  "services",
 ] as const;
+
+/** Older or friendlier names for home sections, so `open github` still lands somewhere real. */
+export const SECTION_ALIASES: Record<string, (typeof HOME_SECTIONS)[number]> = {
+  comic: "how-i-work",
+  "selected-work": "work",
+  stack: "skills",
+  toolbox: "skills",
+  github: "activity",
+  testimonials: "recommendations",
+  posts: "writing",
+  hire: "services",
+};
 
 /** Pages `open <name>` can navigate to. */
 export const ROUTES: Record<string, string> = {
@@ -90,5 +98,9 @@ export const ROUTES: Record<string, string> = {
   contact: "/contact",
   resume: "/resume",
   projects: "/projects",
+  about: "/about",
+  architecture: "/projects/merchant-platform#architecture",
   privacy: "/privacy",
+  terms: "/terms",
+  cookies: "/cookies",
 };

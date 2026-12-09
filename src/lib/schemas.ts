@@ -1,17 +1,16 @@
 import { z } from "zod";
-import { isSupportedIconName } from "@/lib/lucide-icons";
 
 export const CONTACT_TOPICS = [
-  "A role on your team",
+  "Full-time role",
+  "Contract or freelance",
   "Infrastructure question",
-  "Feedback on the site",
   "Just saying hi",
 ] as const;
 
 export const CONTACT_MESSAGE_MAX = 2000;
 
 export const ContactFormSchema = z.object({
-  // Unselected radios come through as null from react-hook-form, so allow both.
+  // No topic picked comes through as null.
   topic: z.enum(CONTACT_TOPICS).nullish(),
   name: z
     .string()
@@ -34,9 +33,7 @@ export const ContactFormSchema = z.object({
 const iconLink = z.object({
   name: z.string(),
   href: z.string().url(),
-  icon: z.string().refine(isSupportedIconName, {
-    message: "Unsupported icon name.",
-  }),
+  icon: z.enum(["external-link", "github", "linkedin", "twitter", "mail"]),
 });
 export type IconLink = z.infer<typeof iconLink>;
 

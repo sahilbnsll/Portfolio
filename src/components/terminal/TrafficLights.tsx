@@ -43,7 +43,8 @@ function Light({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-3 place-items-center rounded-full border text-black/60 transition-[background-color,transform] duration-quick ease-enter group-active/light:scale-90",
+          // inked: a hard black outline, like everything else on the page
+          "grid size-3.5 place-items-center rounded-full border-[1.5px] !border-[#0b0a09] text-black/70 shadow-[1.5px_1.5px_0_#0b0a09] transition-[background-color,transform] duration-quick ease-enter group-active/light:scale-90",
           "group-data-[active=false]/win:border-term-line group-data-[active=false]/win:bg-term-key",
           DOT[kind],
         )}

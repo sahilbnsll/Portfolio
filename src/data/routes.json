@@ -1,54 +1,14 @@
 {
   "routes": [
-    {
-      "path": "/",
-      "name": "home",
-      "description": "Portfolio overview",
-      "showInNav": true
-    },
-    {
-      "path": "/projects",
-      "name": "projects",
-      "description": "Portfolio projects showcase",
-      "showInNav": true
-    },
-    {
-      "path": "/blog",
-      "name": "blog",
-      "description": "Writing and articles",
-      "showInNav": true
-    },
-    {
-      "path": "/contact",
-      "name": "contact",
-      "description": "Contact form",
-      "showInNav": true
-    },
-    {
-      "path": "/resume",
-      "name": "resume",
-      "description": "Interactive resume with skills filter",
-      "showInNav": false
-    },
-    {
-      "path": "/privacy",
-      "name": "privacy",
-      "description": "Privacy policy",
-      "showInNav": false
-    },
-    {
-      "path": "/Sahil_Bansal_Resume.pdf",
-      "name": "resume-pdf",
-      "description": "Sahil's resume CV in pdf format",
-      "showInNav": false
-    }
-  ],
-  "externalLinks": [
-    {
-      "path": "https://linkedin.com/in/sahilbansal24",
-      "name": "linkedin",
-      "description": "Sahil's LinkedIn profile",
-      "isExternal": true
-    }
+    { "path": "/", "name": "home", "description": "Home: intro, results, selected case studies, experience, skills, recommendations and writing", "showInNav": true },
+    { "path": "/projects", "name": "projects", "description": "All case studies, filterable by category", "showInNav": true },
+    { "path": "/blog", "name": "blog", "description": "Writing and articles, searchable by topic", "showInNav": true },
+    { "path": "/resume", "name": "resume", "description": "Printable resume with a PDF download", "showInNav": true },
+    { "path": "/about", "name": "about", "description": "About Sahil: background, working principles, education and certifications", "showInNav": true },
+    { "path": "/contact", "name": "contact", "description": "Contact form, email and a link to book a call", "showInNav": true },
+    { "path": "/privacy", "name": "privacy", "description": "Privacy policy", "showInNav": false },
+    { "path": "/terms", "name": "terms", "description": "Terms of use", "showInNav": false },
+    { "path": "/cookies", "name": "cookies", "description": "Cookie policy", "showInNav": false },
+    { "path": "/resume.pdf", "name": "resume-pdf", "description": "Sahil's resume as a PDF", "showInNav": false }
   ]
 }

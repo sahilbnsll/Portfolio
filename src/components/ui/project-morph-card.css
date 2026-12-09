@@ -1,0 +1,263 @@
+/*
+ * Project morph card (adapted from the "Reading Morph Card"). One registered number, --o, goes from
+ * 0 (dark face: the project's picture full bleed) to 1 (light face: the picture inset in a frame,
+ * the title below it, the summary revealed). Every moving part is a calc() of --o, so one transition
+ * drives them all and they can never drift apart. Positions are in container units of the card.
+ */
+@property --o {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.pmc {
+  --o: 0;
+  --pad: 5cqw;
+  --frame-b: 58cqh;
+  /* where the title sits: low on the picture at rest, just under the frame when open */
+  --title-top: calc(56cqh - var(--o) * 11cqh);
+  position: relative;
+  aspect-ratio: 4 / 5;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  /* inked like a manga panel; the frame colour can be pinned by the page (the orange chapter does) */
+  border: 2px solid var(--pmc-ink, rgb(var(--ink)));
+  box-shadow: 6px 6px 0 var(--pmc-shade, rgb(var(--shade)));
+  transition:
+    --o 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pmc[data-open="true"] {
+  --o: 1;
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--pmc-shade, rgb(var(--shade)));
+}
+
+/* the picture: full card at rest, a rounded frame when open */
+.pmc-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: inset(
+    calc(var(--o) * var(--pad)) calc(var(--o) * var(--pad))
+      calc(var(--o) * var(--frame-b)) calc(var(--o) * var(--pad)) round
+      calc(22px - var(--o) * 8px)
+  );
+  background: rgb(var(--night));
+}
+.pmc-frame img {
+  transform: scale(calc(1.06 - var(--o) * 0.06));
+}
+.pmc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(10 11 13 / 0.55),
+    rgb(10 11 13 / 0) 26%,
+    rgb(10 11 13 / 0.35) 44%,
+    rgb(10 11 13 / 0.82) 60%,
+    rgb(10 11 13 / 0.95) 100%
+  );
+  opacity: calc(1 - var(--o) * 0.75);
+}
+
+/* the title, drawn twice: paper-white inside the frame, ink outside it */
+.pmc-title {
+  position: absolute;
+  z-index: 0;
+  left: var(--pad);
+  right: var(--pad);
+  top: var(--title-top);
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 8.4cqw, 2.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.pmc-title-light {
+  z-index: 2;
+  /* fixed height so this copy can be clipped to the frame in its own coordinates */
+  height: 30cqh;
+  color: #f6f3ec;
+  pointer-events: none;
+  clip-path: inset(
+    calc(var(--o) * var(--pad) - 56cqh + var(--o) * 11cqh)
+      calc(var(--o) * var(--pad) - var(--pad))
+      calc(var(--o) * var(--frame-b) - 14cqh - var(--o) * 11cqh)
+      calc(var(--o) * var(--pad) - var(--pad))
+  );
+}
+
+/* category, top left, always on the picture */
+.pmc-cat {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pad) + var(--o) * var(--pad));
+  left: calc(var(--pad) + var(--o) * var(--pad) * 0.6);
+  right: calc(var(--pad) + 124px);
+  line-height: 40px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(246 243 236 / 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* stats: white over the picture at rest, gone when open (the light face lists them again) */
+.pmc-stats {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  color: rgb(246 243 236 / 0.82);
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: calc(1 - var(--o) * 2.2);
+  transform: translateY(calc(var(--o) * 3cqh));
+}
+.pmc-stats strong,
+.pmc-open-stats strong {
+  font-weight: 700;
+}
+.pmc-stats strong {
+  color: #fdba74;
+}
+
+/* the ink title and the light face stack in flow, so any title length pushes the rest down */
+.pmc-body {
+  position: absolute;
+  z-index: 0;
+  left: var(--pad);
+  right: var(--pad);
+  top: var(--title-top);
+  bottom: calc(var(--pad) + 50px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.pmc-body .pmc-title {
+  position: static;
+  flex-shrink: 0;
+}
+.pmc-open {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  opacity: calc(var(--o) * 1.6 - 0.6);
+  transform: translateY(calc((1 - var(--o)) * 12px));
+}
+.pmc-summary {
+  color: rgb(var(--ink-2));
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pmc-open-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: hidden;
+  max-height: 52px;
+}
+.pmc-open-stats li {
+  border: 1px solid rgb(var(--ink) / 0.6);
+  border-radius: 3px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  color: rgb(var(--ink-2));
+}
+.pmc-open-stats strong {
+  color: rgb(var(--ink));
+}
+
+/* the button: a frosted pill at the top right that drops to the bottom and turns solid */
+.pmc-cta {
+  position: absolute;
+  z-index: 4;
+  right: var(--pad);
+  top: var(--pad);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-radius: 999px;
+  color: #f6f3ec;
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateY(calc(var(--o) * (100cqh - 2 * var(--pad) - 40px)));
+}
+.pmc-cta::before,
+.pmc-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+.pmc-cta::before {
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  opacity: calc(1 - var(--o));
+}
+.pmc-cta::after {
+  background: rgb(var(--ink));
+  opacity: var(--o);
+}
+.pmc[data-open="true"] .pmc-cta {
+  color: rgb(var(--paper));
+}
+.pmc-cta-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+}
+.pmc-stretch {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.pmc:not([data-open="true"]) .pmc-stretch {
+  pointer-events: none;
+}
+.pmc-stretch:focus-visible {
+  outline: none;
+}
+.pmc:has(.pmc-stretch:focus-visible) {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmc {
+    transition: none;
+  }
+}

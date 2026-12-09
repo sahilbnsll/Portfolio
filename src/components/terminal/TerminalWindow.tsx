@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { AnimatePresence, m, type Variants } from "framer-motion";
+import { AnimatePresence, m, type Variants } from "motion/react";
 import { Terminal as TerminalIcon } from "lucide-react";
 import { useTerminal } from "@/contexts/TerminalContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { promptDir } from "@/lib/terminal/fs";
-import { switchTheme } from "@/lib/theme";
-import { scrollTopFor } from "@/lib/intro";
-import { EASE_MOVE, EASE_OUT_STRONG } from "@/lib/motion";
+const EASE_OUT_STRONG = [0.16, 1, 0.3, 1] as const;
+const EASE_MOVE = [0.65, 0, 0.35, 1] as const;
 import { OutputList, Prompt } from "./TerminalOutput";
 import { TrafficLights } from "./TrafficLights";
 import { useTerminalSession } from "./useTerminalSession";
 
 /**
- * The terminal as a macOS window: it rises from the bottom of the screen, the traffic
+ * The terminal as a macOS window, inked like a manga panel (heavy frame, hard orange shadow,
+ * screentone behind the text): it rises from the bottom of the screen, the traffic
  * lights close (hide), minimize (shrink into a chip at the bottom) and enter/exit full
  * screen, and the title bar double-clicks to zoom. Desktop: a window centred at the bottom.
  * Phones: a bottom sheet, with a scrim, that follows the on-screen keyboard.
@@ -62,14 +62,14 @@ export default function TerminalWindow() {
           break;
         case "scroll": {
           const el = document.getElementById(effect.id);
-          if (el) window.scrollTo({ top: scrollTopFor(el), behavior: reduced ? "auto" : "smooth" });
+          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: reduced ? "auto" : "smooth" });
           else router.push(`/#${effect.id}`);
           minimizeSoon();
           break;
         }
         case "theme": {
           const next = effect.value === "toggle" ? (document.documentElement.classList.contains("dark") ? "light" : "dark") : effect.value;
-          switchTheme(next, setTheme, { animate: !reduced });
+          setTheme(next);
           break;
         }
         case "close":
@@ -204,27 +204,37 @@ export default function TerminalWindow() {
         onFocus={() => setActive(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setActive(false)}
         className={[
-          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border border-term-line bg-term text-term-fg shadow-e3 outline-none",
+          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border-2 border-[#0b0a09] bg-term text-term-fg shadow-e3 outline-none",
           "transition-[width,height,bottom,border-radius] duration-emphasized ease-enter",
           // Phone: a bottom sheet that stops above the keyboard.
-          "bottom-[var(--kb,0px)] h-[min(78dvh,40rem)] max-h-[calc(100dvh-var(--kb,0px)-0.75rem)] w-full rounded-t-2xl border-b-0",
+          "bottom-[var(--kb,0px)] h-[min(78dvh,40rem)] max-h-[calc(100dvh-var(--kb,0px)-0.75rem)] w-full rounded-t-lg border-b-0",
           "data-[maximized=true]:h-[calc(100dvh-var(--kb,0px))] data-[maximized=true]:max-h-none data-[maximized=true]:rounded-none",
           // Desktop: a window floating at the bottom centre, or nearly full screen.
-          "md:bottom-4 md:h-[min(34rem,72dvh)] md:max-h-none md:w-[min(60rem,calc(100vw-2rem))] md:rounded-xl md:border-b",
-          "md:data-[maximized=true]:bottom-3 md:data-[maximized=true]:h-[calc(100dvh-1.5rem)] md:data-[maximized=true]:w-[calc(100vw-1.5rem)] md:data-[maximized=true]:rounded-xl",
+          "md:bottom-5 md:h-[min(34rem,72dvh)] md:max-h-none md:w-[min(60rem,calc(100vw-2.5rem))] md:rounded-md md:border-b-2",
+          // Inked like a comic panel on desktop: a heavy frame and a hard orange shadow, in both themes.
+          "md:shadow-[8px_8px_0_#fb923c] md:data-[maximized=true]:shadow-[6px_6px_0_#fb923c]",
+          "md:data-[maximized=true]:bottom-3 md:data-[maximized=true]:h-[calc(100dvh-1.5rem)] md:data-[maximized=true]:w-[calc(100vw-1.5rem)] md:data-[maximized=true]:rounded-md",
         ].join(" ")}
       >
         {/* Title bar */}
         <div
           onDoubleClick={(e) => !(e.target as HTMLElement).closest("button") && toggleMaximize()}
-          className="grid h-9 shrink-0 select-none grid-cols-[auto_1fr_auto] items-center border-b border-term-line bg-term-chrome px-2"
+          className="relative grid h-11 shrink-0 select-none grid-cols-[1fr_auto_1fr] items-center border-b-2 border-[#0b0a09] bg-term-chrome px-2.5"
         >
-          <TrafficLights maximized={maximized} onClose={close} onMinimize={minimize} onMaximize={toggleMaximize} />
-          <p className="flex min-w-0 items-center justify-center gap-1.5 truncate px-2 text-micro text-term-muted">
-            <TerminalIcon aria-hidden="true" className="size-3 shrink-0" />
-            <span className="truncate">sahil — {promptDir(cwd)} — zsh</span>
+          {/* halftone across the bar, thinning toward the middle */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(var(--term-accent)/0.22)_1px,transparent_1.5px)] bg-[length:6px_6px] [mask-image:linear-gradient(90deg,#000,transparent_35%,transparent_65%,#000)]" />
+          <div className="relative">
+            <TrafficLights maximized={maximized} onClose={close} onMinimize={minimize} onMaximize={toggleMaximize} />
+          </div>
+          <p className="relative flex min-w-0 justify-center px-2">
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-[#15171a] shadow-[2px_2px_0_#fb923c]">
+              <TerminalIcon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
+              <span className="truncate">sahil — {promptDir(cwd)} — zsh</span>
+            </span>
           </p>
-          <span aria-hidden="true" className="w-[4.5rem]" />
+          <span aria-hidden="true" className="relative hidden justify-self-end font-mono text-[0.62rem] uppercase tracking-[0.14em] text-term-muted sm:block">
+            Esc to close
+          </span>
         </div>
 
         {/* Scrollback and prompt */}
@@ -240,13 +250,13 @@ export default function TerminalWindow() {
             if (window.getSelection()?.toString() || (e.target as HTMLElement).closest("a,button")) return;
             inputRef.current?.focus({ preventScroll: true });
           }}
-          className="min-h-0 flex-1 cursor-text overflow-y-auto overscroll-contain px-3 py-3 font-mono text-small leading-relaxed [@media(pointer:coarse)]:text-ui"
+          className="term-tone min-h-0 flex-1 cursor-text overflow-y-auto overscroll-contain px-4 py-4 font-mono text-sm leading-relaxed [@media(pointer:coarse)]:text-sm"
         >
           <OutputList entries={entries} />
 
           {busy ? (
             <div className="flex items-center gap-2 text-term-muted" role="status">
-              <span aria-hidden="true" className="inline-block size-3 animate-spin rounded-full border border-term-line border-t-term-fg-2" />
+              <span aria-hidden="true" className="inline-block size-3 animate-spin rounded-full border-2 border-term-line border-t-term-accent" />
               <span>{busy}…</span>
             </div>
           ) : null}
@@ -257,7 +267,7 @@ export default function TerminalWindow() {
               // The auto-typed intro: shown, not announced character by character.
               <span aria-hidden="true" className="text-term-fg">
                 {typing}
-                <span className="term-cursor ml-px inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-term-fg" />
+                <span className="term-cursor ml-px inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-term-accent" />
               </span>
             ) : (
               <input
@@ -284,7 +294,7 @@ export default function TerminalWindow() {
         <div
           role="group"
           aria-label="Quick commands"
-          className="flex shrink-0 gap-1.5 overflow-x-auto border-t border-term-line bg-term-chrome px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex shrink-0 items-center gap-2 overflow-x-auto border-t-2 border-[#0b0a09] bg-term-chrome px-2.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {CHIPS.map((c) => (
             <button
@@ -296,7 +306,7 @@ export default function TerminalWindow() {
                 void session.submit(c);
                 if (!touch) inputRef.current?.focus({ preventScroll: true });
               }}
-              className="touch-target shrink-0 rounded-md border border-term-line bg-term-key px-2 py-1 font-mono text-micro text-term-fg-2 transition-[border-color,color,transform] duration-quick ease-enter hover:border-term-accent/40 hover:text-term-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-term-info active:scale-[0.97] disabled:opacity-40"
+              className="touch-target shrink-0 rounded-[4px] border-2 border-[#0b0a09] bg-term-key px-2.5 py-1 font-mono text-[0.72rem] text-term-fg-2 shadow-[2px_2px_0_#0b0a09] transition-[background-color,color,transform,box-shadow] duration-quick ease-enter hover:-translate-x-px hover:-translate-y-px hover:bg-term-accent hover:text-[#15171a] hover:shadow-[3px_3px_0_#0b0a09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-term-info active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-40"
             >
               {c}
             </button>
@@ -314,12 +324,12 @@ export default function TerminalWindow() {
             initial={{ opacity: 0, y: 14, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.16, duration: 0.28, ease: EASE_OUT_STRONG } }}
             exit={{ opacity: 0, y: 14, scale: 0.9, transition: { duration: 0.16 } }}
-            className="fixed bottom-[calc(1rem+var(--kb,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-full border border-term-line bg-term px-3.5 py-2 font-mono text-micro text-term-fg-2 shadow-e3 outline-none transition-colors duration-quick hover:text-term-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
+            className="fixed bottom-[calc(1rem+var(--kb,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-md border-2 border-[#0b0a09] bg-term px-3.5 py-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-term-fg shadow-[4px_4px_0_#fb923c] outline-none transition-[color,box-shadow] duration-quick hover:text-term-accent hover:shadow-[5px_5px_0_#fb923c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
           >
             <span aria-hidden="true" className="flex gap-1">
-              <span className="size-2 rounded-full bg-[#ff5f57]" />
-              <span className="size-2 rounded-full bg-[#febc2e]" />
-              <span className="size-2 rounded-full bg-[#28c840]" />
+              <span className="size-2.5 rounded-full border-[1.5px] border-[#0b0a09] bg-[#ff5f57]" />
+              <span className="size-2.5 rounded-full border-[1.5px] border-[#0b0a09] bg-[#febc2e]" />
+              <span className="size-2.5 rounded-full border-[1.5px] border-[#0b0a09] bg-[#28c840]" />
             </span>
             terminal
           </m.button>
