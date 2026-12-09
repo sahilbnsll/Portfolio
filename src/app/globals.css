@@ -494,25 +494,6 @@ pre {
   }
 }
 
-/* Scroll comic page: one wide panel over two. Sized to fit the viewport at any aspect ratio. */
-.sc-page {
-  grid-template-areas: "a a" "b c";
-  grid-template-rows: 47fr 53fr;
-  grid-template-columns: 1fr 1fr;
-  width: min(94vw, calc((100svh - 96px) * 1.55));
-  aspect-ratio: 1.55;
-  will-change: transform;
-}
-@media (max-aspect-ratio: 1/1) {
-  .sc-page {
-    width: 94vw;
-    height: min(calc(100svh - 96px), 94vw * 1.7);
-    aspect-ratio: auto;
-    grid-template-rows: 40fr 60fr;
-  }
-}
-
-
 /*
  * Theme switch (lib/theme.ts): the new theme is printed over a still picture of the old page like a
  * manga screentone. Halftone dots grow everywhere at once while a solid iris spreads from the pull

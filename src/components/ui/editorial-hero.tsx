@@ -772,7 +772,11 @@ function OnCallNote({
   letter: HeroLetter;
   onScreen: boolean;
 }) {
-  const reduce = useReducedMotion();
+  // Read after mount: the server cannot know the preference, and the typed text must match it.
+  const prefersStill = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && prefersStill;
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState(0);
   const [stage, setStage] = useState<Stage>("typing");
