@@ -21,9 +21,9 @@ export function Services() {
         }
         link={{ href: `${CONTACT_LINK.href}?topic=${encodeURIComponent("Contract or freelance")}`, label: "Start a project" }}
       />
-      <ol className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="manga-sheet sm:grid-cols-2 lg:grid-cols-3">
         {home.services.map((s, i) => (
-          <li key={s.title} className="comic-panel flex min-w-0 flex-col bg-paper p-6">
+          <li key={s.title} className="manga-cell flex min-w-0 flex-col p-6">
             <p aria-hidden className="font-mono text-xs font-semibold tracking-[0.14em] text-accent">
               {String(i + 1).padStart(2, "0")}
             </p>

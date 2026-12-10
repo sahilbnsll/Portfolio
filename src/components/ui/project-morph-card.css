@@ -261,3 +261,80 @@
     transition: none;
   }
 }
+
+/*
+ * Manga print. The card is a panel: square corners and a heavy ink frame. At rest its picture is
+ * printed in black and white under a screentone, like the rest of the book; colour comes back as
+ * the card opens. The category and the button are boxed captions rather than glass pills.
+ */
+.pmc {
+  border-radius: 0;
+  border-width: 3px;
+}
+.pmc-frame {
+  clip-path: inset(
+    calc(var(--o) * var(--pad)) calc(var(--o) * var(--pad)) calc(var(--o) * var(--frame-b))
+      calc(var(--o) * var(--pad))
+  );
+}
+.pmc-frame img {
+  filter: grayscale(calc(1 - var(--o))) contrast(calc(1.25 - var(--o) * 0.25));
+}
+.pmc-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(10 11 13 / 0.28) 0.8px, transparent 1.2px);
+  background-size: 4px 4px;
+  opacity: calc(1 - var(--o));
+}
+.pmc-cat {
+  right: auto;
+  max-width: calc(100cqw - 2 * var(--pad) - 150px);
+  padding: 4px 8px;
+  white-space: normal;
+  letter-spacing: 0.1em;
+  border: 2px solid #15171a;
+  background: #f4efe4;
+  color: #15171a;
+  line-height: 1.35;
+  box-shadow: 2px 2px 0 #15171a;
+}
+.pmc-cta {
+  border-radius: 0;
+  border: 2px solid #15171a;
+  color: #15171a;
+  box-shadow: 3px 3px 0 #15171a;
+}
+.pmc-cta::before {
+  background: #f4efe4;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.pmc-cta-mark {
+  border-radius: 0;
+  border: 1.5px solid #15171a;
+}
+.pmc-open-stats li {
+  border-radius: 0;
+}
+
+/* inside a manga sheet the gutters are the frame: no border, shadow or lift of its own */
+.manga-sheet .pmc,
+.manga-sheet .pmc[data-open="true"] {
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+/* a wide panel (large screens): spans two columns at the height of its row */
+@media (min-width: 1024px) {
+  .pmc-wide .pmc {
+    --frame-b: 46cqh;
+    --title-top: calc(66cqh - var(--o) * 8cqh);
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 22rem;
+  }
+}

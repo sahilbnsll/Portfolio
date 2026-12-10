@@ -112,12 +112,13 @@ export function Experience() {
         }
         link={{ href: "/resume", label: "Full résumé" }}
       />
-      <ol className="divide-y divide-line border-y-2 border-frame">
+      {/* one page, a panel per role */}
+      <ol className="manga-sheet">
         {roles.map((r) => {
           const end = "end" in r ? r.end : undefined;
           const length = duration(r.start, end);
           return (
-            <li key={`${r.company}-${r.start}`} className="grid gap-4 py-8 md:grid-cols-[13rem_1fr] md:gap-10">
+            <li key={`${r.company}-${r.start}`} className="manga-cell grid gap-4 px-5 py-7 sm:px-8 md:grid-cols-[13rem_1fr] md:gap-10">
               <div className="font-mono text-xs text-ink-2">
                 <p className="text-ink">
                   {r.start} – {end ?? "Present"}
@@ -275,15 +276,15 @@ export function Writing() {
         }
         link={{ href: "/blog", label: "All writing" }}
       />
-      <ul className="divide-y divide-line border-y-2 border-frame">
+      <ul className="manga-sheet">
         {posts.map((p) => {
           const external = isExternal(p);
           return (
-            <li key={p.title}>
+            <li key={p.title} className="manga-cell">
               <Link
                 href={hrefOf(p)}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group grid gap-3 py-7 md:grid-cols-[10rem_1fr_auto] md:items-baseline md:gap-8"
+                className="group grid gap-3 px-5 py-6 transition-colors hover:bg-panel sm:px-8 md:grid-cols-[10rem_1fr_auto] md:items-baseline md:gap-8"
               >
                 <span className="font-mono text-xs text-ink-2">{formatDate(p.date)}</span>
                 <span>

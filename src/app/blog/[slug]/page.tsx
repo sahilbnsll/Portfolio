@@ -79,22 +79,27 @@ export default function PostPage({ params }: Props) {
         ])}
       />
 
-      <header className="container-page relative isolate max-w-[52rem] pb-10 pt-28 sm:pt-32">
-        <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full" />
-        <Link href="/blog" className="-ml-1 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
+      {/* the article opens on a title panel, with the byline as a strip of panels under it */}
+      <header className="container-page max-w-[56rem] pb-10 pt-24 sm:pt-28">
+        <Link href="/blog" className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> All writing
         </Link>
-        <p className="comic-caption mb-6 mt-7">
-          {topic.label} · <time dateTime={post.date}>{formatDate(post.date, "long")}</time>
-        </p>
-        <h1 className="display text-[clamp(2.2rem,5.5vw,4rem)]">{post.title}</h1>
-        <p className="mt-6 text-lg leading-relaxed text-ink-2">{post.description}</p>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y-2 border-frame py-4">
-          <p className="text-sm">
-            <span className="font-semibold">Sahil Bansal</span>
-            <span className="text-ink-2"> · {[readingLabel(post), sourceLabel(post)].filter(Boolean).join(" · ")}</span>
+        <div className="manga-sheet sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="manga-cell isolate col-span-full px-5 pb-8 pt-6 sm:px-9 sm:pb-10 sm:pt-8">
+            <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
+            <p className="comic-caption mb-6">
+              {topic.label} · <time dateTime={post.date}>{formatDate(post.date, "long")}</time>
+            </p>
+            <h1 className="display text-[clamp(2.2rem,5.5vw,4rem)]">{post.title}</h1>
+            <p className="mt-6 text-lg leading-relaxed text-ink-2">{post.description}</p>
+          </div>
+          <p className="manga-cell flex items-center px-5 py-4 text-sm sm:px-9">
+            <span>
+              <span className="font-semibold">Sahil Bansal</span>
+              <span className="text-ink-2"> · {[readingLabel(post), sourceLabel(post)].filter(Boolean).join(" · ")}</span>
+            </span>
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="manga-cell flex flex-wrap items-center gap-2 px-5 py-3 sm:px-6">
             <CopyLink url={url} />
             {post.canonicalUrl && (
               <a href={post.canonicalUrl} target="_blank" rel="noopener noreferrer" className="chip">

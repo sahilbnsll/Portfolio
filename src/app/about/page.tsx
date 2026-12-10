@@ -26,6 +26,8 @@ export default function AboutPage() {
       <JsonLd data={breadcrumbSchema([["About", "/about"]])} />
       <PageHeader
         eyebrow="About"
+        chapter="I"
+        bubble="From Rajasthan to Gurugram, by way of four platform teams."
         title={
           <>
             I like production <span className="italic text-accent">boring.</span>

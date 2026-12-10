@@ -32,9 +32,10 @@ export default function ProjectGrid({ projects, categories }: { projects: GridPr
         Showing {shown.length} {shown.length === 1 ? "case study" : "case studies"}
         {active === "All" ? "" : ` in ${active}`}.
       </p>
-      <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {/* one manga page: panels in inked gutters, a wide panel opening and closing every seven */}
+      <ul className="manga-sheet sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((p, i) => (
-          <li key={p.slug}>
+          <li key={p.slug} className={cn("manga-cell", (i % 7 === 0 || i % 7 === 6) && "pmc-wide lg:col-span-2")}>
             <ProjectMorphCard project={p} priority={i < 3} />
           </li>
         ))}

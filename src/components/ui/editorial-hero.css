@@ -376,6 +376,12 @@ html.eh-skip .eh-hero {
 .eh-stage {
   padding-block: 8px 40px;
 }
+/* phones: the site header sits over the top of the hero, in place of the hero's own nav */
+@media (max-width: 767px) {
+  .eh-stage {
+    padding-top: 72px;
+  }
+}
 .eh-canvas {
   position: relative;
   display: grid;

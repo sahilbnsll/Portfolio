@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { Search, X } from "lucide-react";
 
 export type IndexPost = {
@@ -89,21 +90,21 @@ export default function BlogIndex({ posts, topics }: { posts: IndexPost[]; topic
           </button>
         </div>
       ) : (
-        <ul className="divide-y divide-line border-y-2 border-frame">
-          {shown.map((p) => (
-            <li key={p.href}>
-              <Link href={p.href} className="group grid gap-3 py-7 md:grid-cols-[9rem_1fr_9rem] md:items-baseline md:gap-8">
-                <time dateTime={p.date} className="font-mono text-xs text-ink-2">
-                  {p.dateLabel}
-                </time>
-                <span>
-                  <span className="display block text-2xl transition-colors group-hover:text-accent sm:text-[1.75rem]">{p.title}</span>
-                  <span className="mt-2 block max-w-2xl text-sm leading-relaxed text-ink-2">{p.description}</span>
+        // a manga page of posts: panels in inked gutters, a wide one every fifth
+        <ul className="manga-sheet md:grid-cols-2">
+          {shown.map((p, i) => (
+            <li key={p.href} className={cn("manga-cell", i % 5 === 0 && "md:col-span-2")}>
+              <Link href={p.href} className="group flex h-full flex-col gap-4 p-5 transition-colors hover:bg-panel sm:p-7">
+                <span className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="comic-caption">
+                    <time dateTime={p.date}>{p.dateLabel}</time> · {p.topicLabel}
+                  </span>
+                  <span className="font-mono text-xs text-ink-2">{p.meta}</span>
                 </span>
-                <span className="font-mono text-xs text-ink-2 md:text-right">
-                  <span className="block text-ink">{p.topicLabel}</span>
-                  {p.meta}
+                <span className={cn("display block transition-colors group-hover:text-accent", i % 5 === 0 ? "text-[clamp(1.7rem,3vw,2.4rem)]" : "text-2xl sm:text-[1.6rem]")}>
+                  {p.title}
                 </span>
+                <span className="block max-w-2xl text-sm leading-relaxed text-ink-2">{p.description}</span>
               </Link>
             </li>
           ))}

@@ -20,6 +20,15 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(!home);
   const [open, setOpen] = useState(false);
+  // The hero has its own nav from tablet width up; on phones it has none, so the header stays.
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -46,7 +55,7 @@ export default function Header() {
   }, [open]);
 
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const hidden = home && !pastHero && !open;
+  const hidden = home && wide && !pastHero && !open;
   // The contact page opens on its rust band, where the bare header's ink and orange would vanish.
   const solid = scrolled || open || pathname === "/contact";
 
@@ -56,7 +65,8 @@ export default function Header() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300",
         solid ? "border-b-2 border-frame bg-paper/95 backdrop-blur-md" : "border-b-2 border-transparent",
-        hidden && "-translate-y-full",
+        // CSS decides on first paint too, so a phone never sees the header slide in
+        home && !pastHero && !open && "md:-translate-y-full",
       )}
       {...({ inert: hidden ? "" : undefined } as object)}
     >
