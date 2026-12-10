@@ -1215,3 +1215,174 @@ html.eh-seen .eh-mask > span {
     animation: none !important;
   }
 }
+
+/* ======================================================================================
+   Manga volume cover. The hero is printed like the cover of a tankōbon: an inked frame
+   with a hard shadow, the portrait in black and white with an ink contour (the spotlight
+   shows the colour photograph underneath), title lettering in ink, square inked panels
+   for the essay and the note, and the volume number with its blurb.
+   ====================================================================================== */
+.eh-stage {
+  position: relative;
+}
+.eh-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 8px;
+  z-index: 0;
+  border: 3px solid rgb(var(--frame));
+  box-shadow: 8px 8px 0 rgb(var(--shade));
+  background-color: rgb(var(--paper));
+  background-image: radial-gradient(rgb(var(--ink) / 0.07) 0.9px, transparent 1.1px);
+  background-size: 7px 7px;
+  pointer-events: none;
+}
+.eh-canvas {
+  z-index: 1;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 5/4) {
+  .eh-stage {
+    padding-inline: 14px;
+    padding-bottom: 28px;
+  }
+  .eh-stage::before {
+    inset: 64px 0 8px;
+  }
+}
+@media (min-width: 768px) and ((max-width: 1023px) or (max-aspect-ratio: 5/4)) {
+  .eh-stage::before {
+    inset: 0 0 8px;
+  }
+  .eh-stage {
+    padding-top: 18px;
+  }
+}
+
+/* the title, lettered in ink */
+.eh-first {
+  -webkit-text-stroke: 0.022em #15171a;
+  paint-order: stroke fill;
+  text-shadow: 0.03em 0.03em 0 rgb(var(--shade));
+}
+.eh-last {
+  text-shadow: 0.03em 0.03em 0 rgb(var(--accent) / 0.85);
+}
+
+/* the portrait, inked: black and white, more contrast, a thin ink contour */
+.eh-figure .eh-portrait {
+  filter: grayscale(1) contrast(1.18) brightness(1.03) drop-shadow(1.5px 0 0 #15171a) drop-shadow(-1.5px 0 0 #15171a)
+    drop-shadow(0 -1.5px 0 #15171a);
+}
+/* the spotlight shows the photograph in colour, as everywhere else on the site */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .eh-figure-ink .eh-portrait {
+    filter: none;
+  }
+}
+/* the sheet the portrait stands on (phones and tablets): a screentoned panel */
+.eh-figure::after {
+  border-radius: 0;
+  border: 3px solid rgb(var(--frame));
+  border-bottom: 0;
+  background-color: rgb(var(--panel));
+  background-image: radial-gradient(rgb(var(--ink) / 0.16) 1px, transparent 1.3px);
+  background-size: 6px 6px;
+}
+
+/* the essay and the note are panels, not cards */
+.eh-book-frame {
+  border-radius: 0;
+  border: 3px solid rgb(var(--frame));
+  box-shadow: 5px 5px 0 rgb(var(--shade));
+}
+.eh-letter-sheet {
+  border-radius: 0 !important;
+  border: 3px solid rgb(var(--frame));
+  box-shadow: 6px 6px 0 rgb(var(--shade));
+}
+
+/* volume number and blurb */
+.eh-vol {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 4px;
+  grid-area: intro;
+  align-self: start;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+  max-width: 15rem;
+}
+.eh-vol-no {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 12px 4px;
+  border: 3px solid rgb(var(--frame));
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 rgb(var(--accent));
+}
+.eh-vol-no b {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.eh-vol-blurb {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(var(--ink-2));
+}
+/* phones and tablets: the volume number sits above the intro, which moves down to make room */
+@media (max-width: 1023px), (max-aspect-ratio: 5/4) {
+  .eh-canvas {
+    grid-template-areas: "figure" "vol" "intro" "book" "pad";
+  }
+  .eh-vol {
+    grid-area: vol;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    max-width: none;
+    margin-bottom: -16px;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .eh-vol {
+    position: absolute;
+    left: 0;
+    top: calc(var(--f1) * 0.8 + 3cqh);
+    max-width: min(20cqw, 15rem);
+  }
+}
+
+:root.dark .eh-first,
+.dark .eh-first {
+  -webkit-text-stroke-color: #000;
+}
+/* wide screens: the cover's frame stands a little outside the type, so nothing sits on its rules */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .eh-stage::before {
+    inset: -12px -24px 0;
+  }
+  .eh-stage {
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (max-width: 1180px) {
+  .eh-stage::before {
+    inset: -12px -14px 0;
+  }
+}
