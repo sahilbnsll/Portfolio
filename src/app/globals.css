@@ -833,3 +833,99 @@ pre {
     transform: translate(-50%, -155%) rotate(var(--tilt, -6deg)) scale(0.96);
   }
 }
+
+/* ---------- Page turns (components/manga/PageTurn.tsx) ----------
+   The old page turns over on its left edge, toward the reader, and the new page lies underneath,
+   settling as the shadow of the turning page leaves it. The header and the chat button are not
+   part of the page, so they hold still. */
+html[data-turn] [data-site-header] {
+  view-transition-name: site-header;
+}
+html[data-turn] .chat-launch {
+  view-transition-name: chat-launch;
+}
+html[data-turn] .page-folio {
+  view-transition-name: page-folio;
+}
+html[data-turn]::view-transition-group(root) {
+  animation-duration: 0.7s;
+}
+html[data-turn]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+html[data-turn]::view-transition-old(root) {
+  z-index: 2;
+  transform-origin: 0 50%;
+  animation: page-turn-out 0.7s cubic-bezier(0.6, 0.05, 0.35, 1) both;
+  box-shadow: 0 0 0 3px #15171a;
+}
+html[data-turn]::view-transition-new(root) {
+  z-index: 1;
+  animation: page-turn-under 0.7s cubic-bezier(0.6, 0.05, 0.35, 1) both;
+}
+@keyframes page-turn-out {
+  0% {
+    transform: perspective(2600px) rotateY(0deg);
+    filter: brightness(1);
+  }
+  70% {
+    filter: brightness(0.82);
+  }
+  100% {
+    transform: perspective(2600px) rotateY(-92deg);
+    filter: brightness(0.65);
+  }
+}
+@keyframes page-turn-under {
+  0% {
+    filter: brightness(0.72);
+    transform: scale(0.985);
+  }
+  100% {
+    filter: brightness(1);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-turn]::view-transition-old(root),
+  html[data-turn]::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* ---------- Inking a chapter's title page (components/PageHeader.tsx) ----------
+   First visit to a page only: the sheet's frame is drawn, then each panel is inked in. */
+html.ink-in [data-chapter] > .manga-sheet {
+  animation: ink-sheet 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.ink-in [data-chapter] > .manga-sheet > .manga-cell {
+  animation: ink-panel 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.2s;
+}
+html.ink-in [data-chapter] > .manga-sheet > .manga-cell:nth-child(2) {
+  animation-delay: 0.38s;
+}
+html.ink-in [data-chapter] > .manga-sheet > .manga-cell:nth-child(n + 3) {
+  animation-delay: 0.52s;
+}
+html.ink-in [data-chapter] .speech {
+  animation: peek-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s both;
+}
+@keyframes ink-sheet {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 -12px -12px 0);
+  }
+}
+@keyframes ink-panel {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}

@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "@/components/ui/image";
 import { RequestWalkthrough, ShipSimulator } from "@/components/projects/SystemWalkthrough";
-import PageCounter from "@/components/manga/PageCounter";
 import ShareLinks from "@/components/ui/share-links";
 import JsonLd from "@/components/JsonLd";
 import ProjectMorphCard from "@/components/ui/project-morph-card";
@@ -246,7 +245,6 @@ export default function CaseStudyPage({ params }: Props) {
 
       <ThirtySeconds project={project} />
 
-      <PageCounter target="#case-body" />
       <div id="case-body" className="container-page mt-16">
         {(d.overview || d.problem || d.solution) && (
           <Block index={idx()} title="Overview">

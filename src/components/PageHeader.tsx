@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
  * panel is the page's own art when it has some (a photo, say); otherwise speed lines, the chapter's
  * numeral and a speech bubble with one line in my voice.
  */
+const INK_IN = `try{var h=document.documentElement,k="ink:"+location.pathname;if(!sessionStorage.getItem(k)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("ink-in");sessionStorage.setItem(k,"1");setTimeout(function(){h.classList.remove("ink-in")},1700)}else sessionStorage.setItem(k,"1")}catch(e){}`;
+
 export default function PageHeader({
   eyebrow,
   chapter,
@@ -28,7 +30,7 @@ export default function PageHeader({
 }) {
   const side = art ?? (chapter || bubble ? <ChapterArt chapter={chapter} bubble={bubble} /> : null);
   return (
-    <header className="container-page pb-12 pt-24 sm:pt-28">
+    <header data-chapter={chapter} className="container-page pb-12 pt-24 sm:pt-28">
       <div className={side ? "manga-sheet md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.42fr)]" : "manga-sheet"}>
         <div className="manga-cell isolate px-5 pb-8 pt-6 sm:px-10 sm:pb-12 sm:pt-9">
           <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
@@ -39,6 +41,10 @@ export default function PageHeader({
         </div>
         {side && <div className="manga-cell">{side}</div>}
       </div>
+      {/* The first time a page is opened in a visit, its panels are inked in one by one (html.ink-in,
+          set before paint and cleared when they are done). Later visits, and pages reached by a page
+          turn, open finished. */}
+      <script dangerouslySetInnerHTML={{ __html: INK_IN }} />
     </header>
   );
 }

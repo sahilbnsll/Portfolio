@@ -11,6 +11,8 @@ import { siteGraph } from "@/lib/seo-schema";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, TITLE_TEMPLATE, X_HANDLE } from "@/lib/seo";
 import "./globals.css";
 import SfxLayer from "@/components/manga/SfxLayer";
+import PageTurn from "@/components/manga/PageTurn";
+import PageFolio from "@/components/manga/PageFolio";
 
 // Self-hosted latin subsets (SIL OFL 1.1, see src/fonts/README.md): no request to Google Fonts.
 const sans = localFont({
@@ -108,6 +110,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <ChatLauncher />
           <SfxLayer />
+          <PageTurn />
+          <PageFolio />
         </Providers>
         <JsonLd data={siteGraph()} />
         <Analytics />
