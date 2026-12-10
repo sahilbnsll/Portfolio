@@ -4,11 +4,15 @@ import dynamic from "next/dynamic";
 import type { GitHubContributions } from "@/lib/github-contributions";
 
 // The skyline is a canvas engine near the bottom of the page: loaded on the client only, with a
-// placeholder the height of the rendered card so nothing shifts when it arrives.
-const SLOT = "h-[540px] sm:h-[600px] lg:h-[654px]";
+// placeholder that follows the card's own sizing (see .sky-slot in globals.css) so nothing shifts
+// when it arrives.
 const ContributionSkyline = dynamic(() => import("@/components/ui/contribution-skyline"), {
   ssr: false,
-  loading: () => <div aria-hidden className={`comic-panel screentone rounded-md ${SLOT}`} />,
+  loading: () => (
+    <div aria-hidden className="sky-slot">
+      <div className="sky-slot-box comic-panel screentone rounded-md" />
+    </div>
+  ),
 });
 
 /** A year of GitHub activity as a heat map that folds up into an isometric skyline. */

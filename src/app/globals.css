@@ -959,6 +959,8 @@ html.ink-in [data-chapter] .speech {
   rotate: var(--tilt);
 }
 .polaroid-card {
+  /* the caption scales with the photo, so a small print on a phone still reads in two lines */
+  container-type: inline-size;
   position: relative;
   margin: 0;
   border: 2px solid #15171a;
@@ -972,7 +974,7 @@ html.ink-in [data-chapter] .speech {
 .polaroid-caption {
   padding: 0.55rem 0.2rem 0.7rem;
   font-family: var(--font-hand), cursive;
-  font-size: 1.15rem;
+  font-size: clamp(0.85rem, 8.5cqi, 1.15rem);
   line-height: 1.1;
   color: #15171a;
   text-align: center;
@@ -1021,5 +1023,43 @@ html.ink-in [data-chapter] .speech {
 @keyframes book-fade {
   from {
     opacity: 0;
+  }
+}
+
+/* case-study walkthroughs print every part, not only the selected tab */
+@media print {
+  .case-walk [role="tablist"] {
+    display: none;
+  }
+  .case-walk-panel[hidden] {
+    display: grid;
+  }
+}
+
+/* The GitHub skyline's placeholder (home/GitHubActivity.tsx), the same height as the card that
+   replaces it. The canvas is 0.563 × (its width − 40px) + 40px tall, at most 620px (the ratio of a
+   year of weeks, from contribution-skyline.tsx), and sits 64px (phones) or 80px narrower than the
+   card. Around it, the header and legend wrap onto more lines the narrower a phone is (423px at a 300px card, about 1px less per px wider, never under 321px), 333px from 640px
+   and 160px from 768px. 100cqw is the card's width. */
+.sky-slot {
+  container-type: inline-size;
+}
+.sky-slot-box {
+  height: calc(max(321px, 738px - 105cqw) + min(0.563 * (100cqw - 104px) + 40px, 620px));
+}
+/* the smallest phones (a card under ~290px) drop part of the header */
+@container (max-width: 290px) {
+  .sky-slot-box {
+    height: calc(304px + min(0.563 * (100cqw - 104px) + 40px, 620px));
+  }
+}
+@media (min-width: 640px) {
+  .sky-slot-box {
+    height: calc(333px + min(0.563 * (100cqw - 120px) + 40px, 620px));
+  }
+}
+@media (min-width: 768px) {
+  .sky-slot-box {
+    height: calc(160px + min(0.563 * (100cqw - 120px) + 40px, 620px));
   }
 }

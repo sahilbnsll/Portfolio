@@ -16,14 +16,19 @@ const ELSEWHERE = [
   { label: "Medium", href: SOCIAL_LINKS.medium },
 ];
 
-const LEGAL = [
+const MORE = [
   { label: "Now", href: "/now" },
   { label: "Uses", href: "/uses" },
+  { label: "AWS savings estimator", href: "/aws-savings" },
+  { label: "Incidents", href: "/incidents" },
   { label: "Status", href: "/status" },
+  { label: "RSS feed", href: "/feed.xml" },
+];
+
+const LEGAL = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "Cookies", href: "/cookies" },
-  { label: "RSS feed", href: "/feed.xml" },
 ];
 
 export default function Footer() {
@@ -48,7 +53,7 @@ export default function Footer() {
         </div>
         <FooterColumn title="Explore" links={[{ label: "Home", href: "/" }, ...NAV, CONTACT_LINK]} />
         <FooterColumn title="Elsewhere" links={ELSEWHERE} external />
-        <FooterColumn title="More" links={LEGAL} />
+        <FooterColumn title="More" links={MORE} />
       </div>
       <div className="container-page grid gap-10 border-t-2 border-dashed border-frame/30 py-10 md:grid-cols-2 md:items-end">
         <RightNow working="BNY Finserv · DevOps" based="Gurugram, India" />
@@ -61,17 +66,33 @@ export default function Footer() {
         </div>
       </div>
       <div className="container-page flex flex-col gap-4 border-t-2 border-frame py-6 text-xs text-ink-2 lg:flex-row lg:items-center lg:justify-between">
-        <p>
-          Engineered with Next.js, Tailwind CSS and TypeScript.{" "}
-          <span className="whitespace-nowrap">© {year} Sahil Bansal.</span>
-        </p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+          <p>
+            Engineered with Next.js, Tailwind CSS and TypeScript.{" "}
+            <span className="whitespace-nowrap">© {year} Sahil Bansal.</span>
+          </p>
+          <nav aria-label="Legal">
+            <ul className="flex gap-4">
+              {LEGAL.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="inline-flex min-h-9 items-center underline-offset-4 hover:text-ink hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
         <ul className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.1em]">
-          <li className="inline-flex items-center gap-1.5 border-2 border-frame bg-paper px-2 py-0.5 text-ink">
-            <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full rounded-full bg-ok opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-ok" />
-            </span>
-            All systems operational
+          <li>
+            {/* a link to the live checks, not a claim: the footer can't know whether the site is up */}
+            <Link
+              href="/status"
+              className="inline-flex items-center gap-1.5 border-2 border-frame bg-paper px-2 py-0.5 text-ink hover:text-accent"
+            >
+              <span aria-hidden className="relative flex size-1.5 rounded-full bg-ok" />
+              Live status
+            </Link>
           </li>
           <li className="border-2 border-frame bg-paper px-2 py-0.5 text-ink">Edge: Vercel</li>
           <li>

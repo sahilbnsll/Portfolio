@@ -48,7 +48,7 @@ export function said(line: string): string {
   return `I ${line.charAt(0).toLowerCase()}${line.slice(1)}${/[.!?]$/.test(line) ? "" : "."}`;
 }
 
-/** A chapter's caption: "Chapter III — Experience". */
+/** A section's caption: "Vol. III — Experience". */
 function Caption({
   n,
   label,
@@ -60,7 +60,7 @@ function Caption({
 }) {
   return (
     <p className={`comic-caption ${className}`}>
-      Chapter {n} — {label}
+      Vol. {n} — {label}
     </p>
   );
 }
@@ -187,22 +187,25 @@ export function Experience() {
             <span className="italic text-accent">on call for all of it.</span>
           </h2>
         </div>
-        <div className="lg:pb-2">
-          <p className="text-lg text-ink-2">
-            {roles.length} roles across {teams} teams, one rule: if I did it by
-            hand twice, it becomes code.
-          </p>
-          <Link href="/resume" className="cta-link mt-5">
-            Full résumé <ArrowRight className="size-4" aria-hidden />
-          </Link>
+        {/* phones: the line and the photo side by side; wide screens: two cells of the grid */}
+        <div className="flex items-end gap-5 sm:gap-8 lg:contents">
+          <div className="lg:pb-2">
+            <p className="text-lg text-ink-2">
+              {roles.length} roles across {teams} teams, one rule: if I did it
+              by hand twice, it becomes code.
+            </p>
+            <Link href="/resume" className="cta-link mt-5">
+              Full résumé <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <Polaroid
+            src="/img/sahil7.jpeg"
+            caption="The engineer on the pager"
+            tilt={3}
+            sizes="(min-width: 1024px) 12rem, 9rem"
+            className="w-32 shrink-0 sm:w-40 lg:w-44 xl:w-48"
+          />
         </div>
-        <Polaroid
-          src="/img/sahil7.jpeg"
-          caption="The engineer on the pager"
-          tilt={3}
-          sizes="12rem"
-          className="hidden w-44 lg:block xl:w-48"
-        />
       </div>
 
       <Scene as="ol" mode="follow" className="ch-route mt-20">
@@ -436,6 +439,23 @@ export function Recommendations() {
         <p className="mt-5 text-ink-2">
           {items.length} people, in their own words, unedited.
         </p>
+        {/* narrower screens: the same two photos, side by side under the heading */}
+        <div className="mt-10 flex justify-center gap-5 xl:hidden">
+          <Polaroid
+            src="/img/sahil12.jpeg"
+            caption="Their words, not mine"
+            tilt={-5}
+            sizes="10rem"
+            className="w-32 sm:w-40"
+          />
+          <Polaroid
+            src="/img/sahil4.jpeg"
+            caption="Unedited, as promised"
+            tilt={4}
+            sizes="10rem"
+            className="mt-6 w-32 sm:w-40"
+          />
+        </div>
       </div>
       <ol className="mx-auto mt-16 flex max-w-4xl flex-col gap-12 px-5 sm:px-8">
         {items.map((t, i) => {
@@ -521,7 +541,7 @@ export function Writing() {
             <span className="italic text-accent">written down.</span>
           </h2>
         </div>
-        <div className="flex items-end gap-8 lg:justify-end lg:pb-2">
+        <div className="flex items-end gap-5 sm:gap-8 lg:justify-end lg:pb-2">
           <div className="lg:text-right">
             <p className="text-ink-2">The latest three of {all.length}.</p>
             <Link href="/blog" className="cta-link mt-4">
@@ -532,8 +552,8 @@ export function Writing() {
             src="/img/sahil2.jpeg"
             caption="Drafting the next post"
             tilt={-4}
-            sizes="11rem"
-            className="hidden w-40 shrink-0 sm:block"
+            sizes="(min-width: 640px) 11rem, 8rem"
+            className="w-28 shrink-0 sm:w-40"
           />
         </div>
       </div>

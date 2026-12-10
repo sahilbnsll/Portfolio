@@ -1,0 +1,39 @@
+# Run by hand (Actions → Visual baselines → Run workflow) after a deliberate visual change: makes the
+# Linux screenshot baselines e2e/visual.spec.ts compares against in CI, on the same runner image,
+# and commits them to the branch it was run on. Review the images in that commit before merging.
+name: Visual baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  baselines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_DIST_DIR: .next-prod
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test e2e/visual.spec.ts --update-snapshots=all
+        env:
+          E2E_PROD: 1
+          E2E_PORT: 3002
+      - name: Commit the baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/visual.spec.ts-snapshots
+          git diff --cached --quiet && { echo "Baselines unchanged."; exit 0; }
+          git commit -m "test(visual): Linux screenshot baselines"
+          git push

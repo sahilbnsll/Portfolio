@@ -16,10 +16,10 @@ const SITE = [
   { name: "Tailwind CSS", note: "plus plain CSS for the manga print: ink, gutters, screentone" },
   { name: "Motion", note: "the hero, the comic and the page turns; all of it respects reduced motion" },
   { name: "Web Audio", note: "the sound effects, synthesised in the browser, no audio files" },
-  { name: "Playwright and axe", note: "end-to-end and accessibility checks on every page" },
+  { name: "Playwright and axe", note: "end-to-end and accessibility checks on every page, screenshot comparisons of the key ones" },
   { name: "Vitest", note: "unit tests for the data and the terminal" },
   { name: "Vercel", note: "hosting, Web Analytics and Speed Insights, without cookies" },
-  { name: "GitHub Actions", note: "lint, types, tests and budgets before anything ships" },
+  { name: "GitHub Actions", note: "lint, types, tests, accessibility and speed budgets on every push and pull request" },
 ];
 
 /**

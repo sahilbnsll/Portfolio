@@ -1269,13 +1269,15 @@ html.eh-seen .eh-mask > span {
 }
 
 /* the portrait, inked: black and white, more contrast, and a soft contour. (Hard 1.5px outlines
-   traced every pixel step of the cut-out and read as jagged.) The photo's straight crop on the
-   left fades out instead of ending in a hard line. */
+   traced every pixel step of the cut-out and read as jagged.) The photo is cropped straight at the
+   sides: a tall ellipse centred on the head trims those crops into a clean curve, like a paper
+   cut-out (2.5px of softening, no long fade: a fade turned the blazer into grey haze). The base
+   stays wide and sits on the frame; the head and hair are well inside the curve. */
 .eh-figure .eh-portrait {
   filter: grayscale(1) contrast(1.15) brightness(1.03) drop-shadow(0 0 0.8px rgb(21 23 26 / 0.85))
     drop-shadow(2px 3px 0 rgb(21 23 26 / 0.18));
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%);
-  mask-image: linear-gradient(to right, transparent 0, #000 7%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 100% at 54% 18%, #000 calc(100% - 2.5px), transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 100% at 54% 18%, #000 calc(100% - 2.5px), transparent 100%);
 }
 /* the spotlight shows the photograph in colour, as everywhere else on the site */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
@@ -1321,6 +1323,7 @@ html.eh-seen .eh-mask > span {
 .eh-vol-no {
   display: inline-flex;
   align-items: baseline;
+  white-space: nowrap;
   gap: 6px;
   width: fit-content;
   padding: 6px 12px 4px;

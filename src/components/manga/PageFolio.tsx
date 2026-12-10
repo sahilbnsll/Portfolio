@@ -2,7 +2,7 @@
 
 /**
  * The folio of a printed page, on every page but the home page (its comic numbers its own pages):
- * a thin ink rule across the top that fills as you read, and "Ch. II · p. 3 / 12" in the bottom
+ * a thin ink rule across the top that fills as you read, and "Vol. II · p. 3 / 12" in the bottom
  * corner, one page per screen. The chapter comes from the page's header (PageHeader's
  * data-chapter). On an article or a case study the count covers the body text only.
  *
@@ -24,7 +24,7 @@ export default function PageFolio() {
     const el = document.querySelector<HTMLElement>("#article-body, #case-body") ?? document.querySelector<HTMLElement>("main");
     if (!el) return;
     const chapter = document.querySelector<HTMLElement>("[data-chapter]")?.dataset.chapter;
-    const prefix = chapter ? `Ch. ${chapter} · ` : "";
+    const prefix = chapter ? `Vol. ${chapter} · ` : "";
     const body = el.tagName !== "MAIN";
     let raf = 0;
     const update = () => {

@@ -14,19 +14,19 @@ export function Services() {
     <section id="services" aria-labelledby="services-title" className="container-page py-24 sm:py-32">
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <div>
-          <p className="comic-caption">Chapter IX — Services</p>
+          <p className="comic-caption">Vol. IX — Services</p>
           <h2 id="services-title" className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]">
             Hire me for a fix, <span className="italic text-accent">or for the whole platform.</span>
           </h2>
         </div>
-        <div className="flex items-end gap-8 lg:pb-2">
+        <div className="flex items-end gap-5 sm:gap-8 lg:pb-2">
           <div>
             <p className="text-lg text-ink-2">Six things I can do for your team, each one already done for someone else.</p>
             <Link href={`${CONTACT_LINK.href}?topic=${encodeURIComponent("Contract or freelance")}`} className="cta-link mt-5">
               Start a project <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <Polaroid src="/img/sahil5.jpeg" caption="Ready for your project" tilt={3} sizes="11rem" className="hidden w-40 shrink-0 sm:block" />
+          <Polaroid src="/img/sahil5.jpeg" caption="Ready for your project" tilt={3} sizes="(min-width: 640px) 11rem, 8rem" className="w-28 shrink-0 sm:w-40" />
         </div>
       </div>
 
@@ -40,6 +40,11 @@ export function Services() {
               </p>
               <h3 className="display mt-4 text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">{s.title}</h3>
               <p className="mt-3 max-w-md text-ink-2">{s.body}</p>
+              {"tool" in s && s.tool && (
+                <Link href={s.tool.href} className="cta-link mt-5">
+                  {s.tool.label} <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              )}
             </div>
             <div className="flex flex-col justify-between gap-6">
               <ul className="space-y-2">

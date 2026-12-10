@@ -22,7 +22,7 @@ const newestProjectDate = parsedProjects.projects
   .sort()
   .pop();
 // When pages without dated content last changed: the redesign rewrote all of them on 2026-12-09.
-const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-10", status: "2026-12-10", resume: "2026-12-09", contact: "2026-12-09", about: "2026-12-09", legal: "2026-12-09", home: "2026-12-09" };
+const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-10", status: "2026-12-10", savings: "2026-12-10", incidents: "2026-12-10", resume: "2026-12-09", contact: "2026-12-09", about: "2026-12-09", legal: "2026-12-09", home: "2026-12-09" };
 
 const newestOf = (...dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().pop();
@@ -50,6 +50,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/now`, lastModified: new Date(PAGE_UPDATED.now), changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/uses`, lastModified: new Date(PAGE_UPDATED.uses), changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/status`, lastModified: new Date(PAGE_UPDATED.status), changeFrequency: "daily", priority: 0.4 },
+    { url: `${SITE_URL}/aws-savings`, lastModified: new Date(PAGE_UPDATED.savings), changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/incidents`, lastModified: new Date(PAGE_UPDATED.incidents), changeFrequency: "monthly", priority: 0.5 },
     ...["privacy", "terms", "cookies"].map((p) => ({
       url: `${SITE_URL}/${p}`,
       lastModified: new Date(PAGE_UPDATED.legal),

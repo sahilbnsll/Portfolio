@@ -6,18 +6,34 @@ import Markdown from "react-markdown";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "@/components/ui/image";
-import { RequestWalkthrough, ShipSimulator } from "@/components/projects/SystemWalkthrough";
+import {
+  RequestWalkthrough,
+  ShipSimulator,
+} from "@/components/projects/SystemWalkthrough";
+import {
+  ArchitectureWalk,
+  PipelineRun,
+} from "@/components/projects/CaseWalkthrough";
 import ShareLinks from "@/components/ui/share-links";
 import JsonLd from "@/components/JsonLd";
 import ProjectMorphCard from "@/components/ui/project-morph-card";
 import { PROJECTS } from "@/lib/projects";
 import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
-import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
+import {
+  JOB_TITLE,
+  SITE_URL,
+  WEBSITE_ID,
+  breadcrumbSchema,
+  metaDescription,
+  pageMetadata,
+  personRef,
+} from "@/lib/seo";
 import type { Project } from "@/lib/schemas";
 
 type Props = { params: { slug: string } };
 
-const find = (slug: string) => PROJECTS.find((p) => getProjectSlug(p)?.toLowerCase() === slug.toLowerCase());
+const find = (slug: string) =>
+  PROJECTS.find((p) => getProjectSlug(p)?.toLowerCase() === slug.toLowerCase());
 
 export const dynamicParams = false;
 
@@ -29,8 +45,13 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: Props): Metadata {
   const project = find(params.slug);
-  if (!project) return { title: "Project not found", robots: { index: false, follow: true } };
-  const title = project.name.length <= 34 ? `${project.name} Case Study` : project.name;
+  if (!project)
+    return {
+      title: "Project not found",
+      robots: { index: false, follow: true },
+    };
+  const title =
+    project.name.length <= 34 ? `${project.name} Case Study` : project.name;
   const description = metaDescription(project.summary ?? project.description, [
     `A case study by Sahil Bansal, ${JOB_TITLE}.`,
     "A case study by Sahil Bansal.",
@@ -39,7 +60,12 @@ export function generateMetadata({ params }: Props): Metadata {
     title,
     description,
     path: `/projects/${params.slug}`,
-    keywords: [...project.tags, ...(project.category ? [project.category] : []), "case study", "Sahil Bansal"],
+    keywords: [
+      ...project.tags,
+      ...(project.category ? [project.category] : []),
+      "case study",
+      "Sahil Bansal",
+    ],
     ogType: "article",
     article: {
       ...(project.updated ? { modifiedTime: project.updated } : {}),
@@ -56,11 +82,21 @@ function Md({ children }: { children: string }) {
       components={{
         p: ({ children }) => <>{children}</>,
         a: ({ href, children }) => (
-          <a href={href} className="text-accent underline underline-offset-4" {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          <a
+            href={href}
+            className="text-accent underline underline-offset-4"
+            {...(href?.startsWith("http")
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+          >
             {children}
           </a>
         ),
-        code: ({ children }) => <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.88em]">{children}</code>,
+        code: ({ children }) => (
+          <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.88em]">
+            {children}
+          </code>
+        ),
       }}
       allowedElements={["p", "strong", "em", "code", "a"]}
       unwrapDisallowed
@@ -70,10 +106,21 @@ function Md({ children }: { children: string }) {
   );
 }
 
-function Block({ index, title, children }: { index: string; title: string; children: ReactNode }) {
+function Block({
+  index,
+  title,
+  children,
+}: {
+  index: string;
+  title: string;
+  children: ReactNode;
+}) {
   const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (
-    <section aria-labelledby={id} className="grid gap-6 border-t-2 border-frame py-14 lg:grid-cols-[14rem_1fr] lg:gap-12">
+    <section
+      aria-labelledby={id}
+      className="grid gap-6 border-t-2 border-frame py-14 lg:grid-cols-[14rem_1fr] lg:gap-12"
+    >
       <div>
         <p className="comic-caption">Panel {index}</p>
         <h2 id={id} className="display mt-4 text-3xl">
@@ -88,7 +135,10 @@ function Block({ index, title, children }: { index: string; title: string; child
 /** The first sentence of a markdown paragraph, without its emphasis marks. */
 function firstSentence(text?: string): string | undefined {
   if (!text) return undefined;
-  const plain = text.replace(/\*\*/g, "").replace(/^\s*\*\*?[A-Za-z ]+:\*?\*?\s*/, "").trim();
+  const plain = text
+    .replace(/\*\*/g, "")
+    .replace(/^\s*\*\*?[A-Za-z ]+:\*?\*?\s*/, "")
+    .trim();
   const m = plain.match(/^.+?[.!?](?=\s|$)/);
   return (m ? m[0] : plain).trim();
 }
@@ -100,12 +150,29 @@ function firstSentence(text?: string): string | undefined {
 function ThirtySeconds({ project }: { project: Project }) {
   const d = project.detail ?? {};
   // descriptions are written "**Problem:** … **Solution:** …"; take each part when it is there
-  const PARTS = { Problem: /\*\*Problem:\*\*\s*([^\n]+)/, Solution: /\*\*Solution:\*\*\s*([^\n]+)/ };
-  const part = (label: keyof typeof PARTS) => PARTS[label].exec(project.description)?.[1];
+  const PARTS = {
+    Problem: /\*\*Problem:\*\*\s*([^\n]+)/,
+    Solution: /\*\*Solution:\*\*\s*([^\n]+)/,
+  };
+  const part = (label: keyof typeof PARTS) =>
+    PARTS[label].exec(project.description)?.[1];
   const rows = [
-    { k: "The problem", v: firstSentence(d.problem ?? part("Problem") ?? d.beforeAfter?.[0]?.before) },
-    { k: "What I did", v: firstSentence(d.solution ?? part("Solution") ?? d.overview) },
-    { k: "What changed", v: (d.results?.length ? d.results : project.metrics)?.slice(0, 3).join(" · ") },
+    {
+      k: "The problem",
+      v: firstSentence(
+        d.problem ?? part("Problem") ?? d.beforeAfter?.[0]?.before,
+      ),
+    },
+    {
+      k: "What I did",
+      v: firstSentence(d.solution ?? part("Solution") ?? d.overview),
+    },
+    {
+      k: "What changed",
+      v: (d.results?.length ? d.results : project.metrics)
+        ?.slice(0, 3)
+        .join(" · "),
+    },
     { k: "Built with", v: project.tags.slice(0, 6).join(", ") },
   ].filter((r): r is { k: string; v: string } => Boolean(r.v));
   if (rows.length < 3) return null;
@@ -118,7 +185,9 @@ function ThirtySeconds({ project }: { project: Project }) {
         <dl className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
           {rows.map((r) => (
             <div key={r.k}>
-              <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-accent">{r.k}</dt>
+              <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-accent">
+                {r.k}
+              </dt>
               <dd className="mt-1.5 leading-relaxed">{r.v}</dd>
             </div>
           ))}
@@ -130,7 +199,12 @@ function ThirtySeconds({ project }: { project: Project }) {
 
 function related(project: Project) {
   return PROJECTS.filter((p) => p !== project)
-    .map((p) => ({ p, score: (p.category === project.category ? 5 : 0) + p.tags.filter((t) => project.tags.includes(t)).length }))
+    .map((p) => ({
+      p,
+      score:
+        (p.category === project.category ? 5 : 0) +
+        p.tags.filter((t) => project.tags.includes(t)).length,
+    }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map((x) => x.p);
@@ -152,7 +226,9 @@ export default function CaseStudyPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "TechArticle",
           headline: project.name,
-          description: (project.summary ?? project.description).replace(/\*\*/g, "").slice(0, 300),
+          description: (project.summary ?? project.description)
+            .replace(/\*\*/g, "")
+            .slice(0, 300),
           url,
           mainEntityOfPage: { "@type": "WebPage", "@id": url },
           image: `${url}/opengraph-image`,
@@ -173,14 +249,29 @@ export default function CaseStudyPage({ params }: Props) {
 
       {/* The opening spread: one manga sheet with the title panel, the cover and the results. */}
       <header className="container-page pb-4 pt-24 sm:pt-28">
-        <Link href="/projects" className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
+        <Link
+          href="/projects"
+          className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink"
+        >
           <ArrowLeft className="size-4" aria-hidden /> All case studies
         </Link>
-        <div className={cn("manga-sheet", project.image && "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]")}>
+        <div
+          className={cn(
+            "manga-sheet",
+            project.image && "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]",
+          )}
+        >
           <div className="manga-cell isolate px-5 pb-8 pt-6 sm:px-9 sm:pb-10 sm:pt-8">
-            <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
-            <p className="comic-caption mb-6">{project.category ?? "Case study"}</p>
-            <h1 className="display max-w-4xl text-[clamp(2.3rem,5.4vw,4.5rem)]">{project.name}</h1>
+            <span
+              aria-hidden
+              className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3"
+            />
+            <p className="comic-caption mb-6">
+              {project.category ?? "Case study"}
+            </p>
+            <h1 className="display max-w-4xl text-[clamp(2.3rem,5.4vw,4.5rem)]">
+              {project.name}
+            </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
               <Md>{project.summary ?? project.description}</Md>
             </p>
@@ -194,7 +285,13 @@ export default function CaseStudyPage({ params }: Props) {
             {project.links.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-3">
                 {project.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-ghost"
+                  >
                     {l.name} <ArrowUpRight className="size-4" aria-hidden />
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
@@ -213,11 +310,18 @@ export default function CaseStudyPage({ params }: Props) {
                 sizes="(min-width: 1024px) 600px, 100vw"
                 className={cn(
                   "manga-photo group-hover:[filter:none]",
-                  project.imageFit === "contain" ? "object-contain p-8" : "object-cover",
+                  project.imageFit === "contain"
+                    ? "object-contain p-8"
+                    : "object-cover",
                 )}
               />
-              <span aria-hidden className="pointer-events-none absolute inset-0 screentone transition-opacity duration-500 group-hover:opacity-0" />
-              <figcaption className="narration absolute bottom-4 left-4 max-w-[80%]">Panel 00 · the cover</figcaption>
+              <span
+                aria-hidden
+                className="screentone pointer-events-none absolute inset-0 transition-opacity duration-500 group-hover:opacity-0"
+              />
+              <figcaption className="narration absolute bottom-4 left-4 max-w-[80%]">
+                Panel 00 · the cover
+              </figcaption>
             </figure>
           )}
 
@@ -226,15 +330,29 @@ export default function CaseStudyPage({ params }: Props) {
               <ul
                 className={cn(
                   "grid gap-2",
-                  ["", "", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-2 lg:grid-cols-4"][Math.min(project.metrics.length, 4)],
+                  [
+                    "",
+                    "",
+                    "sm:grid-cols-2",
+                    "sm:grid-cols-3",
+                    "sm:grid-cols-2 lg:grid-cols-4",
+                  ][Math.min(project.metrics.length, 4)],
                 )}
               >
                 {project.metrics.slice(0, 4).map((m, i) => (
-                  <li key={m} className="manga-cell flex flex-col gap-3 p-5 sm:p-6">
-                    <span aria-hidden className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink-3">
+                  <li
+                    key={m}
+                    className="manga-cell flex flex-col gap-3 p-5 sm:p-6"
+                  >
+                    <span
+                      aria-hidden
+                      className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink-3"
+                    >
                       Result {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-[0.98rem] font-medium leading-snug">{m}</span>
+                    <span className="text-[0.98rem] font-medium leading-snug">
+                      {m}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -293,7 +411,10 @@ export default function CaseStudyPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {d.beforeAfter.map((r) => (
-                    <tr key={r.label} className="border-b border-line align-top">
+                    <tr
+                      key={r.label}
+                      className="border-b border-line align-top"
+                    >
                       <th scope="row" className="py-4 pr-4 font-semibold">
                         {r.label}
                       </th>
@@ -309,16 +430,36 @@ export default function CaseStudyPage({ params }: Props) {
 
         {d.architecture && d.architecture.length > 0 && (
           <Block index={idx()} title="Architecture">
-            <ol className="grid gap-4 sm:grid-cols-2">
-              {d.architecture.map((a, i) => (
-                <li key={a.title} className="comic-panel rounded-md bg-paper p-5">
-                  <p className="font-mono text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-2 font-semibold">{a.title}</h3>
-                  <p className="mt-1 font-mono text-xs text-accent">{a.component}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{a.detail}</p>
-                </li>
-              ))}
-            </ol>
+            {/* the merchant platform has its own request walkthrough below, so it keeps the overview grid */}
+            {slug === "merchant-platform" || d.architecture.length < 2 ? (
+              <ol className="grid gap-4 sm:grid-cols-2">
+                {d.architecture.map((a, i) => (
+                  <li
+                    key={a.title}
+                    className="comic-panel rounded-md bg-paper p-5"
+                  >
+                    <p className="font-mono text-xs text-ink-3">
+                      {String(i + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-2 font-semibold">{a.title}</h3>
+                    <p className="mt-1 font-mono text-xs text-accent">
+                      {a.component}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                      {a.detail}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <>
+                <p className="mb-6 max-w-2xl text-ink-2">
+                  Step through it one part at a time: what each part is and why
+                  it is there.
+                </p>
+                <ArchitectureWalk steps={d.architecture} name={project.name} />
+              </>
+            )}
           </Block>
         )}
 
@@ -326,13 +467,15 @@ export default function CaseStudyPage({ params }: Props) {
           <>
             <Block index={idx()} title="Walk a request through it">
               <p className="mb-6 max-w-2xl text-ink-2">
-                Pick a hop to see what was hard there, what I chose, and the Terraform behind it.
+                Pick a hop to see what was hard there, what I chose, and the
+                Terraform behind it.
               </p>
               <RequestWalkthrough />
             </Block>
             <Block index={idx()} title="Ship a change">
               <p className="mb-6 max-w-2xl text-ink-2">
-                Every change takes the same six gates to production. Run one, then break a test and watch the deploy never start.
+                Every change takes the same six gates to production. Run one,
+                then break a test and watch the deploy never start.
               </p>
               <ShipSimulator />
             </Block>
@@ -341,26 +484,46 @@ export default function CaseStudyPage({ params }: Props) {
 
         {d.pipeline && d.pipeline.length > 0 && (
           <Block index={idx()} title="Delivery pipeline">
-            <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.85rem] text-term-fg">
-              <div className="flex items-center gap-1.5 border-b border-term-line bg-term-chrome px-4 py-2.5">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-                <span className="ml-3 text-xs text-term-muted">pipeline: {slug}</span>
+            {slug === "merchant-platform" || d.pipeline.length < 2 ? (
+              <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.85rem] text-term-fg">
+                <div className="flex items-center gap-1.5 border-b border-term-line bg-term-chrome px-4 py-2.5">
+                  <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+                  <span className="size-2.5 rounded-full bg-[#febc2e]" />
+                  <span className="size-2.5 rounded-full bg-[#28c840]" />
+                  <span className="ml-3 text-xs text-term-muted">
+                    pipeline: {slug}
+                  </span>
+                </div>
+                <ol className="space-y-3 p-5">
+                  {d.pipeline.map((s, i) => (
+                    <li
+                      key={s.stage}
+                      className="grid gap-1 sm:grid-cols-[11rem_1fr]"
+                    >
+                      <span>
+                        <span className="text-term-accent">✓</span>{" "}
+                        <span className="text-term-muted">
+                          [{i + 1}/{d.pipeline!.length}]
+                        </span>{" "}
+                        {s.stage}
+                      </span>
+                      <span className="text-term-fg-2">
+                        <span className="text-term-info">{s.tool}</span> —{" "}
+                        {s.detail}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-              <ol className="space-y-3 p-5">
-                {d.pipeline.map((s, i) => (
-                  <li key={s.stage} className="grid gap-1 sm:grid-cols-[11rem_1fr]">
-                    <span>
-                      <span className="text-term-accent">✓</span> <span className="text-term-muted">[{i + 1}/{d.pipeline!.length}]</span> {s.stage}
-                    </span>
-                    <span className="text-term-fg-2">
-                      <span className="text-term-info">{s.tool}</span> — {s.detail}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            ) : (
+              <>
+                <p className="mb-6 max-w-2xl text-ink-2">
+                  Every change goes through these stages in order. Run one, then
+                  fail a check and watch the rest never start.
+                </p>
+                <PipelineRun stages={d.pipeline} name={slug} />
+              </>
+            )}
           </Block>
         )}
 
@@ -372,11 +535,15 @@ export default function CaseStudyPage({ params }: Props) {
                 <li key={x.title} className="speech">
                   <h3 className="text-lg font-semibold">{x.title}</h3>
                   <p className="mt-2 text-ink-2">
-                    <span className="font-mono text-xs uppercase tracking-wider text-ink-3">Context · </span>
+                    <span className="font-mono text-xs uppercase tracking-wider text-ink-3">
+                      Context ·{" "}
+                    </span>
                     {x.context}
                   </p>
                   <p className="mt-1">
-                    <span className="font-mono text-xs uppercase tracking-wider text-accent">Decision · </span>
+                    <span className="font-mono text-xs uppercase tracking-wider text-accent">
+                      Decision ·{" "}
+                    </span>
                     {x.decision}
                   </p>
                 </li>
@@ -395,8 +562,13 @@ export default function CaseStudyPage({ params }: Props) {
           <Block index={idx()} title="Incidents and lessons">
             <ul className="grid gap-4 md:grid-cols-2">
               {d.incidents.map((x) => (
-                <li key={x.title} className="comic-panel rounded-md bg-paper p-5">
-                  <p className="inline-block bg-accent px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">{x.severity}</p>
+                <li
+                  key={x.title}
+                  className="comic-panel rounded-md bg-paper p-5"
+                >
+                  <p className="inline-block bg-accent px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+                    {x.severity}
+                  </p>
                   <h3 className="mt-2 font-semibold">{x.title}</h3>
                   <p className="mt-3 text-sm text-ink-2">{x.resolution}</p>
                   <p className="mt-3 text-sm">
@@ -413,7 +585,10 @@ export default function CaseStudyPage({ params }: Props) {
           <Block index={idx()} title="Results">
             <ul className="space-y-3 text-[1.05rem]">
               {d.results.map((r) => (
-                <li key={r} className="relative pl-6 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-3 before:bg-accent">
+                <li
+                  key={r}
+                  className="relative pl-6 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-3 before:bg-accent"
+                >
                   <Md>{r}</Md>
                 </li>
               ))}
@@ -432,11 +607,19 @@ export default function CaseStudyPage({ params }: Props) {
             </ul>
           </Block>
         )}
-        <ShareLinks url={url} title={project.name} label="Share this case study" className="mt-14 border-t-2 border-frame pt-8" />
+        <ShareLinks
+          url={url}
+          title={project.name}
+          label="Share this case study"
+          className="mt-14 border-t-2 border-frame pt-8"
+        />
       </div>
 
       {/* the next chapter: the same orange screentone page the home comic floods into */}
-      <section aria-labelledby="related-title" className="halftone mt-16 border-t-2 border-[#15171a] bg-flood py-20 text-flood-ink">
+      <section
+        aria-labelledby="related-title"
+        className="halftone mt-16 border-t-2 border-[#15171a] bg-flood py-20 text-flood-ink"
+      >
         <div className="container-page">
           <p className="comic-caption comic-caption-light mb-6">Next chapter</p>
           <h2 id="related-title" className="display mb-10 text-4xl">
@@ -444,7 +627,10 @@ export default function CaseStudyPage({ params }: Props) {
           </h2>
           <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {related(project).map((p) => (
-              <li key={p.name} className="[--pmc-ink:#15171a] [--pmc-shade:#15171a]">
+              <li
+                key={p.name}
+                className="[--pmc-ink:#15171a] [--pmc-shade:#15171a]"
+              >
                 <ProjectMorphCard
                   project={{
                     name: p.name,

@@ -20,7 +20,7 @@ export default function NotFound() {
           <p aria-hidden className="sfx mb-6 -rotate-6 self-start text-[clamp(4.5rem,14vw,9rem)]">
             404!
           </p>
-          <p className="comic-caption mb-5 self-start">Chapter missing · Error 404</p>
+          <p className="comic-caption mb-5 self-start">Vol. 404 · Page missing</p>
           <h1 id="nf-title" className="display max-w-2xl text-[clamp(2.5rem,6.5vw,5rem)]">
             This route returned <span className="italic text-accent">nothing.</span>
           </h1>
@@ -44,7 +44,7 @@ export default function NotFound() {
         {/* panel 3: the reader's line */}
         <div className="manga-cell p-6 pb-10 sm:p-8 sm:pb-12">
           <p className="speech max-w-sm text-lg font-semibold">
-            The link may be old or mistyped. Every other chapter is still here.
+            The link may be old or mistyped. Every other volume is still here.
           </p>
         </div>
 

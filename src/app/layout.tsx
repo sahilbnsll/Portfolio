@@ -23,13 +23,14 @@ const sans = localFont({
 });
 const serif = localFont({
   src: [
-    { path: "../fonts/newsreader-latin.woff2", style: "normal", weight: "200 800" },
-    { path: "../fonts/newsreader-italic-latin.woff2", style: "italic", weight: "200 800" },
+    { path: "../fonts/newsreader-latin.woff2", style: "normal", weight: "400 700" },
+    { path: "../fonts/newsreader-italic-latin.woff2", style: "italic", weight: "400 700" },
   ],
   variable: "--font-serif",
   display: "swap",
 });
-/** Comic Neue: manga lettering, for the letter in the contact section. */
+/** Comic Neue: manga lettering (the contact letter, polaroid captions). Never above the fold, so
+ *  it is not preloaded: it loads when first used instead of competing with the hero image. */
 const hand = localFont({
   src: [
     { path: "../fonts/comic-neue-latin.woff2", style: "normal", weight: "400" },
@@ -38,13 +39,15 @@ const hand = localFont({
   ],
   variable: "--font-hand",
   display: "swap",
+  preload: false,
 });
-/** Bangers: comic display caps, for titles and sound effects in the letter. */
+/** Bangers: comic display caps, for titles and sound effects in the letter. Not preloaded (see above). */
 const comic = localFont({
   src: "../fonts/bangers-latin.woff2",
   variable: "--font-comic",
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -80,7 +83,17 @@ export const metadata: Metadata = {
     username: "sahilbnsll",
   },
   twitter: { card: "summary_large_image", site: X_HANDLE, creator: X_HANDLE, title: SITE_TITLE, description: SITE_DESCRIPTION },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Ownership tags for Google Search Console and Bing Webmaster Tools, from Vercel env vars (the
+  // token each tool shows under "HTML tag"). Left out until set.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
 };
 
 export const viewport: Viewport = {

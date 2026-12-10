@@ -7,8 +7,11 @@ export const metadata = metadataFor("cookies");
 const STORAGE = [
   { name: "theme", where: "Local storage", purpose: "Remembers light or dark mode if you pick one.", kept: "Until you clear it" },
   { name: "theme-cord-used", where: "Local storage", purpose: "Stops the theme switch's pull cord swaying as a hint once you've used it.", kept: "Until you clear it" },
+  { name: "eh-seen", where: "Local storage", purpose: "The time of your last visit, so the home page's opening plays only if you haven't been here for a week.", kept: "Until you clear it (updated each visit)" },
+  { name: "sfx", where: "Local storage", purpose: "Remembers whether you turned the sound effects on or off.", kept: "Until you clear it" },
   { name: "eh-splash", where: "Session storage", purpose: "Plays the opening animation only once per visit.", kept: "Until you close the tab" },
-  { name: "Chat conversation", where: "Session storage", purpose: "Keeps your conversation with the assistant when you change page.", kept: "Until you close the tab" },
+  { name: "ink:<page>", where: "Session storage", purpose: "One per page you open, so a page's panels ink in only the first time you see it.", kept: "Until you close the tab" },
+  { name: "chat-v2", where: "Session storage", purpose: "Keeps your conversation with the assistant when you change page.", kept: "Until you close the tab" },
   { name: "Terminal history", where: "Memory", purpose: "Lets you press ↑ for earlier commands in the site terminal.", kept: "Until you reload" },
 ];
 
@@ -18,7 +21,7 @@ export default function CookiesPage() {
       path="/cookies"
       eyebrow="Cookies"
       title="Cookie policy"
-      updated="9 December 2026"
+      updated="10 December 2026"
       summary={
         <p>
           This site sets no cookies of its own, and no tracking or advertising cookies from anyone else. That&apos;s why there is no cookie
@@ -55,7 +58,8 @@ export default function CookiesPage() {
 
       <h2>Analytics</h2>
       <p>
-        Vercel Web Analytics and Speed Insights measure page views and loading times without cookies and without identifying you. See the{" "}
+        Vercel Web Analytics and Speed Insights measure page views and loading times without cookies and without identifying you. The
+        reader count in the header (the eye) shows Vercel&apos;s totals for the whole site and stores nothing in your browser. See the{" "}
         <a href="/privacy">privacy policy</a> for details.
       </p>
 

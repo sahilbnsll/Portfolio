@@ -28,6 +28,8 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   reactStrictMode: true,
+  // when this build was made, for the status page
+  env: { BUILD_TIME: new Date().toISOString() },
   images: {
     // Our own resized copies (scripts/optimize-images.mjs), not the host's metered optimiser:
     // every Image goes through src/components/ui/image.tsx, which passes the loader.
@@ -55,6 +57,9 @@ const nextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
     ];
     if (isProd) security.push({ key: "Content-Security-Policy", value: csp });
+    // Vercel preview and development deployments stay out of search results (see src/app/robots.ts)
+    const vercelEnv = process.env.VERCEL_ENV;
+    if (vercelEnv && vercelEnv !== "production") security.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
     return [
       { source: "/:path*", headers: security },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },

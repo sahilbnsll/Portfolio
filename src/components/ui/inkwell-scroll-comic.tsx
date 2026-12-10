@@ -517,7 +517,7 @@ export default function InkwellScrollComic(props: InkwellScrollComicProps) {
       if (pn) {
         if (pn.dataset.page !== String(page)) {
           pn.dataset.page = String(page);
-          pn.textContent = `Ch. I · p. ${page + 1} / 3 · ${ROMAN[page]}`;
+          pn.textContent = `Vol. I · p. ${page + 1} / 3 · ${ROMAN[page]}`;
         }
         pn.style.opacity = String(open * (1 - span(p, T.flood[0], T.flood[0] + 0.02)));
       }
@@ -676,7 +676,7 @@ export default function InkwellScrollComic(props: InkwellScrollComicProps) {
             ref={pageNoRef}
             className="absolute bottom-3 left-4 z-30 sm:left-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-2 opacity-0"
           >
-            Ch. I · p. 1 / 3 · I
+            Vol. I · p. 1 / 3 · I
           </p>
           <p
             ref={hintRef}

@@ -34,7 +34,7 @@ export default function PageHeader({
       <div className={side ? "manga-sheet md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.42fr)]" : "manga-sheet"}>
         <div className="manga-cell isolate px-5 pb-8 pt-6 sm:px-10 sm:pb-12 sm:pt-9">
           <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
-          <p className="comic-caption mb-6">{chapter ? `Ch. ${chapter} · ${eyebrow}` : eyebrow}</p>
+          <p className="comic-caption mb-6">{chapter ? `Vol. ${chapter} · ${eyebrow}` : eyebrow}</p>
           <h1 className="display max-w-4xl text-[clamp(2.4rem,6.4vw,5.25rem)]">{title}</h1>
           {lead && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">{lead}</div>}
           {children}

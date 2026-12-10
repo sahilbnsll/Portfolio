@@ -42,7 +42,7 @@ export default function TerminalChapter() {
     >
       <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:items-center">
         <div>
-          <p className="comic-caption">Chapter VI — For the terminal-minded</p>
+          <p className="comic-caption">Vol. VI — For the terminal-minded</p>
           <h2
             id="terminal-title"
             className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"

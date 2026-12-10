@@ -61,7 +61,8 @@
         "A Savings Plans, Spot and rightsizing plan, ranked by saving",
         "Tags, budgets and alerts so it stays down"
       ],
-      "proof": "Cut AWS spend 40% at Buyogo ($40K+ a year)"
+      "proof": "Cut AWS spend 40% at Buyogo ($40K+ a year)",
+      "tool": { "label": "Estimate your saving", "href": "/aws-savings" }
     },
     {
       "title": "ClickOps to Terraform",

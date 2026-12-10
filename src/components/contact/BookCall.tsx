@@ -49,7 +49,7 @@ export default function BookCall() {
         href={BOOKING_URL}
         onClick={open}
         aria-haspopup="dialog"
-        className="group inline-flex min-h-14 items-center gap-2.5 rounded-md border-2 border-[#15171A] bg-[#FCD34D] px-6 text-base font-bold text-[#15171A] shadow-[5px_5px_0_#15171A] transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0_#15171A] motion-reduce:transition-none"
+        className="group inline-flex min-h-14 items-center gap-2.5 rounded-md border-2 border-[#15171A] bg-[#FCD34D] px-6 text-base font-bold text-[#15171A] shadow-[5px_5px_0_#15171A] transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15171A] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0_#15171A] motion-reduce:transition-none"
       >
         <CalendarDays aria-hidden className="h-5 w-5 transition-transform group-hover:-rotate-12" />
         Book a 15-min call
@@ -105,7 +105,6 @@ export default function BookCall() {
                 title="Book a 15-minute call with Sahil on Cal.com"
                 onLoad={() => setLoaded(true)}
                 className="relative size-full"
-                allow="payment"
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             )}

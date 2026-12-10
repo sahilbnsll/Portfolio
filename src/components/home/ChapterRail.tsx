@@ -53,7 +53,7 @@ export default function ChapterRail() {
 
   return (
     <nav
-      aria-label="Chapters"
+      aria-label="Volumes"
       className={cn(
         "fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 transition-opacity duration-300 xl:block",
         shown ? "opacity-100" : "pointer-events-none opacity-0",

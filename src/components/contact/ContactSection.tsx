@@ -80,7 +80,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
         <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <p className="comic-caption comic-caption-light">{page ? "Final chapter" : "Chapter X"} — Contact</p>
+              <p className="comic-caption comic-caption-light">Vol. X — Contact</p>
               <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#15171A] bg-[#15171A] px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-white">
                 <span aria-hidden className="size-2 rounded-full bg-[#86EFAC]" />
                 {home.availability.label}: {home.availability.detail}
@@ -94,9 +94,9 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
             </Title>
           </div>
           {/* Sahil himself, taped to the page, with the sound effect beside him */}
-          <div className="relative hidden w-56 justify-self-end lg:block xl:w-64">
-            <Polaroid src="/img/sahil14.jpeg" caption="Say hi, I reply" tilt={4} sizes="16rem" />
-            <span aria-hidden className="sfx contact-sfx pointer-events-none absolute -left-24 -top-6 text-[clamp(3rem,5vw,4.5rem)]">
+          <div className="relative w-40 justify-self-end sm:w-48 lg:w-56 xl:w-64">
+            <Polaroid src="/img/sahil14.jpeg" caption="Say hi, I reply" tilt={4} sizes="(min-width: 1024px) 16rem, 12rem" />
+            <span aria-hidden className="sfx contact-sfx pointer-events-none absolute -left-20 -top-6 text-[clamp(2.4rem,5vw,4.5rem)] sm:-left-24">
               Ping!
             </span>
           </div>

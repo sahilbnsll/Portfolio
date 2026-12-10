@@ -69,6 +69,26 @@ export const PAGES = {
     description:
       "The tools Sahil Bansal uses for DevOps and platform work (AWS, Terraform, Kubernetes, GitHub Actions) and the stack this site is built and tested with.",
   },
+  savings: {
+    path: "/aws-savings",
+    title: "AWS Savings Estimator: Where Your Bill Could Shrink",
+    description:
+      "Estimate what your AWS bill could save from rightsizing, Savings Plans, Spot, storage clean-up and VPC endpoints. A rough range, worked out in your browser.",
+    keywords: ["AWS cost optimization", "AWS savings calculator", "FinOps", "Savings Plans", "Spot instances", "NAT gateway cost"],
+  },
+  incidents: {
+    path: "/incidents",
+    title: "Incidents: Postmortems and Lessons from Production",
+    description:
+      "Postmortems by Sahil Bansal: what broke in production, the root cause, the fix and what changed after, plus config files from the platforms behind them.",
+    keywords: ["postmortem", "incident report", "SRE", "root cause analysis", "production incidents", "Terraform"],
+  },
+  status: {
+    path: "/status",
+    title: "Status: Live Checks, Deploys and Budgets",
+    description:
+      "Is sahilbansal.net up? Live checks from your own browser, the latest production deploys from Vercel, and the performance budgets every build must meet.",
+  },
 } as const;
 
 type PageKey = keyof typeof PAGES;

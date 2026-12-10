@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       path="/privacy"
       eyebrow="Privacy"
       title="Privacy policy"
-      updated="9 December 2026"
+      updated="10 December 2026"
       summary={
         <ul className="list-disc space-y-2 pl-5">
           <li>No accounts, no ads, and no tracking or advertising cookies.</li>
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
       <h3>Analytics and performance</h3>
       <p>
         I use Vercel Web Analytics and Speed Insights to see which pages are read and how fast they load. They do not use cookies, do not
-        identify you across sites, and report only aggregated numbers such as page views, country, browser and loading times.
+        identify you across sites, and report only aggregated numbers such as page views, country, browser and loading times. The reader
+        count in the header and the status page show those same site-wide totals, never anything about one visitor.
       </p>
 
       <h3>Hosting logs</h3>

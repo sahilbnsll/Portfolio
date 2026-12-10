@@ -1168,9 +1168,9 @@ export default function EditorialHero(props: EditorialHeroProps) {
             {/* the volume cover's furniture: the volume number and the blurb */}
             <p aria-hidden className="eh-vol eh-anim eh-fade" style={d(0.7)}>
               <span className="eh-vol-no">
-                Vol.<b>01</b>
+                Vol.<b>I–X</b>
               </span>
-              <span className="eh-vol-blurb">Platform engineering, in ten chapters.</span>
+              <span className="eh-vol-blurb">Platform engineering, in ten volumes.</span>
             </p>
             <div ref={introRef} className="eh-intro">
               <p className="eh-roles eh-anim eh-write" style={d(0.8)}>

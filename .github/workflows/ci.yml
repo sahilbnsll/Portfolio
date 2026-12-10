@@ -1,0 +1,71 @@
+# Every push to master and every pull request: lint, types and unit tests; then the production
+# build, the end-to-end, accessibility and screenshot checks against it, and the speed budget
+# (perf-budget.json) on the home page. No secrets needed: without the Vercel token the live-data
+# pieces (reader count, deploy history) hide, as they do for anyone when Vercel is down.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  site:
+    name: Build, end-to-end, budgets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NEXT_DIST_DIR: .next-prod
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+
+      - name: End-to-end, accessibility and screenshots
+        run: npx playwright test --workers=2
+        env:
+          E2E_PROD: 1
+          E2E_PORT: 3002
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
+
+      - name: Speed budget
+        run: |
+          npx next start -p 3001 &
+          for i in $(seq 90); do curl -sf -o /dev/null http://localhost:3001/ && break; sleep 1; done
+          npm run perf:budget
