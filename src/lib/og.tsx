@@ -91,9 +91,9 @@ export function clip(text: string, max: number): string {
 }
 
 /** The site's own address for this request (so local and preview builds fetch their own files). */
-function origin(): string {
+async function origin(): Promise<string> {
   try {
-    const h = headers();
+    const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     if (host) {
       const local = /^(localhost|127\.|\[::1\])/.test(host);
@@ -108,7 +108,7 @@ function origin(): string {
 /** A picture from public/img/og/, or null if it can't be fetched. */
 export async function ogPicture(name: string): Promise<ArrayBuffer | null> {
   try {
-    const res = await fetch(`${origin()}/img/og/${name}.jpg`);
+    const res = await fetch(`${await origin()}/img/og/${name}.jpg`);
     return res.ok ? await res.arrayBuffer() : null;
   } catch {
     return null;

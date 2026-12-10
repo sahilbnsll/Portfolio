@@ -30,7 +30,7 @@ import {
 } from "@/lib/seo";
 import type { Project } from "@/lib/schemas";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 const find = (slug: string) =>
   PROJECTS.find((p) => getProjectSlug(p)?.toLowerCase() === slug.toLowerCase());
@@ -43,8 +43,9 @@ export function generateStaticParams() {
     .map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const project = find(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = find(slug);
   if (!project)
     return {
       title: "Project not found",
@@ -58,8 +59,10 @@ export function generateMetadata({ params }: Props): Metadata {
   ]);
   return pageMetadata({
     title,
+    // a long name drops " | Sahil Bansal" rather than being cut off in search results
+    absoluteTitle: title.length + " | Sahil Bansal".length > 62,
     description,
-    path: `/projects/${params.slug}`,
+    path: `/projects/${slug}`,
     keywords: [
       ...project.tags,
       ...(project.category ? [project.category] : []),
@@ -210,8 +213,9 @@ function related(project: Project) {
     .map((x) => x.p);
 }
 
-export default function CaseStudyPage({ params }: Props) {
-  const project = find(params.slug);
+export default async function CaseStudyPage({ params }: Props) {
+  const { slug: requested } = await params;
+  const project = find(requested);
   if (!project) notFound();
   const slug = getProjectSlug(project)!;
   const d = project.detail ?? {};

@@ -960,7 +960,8 @@ function Figure({
         fetchPriority={ink ? undefined : "high"}
         draggable={false}
         className={ink ? "eh-portrait" : "eh-portrait eh-anim eh-portrait-in"}
-        style={{ x: drift.portraitX, ...(ink ? {} : d(0.4)) }}
+        // starts early: the portrait is the largest paint, so its wait is the page's LCP
+        style={{ x: drift.portraitX, ...(ink ? {} : d(0.15)) }}
       />
     </div>
   );

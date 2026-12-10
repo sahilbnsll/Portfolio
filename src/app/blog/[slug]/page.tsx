@@ -12,7 +12,7 @@ import blogContent from "@/data/blog-content.json";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, sourceLabel, topicOf, hrefOf } from "@/lib/blog";
 import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 const CONTENT = new Map((blogContent.posts as { slug: string; content: string }[]).map((p) => [p.slug, p.content]));
 const findPost = (slug: string) => POSTS.find((p) => slugOf(p) === slug && !p.comingSoon);
@@ -26,8 +26,9 @@ export function generateStaticParams() {
     .map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const post = findPost(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = findPost(slug);
   if (!post) return { title: "Article not found", robots: { index: false, follow: true } };
   const title = post.seoTitle ?? post.title;
   return pageMetadata({
@@ -37,18 +38,19 @@ export function generateMetadata({ params }: Props): Metadata {
       `${post.readingTime ? `A ${post.readingTime}-minute read` : "An article"} by Sahil Bansal, ${JOB_TITLE}.`,
       `By Sahil Bansal, ${JOB_TITLE}.`,
     ]),
-    path: `/blog/${params.slug}`,
+    path: `/blog/${slug}`,
     keywords: [...post.tags, topicOf(post).label, "Sahil Bansal"],
     ogType: "article",
     article: { publishedTime: post.date, section: topicOf(post).label, tags: post.tags },
   });
 }
 
-export default function PostPage({ params }: Props) {
-  const post = findPost(params.slug);
-  const content = CONTENT.get(params.slug);
+export default async function PostPage({ params }: Props) {
+  const { slug } = await params;
+  const post = findPost(slug);
+  const content = CONTENT.get(slug);
   if (!post || !content) notFound();
-  const url = `${SITE_URL}/blog/${params.slug}`;
+  const url = `${SITE_URL}/blog/${slug}`;
   const topic = topicOf(post);
   const more = relatedPosts(post, 3).filter((p) => !p.comingSoon);
 
@@ -75,7 +77,7 @@ export default function PostPage({ params }: Props) {
       <JsonLd
         data={breadcrumbSchema([
           ["Blog", "/blog"],
-          [post.title, `/blog/${params.slug}`],
+          [post.title, `/blog/${slug}`],
         ])}
       />
 

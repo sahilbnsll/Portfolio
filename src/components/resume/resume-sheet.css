@@ -1,6 +1,6 @@
 /*
  * The résumé sheet (ResumeSheet.tsx). A document, not a page of the site: always black on white,
- * in either theme, sized in em so one font-size sets the whole scale (15px on screen, 9.5pt on paper).
+ * in either theme, sized in em so one font-size sets the whole scale (15px on screen, 9pt on paper).
  */
 
 .rs {
@@ -234,7 +234,7 @@
     background: #fff !important;
   }
   .rs {
-    font-size: 9.3pt;
+    font-size: 9pt; /* 9.3pt ran to a second page once the freelance roles were added */
     border: 0;
     border-radius: 0;
     box-shadow: none;

@@ -15,8 +15,9 @@ const POSTS = (blogData.posts ?? []) as (BlogPost & { readingTime?: number; tags
 const formatDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-export default async function Image({ params }: { params: { slug: string } }) {
-  const post = POSTS.find((p) => !isExternalBlogPost(p) && getBlogSlug(p) === params.slug);
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = POSTS.find((p) => !isExternalBlogPost(p) && getBlogSlug(p) === slug);
   // Long titles leave less room for the description.
   const bodyMax = !post ? 0 : post.title.length > 80 ? 0 : post.title.length > 50 ? 110 : 150;
   return ogCard({

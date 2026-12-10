@@ -58,7 +58,7 @@ export default function PageFolio() {
 
   if (home) return null;
   return (
-    <div aria-hidden className="page-folio">
+    <div aria-hidden className="page-folio print:hidden">
       <span className="pointer-events-none fixed inset-x-0 top-16 z-40 h-[3px] bg-frame/10">
         <span ref={barRef} className="block h-full origin-left scale-x-0 bg-accent" />
       </span>

@@ -171,6 +171,7 @@
       "description": "**Problem:** Astha, a social media manager, had her work spread across LinkedIn, Instagram and YouTube, and nothing that showed a hiring manager or a client what she plans, shoots and delivers in one place.\n**Solution:** Designed and built her portfolio from her brief: a bold editorial home page in nine chapters, three brand case studies, a platform playbook, a six-step process with a sample content calendar, and 20 of her published posts that play right on the page, with a downloadable résumé and portfolio PDF.\n**Impact:** One link she can send instead of five, with structured data, share images and a web manifest so it reads well in search and in a LinkedIn preview. In her words, it \"truly reflects my professional identity\".",
       "summary": "A client portfolio for a social media manager: nine editorial chapters, three brand case studies and 20 real posts that play in place.",
       "image": "/img/project-astha-portfolio.jpg",
+      "imageFit": "contain",
       "category": "Web Apps",
       "updated": "2026-12-09",
       "metrics": [
@@ -247,6 +248,7 @@
       "description": "**Problem:** Travel and café photos sit unsorted in a camera roll or get lost in a social feed, with no sense of where they were taken, which trip they belong to, or the story behind them.\n**Solution:** Built a photo-first journal where every postcard is a file in the repository: a build-time pipeline validates each entry, measures every photo, reads places from the photographs' own GPS, and generates a static site with trips, cafés, places, a WebGL globe, a live route map, search and a visitor guest book.\n**Impact:** 282 postcards (28 of them silent video clips), 3 trips, 11 cafés and 18 places, prerendered as 665 static pages with per-page share images, an image and video sitemap, an RSS feed and 0 npm audit vulnerabilities.",
       "summary": "A photo-first travel and café journal: 282 postcards as files in the repo, validated at build, mapped from their own GPS and prerendered as 665 static pages.",
       "image": "/img/project-mypostcards-share.jpg",
+      "imageFit": "contain",
       "category": "Web Apps",
       "updated": "2026-10-30",
       "metrics": [
@@ -271,11 +273,6 @@
           "name": "Live",
           "href": "https://mypostcards.sahilbansal.net/",
           "icon": "external-link"
-        },
-        {
-          "name": "GitHub",
-          "href": "https://github.com/sahilbnsll/mypostcards",
-          "icon": "github"
         }
       ],
       "detail": {
@@ -428,6 +425,7 @@
       "description": "**Problem:** Rays of Wisdom Society needed a page for the 9th International Ancient Arts Festival (two evenings at Kamani Auditorium, New Delhi) that could hand out free entry passes and let volunteers check guests in at the door, without paper lists or a ticketing platform.\n**Solution:** Designed and built, as a freelance client project, a Next.js event site with a live e-pass maker that issues a numbered pass with a QR code, and a PIN-protected gate console where staff scan passes with a phone camera and get one clear verdict per guest.\n**Impact:** One pass admits up to 4 people, check-ins are race-safe across gate phones, private pages stay out of search, and Lighthouse scores 100 for accessibility, best practices and SEO.",
       "summary": "Freelance event site for Rays of Wisdom Society: a live e-pass maker with QR codes and a PIN-protected, race-safe gate check-in console.",
       "image": "/img/project-iaaf-2026.jpg",
+      "imageFit": "contain",
       "category": "Web Apps",
       "updated": "2026-10-30",
       "metrics": [
@@ -1062,6 +1060,7 @@
       "description": "**Problem:** FTP ingress was a bottleneck with frequent downtime, costing clients money.\n**Solution:** Built a 99.99% available multi-tenant SFTP gateway with automated AWS provisioning.\n**Impact:** Zero unplanned downtime; supports 500+ merchants simultaneously.",
       "summary": "Highly available SFTP ingress on AWS that onboards hundreds of merchants without sacrificing reliability.",
       "image": "/img/project-merchant-platform.png",
+      "imageFit": "contain",
       "category": "Infrastructure & DevOps",
       "metrics": [
         "99.99% platform availability",
@@ -1198,6 +1197,7 @@
       "description": "**Problem:** Analytics queries took minutes to return, blocking decision-making.\n**Solution:** Architected a real-time ELT pipeline using Dagster, DLT, and ClickHouse.\n**Impact:** Query latency reduced from 5–10 minutes to under 100ms, enabling real-time dashboards.",
       "summary": "Real-time ELT stack with Dagster and ClickHouse that turns minute-long analytics waits into sub-100ms dashboards.",
       "image": "/img/project-data-pipeline.webp",
+      "imageFit": "contain",
       "category": "Data & Analytics",
       "metrics": [
         "Minutes → sub-100ms queries",

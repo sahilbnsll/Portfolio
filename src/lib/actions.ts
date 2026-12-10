@@ -66,7 +66,8 @@ export async function sendMessage(_prev: ContactState, form: FormData): Promise<
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors, values };
   }
 
-  const ip = (headers().get("x-forwarded-for") ?? "").split(",")[0].trim() || headers().get("x-real-ip") || "unknown";
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
   if (rateLimited(ip)) {
     return { status: "error", message: `That's a lot of messages in a short time. Please wait a while, or email me at ${CONTACT_EMAIL}.`, values };
   }

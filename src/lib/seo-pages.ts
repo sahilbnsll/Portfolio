@@ -61,7 +61,7 @@ export const PAGES = {
     path: "/now",
     title: "Now: What Sahil Is Working On",
     description:
-      "What Sahil Bansal, DevOps and platform engineer, is doing now: building BNYPay's AWS foundation at BNY Finserv, writing about production, and what he is open to next.",
+      "What Sahil Bansal, DevOps and platform engineer, is doing now: building BNYPay's AWS foundation at BNY Finserv, writing, and what he is open to next.",
   },
   uses: {
     path: "/uses",
@@ -71,7 +71,7 @@ export const PAGES = {
   },
   savings: {
     path: "/aws-savings",
-    title: "AWS Savings Estimator: Where Your Bill Could Shrink",
+    title: "AWS Savings Estimator: Where Your Bill Shrinks",
     description:
       "Estimate what your AWS bill could save from rightsizing, Savings Plans, Spot, storage clean-up and VPC endpoints. A rough range, worked out in your browser.",
     keywords: ["AWS cost optimization", "AWS savings calculator", "FinOps", "Savings Plans", "Spot instances", "NAT gateway cost"],

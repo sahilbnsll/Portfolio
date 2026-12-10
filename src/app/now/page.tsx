@@ -81,7 +81,7 @@ export default function NowPage() {
       k: "This site",
       body: <p>Redrawn as a manga in December 2026: every page a printed page, with sound effects you can mute.</p>,
     },
-  ].filter((p): p is { k: string; body: JSX.Element; wide?: boolean } => Boolean(p));
+  ].filter((p): p is { k: string; body: React.JSX.Element; wide?: boolean } => Boolean(p));
 
   return (
     <>
