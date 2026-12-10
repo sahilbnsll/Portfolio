@@ -64,7 +64,7 @@ export default function PageFolio() {
       </span>
       <p
         ref={boxRef}
-        className="pointer-events-none fixed bottom-4 left-4 z-40 border-2 border-frame bg-paper px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink opacity-0 shadow-[2px_2px_0_rgb(var(--shade))] transition-opacity duration-300 sm:left-6"
+        className="pointer-events-none fixed bottom-4 left-4 z-40 border-2 border-frame glass px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink opacity-0 shadow-[2px_2px_0_rgb(var(--shade))] transition-opacity duration-300 sm:left-6"
       >
         <span ref={numRef} />
       </p>

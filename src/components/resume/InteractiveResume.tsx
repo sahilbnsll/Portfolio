@@ -252,7 +252,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
 
       {/* ── the search, pinned while you read ── */}
       <div className="sticky top-[4.5rem] z-30 -mx-1 sm:top-20">
-        <div className="comic-panel rounded-md bg-panel/95 p-4 backdrop-blur-md sm:p-5">
+        <div className="comic-panel glass-strong rounded-md p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <label className="relative block lg:w-80 lg:shrink-0">
               <span className="sr-only">Search the résumé</span>

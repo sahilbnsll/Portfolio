@@ -313,10 +313,39 @@ html.dark {
    * Screentone: the dot screen manga uses for shading. Speech: a bubble with a tail.
    * Speed lines: radial strokes for a page that should feel like an impact.
    */
+  /*
+   * Glass: the frosted layers that float over the page (the header, menus and popovers, captions
+   * laid on photos, the volume rail, the assistant, the terminal). The comic's own panels stay solid
+   * ink and paper; glass keeps their ink border and hard shadow, so it still reads as print.
+   * Solid again where the browser can't blur or the reader asks for less transparency (below).
+   */
+  .glass,
+  .glass-strong,
+  .comic-caption,
+  .narration {
+    background-color: rgb(var(--paper) / 0.62);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
+  /* for layers that hold paragraphs or long lists */
+  .glass-strong {
+    background-color: rgb(var(--paper) / 0.82);
+  }
+  /* captions sit on busy photographs: a little more paper behind the small type */
+  .comic-caption,
+  .narration {
+    background-color: rgb(var(--paper) / 0.74);
+  }
+  .glass-dark {
+    background-color: rgb(var(--term-bg) / 0.8);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
   .comic-caption {
     display: inline-block;
     border: 2px solid rgb(var(--frame));
-    background: rgb(var(--paper));
     padding: 0.3rem 0.65rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.7rem;
@@ -388,7 +417,6 @@ html.dark {
   /* a narration box: the caption that sits in the corner of a panel and tells the story */
   .narration {
     border: 2px solid rgb(var(--frame));
-    background: rgb(var(--paper));
     padding: 0.55rem 0.8rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.8rem;
@@ -1011,6 +1039,9 @@ html.ink-in [data-chapter] .speech {
     animation: book-in 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
   .book-dialog[open]::backdrop {
+    background: rgb(var(--ink) / 0.28);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     animation: book-fade 0.25s ease;
   }
 }
@@ -1061,5 +1092,33 @@ html.ink-in [data-chapter] .speech {
 @media (min-width: 768px) {
   .sky-slot-box {
     height: calc(160px + min(0.563 * (100cqw - 120px) + 40px, 620px));
+  }
+}
+
+/* Glass falls back to solid paper where it can't blur, and for readers who ask for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .comic-caption,
+  .narration {
+    background-color: rgb(var(--paper));
+  }
+  .glass-dark {
+    background-color: rgb(var(--term-bg));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .comic-caption,
+  .narration {
+    background-color: rgb(var(--paper));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-dark {
+    background-color: rgb(var(--term-bg));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

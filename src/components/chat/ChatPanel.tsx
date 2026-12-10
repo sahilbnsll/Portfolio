@@ -235,7 +235,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           onClose();
         }
       }}
-      className="fixed inset-0 z-[80] flex flex-col bg-paper text-ink sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(40rem,calc(100svh-6rem))] sm:w-[25rem] sm:rounded-md sm:border-2 sm:border-frame sm:shadow-[6px_6px_0_rgb(var(--shade))]"
+      className="glass-strong fixed inset-0 z-[80] flex flex-col text-ink sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(40rem,calc(100svh-6rem))] sm:w-[25rem] sm:rounded-md sm:border-2 sm:border-frame sm:shadow-[6px_6px_0_rgb(var(--shade))]"
     >
       <header className="screentone flex items-center gap-3 border-b-2 border-frame bg-panel px-4 py-3 sm:rounded-t-[4px]">
         <span className="relative">

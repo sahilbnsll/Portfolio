@@ -679,7 +679,9 @@ export function PaperPlane({
   className,
   style,
 }: PaperPlaneProps) {
-  const sc2 = "pp" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  // Scopes the styles below. Named from the only prop they use, not useId: the id the server
+  // renders and the one the browser hydrates can differ, and the class must match on both.
+  const sc2 = "pp-" + accent.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
   const [phase, setPhase] = React.useState<Phase>("write");
   const [outcome, setOutcome] = React.useState<Outcome>({ state: "pending" });
   const [data, setData] = React.useState<PaperPlaneData>({ name: "", email: "", company: "", message: "", website: "" });

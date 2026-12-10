@@ -71,7 +71,10 @@
   margin: 0;
   padding: 7px 11px 8px;
   border: 2px solid var(--isc-ink);
-  background: var(--isc-cream);
+  /* frosted, like the site's other captions on photos (globals.css, "Glass") */
+  background: color-mix(in srgb, var(--isc-cream) 74%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
   color: var(--isc-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--isc-cap-fs, 13px);
@@ -167,5 +170,18 @@
 @media (prefers-reduced-motion: reduce) {
   .isc-caret {
     animation: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .isc-cap {
+    background: var(--isc-cream);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .isc-cap {
+    background: var(--isc-cream);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

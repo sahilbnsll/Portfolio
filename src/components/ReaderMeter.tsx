@@ -91,7 +91,7 @@ export default function ReaderMeter({ className }: { className?: string }) {
           id={id}
           role="region"
           aria-label="Readership"
-          className="reader-panel absolute right-0 top-[calc(100%+0.6rem)] z-[90] w-[min(23rem,calc(100vw-2rem))] border-2 border-frame bg-paper p-5 text-ink shadow-[6px_6px_0_rgb(var(--shade))]"
+          className="reader-panel absolute right-0 top-[calc(100%+0.6rem)] z-[90] w-[min(23rem,calc(100vw-2rem))] border-2 border-frame glass-strong p-5 text-ink shadow-[6px_6px_0_rgb(var(--shade))]"
         >
           <p className="comic-caption">Readership</p>
           <p className="mt-4 flex items-baseline gap-2">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { ArrowUpRight, CalendarDays, Check, FileDown, Send, SquareTerminal } from "lucide-react";
 import type { ChatAction, MessageDraft } from "@/lib/chat-actions";
 import { sendMessage, type ContactState } from "@/lib/actions";
@@ -84,7 +84,7 @@ function opening(hiring: boolean, d: MessageDraft): string {
 /** A message the visitor checks, completes and sends; it goes through the contact form's checks. */
 function MessageCard({ hiring, draft }: { hiring: boolean; draft: MessageDraft }) {
   const id = useId();
-  const [state, action] = useFormState<ContactState, FormData>(sendMessage, { status: "idle" });
+  const [state, action] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
   const [startedAt, setStartedAt] = useState("");
   const [text, setText] = useState(() => opening(hiring, draft));
   const status = useRef<HTMLParagraphElement>(null);

@@ -66,11 +66,11 @@ export default function Header() {
       data-site-header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300",
-        solid ? "border-b-2 border-frame bg-paper/95 backdrop-blur-md" : "border-b-2 border-transparent",
+        solid ? cn("border-b-2 border-frame", open ? "glass-strong" : "glass") : "border-b-2 border-transparent",
         // CSS decides on first paint too, so a phone never sees the header slide in
         home && !pastHero && !open && "md:-translate-y-full",
       )}
-      {...({ inert: hidden ? "" : undefined } as object)}
+      inert={hidden}
     >
       <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-6">
         <Link href="/" className="font-sans text-lg font-black uppercase tracking-[-0.04em] text-accent">

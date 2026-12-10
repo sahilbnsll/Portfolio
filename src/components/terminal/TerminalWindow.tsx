@@ -180,7 +180,7 @@ export default function TerminalWindow() {
         aria-hidden="true"
         data-show={showScrim}
         onClick={minimize}
-        className="fixed inset-0 z-[890] touch-none bg-black/45 transition-opacity duration-standard ease-enter data-[show=false]:pointer-events-none data-[show=false]:opacity-0"
+        className="fixed inset-0 z-[890] touch-none bg-black/35 backdrop-blur-[3px] transition-opacity duration-standard ease-enter data-[show=false]:pointer-events-none data-[show=false]:opacity-0"
       />
 
       <m.div
@@ -204,7 +204,7 @@ export default function TerminalWindow() {
         onFocus={() => setActive(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setActive(false)}
         className={[
-          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border-2 border-[#0b0a09] bg-term text-term-fg shadow-e3 outline-none",
+          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border-2 border-[#0b0a09] glass-dark text-term-fg shadow-e3 outline-none",
           "transition-[width,height,bottom,border-radius] duration-emphasized ease-enter",
           // Phone: a bottom sheet that stops above the keyboard.
           "bottom-[var(--kb,0px)] h-[min(78dvh,40rem)] max-h-[calc(100dvh-var(--kb,0px)-0.75rem)] w-full rounded-t-lg border-b-0",
