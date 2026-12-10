@@ -121,7 +121,8 @@ export default function ReaderMeter({ className }: { className?: string }) {
 
           {/* thirty inked bars; the chosen period is inked, the rest pencilled; today in orange */}
           <figure className="mt-5">
-            <div className="screentone relative flex h-28 items-end gap-[3px] border-b-2 border-frame px-0.5" aria-hidden>
+            {/* pt-4: headroom for the "max" label, so the tallest bar stops under it */}
+            <div className="screentone relative flex h-32 items-end gap-[3px] border-b-2 border-frame px-0.5 pt-4" aria-hidden>
               {stats.days.map((d, i) => {
                 const inRange = i >= stats.days.length - span.days;
                 const today = i === stats.days.length - 1;
@@ -137,7 +138,7 @@ export default function ReaderMeter({ className }: { className?: string }) {
                   />
                 );
               })}
-              <span className="absolute right-0 top-0 font-mono text-[0.6rem] text-ink-2">{max} max</span>
+              <span className="absolute right-0.5 top-0 font-mono text-[0.6rem] leading-none text-ink-2">{max} max</span>
             </div>
             <figcaption className="mt-1.5 flex justify-between font-mono text-[0.6rem] uppercase tracking-[0.08em] text-ink-2">
               <span>{first ? fmtDay(first.date) : ""}</span>

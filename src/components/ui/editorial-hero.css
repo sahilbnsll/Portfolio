@@ -108,11 +108,11 @@ html.eh-skip .eh-hero {
 }
 @keyframes eh-portrait {
   from {
-    clip-path: inset(100% 0 0 0);
+    clip-path: inset(100% 2px 0 2px);
     transform: scale(1.06);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0 2px 0 2px);
   }
 }
 
@@ -1278,6 +1278,11 @@ html.eh-seen .eh-mask > span {
     drop-shadow(2px 3px 0 rgb(21 23 26 / 0.18));
   -webkit-mask-image: radial-gradient(ellipse 50% 100% at 54% 18%, #000 calc(100% - 2.5px), transparent 100%);
   mask-image: radial-gradient(ellipse 50% 100% at 54% 18%, #000 calc(100% - 2.5px), transparent 100%);
+  /* The cut-out's outermost pixel columns are solid from the shoulders down. The mask hides them,
+     but while the portrait drifts by fractions of a pixel they bled through as a flickering 1px
+     line beside the photo; clipping 2px off each side leaves no edge to bleed. (The entrance's
+     keyframes end on the same inset.) */
+  clip-path: inset(0 2px 0 2px);
 }
 /* the spotlight shows the photograph in colour, as everywhere else on the site */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {

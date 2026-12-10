@@ -14,7 +14,6 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { play } from "@/lib/sfx";
 
 type DocVT = Document & {
   startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
@@ -50,7 +49,6 @@ export default function PageTurn() {
       e.preventDefault();
       const html = document.documentElement;
       html.dataset.turn = "";
-      play("flip");
       const turn = doc.startViewTransition(
         () =>
           new Promise<void>((resolve) => {

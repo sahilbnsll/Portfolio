@@ -1122,3 +1122,16 @@ html.ink-in [data-chapter] .speech {
     backdrop-filter: none;
   }
 }
+
+/* a special move landing (the character sheet's move list) */
+@keyframes move-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.4em) skewX(-8deg) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .move-in {
+    animation: move-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

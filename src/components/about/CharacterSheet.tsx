@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SpecialMoves from "./SpecialMoves";
 import Image from "@/components/ui/image";
 import skillsData from "@/data/skills.json";
 import projectsData from "@/data/projects.json";
@@ -7,7 +7,7 @@ import certificationsData from "@/data/certifications.json";
 
 /**
  * A manga character profile, the page a volume prints before chapter one: portrait, class, stats,
- * abilities and a special move. Every value comes from the site's own data (skill levels from
+ * abilities and a move list. Every value comes from the site's own data (skill levels from
  * skills.json, results from the case studies), so the sheet can never claim more than the résumé.
  */
 
@@ -93,14 +93,7 @@ export default function CharacterSheet({ portrait }: { portrait: { src: string; 
         {/* the special move */}
         <div className="manga-cell relative isolate overflow-hidden p-6 sm:p-7">
           <span aria-hidden className="speed-lines absolute inset-0 -z-10" />
-          <p className="comic-caption">Special move</p>
-          <p className="sfx mt-5 text-[clamp(1.9rem,4vw,2.6rem)]">ClickOps → Code!</p>
-          <p className="mt-4 max-w-sm text-sm text-ink-2">
-            Moves a whole AWS estate out of the console and into reviewed Terraform, then cuts the bill on the way through.{" "}
-            <Link href="/projects/iac-migration" className="font-semibold text-accent underline underline-offset-4">
-              See it used
-            </Link>
-          </p>
+          <SpecialMoves />
         </div>
 
         {/* abilities and the record */}

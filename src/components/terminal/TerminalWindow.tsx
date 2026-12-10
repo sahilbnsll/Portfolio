@@ -107,14 +107,25 @@ export default function TerminalWindow() {
     if (el && stickRef.current) el.scrollTop = el.scrollHeight;
   }, [entries, busy, typing, draft]);
 
-  // ── Phones: sit above the on-screen keyboard ───────────────────────────────
+  // ── Stay in the part of the page you can see ──────────────────────────────
+  // Phones: sit above the on-screen keyboard (--kb). Everywhere: when the page is pinch-zoomed, a
+  // fixed element is pinned to the whole page, not to the zoomed-in view, so scrolling slid the
+  // window down and out of sight. The --vv-* gaps keep it inside the visible part.
   useEffect(() => {
     const vv = window.visualViewport;
-    if (!vv || !touch || state !== "open") return;
+    if (!vv || state === "closed") return;
     const root = document.documentElement;
+    const vars = ["--kb", "--vv-l", "--vv-r", "--vv-b", "--vv-w", "--vv-h"];
     const update = () => {
-      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      root.style.setProperty("--kb", kb > 80 ? `${Math.round(kb)}px` : "0px");
+      // clientWidth/Height: the area fixed elements are placed in (without the scrollbar)
+      const below = Math.max(0, root.clientHeight - vv.height - vv.offsetTop);
+      const px = (n: number) => `${Math.round(n)}px`;
+      root.style.setProperty("--kb", touch && below > 80 ? px(below) : "0px");
+      root.style.setProperty("--vv-l", px(Math.max(0, vv.offsetLeft)));
+      root.style.setProperty("--vv-r", px(Math.max(0, root.clientWidth - vv.width - vv.offsetLeft)));
+      root.style.setProperty("--vv-b", px(below));
+      root.style.setProperty("--vv-w", px(vv.width));
+      root.style.setProperty("--vv-h", px(vv.height));
     };
     update();
     vv.addEventListener("resize", update);
@@ -122,7 +133,7 @@ export default function TerminalWindow() {
     return () => {
       vv.removeEventListener("resize", update);
       vv.removeEventListener("scroll", update);
-      root.style.removeProperty("--kb");
+      for (const v of vars) root.style.removeProperty(v);
     };
   }, [touch, state]);
 
@@ -204,16 +215,17 @@ export default function TerminalWindow() {
         onFocus={() => setActive(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setActive(false)}
         className={[
-          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border-2 border-[#0b0a09] glass-dark text-term-fg shadow-e3 outline-none",
+          "group/win fixed inset-x-0 z-[900] mx-auto flex flex-col overflow-hidden border-2 border-[#0b0a09] bg-term text-term-fg shadow-e3 outline-none",
           "transition-[width,height,bottom,border-radius] duration-emphasized ease-enter",
           // Phone: a bottom sheet that stops above the keyboard.
           "bottom-[var(--kb,0px)] h-[min(78dvh,40rem)] max-h-[calc(100dvh-var(--kb,0px)-0.75rem)] w-full rounded-t-lg border-b-0",
           "data-[maximized=true]:h-[calc(100dvh-var(--kb,0px))] data-[maximized=true]:max-h-none data-[maximized=true]:rounded-none",
-          // Desktop: a window floating at the bottom centre, or nearly full screen.
-          "md:bottom-5 md:h-[min(34rem,72dvh)] md:max-h-none md:w-[min(60rem,calc(100vw-2.5rem))] md:rounded-md md:border-b-2",
+          // Desktop: a window floating at the bottom centre of what you can see, or nearly full screen.
+          "md:left-[var(--vv-l,0px)] md:right-[var(--vv-r,0px)] md:bottom-[calc(1.25rem+var(--vv-b,0px))]",
+          "md:h-[min(34rem,calc(var(--vv-h,100dvh)*0.72))] md:max-h-none md:w-[min(60rem,calc(var(--vv-w,100vw)-2.5rem))] md:rounded-md md:border-b-2",
           // Inked like a comic panel on desktop: a heavy frame and a hard orange shadow, in both themes.
           "md:shadow-[8px_8px_0_#fb923c] md:data-[maximized=true]:shadow-[6px_6px_0_#fb923c]",
-          "md:data-[maximized=true]:bottom-3 md:data-[maximized=true]:h-[calc(100dvh-1.5rem)] md:data-[maximized=true]:w-[calc(100vw-1.5rem)] md:data-[maximized=true]:rounded-md",
+          "md:data-[maximized=true]:bottom-[calc(0.75rem+var(--vv-b,0px))] md:data-[maximized=true]:h-[calc(var(--vv-h,100dvh)-1.5rem)] md:data-[maximized=true]:w-[calc(var(--vv-w,100vw)-1.5rem)] md:data-[maximized=true]:rounded-md",
         ].join(" ")}
       >
         {/* Title bar */}
@@ -324,7 +336,7 @@ export default function TerminalWindow() {
             initial={{ opacity: 0, y: 14, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.16, duration: 0.28, ease: EASE_OUT_STRONG } }}
             exit={{ opacity: 0, y: 14, scale: 0.9, transition: { duration: 0.16 } }}
-            className="fixed bottom-[calc(1rem+var(--kb,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-md border-2 border-[#0b0a09] bg-term px-3.5 py-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-term-fg shadow-[4px_4px_0_#fb923c] outline-none transition-[color,box-shadow] duration-quick hover:text-term-accent hover:shadow-[5px_5px_0_#fb923c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
+            className="fixed bottom-[calc(1rem+var(--kb,0px))] md:bottom-[calc(1rem+var(--vv-b,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-md border-2 border-[#0b0a09] bg-term px-3.5 py-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-term-fg shadow-[4px_4px_0_#fb923c] outline-none transition-[color,box-shadow] duration-quick hover:text-term-accent hover:shadow-[5px_5px_0_#fb923c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
           >
             <span aria-hidden="true" className="flex gap-1">
               <span className="size-2.5 rounded-full border-[1.5px] border-[#0b0a09] bg-[#ff5f57]" />

@@ -11,7 +11,7 @@
  */
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Award, CalendarDays, Check, Copy, Download, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, PenLine, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sfx } from "@/lib/sfx";
@@ -128,6 +128,38 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
   const [copied, setCopied] = useState(false);
 
   const filters = useMemo(() => (query.trim().length > 1 ? [...picked, query.trim()] : picked), [picked, query]);
+
+  // The experience line follows the reader: a marker rides down it with the part of the page being
+  // read, the line inks in behind it, and each role's dot fills once the marker reaches it.
+  const timeline = useRef<HTMLOListElement>(null);
+  const [reached, setReached] = useState(1);
+  useEffect(() => {
+    const ol = timeline.current;
+    if (!ol) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const dots = [...ol.children].filter((c): c is HTMLLIElement => c.tagName === "LI").map((li) => li.offsetTop + 32);
+      if (!dots.length) return;
+      const y = Math.min(Math.max(window.innerHeight * 0.4 - ol.getBoundingClientRect().top, dots[0]), dots[dots.length - 1]);
+      ol.style.setProperty("--tl-y", `${y}px`);
+      setReached(dots.filter((d) => d <= y + 1).length);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    place();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    const grow = new ResizeObserver(queue);
+    grow.observe(ol);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      grow.disconnect();
+    };
+  }, []);
   const active = filters.length > 0;
   // A thing matches when it mentions every active filter: picking two narrows, as a search should.
   const hit = (text: string) => filters.every((f) => mentions(text, f));
@@ -307,13 +339,20 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
 
       {/* ── experience ── */}
       <Section id="ir-experience" n={1} title="Experience" count={lineHits} total={lines} active={active}>
-        <ol className="relative space-y-10 border-l-2 border-frame pl-6 sm:ml-3 sm:pl-10">
-          {roles.map((r) => {
+        <ol ref={timeline} className="relative space-y-10 border-l-2 border-frame pl-6 sm:ml-3 sm:pl-10">
+          {/* the inked part of the line, and the marker riding it (positions set by the effect above) */}
+          <span aria-hidden className="pointer-events-none absolute -left-[2px] top-0 w-[2px] bg-accent" style={{ height: "var(--tl-y, 32px)" }} />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -left-[11px] z-10 size-5 rounded-full border-2 border-frame bg-accent shadow-[2px_2px_0_rgb(var(--shade))]"
+            style={{ top: "calc(var(--tl-y, 32px) - 10px)" }}
+          />
+          {roles.map((r, i) => {
             const n = r.bullets.filter(hit).length;
             const quiet = active && n === 0;
             return (
               <li key={`${r.company}-${r.start}`} className={cn("relative transition-opacity duration-300", quiet && "opacity-60")}>
-                <span aria-hidden className={cn("absolute -left-[33px] top-6 size-4 rounded-full border-2 border-frame bg-paper transition-transform sm:-left-[49px]", (!r.end || (active && n > 0)) && "bg-accent", active && n > 0 && "scale-125")} />
+                <span aria-hidden className={cn("absolute -left-[33px] top-6 size-4 rounded-full border-2 border-frame bg-paper transition-[transform,background-color] duration-300 sm:-left-[49px]", (i < reached || (active && n > 0)) && "bg-accent", active && n > 0 && "scale-125")} />
                 <article className="comic-panel relative rounded-md bg-paper p-5 pt-8 sm:p-7 sm:pt-9">
                   <p className="comic-caption absolute -top-3.5 left-5">
                     {r.start} – {r.end ?? "Present"}

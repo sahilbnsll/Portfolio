@@ -3,14 +3,14 @@
  *
  * Every sound is synthesised with the Web Audio API on first use: no files to download, nothing
  * that can block a page, and each one is a few milliseconds of work. They only ever play in answer
- * to something the reader did (a click, a key, a page turn), never on their own.
+ * to something the reader did (a click, a key), never on their own. Page turns are silent.
  *
  * Sound is on by default at a low volume and can be muted from the header; the choice is kept in
  * localStorage ("sfx" = "off" | "on"). The lettering ("KA-CHAK!") is visual and shows even when
  * muted, except for readers who prefer reduced motion.
  */
 
-export type Sfx = "key" | "copy" | "send" | "download" | "flip" | "pop";
+export type Sfx = "key" | "copy" | "send" | "download" | "pop";
 
 const KEY = "sfx";
 const EVENT = "sfx-change";
@@ -142,14 +142,6 @@ export function play(kind: Sfx): void {
       // THUNK: a heavy file landing in a tray
       tone(a, out, t, 0.22, "sine", 150, 48, 0.9);
       hiss(a, out, t, 0.06, "lowpass", 1400, 300, 0.5);
-      break;
-    }
-    case "flip": {
-      // a page turning: a rising rustle with a soft flutter, then the page settling
-      for (let i = 0; i < 4; i++) {
-        hiss(a, out, t + i * 0.045, 0.09, "bandpass", 1400 + i * 500, 3800 + i * 300, 0.25 + i * 0.08, 0.9, 0.02);
-      }
-      hiss(a, out, t + 0.2, 0.16, "lowpass", 2400, 500, 0.35, 0.7, 0.01);
       break;
     }
     case "pop": {
