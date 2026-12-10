@@ -30,6 +30,8 @@ export default function BlogPage() {
       <JsonLd data={breadcrumbSchema([["Blog", "/blog"]])} />
       <PageHeader
         eyebrow="Writing"
+        chapter="VIII"
+        bubble="What production taught me, written down so it costs you less."
         title={
           <>
             Notes from production, <span className="italic text-accent">written down.</span>

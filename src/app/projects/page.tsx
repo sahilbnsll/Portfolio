@@ -28,6 +28,8 @@ export default function ProjectsPage() {
       <JsonLd data={breadcrumbSchema([["Projects", "/projects"]])} />
       <PageHeader
         eyebrow="Work"
+        chapter="II"
+        bubble="Each one has the problem, the decision, and the number it moved."
         title={
           <>
             Case studies, <span className="italic text-accent">with the numbers.</span>

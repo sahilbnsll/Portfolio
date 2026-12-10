@@ -34,7 +34,8 @@ function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    // Vercel serves its analytics scripts only on Vercel; a local server answers 404 for them
+    if (m.type() === "error" && !`${m.text()} ${m.location().url}`.includes("/_vercel/")) errors.push(m.text());
   });
   return errors;
 }

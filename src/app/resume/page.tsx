@@ -133,6 +133,8 @@ export default function ResumePage() {
       <div data-no-print>
         <PageHeader
           eyebrow="Résumé · updated December 2026"
+          chapter="III"
+          bubble="The one-page version. The PDF is the same page."
           title={
             <>
               The short version,{" "}

@@ -29,7 +29,7 @@ export default function LegalPage({
   return (
     <>
       <JsonLd data={breadcrumbSchema([[eyebrow, path]])} />
-      <PageHeader eyebrow={eyebrow} title={title} lead={<p className="font-mono text-sm">Last updated {updated}</p>}>
+      <PageHeader eyebrow={eyebrow} title={title} bubble="The short version comes first." lead={<p className="font-mono text-sm">Last updated {updated}</p>}>
         <nav aria-label="Policies" className="mt-8 flex flex-wrap gap-2.5">
           {DOCS.map((d) => (
             <Link

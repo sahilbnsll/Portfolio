@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Image from "@/components/ui/image";
 import { RequestWalkthrough, ShipSimulator } from "@/components/projects/SystemWalkthrough";
 import ShareLinks from "@/components/ui/share-links";
@@ -127,61 +128,77 @@ export default function CaseStudyPage({ params }: Props) {
         ])}
       />
 
-      <header className="container-page relative isolate pb-10 pt-28 sm:pt-32">
-        <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
-        <Link href="/projects" className="-ml-1 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
+      {/* The opening spread: one manga sheet with the title panel, the cover and the results. */}
+      <header className="container-page pb-4 pt-24 sm:pt-28">
+        <Link href="/projects" className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> All case studies
         </Link>
-        <p className="comic-caption mb-6 mt-7">{project.category ?? "Case study"}</p>
-        <h1 className="display max-w-4xl text-[clamp(2.4rem,6.5vw,5.25rem)]">{project.name}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
-          <Md>{project.summary ?? project.description}</Md>
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-2">
-          {project.tags.map((t) => (
-            <span key={t} className="tag">
-              {t}
-            </span>
-          ))}
-        </div>
-        {project.links.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-3">
-            {project.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-                {l.name} <ArrowUpRight className="size-4" aria-hidden />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            ))}
+        <div className={cn("manga-sheet", project.image && "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]")}>
+          <div className="manga-cell isolate px-5 pb-8 pt-6 sm:px-9 sm:pb-10 sm:pt-8">
+            <span aria-hidden className="screentone-fade absolute inset-y-0 right-0 -z-10 w-full md:w-2/3" />
+            <p className="comic-caption mb-6">{project.category ?? "Case study"}</p>
+            <h1 className="display max-w-4xl text-[clamp(2.3rem,5.4vw,4.5rem)]">{project.name}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
+              <Md>{project.summary ?? project.description}</Md>
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-2">
+              {project.tags.map((t) => (
+                <span key={t} className="tag">
+                  {t}
+                </span>
+              ))}
+            </div>
+            {project.links.length > 0 && (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {project.links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                    {l.name} <ArrowUpRight className="size-4" aria-hidden />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+
+          {project.image && (
+            <figure className="manga-cell group bg-panel max-lg:aspect-[16/9] lg:min-h-64">
+              <Image
+                src={project.image}
+                alt={`${project.name}: cover picture`}
+                fill
+                priority
+                sizes="(min-width: 1024px) 600px, 100vw"
+                className={cn(
+                  "manga-photo group-hover:[filter:none]",
+                  project.imageFit === "contain" ? "object-contain p-8" : "object-cover",
+                )}
+              />
+              <span aria-hidden className="pointer-events-none absolute inset-0 screentone transition-opacity duration-500 group-hover:opacity-0" />
+              <figcaption className="narration absolute bottom-4 left-4 max-w-[80%]">Panel 00 · the cover</figcaption>
+            </figure>
+          )}
+
+          {project.metrics && project.metrics.length > 0 && (
+            <section aria-label="Results at a glance" className="col-span-full">
+              <ul
+                className={cn(
+                  "grid gap-2",
+                  ["", "", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-2 lg:grid-cols-4"][Math.min(project.metrics.length, 4)],
+                )}
+              >
+                {project.metrics.slice(0, 4).map((m, i) => (
+                  <li key={m} className="manga-cell flex flex-col gap-3 p-5 sm:p-6">
+                    <span aria-hidden className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink-3">
+                      Result {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[0.98rem] font-medium leading-snug">{m}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       </header>
-
-      {project.image && (
-        <div className="container-page">
-          <div className="comic-panel relative aspect-[16/9] overflow-hidden rounded-md bg-panel">
-            <Image
-              src={project.image}
-              alt={`${project.name}: cover picture`}
-              fill
-              priority
-              sizes="(min-width: 1280px) 1200px, 100vw"
-              className={project.imageFit === "contain" ? "object-contain p-8" : "object-cover"}
-            />
-          </div>
-        </div>
-      )}
-
-      {project.metrics && project.metrics.length > 0 && (
-        <section aria-label="Results at a glance" className="container-page">
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {project.metrics.slice(0, 4).map((m) => (
-              <li key={m} className="comic-panel rounded-md bg-paper p-6 text-[0.95rem] font-medium leading-snug">
-                {m}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div className="container-page mt-16">
         {(d.overview || d.problem || d.solution) && (
