@@ -1,5 +1,6 @@
 "use client";
 
+import { soundOn } from "@/lib/sfx";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
@@ -26,6 +27,7 @@ const CORD_USED_KEY = "theme-cord-used";
 function useClick(src: string) {
   const audio = useRef<HTMLAudioElement | null>(null);
   return useCallback(() => {
+    if (!soundOn()) return;
     try {
       audio.current ??= new Audio(src);
       audio.current.volume = 0.45;

@@ -18,6 +18,7 @@ import { sendMessage } from "@/lib/actions";
 import { CONTACT_TOPICS } from "@/lib/schemas";
 import { BOOKING_URL, CONTACT_EMAIL } from "@/lib/seo";
 import home from "@/data/home.json";
+import { sfx } from "@/lib/sfx";
 
 const CAL_URL = BOOKING_URL;
 
@@ -54,6 +55,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
+      sfx("copy", document.activeElement);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -271,7 +273,10 @@ function LetterForm() {
     form.set("company", d.website ?? "");
     try {
       const res = await sendMessage({ status: "idle" }, form);
-      if (res.status === "success") return { ok: true as const };
+      if (res.status === "success") {
+        sfx("send");
+        return { ok: true as const };
+      }
       const fields = Object.values(res.fieldErrors ?? {}).filter(Boolean);
       return {
         ok: false as const,

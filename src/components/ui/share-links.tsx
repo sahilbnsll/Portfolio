@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Check, Link2, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sfx } from "@/lib/sfx";
 
 /**
  * Share a page: LinkedIn, X, WhatsApp, email and copy link. Plain links to each network's own share
@@ -34,6 +35,7 @@ export default function ShareLinks({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
+      sfx("copy", document.activeElement);
       setCopied("ok");
     } catch {
       setCopied("fail");

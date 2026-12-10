@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Award, CalendarDays, Check, Copy, Download, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, PenLine, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sfx } from "@/lib/sfx";
 
 export type ResumeProfile = {
   name: string;
@@ -140,6 +141,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
+      sfx("copy", document.activeElement);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

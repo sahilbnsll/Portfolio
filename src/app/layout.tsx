@@ -10,6 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import { siteGraph } from "@/lib/seo-schema";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, TITLE_TEMPLATE, X_HANDLE } from "@/lib/seo";
 import "./globals.css";
+import SfxLayer from "@/components/manga/SfxLayer";
 
 // Self-hosted latin subsets (SIL OFL 1.1, see src/fonts/README.md): no request to Google Fonts.
 const sans = localFont({
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <Footer />
           <ChatLauncher />
+          <SfxLayer />
         </Providers>
         <JsonLd data={siteGraph()} />
         <Analytics />
