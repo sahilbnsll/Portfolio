@@ -17,6 +17,36 @@
       ]
     },
     {
+      "name": "Social Media Manager Portfolio",
+      "href": "https://astha-shah.vercel.app/",
+      "logo": "/img/project-astha-portfolio.jpg",
+      "positions": [
+        {
+          "title": "Web Developer (Freelance)",
+          "start": "Dec 2026",
+          "end": "Dec 2026",
+          "description": [
+            "Built a social media manager's portfolio: nine editorial chapters, three brand case studies and 20 posts that play on the page"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rays of Wisdom Society",
+      "href": "https://iaaf26.raysofwisdomsociety.net/",
+      "logo": "/img/project-iaaf-2026.jpg",
+      "positions": [
+        {
+          "title": "Web Developer (Freelance)",
+          "start": "Oct 2026",
+          "end": "Nov 2026",
+          "description": [
+            "Built the IAAF 2026 festival site: QR e-passes for up to 4 guests and a race-safe gate check-in console for volunteers' phones"
+          ]
+        }
+      ]
+    },
+    {
       "name": "Buyogo AG",
       "href": "https://www.buyogo.com",
       "logo": "/img/buyogo.png",
@@ -93,7 +123,9 @@
           "title": "Software Engineer Intern",
           "start": "Jun 2022",
           "end": "Jul 2022",
-          "description": ["Automated CI/CD workflows in Azure DevOps and improved front-end performance in React"]
+          "description": [
+            "Automated CI/CD workflows in Azure DevOps and improved front-end performance in React"
+          ]
         }
       ]
     }

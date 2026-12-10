@@ -59,8 +59,8 @@ describe("chat system prompt", () => {
   });
 
   it("keeps requests small enough for free-tier providers", () => {
-    // About 4 characters per token: the base prompt stays under ~7k tokens, a detailed one under ~9.5k.
-    expect(buildSystemPrompt().length).toBeLessThan(28_000);
+    // About 4 characters per token: the base prompt stays under ~7.25k tokens, a detailed one under ~9.5k.
+    expect(buildSystemPrompt().length).toBeLessThan(29_000);
     expect(buildSystemPrompt({ question: "What did he do at Buyogo with Terraform, Kubernetes and Prometheus?" }).length).toBeLessThan(38_000);
   });
 

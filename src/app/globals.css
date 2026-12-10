@@ -929,3 +929,101 @@ html.ink-in [data-chapter] .speech {
     opacity: 1;
   }
 }
+
+/* ---------- Manga chapters (components/manga/MangaChapter.tsx) ----------
+   Every panel has --r, its progress from 0 to 1 (1 until the script says otherwise). The panel is
+   inked in from its left edge; its text settles; bubbles pop at the half; sound effects stamp down. */
+.manga-chapter.mc-panel {
+  background: rgb(var(--panel));
+}
+.manga-chapter.mc-flood {
+  background: rgb(var(--flood));
+  color: rgb(var(--flood-ink));
+}
+.manga-chapter.mc-night {
+  background: rgb(var(--night));
+  color: rgb(var(--night-ink));
+}
+/* --inked, not --ink: --ink is the site's ink colour, and a panel's text and screentone use it */
+.cp {
+  color: rgb(var(--ink));
+  --r: 1;
+  --inked: clamp(0, calc(var(--r) * 1.7), 1);
+  --set: clamp(0, calc((var(--r) - 0.3) * 2.6), 1);
+  --pop: clamp(0, calc((var(--r) - 0.5) * 3), 1);
+  --stamp: clamp(0, calc((var(--r) - 0.62) * 3.2), 1);
+  position: relative;
+}
+/* the blank paper still to be inked, wiped away from the left like a brush stroke */
+.cp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: rgb(var(--paper));
+  transform-origin: 100% 50%;
+  transform: scaleX(calc(1 - var(--inked)));
+}
+.cp.cp-ink::after {
+  background: rgb(var(--paper));
+}
+.cp > :not(.cp-sfx, .cp-art) {
+  opacity: var(--set);
+  translate: 0 calc((1 - var(--set)) * 12px);
+}
+.cp .cp-bubble {
+  opacity: var(--pop);
+  scale: calc(0.72 + var(--pop) * 0.28);
+  transform-origin: 2.2rem 115%;
+}
+.cp .cp-bubble.speech-right {
+  transform-origin: calc(100% - 2.2rem) 115%;
+}
+.cp > .cp-bubble {
+  translate: none;
+}
+.cp .cp-sfx {
+  opacity: var(--stamp);
+  scale: calc(1.7 - var(--stamp) * 0.7);
+  rotate: -7deg;
+}
+.cp-tone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(var(--ink) / 0.1) 0.9px, transparent 1.1px);
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000);
+  mask-image: linear-gradient(115deg, transparent 35%, #000);
+}
+.cp-lines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-conic-gradient(from 0deg at 50% 50%, rgb(var(--ink) / 0.09) 0deg 1.2deg, transparent 1.2deg 6deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
+}
+.cp-ink {
+  background: #15171a;
+  color: #f6f3ec;
+}
+.cp {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp {
+    --r: 1 !important;
+  }
+}
+
+/* a row that scrolls sideways on a narrow screen without showing a scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

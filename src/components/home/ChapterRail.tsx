@@ -81,7 +81,10 @@ export default function ChapterRail() {
                   aria-hidden
                   className={cn(
                     "grid h-6 min-w-8 place-items-center border-2 border-frame px-1 font-mono text-[0.6rem] font-bold transition-colors",
-                    on ? "bg-ink text-paper dark:bg-accent dark:text-accent-ink" : "bg-paper text-ink-2 group-hover:text-ink",
+                    // an accent edge, so the marker still shows over the dark terminal chapter and the orange one
+                    on
+                      ? "border-accent bg-ink text-paper shadow-[2px_2px_0_rgb(var(--accent))] dark:bg-accent dark:text-accent-ink dark:shadow-[2px_2px_0_rgb(var(--frame))]"
+                      : "bg-paper text-ink-2 group-hover:text-ink",
                   )}
                 >
                   {c.n}

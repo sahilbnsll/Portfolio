@@ -85,3 +85,6 @@ export function techMentioned(texts: string[], max = 6): string[] {
     .slice(0, max)
     .map((t) => t.name);
 }
+
+/** "DevOps Engineer at Buyogo", but "Web Developer (Freelance) for Rays of Wisdom Society": a client is not an employer. */
+export const roleLink = (title: string): "at" | "for" => (/freelance|contract/i.test(title) ? "for" : "at");

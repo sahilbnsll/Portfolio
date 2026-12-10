@@ -5,8 +5,8 @@
  *
  * A picture of the real streets around Gurugram (public/img/map-{light,dark}.webp, OpenStreetMap
  * data) printed in black and white under a screentone, inside an inked frame. It tilts toward the
- * pointer; click it (or press Enter) and the panel opens out: the camera settles, an inked route
- * draws itself in to the pin, the pin drops with a bounce and the coordinates are typed in.
+ * pointer; click it (or press Enter) and the panel opens out: the camera dives from the city into
+ * the streets of Sector 72, the pin drops with a bounce and the coordinates are typed in.
  *
  * Everything is local (no map engine, no tiles from another host), so it is light and passes the
  * site's content security policy. Under reduced motion nothing tilts or draws; it just opens.
@@ -38,11 +38,18 @@ function useIst() {
 
 export type LocationMapProps = {
   location?: string;
+  /** Where exactly, shown once the map is opened on the street-level view. */
+  area?: string;
   coordinates?: string;
   className?: string;
 };
 
-export function LocationMap({ location = "Gurugram, India", coordinates = "28.47° N, 77.05° E", className }: LocationMapProps) {
+export function LocationMap({
+  location = "Gurugram, India",
+  area = "Sector 72, Gurugram",
+  coordinates = "28.42° N, 77.03° E",
+  className,
+}: LocationMapProps) {
   const reduce = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -75,59 +82,39 @@ export function LocationMap({ location = "Gurugram, India", coordinates = "28.47
       <motion.button
         type="button"
         aria-expanded={open}
-        aria-label={`${location}, ${coordinates}. ${open ? "Close" : "Open"} the map`}
+        aria-label={`${open ? area : location}, ${coordinates}. ${open ? "Close" : "Open"} the map`}
         onClick={() => setOpen((v) => !v)}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={{ height: open ? 300 : 168 }}
+        animate={{ height: open ? 440 : 168 }}
         transition={spring}
         className="group relative block w-full overflow-hidden rounded-md border-2 border-[#15171A] bg-panel text-left text-ink shadow-[5px_5px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
         {/* the streets, printed like a manga background plate */}
+        {/* closed: the city. Opened: the camera dives from the city into the streets of Sector 72
+            (public/img/map-near-ink.webp, printed in ink on paper by scripts/capture-map-near.mjs;
+            inverted in the dark theme) */}
         <motion.span
           aria-hidden
           className="manga-photo absolute inset-0 bg-[url('/img/map-light.webp')] bg-cover bg-center dark:bg-[url('/img/map-dark.webp')]"
-          animate={{ scale: open ? 1 : 1.35 }}
+          animate={{ scale: open ? 2.6 : 1.35, opacity: open ? 0 : 1 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 bg-[url('/img/map-near-ink.webp')] bg-cover bg-center dark:[filter:invert(0.92)_hue-rotate(180deg)]"
+          initial={false}
+          animate={{ scale: open ? 1 : 0.6, opacity: open ? 1 : 0 }}
           transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         />
-        <span aria-hidden className="screentone absolute inset-0 opacity-60" />
-        <span aria-hidden className="absolute inset-0 bg-[radial-gradient(transparent_45%,rgb(var(--paper)/0.55))]" />
-
-        {/* opened: an inked route draws in to the pin, and rings go out from it */}
-        <AnimatePresence>
-          {open && !reduce && (
-            <motion.svg
-              key="route"
-              aria-hidden
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 size-full"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <motion.path
-                d="M0 82 C 18 78, 22 60, 34 58 S 44 50, 50 50"
-                fill="none"
-                stroke="rgb(var(--ink))"
-                vectorEffect="non-scaling-stroke"
-                style={{ strokeWidth: 5 }}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.8, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-              />
-              <motion.path
-                d="M0 82 C 18 78, 22 60, 34 58 S 44 50, 50 50"
-                fill="none"
-                stroke="rgb(var(--accent))"
-                vectorEffect="non-scaling-stroke"
-                style={{ strokeWidth: 2.5 }}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.8, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-              />
-            </motion.svg>
+        {/* the street view keeps less screentone and vignette, or its roads wash out */}
+        <span aria-hidden className={cn("screentone absolute inset-0 transition-opacity duration-500", open ? "opacity-25" : "opacity-60")} />
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-0 bg-[radial-gradient(transparent_45%,rgb(var(--paper)/0.55))] transition-opacity duration-500",
+            open ? "opacity-40" : "opacity-100",
           )}
-        </AnimatePresence>
+        />
 
         {/* the pin. Everything hangs off one zero-size point at the centre of the panel: the ring and
             the dot are centred on it, the dropped marker stands with its tip on it. (Centring with a
@@ -173,7 +160,13 @@ export function LocationMap({ location = "Gurugram, India", coordinates = "28.47
         )}
         <span className="absolute bottom-3 left-3 z-10 max-w-[75%] border-2 border-frame bg-paper px-2.5 py-1.5 shadow-[3px_3px_0_rgb(var(--shade))]">
           <motion.span className="block text-sm font-semibold leading-tight" animate={{ x: hovered && !reduce ? 3 : 0 }}>
-            {location}
+            {open ? (
+              <>
+                I live in <span className="text-accent">{area}</span>
+              </>
+            ) : (
+              location
+            )}
           </motion.span>
           <AnimatePresence initial={false}>
             {open && (
@@ -195,6 +188,11 @@ export function LocationMap({ location = "Gurugram, India", coordinates = "28.47
         >
           {open ? "Click to close" : "Click to open"}
         </span>
+        {open && (
+          <span className="absolute bottom-0 right-0 z-10 bg-paper/80 px-1 font-mono text-[0.55rem] text-ink-2">
+            © OpenStreetMap contributors
+          </span>
+        )}
       </motion.button>
     </div>
   );

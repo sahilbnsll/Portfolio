@@ -20,6 +20,15 @@ const ChatPanel = dynamic(() => import("./ChatPanel"), {
   ),
 });
 
+/** What the launcher's bubble says: about the page being read where there is one. */
+function prompt(pathname: string): string {
+  if (/^\/projects\/[^/]+/.test(pathname)) return "Questions about this project?";
+  if (/^\/blog\/[^/]+/.test(pathname)) return "Ask me about this article";
+  if (pathname.startsWith("/resume")) return "Ask about his experience";
+  if (pathname.startsWith("/contact")) return "Ask before you write";
+  return "Got a question? Ask me";
+}
+
 /** The floating "Ask about Sahil" button and its panel. Other parts of the site can open it with `chat:open`. */
 export default function ChatLauncher() {
   const [open, setOpen] = useState(false);
@@ -82,7 +91,7 @@ export default function ChatLauncher() {
           {/* a speech bubble from the assistant, tail pointing at its face */}
           <span className="chat-bubble mb-3 hidden rounded-2xl border-2 border-frame bg-paper px-3.5 py-2 text-left shadow-[3px_3px_0_rgb(var(--shade))] transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-2 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent min-[380px]:block">
             <span className="block font-mono text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">AI assistant</span>
-            <span className="block text-sm font-semibold leading-tight text-ink">Ask about Sahil</span>
+            <span className="block text-sm font-semibold leading-tight text-ink">{prompt(pathname)}</span>
           </span>
           <span className="relative block">
             <span className="relative block size-14 overflow-hidden rounded-full border-2 border-frame bg-panel shadow-[3px_3px_0_rgb(var(--accent))] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent">
