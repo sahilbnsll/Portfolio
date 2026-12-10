@@ -51,6 +51,20 @@ export default function ChatLauncher() {
     };
   }, [pathname]);
 
+  // On phones the bubble sits over the page (on /resume, over the PDF button), so it greets for a
+  // moment and then folds away on the first scroll, leaving the avatar.
+  const [teaser, setTeaser] = useState(true);
+  useEffect(() => {
+    setTeaser(true);
+    const fold = () => setTeaser(false);
+    const timer = window.setTimeout(fold, 4000);
+    window.addEventListener("scroll", fold, { passive: true, once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", fold);
+    };
+  }, [pathname]);
+
   const close = useCallback(() => {
     setOpen(false);
     requestAnimationFrame(() => button.current?.focus());
@@ -89,7 +103,7 @@ export default function ChatLauncher() {
           className={`chat-launch group fixed bottom-4 right-4 z-[70] flex items-end gap-2.5 transition-[transform,opacity] duration-300 sm:bottom-5 sm:right-5 ${hidden ? "pointer-events-none translate-y-4 opacity-0" : ""} focus-visible:outline-none motion-reduce:transition-none`}
         >
           {/* a speech bubble from the assistant, tail pointing at its face */}
-          <span className="chat-bubble mb-3 hidden rounded-2xl border-2 border-frame bg-paper px-3.5 py-2 text-left shadow-[3px_3px_0_rgb(var(--shade))] transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-2 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent min-[380px]:block">
+          <span className={`chat-bubble mb-3 hidden rounded-2xl border-2 border-frame bg-paper px-3.5 py-2 text-left shadow-[3px_3px_0_rgb(var(--shade))] transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-2 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent min-[380px]:block ${teaser ? "" : "max-sm:!hidden"}`}>
             <span className="block font-mono text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">AI assistant</span>
             <span className="block text-sm font-semibold leading-tight text-ink">{prompt(pathname)}</span>
           </span>
