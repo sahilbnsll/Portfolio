@@ -17,6 +17,9 @@ const ELSEWHERE = [
 ];
 
 const LEGAL = [
+  { label: "Now", href: "/now" },
+  { label: "Uses", href: "/uses" },
+  { label: "Status", href: "/status" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "Cookies", href: "/cookies" },
@@ -45,7 +48,7 @@ export default function Footer() {
         </div>
         <FooterColumn title="Explore" links={[{ label: "Home", href: "/" }, ...NAV, CONTACT_LINK]} />
         <FooterColumn title="Elsewhere" links={ELSEWHERE} external />
-        <FooterColumn title="Small print" links={LEGAL} />
+        <FooterColumn title="More" links={LEGAL} />
       </div>
       <div className="container-page grid gap-10 border-t-2 border-dashed border-frame/30 py-10 md:grid-cols-2 md:items-end">
         <RightNow working="BNY Finserv · DevOps" based="Gurugram, India" />

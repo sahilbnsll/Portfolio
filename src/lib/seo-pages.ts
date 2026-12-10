@@ -57,6 +57,18 @@ export const PAGES = {
     title: "Cookie Policy",
     description: "sahilbansal.net sets no tracking or advertising cookies. What it does store in your browser, and why.",
   },
+  now: {
+    path: "/now",
+    title: "Now: What Sahil Is Working On",
+    description:
+      "What Sahil Bansal, DevOps and platform engineer, is doing now: building BNYPay's AWS foundation at BNY Finserv, writing about production, and what he is open to next.",
+  },
+  uses: {
+    path: "/uses",
+    title: "Uses: Tools, Stack and How This Site Is Built",
+    description:
+      "The tools Sahil Bansal uses for DevOps and platform work (AWS, Terraform, Kubernetes, GitHub Actions) and the stack this site is built and tested with.",
+  },
 } as const;
 
 type PageKey = keyof typeof PAGES;

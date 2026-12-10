@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Image from "@/components/ui/image";
 import PageHeader from "@/components/PageHeader";
+import CharacterSheet from "@/components/about/CharacterSheet";
 import { Engagement } from "@/components/home/Services";
 import JsonLd from "@/components/JsonLd";
 import { PRINCIPLES } from "@/data/philosophy";
@@ -71,6 +72,8 @@ export default function AboutPage() {
           <figcaption className="comic-caption absolute bottom-4 left-4 normal-case tracking-normal">Gurugram, India · IST (UTC+5:30)</figcaption>
         </figure>
       </section>
+
+      <CharacterSheet portrait={PHOTOS.find((p) => p.src === "/img/sahil11.jpeg") ?? lead} />
 
       <section id="principles" aria-labelledby="principles-title" className="bg-night py-20 text-night-ink">
         <div className="container-page">
