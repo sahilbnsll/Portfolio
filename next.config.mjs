@@ -2,7 +2,7 @@
 
 // Content Security Policy for production. Next.js injects inline bootstrap scripts, and the theme
 // script runs before paint, so scripts need 'unsafe-inline' (no eval). Everything else is
-// same-origin, plus Vercel's analytics endpoints. Development keeps no CSP so HMR works.
+// same-origin, plus Vercel's analytics endpoints and the Cal.com booking frame. Development keeps no CSP so HMR works.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
@@ -11,7 +11,8 @@ const csp = [
   "font-src 'self'",
   "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
   "media-src 'self'",
-  "frame-src 'none'",
+  // the one frame: the Cal.com booking page inside the contact chapter (contact/BookCall.tsx)
+  "frame-src https://cal.com https://app.cal.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

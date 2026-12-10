@@ -930,100 +930,96 @@ html.ink-in [data-chapter] .speech {
   }
 }
 
-/* ---------- Manga chapters (components/manga/MangaChapter.tsx) ----------
-   Every panel has --r, its progress from 0 to 1 (1 until the script says otherwise). The panel is
-   inked in from its left edge; its text settles; bubbles pop at the half; sound effects stamp down. */
-.manga-chapter.mc-panel {
-  background: rgb(var(--panel));
+
+/* the header's readership meter (components/ReaderMeter.tsx): the panel drops in, bars rise in turn */
+@media (prefers-reduced-motion: no-preference) {
+  .reader-panel {
+    animation: reader-drop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: top right;
+  }
+  .reader-bar {
+    animation: reader-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
-.manga-chapter.mc-flood {
-  background: rgb(var(--flood));
-  color: rgb(var(--flood-ink));
+@keyframes reader-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
 }
-.manga-chapter.mc-night {
-  background: rgb(var(--night));
-  color: rgb(var(--night-ink));
-}
-/* --inked, not --ink: --ink is the site's ink colour, and a panel's text and screentone use it */
-.cp {
-  color: rgb(var(--ink));
-  --r: 1;
-  --inked: clamp(0, calc(var(--r) * 1.7), 1);
-  --set: clamp(0, calc((var(--r) - 0.3) * 2.6), 1);
-  --pop: clamp(0, calc((var(--r) - 0.5) * 3), 1);
-  --stamp: clamp(0, calc((var(--r) - 0.62) * 3.2), 1);
-  position: relative;
-}
-/* the blank paper still to be inked, wiped away from the left like a brush stroke */
-.cp::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: rgb(var(--paper));
-  transform-origin: 100% 50%;
-  transform: scaleX(calc(1 - var(--inked)));
-}
-.cp.cp-ink::after {
-  background: rgb(var(--paper));
-}
-.cp > :not(.cp-sfx, .cp-art) {
-  opacity: var(--set);
-  translate: 0 calc((1 - var(--set)) * 12px);
-}
-.cp .cp-bubble {
-  opacity: var(--pop);
-  scale: calc(0.72 + var(--pop) * 0.28);
-  transform-origin: 2.2rem 115%;
-}
-.cp .cp-bubble.speech-right {
-  transform-origin: calc(100% - 2.2rem) 115%;
-}
-.cp > .cp-bubble {
-  translate: none;
-}
-.cp .cp-sfx {
-  opacity: var(--stamp);
-  scale: calc(1.7 - var(--stamp) * 0.7);
-  rotate: -7deg;
-}
-.cp-tone::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(rgb(var(--ink) / 0.1) 0.9px, transparent 1.1px);
-  background-size: 7px 7px;
-  -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000);
-  mask-image: linear-gradient(115deg, transparent 35%, #000);
-}
-.cp-lines::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: repeating-conic-gradient(from 0deg at 50% 50%, rgb(var(--ink) / 0.09) 0deg 1.2deg, transparent 1.2deg 6deg);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
-  mask-image: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%);
-}
-.cp-ink {
-  background: #15171a;
-  color: #f6f3ec;
-}
-.cp {
-  isolation: isolate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cp {
-    --r: 1 !important;
+@keyframes reader-rise {
+  from {
+    transform: scaleY(0);
   }
 }
 
-/* a row that scrolls sideways on a narrow screen without showing a scrollbar */
-.no-scrollbar {
-  scrollbar-width: none;
+/* snapshots of Sahil taped into the volume (components/manga/Polaroid.tsx) */
+.polaroid {
+  --tilt: -3deg;
+  rotate: var(--tilt);
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+.polaroid-card {
+  position: relative;
+  margin: 0;
+  border: 2px solid #15171a;
+  background: #fdfaf3;
+  padding: 0.6rem 0.6rem 0;
+  box-shadow: 6px 6px 0 rgb(21 23 26 / 0.85);
+}
+.polaroid-card img {
+  filter: contrast(1.04) saturate(0.92);
+}
+.polaroid-caption {
+  padding: 0.55rem 0.2rem 0.7rem;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  color: #15171a;
+  text-align: center;
+}
+.polaroid-tape {
+  position: absolute;
+  z-index: 1;
+  top: -0.75rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.5rem;
+  translate: -50% 0;
+  rotate: calc(var(--tilt) * -1.4);
+  background: rgb(252 211 77 / 0.75);
+  border: 1px solid rgb(21 23 26 / 0.15);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .polaroid:not([data-seen]) {
+    opacity: 0;
+    translate: 0 -2.5rem;
+    rotate: calc(var(--tilt) * -2);
+  }
+  .polaroid {
+    transition:
+      opacity 0.4s ease,
+      translate 0.7s cubic-bezier(0.34, 1.4, 0.64, 1),
+      rotate 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+}
+
+/* the booking panel (contact/BookCall.tsx) drops in like a panel slapped onto the page */
+@media (prefers-reduced-motion: no-preference) {
+  .book-dialog[open] {
+    animation: book-in 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .book-dialog[open]::backdrop {
+    animation: book-fade 0.25s ease;
+  }
+}
+@keyframes book-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) rotate(-1.5deg) scale(0.97);
+  }
+}
+@keyframes book-fade {
+  from {
+    opacity: 0;
+  }
 }

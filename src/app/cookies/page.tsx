@@ -61,8 +61,9 @@ export default function CookiesPage() {
 
       <h2>Other sites</h2>
       <p>
-        When you follow a link to LinkedIn, GitHub, X, Medium or Cal.com, those sites may set their own cookies under their own policies. This
-        site does not embed their widgets, so they can&apos;t set cookies while you are here.
+        When you follow a link to LinkedIn, GitHub, X, Medium or Cal.com, those sites may set their own cookies under their own policies. The
+        one exception on this site is the booking calendar: it is Cal.com&apos;s own page, and it loads only when you press &ldquo;Book a
+        15-min call&rdquo;. From then on Cal.com may set its own cookies inside it. Nothing else here embeds another site&apos;s widgets.
       </p>
 
       <h2>Clearing it</h2>

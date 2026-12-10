@@ -1,0 +1,558 @@
+/* The home chapters (components/home/Sections.tsx, Services.tsx, app/page.tsx). Each chapter has
+   its own template and its own motion, all driven by <Scene>: `--p` is scroll progress (0 to 1)
+   and `[data-seen]` is set once a block has come into view. Every hidden starting state sits inside
+   `prefers-reduced-motion: no-preference`, so with reduced motion everything is simply there. */
+
+/* ---------- II · Work: a filmstrip that pans sideways ---------- */
+.ch-work {
+  --slide: 66vw;
+  --intro: 34vw;
+  --gap: 5vw;
+  position: relative;
+  background: rgb(var(--flood));
+  color: rgb(var(--flood-ink));
+}
+/* the rust page is printed the same in both themes: cream lettering with an ink shadow, and
+   cream speech bubbles with ink text (the theme's --paper turns near-black in dark mode) */
+.ch-work .sfx {
+  --shade: 21 23 26;
+  color: #fdf8ee;
+}
+.ch-work-stage {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: 5rem 4rem;
+  scrollbar-width: none;
+}
+.ch-work-stage::-webkit-scrollbar {
+  display: none;
+}
+.ch-work-track {
+  display: flex;
+  gap: 1.25rem;
+  padding-inline: 1.25rem;
+}
+.ch-work-intro,
+.ch-work-slide {
+  flex: 0 0 86vw;
+  scroll-snap-align: center;
+}
+.ch-work-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ch-work-hint {
+  display: none;
+}
+.ch-work-slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.ch-work-num {
+  position: absolute;
+  z-index: 2;
+  top: -0.42em;
+  left: -0.06em;
+  font-family: var(--font-serif);
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(var(--flood-ink));
+  pointer-events: none;
+}
+.ch-work-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  filter: drop-shadow(6px 6px 0 #15171a);
+}
+.ch-work-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #15171a;
+  clip-path: polygon(0 5%, 100% 0, 97% 100%, 2% 95%);
+}
+.ch-work-slide:nth-child(odd) .ch-work-cut {
+  clip-path: polygon(3% 0, 100% 6%, 100% 94%, 0 100%);
+}
+.ch-work-cut img {
+  scale: 1.14;
+  transition: filter 0.5s ease;
+}
+.ch-work-art:hover img {
+  filter: none;
+}
+.ch-work-metric {
+  font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+  margin-bottom: 0.9rem;
+  rotate: -3deg;
+  transform-origin: left center;
+}
+.ch-work-copy .speech {
+  --paper: 253 248 238;
+  --ink: 21 23 26;
+  --frame: 21 23 26;
+  --shade: 21 23 26;
+  color: rgb(var(--ink));
+}
+
+@media (min-width: 1024px) {
+  .ch-work-slide {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .ch-work-slide:nth-child(odd) .ch-work-art {
+    order: 2;
+  }
+  .ch-work-art {
+    aspect-ratio: auto;
+    height: 58svh;
+  }
+}
+
+/* pinned: the stage holds still while the strip pans from the intro to the last case study */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ch-work {
+    height: calc(100svh + var(--n) * 58svh);
+  }
+  .ch-work-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    align-items: center;
+    padding-block: 4.5rem 0;
+    scroll-snap-type: none;
+  }
+  .ch-work-track {
+    gap: var(--gap);
+    padding-inline: 6vw;
+    will-change: transform;
+    /* the strip is 12vw of padding + the intro + n slides and their gaps; it pans its overhang */
+    transform: translate3d(
+      calc(var(--p, 0) * -1 * (12vw + var(--intro) + var(--n) * (var(--slide) + var(--gap)) - 100vw)),
+      0,
+      0
+    );
+  }
+  .ch-work-intro {
+    flex-basis: var(--intro);
+    height: 66svh;
+  }
+  .ch-work-hint {
+    display: block;
+    opacity: calc(1 - var(--p, 0) * 8);
+  }
+  .ch-work-slide {
+    flex-basis: var(--slide);
+  }
+  /* each picture drifts against the pan, so it reads as depth */
+  .ch-work-cut img {
+    translate: calc((var(--p, 0) * var(--n) - var(--i)) * -5%) 0;
+  }
+  .ch-work-num {
+    translate: calc((var(--p, 0) * var(--n) - var(--i)) * 40px) 0;
+  }
+}
+
+/* ---------- III · Experience: a route drawn as you read ---------- */
+/* stops slide in from the sides; clip, so one waiting off to the side never widens the page */
+.ch-exp {
+  overflow-x: clip;
+}
+.ch-route {
+  position: relative;
+  display: grid;
+  gap: 4.5rem;
+  padding-left: 2.75rem;
+}
+.ch-route::before,
+.ch-route::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.75rem;
+  width: 3px;
+  translate: -50% 0;
+}
+.ch-route::before {
+  background: repeating-linear-gradient(rgb(var(--ink) / 0.25) 0 8px, transparent 8px 16px);
+}
+.ch-route::after {
+  background: rgb(var(--accent));
+  transform-origin: top;
+  transform: scaleY(var(--p, 1));
+}
+.ch-stop {
+  position: relative;
+}
+.ch-stop-dot {
+  position: absolute;
+  top: 0.3rem;
+  left: calc(-2.75rem + 0.75rem);
+  translate: -50% 0;
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 3px solid rgb(var(--frame));
+  border-radius: 999px;
+  background: rgb(var(--paper));
+  transition: background-color 0.3s ease 0.2s;
+}
+.ch-stop[data-seen] .ch-stop-dot {
+  background: rgb(var(--accent));
+}
+.ch-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px solid rgb(var(--accent));
+  padding: 0.3rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--accent));
+  rotate: -3deg;
+}
+.ch-stamp-len {
+  border-left: 2px solid rgb(var(--accent) / 0.5);
+  padding-left: 0.6rem;
+  font-weight: 500;
+}
+@media (min-width: 768px) {
+  .ch-route {
+    padding-left: 0;
+    gap: 2rem;
+  }
+  .ch-route::before,
+  .ch-route::after {
+    left: 50%;
+  }
+  .ch-stop {
+    width: calc(50% - 3.5rem);
+  }
+  .ch-stop-r {
+    margin-left: auto;
+  }
+  /* stops on opposite sides overlap in height, so the route doesn't leave half the page empty */
+  .ch-stop + .ch-stop {
+    margin-top: -5rem;
+  }
+  .ch-stop-l {
+    text-align: right;
+  }
+  .ch-stop-l .speech {
+    text-align: left;
+  }
+  .ch-stop-l .ch-stop-dot {
+    left: auto;
+    right: -3.5rem;
+    translate: 50% 0;
+  }
+  .ch-stop-r .ch-stop-dot {
+    left: -3.5rem;
+  }
+  .ch-stop-r .ch-stamp {
+    rotate: 3deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-stop > :not(.ch-stop-dot) {
+    opacity: 0;
+    transition:
+      opacity 0.6s ease,
+      translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ch-stop-l > :not(.ch-stop-dot) {
+    translate: -2.5rem 0;
+  }
+  .ch-stop-r > :not(.ch-stop-dot) {
+    translate: 2.5rem 0;
+  }
+  .ch-stop[data-seen] > :not(.ch-stop-dot) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .ch-stop[data-seen] > :nth-child(3) {
+    transition-delay: 0.08s;
+  }
+  .ch-stop[data-seen] > :nth-child(n + 4) {
+    transition-delay: 0.18s;
+  }
+  .ch-stop[data-seen] .ch-stamp {
+    animation: ch-stamp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+@keyframes ch-stamp {
+  from {
+    scale: 1.8;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+/* ---------- IV · Toolbox: a wall of type that slides ---------- */
+.ch-tools {
+  overflow: hidden;
+}
+.ch-tools-row {
+  border-top: 1.5px solid rgb(var(--frame) / 0.3);
+  padding-block: 1.1rem 0.4rem;
+}
+.ch-tools-row:last-child {
+  border-bottom: 1.5px solid rgb(var(--frame) / 0.3);
+}
+.ch-tools-line {
+  margin-top: 0.25rem;
+  padding-left: 6vw;
+  white-space: nowrap;
+  font-size: clamp(2.2rem, 6vw, 5.4rem);
+  line-height: 1.08;
+  color: rgb(var(--ink));
+}
+.ch-tools-line > span {
+  transition: color 0.2s ease;
+}
+.ch-tools-line > span:hover {
+  color: rgb(var(--accent));
+}
+.ch-tools-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--ink));
+}
+.ch-tools-outline > span:hover {
+  -webkit-text-stroke-color: rgb(var(--accent));
+}
+.ch-tools-sep {
+  margin-inline: 0.3em;
+  color: rgb(var(--accent));
+  -webkit-text-stroke: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-tools-line {
+    will-change: transform;
+    transform: translate3d(calc((var(--p, 0.5) - 0.5) * var(--dir) * -40vw), 0, 0);
+  }
+}
+
+/* ---------- V · Activity: the year's count, run up ---------- */
+@property --num {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.ch-count-n {
+  --num: var(--to);
+  counter-reset: num var(--num);
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 0.85;
+  color: rgb(var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+.ch-count-n::before {
+  content: counter(num);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-count:not([data-seen]) .ch-count-n {
+    --num: 0;
+  }
+  .ch-count[data-seen] .ch-count-n {
+    transition: --num 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ---------- VI · Terminal: a session typed out ---------- */
+.ch-term-line {
+  white-space: pre-wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-term:not([data-seen]) .ch-term-line {
+    visibility: hidden;
+  }
+  .ch-term[data-seen] .ch-term-cmd {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+    animation: ch-type 0.7s steps(24, end) forwards;
+    animation-delay: calc(var(--d) * 1s);
+  }
+  .ch-term[data-seen] .ch-term-out {
+    opacity: 0;
+    animation: ch-show 0.01s linear forwards;
+    animation-delay: calc(var(--d) * 1s);
+  }
+}
+@keyframes ch-type {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ch-show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- VII · Recommendations: a thread of bubbles ---------- */
+.ch-recs-mark {
+  display: block;
+  height: 4.5rem;
+  font-size: 11rem;
+  line-height: 0.85;
+  color: rgb(var(--accent));
+}
+.ch-say {
+  width: fit-content;
+  max-width: min(44rem, 100%);
+}
+.ch-say-r {
+  margin-left: auto;
+}
+.ch-say-bubble {
+  rotate: -0.6deg;
+}
+.ch-say-r .ch-say-bubble {
+  rotate: 0.6deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-say .ch-say-bubble {
+    opacity: 0;
+    scale: 0.6;
+    transform-origin: 2.4rem 115%;
+  }
+  .ch-say-r .ch-say-bubble {
+    transform-origin: calc(100% - 2.4rem) 115%;
+  }
+  .ch-say figcaption {
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 0.4s ease 0.35s,
+      translate 0.4s ease 0.35s;
+  }
+  .ch-say[data-seen] .ch-say-bubble {
+    animation: ch-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .ch-say[data-seen] figcaption {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ch-pop {
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- VIII · Writing: an editorial index ---------- */
+.ch-entry-n {
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--ink));
+  transition:
+    color 0.25s ease,
+    -webkit-text-stroke-color 0.25s ease;
+}
+.ch-entry a:hover .ch-entry-n {
+  color: rgb(var(--accent));
+  -webkit-text-stroke-color: rgb(var(--accent));
+}
+.ch-entry-title {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.ch-entry-title > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-entry:not([data-seen]) .ch-entry-title > span {
+    translate: 0 110%;
+  }
+  .ch-entry-title > span {
+    transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ch-entry .ch-entry-n {
+    transition:
+      color 0.25s ease,
+      -webkit-text-stroke-color 0.25s ease,
+      opacity 0.6s ease;
+  }
+  .ch-entry:not([data-seen]) .ch-entry-n {
+    opacity: 0;
+  }
+}
+
+/* ---------- IX · Services: cards that stack ---------- */
+.ch-deck {
+  display: grid;
+  gap: 1.5rem;
+}
+.ch-card {
+  border: 2px solid rgb(var(--frame));
+  box-shadow: 6px 6px 0 rgb(var(--shade));
+  background: rgb(var(--paper));
+}
+.ch-card:nth-child(4n + 2) {
+  background: rgb(var(--panel));
+}
+.ch-card:nth-child(4n + 3) {
+  background: #15171a;
+  color: #f4efe4;
+  --tw-text-opacity: 1;
+}
+.ch-card:nth-child(4n + 3) .text-ink-2 {
+  color: #c9c3b6;
+}
+.ch-card:nth-child(4n + 3) .speech {
+  color: rgb(var(--ink));
+}
+.ch-card:nth-child(4n + 4) {
+  background: rgb(var(--flood));
+  color: rgb(var(--flood-ink));
+}
+.ch-card:nth-child(4n + 4) .text-ink-2 {
+  color: rgb(var(--flood-ink));
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ch-deck {
+    gap: 0;
+  }
+  /* each card sticks a little lower than the last, so they pile up like a deck as you scroll */
+  .ch-card {
+    position: sticky;
+    top: calc(6.5rem + var(--i) * 1.4rem);
+    margin-bottom: 40svh;
+    rotate: calc((var(--i) - 2.5) * 0.35deg);
+  }
+  .ch-card:last-child {
+    margin-bottom: 0;
+  }
+}
+
+@media print {
+  .ch-work {
+    height: auto !important;
+  }
+  .ch-stop > *,
+  .ch-say *,
+  .ch-entry * {
+    opacity: 1 !important;
+    translate: none !important;
+    visibility: visible !important;
+  }
+}

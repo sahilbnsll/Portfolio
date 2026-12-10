@@ -1268,10 +1268,14 @@ html.eh-seen .eh-mask > span {
   text-shadow: 0.03em 0.03em 0 rgb(var(--accent) / 0.85);
 }
 
-/* the portrait, inked: black and white, more contrast, a thin ink contour */
+/* the portrait, inked: black and white, more contrast, and a soft contour. (Hard 1.5px outlines
+   traced every pixel step of the cut-out and read as jagged.) The photo's straight crop on the
+   left fades out instead of ending in a hard line. */
 .eh-figure .eh-portrait {
-  filter: grayscale(1) contrast(1.18) brightness(1.03) drop-shadow(1.5px 0 0 #15171a) drop-shadow(-1.5px 0 0 #15171a)
-    drop-shadow(0 -1.5px 0 #15171a);
+  filter: grayscale(1) contrast(1.15) brightness(1.03) drop-shadow(0 0 0.8px rgb(21 23 26 / 0.85))
+    drop-shadow(2px 3px 0 rgb(21 23 26 / 0.18));
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%);
+  mask-image: linear-gradient(to right, transparent 0, #000 7%);
 }
 /* the spotlight shows the photograph in colour, as everywhere else on the site */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {

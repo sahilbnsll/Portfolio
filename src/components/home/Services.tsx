@@ -2,8 +2,8 @@ import Link from "next/link";
 import home from "@/data/home.json";
 import { CONTACT_LINK } from "@/components/nav";
 import { said } from "@/components/home/Sections";
-import MangaChapter from "@/components/manga/MangaChapter";
-import { Bubble, ChapterTitle, Narration, Panel, Sfx } from "@/components/manga/Panel";
+import { ArrowRight } from "lucide-react";
+import Polaroid from "@/components/manga/Polaroid";
 
 /**
  * Chapter IX. What a contract buys: six numbered offers, each with concrete deliverables and one
@@ -11,55 +11,59 @@ import { Bubble, ChapterTitle, Narration, Panel, Sfx } from "@/components/manga/
  */
 export function Services() {
   return (
-    <MangaChapter
-      id="services"
-      labelledBy="services-title"
-      grid="md:grid-cols-6"
-      after={
-        <div className="container-page pb-24">
-          <h3 className="comic-caption mb-6">How an engagement runs</h3>
-          <Engagement />
-        </div>
-      }
-    >
-      <ChapterTitle
-        id="services-title"
-        chapter="IX"
-        label="Services"
-        className="md:col-span-4"
-        title={
-          <>
+    <section id="services" aria-labelledby="services-title" className="container-page py-24 sm:py-32">
+      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div>
+          <p className="comic-caption">Chapter IX — Services</p>
+          <h2 id="services-title" className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]">
             Hire me for a fix, <span className="italic text-accent">or for the whole platform.</span>
-          </>
-        }
-        link={{ href: `${CONTACT_LINK.href}?topic=${encodeURIComponent("Contract or freelance")}`, label: "Start a project" }}
-      />
-      <Panel className="flex flex-col justify-center gap-4 md:col-span-2" tone="lines">
-        <Narration>Six things I can do for your team, each one already done for someone else.</Narration>
-        <Sfx className="self-end text-[clamp(1.8rem,3vw,2.6rem)]">FIXED!</Sfx>
-      </Panel>
-      {home.services.map((s, i) => (
-        <Panel key={s.title} className="flex min-w-0 flex-col md:col-span-2">
-          <p aria-hidden className="font-mono text-xs font-semibold tracking-[0.14em] text-accent">
-            {String(i + 1).padStart(2, "0")}
-          </p>
-          <h3 className="display mt-2 text-2xl text-ink">{s.title}</h3>
-          <p className="mt-2 text-sm text-ink-2">{s.body}</p>
-          <ul className="mt-4 space-y-1.5 text-sm text-ink">
-            {s.deliverables.map((d) => (
-              <li key={d} className="flex gap-2">
-                <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 bg-accent" />
-                {d}
-              </li>
-            ))}
-          </ul>
-          <Bubble right={i % 2 === 1} className="mt-5 text-[0.85rem] leading-snug">
-            <span className="sr-only">Proof: </span>
-            {said(s.proof)}
-          </Bubble>
-        </Panel>
-      ))}
-    </MangaChapter>
+          </h2>
+        </div>
+        <div className="flex items-end gap-8 lg:pb-2">
+          <div>
+            <p className="text-lg text-ink-2">Six things I can do for your team, each one already done for someone else.</p>
+            <Link href={`${CONTACT_LINK.href}?topic=${encodeURIComponent("Contract or freelance")}`} className="cta-link mt-5">
+              Start a project <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <Polaroid src="/img/sahil5.jpeg" caption="Ready for your project" tilt={3} sizes="11rem" className="hidden w-40 shrink-0 sm:block" />
+        </div>
+      </div>
+
+      {/* a deck: on wide screens each card sticks a little lower than the last and they pile up */}
+      <ol className="ch-deck mt-16">
+        {home.services.map((s, i) => (
+          <li key={s.title} className="ch-card grid gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_1fr]" style={{ "--i": i } as React.CSSProperties}>
+            <div>
+              <p aria-hidden className="display text-[clamp(3rem,6vw,5rem)] leading-none opacity-90">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3 className="display mt-4 text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">{s.title}</h3>
+              <p className="mt-3 max-w-md text-ink-2">{s.body}</p>
+            </div>
+            <div className="flex flex-col justify-between gap-6">
+              <ul className="space-y-2">
+                {s.deliverables.map((d) => (
+                  <li key={d} className="flex gap-2.5">
+                    <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 bg-accent" />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+              <p className="speech self-start text-[0.9rem] leading-snug">
+                <span className="sr-only">Proof: </span>
+                {said(s.proof)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-20">
+        <h3 className="comic-caption mb-6">How an engagement runs</h3>
+        <Engagement />
+      </div>
+    </section>
   );
 }
 
@@ -91,8 +95,9 @@ export function CompanyStrip({ companies }: { companies: { name: string; logo: s
         <h2 id="companies-title" className="eyebrow shrink-0">
           Shipped at
         </h2>
-        {/* one line: on a narrow screen it scrolls sideways rather than wrapping */}
-        <ul className="no-scrollbar -mx-1 flex min-w-0 flex-nowrap items-center gap-x-5 overflow-x-auto px-1 xl:justify-between">
+        {/* one line where it fits (xl); narrower screens wrap it. A sideways-scrolling row was
+            tried and dropped: mobile browsers widen the whole page to fit it */}
+        <ul className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 xl:flex-nowrap xl:justify-between">
           {companies.map((c) => (
             <li key={c.name} className="shrink-0">
               <a

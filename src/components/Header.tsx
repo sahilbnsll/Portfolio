@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import TerminalToggle from "@/components/TerminalToggle";
+import ReaderMeter from "@/components/ReaderMeter";
 import SoundToggle from "@/components/SoundToggle";
 import { CONTACT_LINK, NAV } from "@/components/nav";
 import { cn } from "@/lib/utils";
@@ -94,6 +95,7 @@ export default function Header() {
           ))}
         </ul>
         <div className="flex items-center gap-1">
+          <ReaderMeter className="hidden sm:block" />
           <SoundToggle />
           <TerminalToggle id="terminal-toggle" />
           <ThemeToggle />
