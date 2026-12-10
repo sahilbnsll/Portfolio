@@ -30,7 +30,7 @@
             "Made environment provisioning 70% faster across 4 AWS environments with reusable Terraform modules for ECS, EKS, IAM, RDS, SQS and networking",
             "Brought deployments from 15 to 6 minutes across 20+ repositories with GitHub Actions, ArgoCD and Helm-based GitOps",
             "Operated EKS with Helm, ArgoCD, Karpenter and Cluster Autoscaler for multi-tenant workloads",
-            "Kept a multi-tenant SaaS platform at 99.99% availability for 100+ suppliers and 1,000+ daily ingestion requests",
+            "Kept a multi-tenant SaaS platform at 99.99% availability for 100+ suppliers (500+ merchants) and 1,000+ daily ingestion requests",
             "Led incident response and root-cause analysis with Prometheus, Grafana and CloudWatch"
           ]
         }

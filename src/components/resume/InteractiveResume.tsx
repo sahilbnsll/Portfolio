@@ -29,7 +29,7 @@ export type ResumeRole = { company: string; href?: string; title: string; start:
 export type ResumeProject = { slug: string; name: string; summary: string; category: string; tags: string[]; metric?: string };
 export type ResumeSkillGroup = { name: string; skills: { name: string; description: string }[] };
 export type ResumePost = { title: string; href: string; external: boolean; date: string; topic: string; description: string; tags: string[]; source: string };
-export type ResumeCert = { name: string; organization: string; date: string; url?: string; summary?: string };
+export type ResumeCert = { name: string; organization: string; date: string; url?: string; summary?: string; featured?: boolean };
 export type ResumeEducation = { school: string; href?: string; degree: string; start: string; end: string; notes: string[] };
 
 type Props = {
@@ -471,7 +471,15 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
           {certifications.map((c) => {
             const dim = active && !certHit(c);
             return (
-              <li key={c.name} className={cn("rounded-md border-2 border-frame bg-paper p-4 shadow-[3px_3px_0_rgb(var(--shade))] transition-opacity", dim && "opacity-40")}>
+              <li
+                key={c.name}
+                className={cn(
+                  "rounded-md border-2 border-frame bg-paper p-4 shadow-[3px_3px_0_rgb(var(--shade))] transition-opacity",
+                  // the AWS one leads: a full-width panel with an accent shadow
+                  c.featured && "sm:col-span-2 border-[3px] p-5 shadow-[5px_5px_0_rgb(var(--accent))]",
+                  dim && "opacity-40",
+                )}
+              >
                 <p className="flex items-start gap-2.5">
                   <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
                   <span>
@@ -486,6 +494,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
                     <span className="mt-0.5 block text-sm text-ink-2">
                       {c.organization} · {c.date}
                     </span>
+                    {c.featured && c.summary && <span className="mt-2 block text-sm text-ink-2">{c.summary}</span>}
                   </span>
                 </p>
               </li>

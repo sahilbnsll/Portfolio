@@ -86,6 +86,7 @@ const CERTS: ResumeCert[] = certificationsData.certifications.map((c) => ({
   date: c.issueDate,
   url: c.credentialUrl,
   summary: c.summary,
+  featured: "featured" in c && c.featured === true,
 }));
 const EDUCATION: ResumeEducation[] = educationData.education.flatMap((e) =>
   e.positions.map((p) => ({

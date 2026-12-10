@@ -2,6 +2,7 @@
   "certifications": [
     {
       "name": "DevOps on AWS Specialization",
+      "featured": true,
       "organization": "Amazon Web Services (AWS)",
       "issueDate": "February 2024",
       "credentialId": "LF56PF27EJDY",

@@ -103,7 +103,7 @@ export default function PostPage({ params }: Props) {
             <CopyLink url={url} />
             {post.canonicalUrl && (
               <a href={post.canonicalUrl} target="_blank" rel="noopener noreferrer" className="chip">
-                On {post.source} <ArrowUpRight className="size-4" aria-hidden />
+                Read on {post.source} <ArrowUpRight className="size-4" aria-hidden />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             )}
@@ -141,6 +141,16 @@ export default function PostPage({ params }: Props) {
         </div>
 
         <footer className="mt-16 border-t-2 border-frame pt-8">
+          {post.canonicalUrl && (
+            <p className="narration mb-8 max-w-xl">
+              Originally published on {post.source}.{" "}
+              <a href={post.canonicalUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-4">
+                Read it there
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              {" "}to clap, comment or follow.
+            </p>
+          )}
           <ul className="flex flex-wrap gap-2" aria-label="Tags">
             {post.tags.map((t) => (
               <li key={t} className="tag">

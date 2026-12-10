@@ -44,7 +44,7 @@ export default function AboutPage() {
           <p>
             At Buyogo, a Swiss SaaS company, I spent two years as the person who owned the infrastructure: cutting the AWS bill by 40%, bringing
             deployments from fifteen minutes to six, moving everything from console clicks into Terraform, and keeping a multi-tenant platform at
-            99.99% for more than a hundred suppliers. Before that I tightened CI/CD at Capgemini and put security gates into the pipelines at Qapita.
+            99.99% for more than a hundred suppliers and their 500-plus merchants. Before that I tightened CI/CD at Capgemini and put security gates into the pipelines at Qapita.
           </p>
           <p>
             Since August 2026 I&apos;ve been a DevOps engineer at BNY Finserv, building the multi-account AWS foundation for BNYPay: environment
@@ -127,8 +127,34 @@ export default function AboutPage() {
         </div>
         <div>
           <p className="comic-caption mb-6">Certifications</p>
+          {/* the AWS one leads, as its own panel */}
+          {certificationsData.certifications
+            .filter((c) => "featured" in c && c.featured)
+            .map((c) => (
+              <a
+                key={c.name}
+                href={c.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="comic-panel-link group relative mb-6 block overflow-hidden bg-paper p-6"
+              >
+                <span aria-hidden className="speed-lines absolute inset-0" />
+                <span className="relative flex items-start justify-between gap-4">
+                  <span>
+                    <span className="sfx block text-4xl text-accent">AWS</span>
+                    <span className="display mt-3 block text-2xl">{c.name}</span>
+                    <span className="mt-1 block text-sm text-ink-2">
+                      {c.organization} · {c.issueDate}
+                    </span>
+                    <span className="mt-3 block max-w-md text-sm text-ink-2">{c.summary}</span>
+                  </span>
+                  <ArrowUpRight className="mt-1 size-5 shrink-0 text-ink-3 group-hover:text-accent" aria-hidden />
+                </span>
+                <span className="sr-only">(verify the credential, opens in a new tab)</span>
+              </a>
+            ))}
           <ul className="divide-y divide-line border-y-2 border-frame">
-            {certificationsData.certifications.map((c) => (
+            {certificationsData.certifications.filter((c) => !("featured" in c && c.featured)).map((c) => (
               <li key={c.name}>
                 <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className="group flex items-start justify-between gap-4 py-4">
                   <span>

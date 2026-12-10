@@ -45,7 +45,7 @@ export function contactLines(): TLine[] {
 
 export function statsLines(): TLine[] {
   return section("Impact Highlights", [
-    "- 99.99% platform availability (500+ merchants)",
+    "- 99.99% platform availability (500+ merchants across 100+ suppliers)",
     "- 40% AWS cost reduction (~$40k/year)",
     "- 40% lower MTTR after the ClickOps → Terraform migration",
     "- ~30% faster deployments (rebuilt GitHub Actions pipelines)",
