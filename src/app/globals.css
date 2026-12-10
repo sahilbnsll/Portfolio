@@ -328,9 +328,9 @@ html.dark {
     -webkit-backdrop-filter: blur(14px) saturate(1.5);
     backdrop-filter: blur(14px) saturate(1.5);
   }
-  /* for layers that hold paragraphs or long lists */
+  /* for layers that hold text over anything (the header crosses dark and orange pages) */
   .glass-strong {
-    background-color: rgb(var(--paper) / 0.82);
+    background-color: rgb(var(--paper) / 0.86);
   }
   /* captions sit on busy photographs: a little more paper behind the small type */
   .comic-caption,

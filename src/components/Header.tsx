@@ -66,7 +66,14 @@ export default function Header() {
       data-site-header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300",
-        solid ? cn("border-b-2 border-frame", open ? "glass-strong" : "glass") : "border-b-2 border-transparent",
+        solid
+          ? cn(
+              "border-b-2 border-frame",
+              // the contact page's rust band would tint the glass and swallow the orange logo
+              // the header crosses the dark and orange volumes too: the strong glass keeps the logo legible
+              pathname === "/contact" ? "bg-paper" : "glass-strong",
+            )
+          : "border-b-2 border-transparent",
         // CSS decides on first paint too, so a phone never sees the header slide in
         home && !pastHero && !open && "md:-translate-y-full",
       )}
