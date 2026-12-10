@@ -1201,6 +1201,12 @@ html.eh-skip .eh-splash {
   cursor: none;
 }
 
+/* the entrance has played once this visit: every later load starts on the finished hero */
+html.eh-seen .eh-anim,
+html.eh-seen .eh-mask > span {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eh-anim,
   .eh-mask > span,

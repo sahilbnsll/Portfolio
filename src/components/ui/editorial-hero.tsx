@@ -114,7 +114,10 @@ function useMedia(query: string) {
 const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
 /** Runs before paint (it is in the server HTML): turns the splash on once per session. */
-const SPLASH_SCRIPT = `try{var h=document.documentElement;if(!sessionStorage.getItem("eh-splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)){h.classList.add("eh-splash-on");sessionStorage.setItem("eh-splash","1")}}catch(e){}`;
+// The splash and the entrance play on a first visit only. A visit within the last week (remembered
+// in localStorage, so new tabs count too) starts on the finished hero: html.eh-seen. Runs before
+// paint, so nothing flashes from hidden to shown. Reduced motion and crawlers never get the splash.
+const SPLASH_SCRIPT = `try{var h=document.documentElement,n=Date.now(),l=+localStorage.getItem("eh-seen")||0,s=n-l<6048e5;if(s)h.classList.add("eh-seen");localStorage.setItem("eh-seen",String(n));if(!s&&!sessionStorage.getItem("eh-splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)){h.classList.add("eh-splash-on");sessionStorage.setItem("eh-splash","1")}}catch(e){}`;
 
 /* ------------------------------ name ------------------------------ */
 
@@ -723,8 +726,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function Envelope({ letter, date }: { letter: HeroLetter; date: string }) {
   const reduce = useReducedMotion();
+  // already seen this visit: show the sealed envelope at once (only timing changes, so the server
+  // render and the first client render still match)
+  const [seen] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("eh-seen"));
   const t = (delay: number, duration: number) =>
-    reduce ? { duration: 0 } : { delay, duration, ease: EASE };
+    reduce || seen ? { duration: 0 } : { delay, duration, ease: EASE };
   return (
     <span aria-hidden className="eh-envelope">
       <m.span
@@ -792,9 +798,8 @@ function OnCallNote({
 
   // Typing starts once the hero's entrance has played.
   useEffect(() => {
-    const ms = document.documentElement.classList.contains("eh-splash-on")
-      ? 1900
-      : 1300;
+    const cls = document.documentElement.classList;
+    const ms = cls.contains("eh-seen") ? 300 : cls.contains("eh-splash-on") ? 1900 : 1300;
     const t = window.setTimeout(() => setStarted(true), ms);
     return () => window.clearTimeout(t);
   }, []);
@@ -970,6 +975,9 @@ const DEPTH = { stiffness: 50, damping: 18, mass: 0.9 };
 const SPOT = { stiffness: 380, damping: 36, mass: 0.6 };
 
 export default function EditorialHero(props: EditorialHeroProps) {
+  // Leaving the home page (a client-side navigation keeps the document) marks the entrance as seen,
+  // so coming back shows the finished hero instead of playing it again.
+  useEffect(() => () => document.documentElement.classList.add("eh-seen"), []);
   const {
     name,
     roles,
