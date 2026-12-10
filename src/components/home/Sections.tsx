@@ -224,38 +224,47 @@ export function Recommendations() {
           </>
         }
       />
-      {/* One column on phones, sized to the screen: a long word in a title must wrap, not widen the page. */}
-      <ul className="grid grid-cols-1 gap-8 md:grid-cols-2">
+      {/* A manga page of dialogue: each person speaks in a bubble, their face and name under its tail.
+          Tails alternate sides, like two people talking across a panel. */}
+      <ul className="manga-sheet md:grid-cols-2">
         {/* The newest leads as a wide panel, so an odd count still fills the page. */}
-        {items.map((t, i) => (
-          <li key={t.name} className={i === 0 && items.length % 2 ? "min-w-0 md:col-span-2" : "min-w-0"}>
-            <figure className="comic-panel flex h-full flex-col justify-between gap-6 bg-paper p-7">
-              <blockquote className={i === 0 && items.length % 2 ? "display max-w-4xl text-2xl leading-snug text-ink" : "display text-xl leading-snug text-ink"}>
-                <p>“{t.quote.split("\n\n")[0]}”</p>
-              </blockquote>
-              <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-4">
-                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-ink font-mono text-xs font-semibold text-paper dark:bg-accent dark:text-accent-ink">
-                  {t.avatar}
-                </span>
-                <span className="min-w-0 text-sm">
-                  <a href={t.linkedInUrl} target="_blank" rel="noopener noreferrer" className="link-underline font-semibold">
-                    {t.name}
-                    <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
-                  </a>
-                  <span className="block break-words text-ink-2">{t.title}</span>
-                </span>
-                {"project" in t && t.project && (
-                  <Link
-                    href={t.project.href}
-                    className="ml-auto inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent hover:underline"
+        {items.map((t, i) => {
+          const wide = i === 0 && items.length % 2 === 1;
+          const right = !wide && i % 2 === 0;
+          return (
+            <li key={t.name} className={wide ? "manga-cell md:col-span-2" : "manga-cell"}>
+              <figure className={`flex h-full flex-col justify-between gap-8 p-6 sm:p-8`}>
+                <blockquote className={`speech ${right ? "speech-right" : ""} ${wide ? "display max-w-4xl text-2xl leading-snug" : "display text-xl leading-snug"} text-ink`}>
+                  <p>“{t.quote.split("\n\n")[0]}”</p>
+                </blockquote>
+                <figcaption className={`flex flex-wrap items-center gap-x-3 gap-y-4 ${right ? "flex-row-reverse text-right" : ""}`}>
+                  {/* the speaker: an inked face disc with their initials */}
+                  <span
+                    aria-hidden
+                    className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-frame bg-paper font-mono text-xs font-bold text-ink shadow-[3px_3px_0_rgb(var(--shade))]"
                   >
-                    {t.project.label} <span aria-hidden>→</span>
-                  </Link>
-                )}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
+                    {t.avatar}
+                  </span>
+                  <span className="min-w-0 text-sm">
+                    <a href={t.linkedInUrl} target="_blank" rel="noopener noreferrer" className="link-underline font-semibold">
+                      {t.name}
+                      <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+                    </a>
+                    <span className="block break-words text-ink-2">{t.title}</span>
+                  </span>
+                  {"project" in t && t.project && (
+                    <Link
+                      href={t.project.href}
+                      className={`${right ? "mr-auto" : "ml-auto"} inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent hover:underline`}
+                    >
+                      {t.project.label} <span aria-hidden>→</span>
+                    </Link>
+                  )}
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

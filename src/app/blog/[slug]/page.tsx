@@ -7,6 +7,7 @@ import { highlight } from "sugar-high";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import CopyLink from "@/components/blog/CopyLink";
+import PageCounter from "@/components/manga/PageCounter";
 import ShareLinks from "@/components/ui/share-links";
 import blogContent from "@/data/blog-content.json";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, sourceLabel, topicOf, hrefOf } from "@/lib/blog";
@@ -112,7 +113,8 @@ export default function PostPage({ params }: Props) {
       </header>
 
       <div className="container-page max-w-[52rem]">
-        <div className="prose-site max-w-none">
+        <PageCounter target="#article-body" />
+        <div id="article-body" className="prose-site max-w-none">
           <Markdown
             remarkPlugins={[remarkGfm]}
             components={{

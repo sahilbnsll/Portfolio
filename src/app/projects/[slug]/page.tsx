@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "@/components/ui/image";
 import { RequestWalkthrough, ShipSimulator } from "@/components/projects/SystemWalkthrough";
+import PageCounter from "@/components/manga/PageCounter";
 import ShareLinks from "@/components/ui/share-links";
 import JsonLd from "@/components/JsonLd";
 import ProjectMorphCard from "@/components/ui/project-morph-card";
@@ -82,6 +83,49 @@ function Block({ index, title, children }: { index: string; title: string; child
       </div>
       <div className="min-w-0">{children}</div>
     </section>
+  );
+}
+
+/** The first sentence of a markdown paragraph, without its emphasis marks. */
+function firstSentence(text?: string): string | undefined {
+  if (!text) return undefined;
+  const plain = text.replace(/\*\*/g, "").replace(/^\s*\*\*?[A-Za-z ]+:\*?\*?\s*/, "").trim();
+  const m = plain.match(/^.+?[.!?](?=\s|$)/);
+  return (m ? m[0] : plain).trim();
+}
+
+/**
+ * The 30-second version, for a reader skimming: the problem, what I did and what changed, in one
+ * panel at the top. Every line is taken from the case study itself.
+ */
+function ThirtySeconds({ project }: { project: Project }) {
+  const d = project.detail ?? {};
+  // descriptions are written "**Problem:** … **Solution:** …"; take each part when it is there
+  const PARTS = { Problem: /\*\*Problem:\*\*\s*([^\n]+)/, Solution: /\*\*Solution:\*\*\s*([^\n]+)/ };
+  const part = (label: keyof typeof PARTS) => PARTS[label].exec(project.description)?.[1];
+  const rows = [
+    { k: "The problem", v: firstSentence(d.problem ?? part("Problem") ?? d.beforeAfter?.[0]?.before) },
+    { k: "What I did", v: firstSentence(d.solution ?? part("Solution") ?? d.overview) },
+    { k: "What changed", v: (d.results?.length ? d.results : project.metrics)?.slice(0, 3).join(" · ") },
+    { k: "Built with", v: project.tags.slice(0, 6).join(", ") },
+  ].filter((r): r is { k: string; v: string } => Boolean(r.v));
+  if (rows.length < 3) return null;
+  return (
+    <aside aria-labelledby="tldr-title" className="container-page mt-10">
+      <div className="comic-panel relative bg-paper p-6 sm:p-8">
+        <p id="tldr-title" className="comic-caption">
+          The 30-second version
+        </p>
+        <dl className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
+          {rows.map((r) => (
+            <div key={r.k}>
+              <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-accent">{r.k}</dt>
+              <dd className="mt-1.5 leading-relaxed">{r.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </aside>
   );
 }
 
@@ -200,7 +244,10 @@ export default function CaseStudyPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="container-page mt-16">
+      <ThirtySeconds project={project} />
+
+      <PageCounter target="#case-body" />
+      <div id="case-body" className="container-page mt-16">
         {(d.overview || d.problem || d.solution) && (
           <Block index={idx()} title="Overview">
             <div className="prose-site">
