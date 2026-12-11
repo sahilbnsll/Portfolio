@@ -21,7 +21,11 @@ export type ChatAction =
   | (Base & { type: "open_terminal" })
   | (Base & { type: "book_call"; calLink?: string })
   /** A message to Sahil the visitor reviews and sends with a click. `hiring` sets the topic. */
-  | (Base & { type: "message"; hiring: boolean; draft: MessageDraft });
+  | (Base & { type: "message"; hiring: boolean; draft: MessageDraft })
+  /** A case study shown as a card (name, category, two results), filled in from the site's data. */
+  | (Base & { type: "case_study"; slug: string })
+  /** Follow-up questions the visitor can ask with one tap. */
+  | (Base & { type: "suggest"; questions: string[] });
 
 export type ChatActionType = ChatAction["type"];
 
@@ -79,6 +83,18 @@ export function toChatAction(value: unknown): ChatAction | null {
       return { ...base, type: "download_resume" };
     case "open_terminal":
       return { ...base, type: "open_terminal" };
+    case "case_study": {
+      // A slug only: the card reads the name, results and picture from the site's data.
+      const slug = str(v.slug, 80)?.replace(/^\/?projects\//, "");
+      return slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? { ...base, type: "case_study", slug } : null;
+    }
+    case "suggest": {
+      const questions = (Array.isArray(v.questions) ? v.questions : [])
+        .map((q) => str(q, 90))
+        .filter((q): q is string => Boolean(q))
+        .slice(0, 3);
+      return questions.length ? { ...base, type: "suggest", questions } : null;
+    }
     case "book_call": {
       // Only a Cal.com handle/path; the button always builds https://cal.com/<handle>.
       const link = str(v.calLink, 120);
@@ -91,7 +107,7 @@ export function toChatAction(value: unknown): ChatAction | null {
 }
 
 const ACTION_REGEX = /<<<ACTION:([\s\S]*?)>>>/g;
-const MAX_ACTIONS = 3;
+const MAX_ACTIONS = 4;
 
 /** Splits an assistant reply into display text and validated actions (also mid-stream). */
 export function parseActions(raw: string): { cleanText: string; actions: ChatAction[] } {
@@ -117,5 +133,10 @@ export function parseActions(raw: string): { cleanText: string; actions: ChatAct
     // Empty code fences that sometimes wrap directives.
     .replace(/```(?:json)?\s*```/g, "")
     .trim();
-  return { cleanText, actions };
+  // A "→ [link](/projects/x)" line under a case-study card for x says the same thing twice.
+  const cards = new Set(actions.flatMap((a) => (a.type === "case_study" ? [a.slug] : [])));
+  const deduped = cards.size
+    ? cleanText.replace(/\n*^→ \[[^\]]*\]\(\/projects\/([a-z0-9-]+)\)\s*$/gm, (line, slug: string) => (cards.has(slug) ? "" : line)).trim()
+    : cleanText;
+  return { cleanText: deduped, actions };
 }

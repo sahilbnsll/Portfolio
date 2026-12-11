@@ -177,10 +177,10 @@ export function coreKnowledge(): string {
     return `- [${p.name}](/projects/${slug}) (${p.category ?? "General"})${featured}: ${plain(p.summary ?? p.description)}${metrics ? ` Results: ${metrics}.` : ""} Stack: ${p.tags.slice(0, 4).join(", ")}.${live ? ` Live: ${live}` : ""}`;
   }).join("\n");
 
-  const posts = POSTS.map((p) => `- [${p.title}](/blog/${postSlug(p)}) (${p.date}, ${p.topic}${p.source !== "Site" ? `, also on ${p.source}` : ""})`).join("\n");
+  const posts = POSTS.map((p) => `- [${p.title}](/blog/${postSlug(p)}) (${p.date.slice(0, 7)}, ${p.topic})`).join("\n");
 
   const recs = testimonialsData.testimonials
-    .map((t) => `- ${t.name}, ${t.title}: "${clip(t.quote.split("\n")[0], 160)}"`)
+    .map((t) => `- ${t.name}, ${t.title}: "${clip(t.quote.split("\n")[0], 120)}"`)
     .join("\n");
 
   const principles = PRINCIPLES.map((p) => `- ${p.title}: ${p.body}`).join("\n");
@@ -190,7 +190,7 @@ export function coreKnowledge(): string {
   return `PROFILE
 - ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.
 - Status: ${latest.end ? `Most recently ${latest.title} at ${latest.company} (${latest.start} – ${latest.end})` : `Currently ${latest.title} at ${latest.company} (since ${latest.start})`}; open to ${PROFILE.lookingFor}: ${PROFILE.whyLooking}. He ${PROFILE.joining}.
-- Experience: ${PROFILE.experience} (professionally since 2023, plus a 2022 internship).
+- Experience: ${PROFILE.experience} (professionally since 2023, plus a 2022 internship). Cloud: AWS in production; Azure only as Azure DevOps CI/CD in the 2022 Xebia internship; no GCP.
 - Looking for: ${PROFILE.seniority}.
 - Work setting and location: ${PROFILE.workMode}; currently lives in Gurugram; hometown ${PROFILE.hometown}.
 - Work authorisation: ${PROFILE.authorisation}.
@@ -223,7 +223,7 @@ ${skillMap}
 PROJECTS / CASE STUDIES (all of them)
 ${projects}
 
-WRITING (all posts, newest first; every post is readable on this site)
+WRITING (all posts, newest first, all readable on this site; many also on Medium)
 ${posts}
 
 RECOMMENDATIONS (on the home page, #recommendations)
@@ -424,6 +424,10 @@ const SYNONYMS: Record<string, string> = {
   automation: "n8n workflow automation",
   etl: "dagster dlt clickhouse",
   elt: "dagster dlt clickhouse",
+  clickops: "iac migration infrastructure as code terraform",
+  console: "iac migration infrastructure as code",
+  mttr: "observability incident response",
+  merchants: "merchant platform",
   sftp: "merchant platform",
   ftp: "merchant platform",
   container: "docker",

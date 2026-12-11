@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { ArrowUpRight, CalendarDays, Check, FileDown, Send, SquareTerminal } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, CornerDownRight, FileDown, Send, SquareTerminal } from "lucide-react";
 import type { ChatAction, MessageDraft } from "@/lib/chat-actions";
 import { sendMessage, type ContactState } from "@/lib/actions";
 import { useTerminal } from "@/contexts/TerminalContext";
@@ -14,15 +14,20 @@ const CAL_DEFAULT = "sahilbansal/quick-chat-with-sahil";
 const pill =
   "inline-flex min-h-9 items-center gap-1.5 rounded-md border-2 border-frame bg-paper px-3.5 py-1.5 text-[0.8rem] font-medium text-ink shadow-[2px_2px_0_rgb(var(--shade))] transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_rgb(var(--shade))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** The buttons under an assistant reply. Each one waits for a click. */
-export default function ChatActions({ actions, onLeave }: { actions: ChatAction[]; onLeave: () => void }) {
+/** The buttons under an assistant reply. Each one waits for a click. `onAsk` (latest reply only) sends a follow-up. */
+export default function ChatActions({ actions, onLeave, onAsk }: { actions: ChatAction[]; onLeave: () => void; onAsk?: (q: string) => void }) {
   const { open } = useTerminal();
-  const buttons = actions.filter((a) => a.type !== "message");
+  const buttons = actions.filter((a) => a.type === "navigate" || a.type === "download_resume" || a.type === "book_call" || a.type === "open_terminal");
   const messages = actions.filter((a): a is Extract<ChatAction, { type: "message" }> => a.type === "message");
+  const cases = actions.filter((a): a is Extract<ChatAction, { type: "case_study" }> => a.type === "case_study");
+  const questions = actions.flatMap((a) => (a.type === "suggest" ? a.questions : [])).slice(0, 3);
   if (!actions.length) return null;
 
   return (
     <div className="mt-3 space-y-3">
+      {cases.slice(0, 2).map((a) => (
+        <CaseStudyCard key={a.slug} slug={a.slug} onLeave={onLeave} />
+      ))}
       {buttons.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {buttons.map((a, i) => {
@@ -69,7 +74,69 @@ export default function ChatActions({ actions, onLeave }: { actions: ChatAction[
       {messages.slice(0, 1).map((a, i) => (
         <MessageCard key={i} hiring={a.hiring} draft={a.draft} />
       ))}
+      {onAsk && questions.length > 0 && (
+        <ul aria-label="Ask next" className="flex flex-col items-start gap-1.5">
+          {questions.map((q) => (
+            <li key={q}>
+              <button
+                type="button"
+                onClick={() => onAsk(q)}
+                className="inline-flex items-start gap-1.5 rounded-md border border-dashed border-ink-3/60 px-2.5 py-1 text-left text-[0.78rem] text-ink-2 transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <CornerDownRight aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                {q}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
+  );
+}
+
+type CaseCard = { name: string; category: string; results: string[]; href: string; image?: string };
+let cardsLoad: Promise<Record<string, CaseCard>> | null = null;
+/** The case-study card data, fetched once per visit (src/app/api/chat/cards). */
+const loadCards = (): Promise<Record<string, CaseCard>> =>
+  (cardsLoad ??= fetch("/api/chat/cards")
+    .then((r): Promise<Record<string, CaseCard>> | Record<string, CaseCard> => (r.ok ? r.json() : {}))
+    .catch((): Record<string, CaseCard> => {
+      cardsLoad = null;
+      return {};
+    }));
+
+/** A case study the assistant pointed to: picture, category, name and two results, as a link. */
+function CaseStudyCard({ slug, onLeave }: { slug: string; onLeave: () => void }) {
+  const [card, setCard] = useState<CaseCard | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    loadCards().then((cards) => live && setCard(cards[slug] ?? null));
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+  // Unknown slug: no card (the reply's text still names the project).
+  if (card === null) return null;
+  if (!card) return <div aria-hidden className="h-[4.5rem] animate-pulse rounded-md border-2 border-frame/30 bg-panel" />;
+  return (
+    <Link
+      href={card.href}
+      onClick={onLeave}
+      className="group flex gap-3 rounded-md border-2 border-frame bg-paper p-2.5 shadow-[2px_2px_0_rgb(var(--shade))] transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_rgb(var(--shade))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {card.image && (
+        // eslint-disable-next-line @next/next/no-img-element -- a fixed 128px copy from img-opt
+        <img src={card.image} alt="" width={64} height={64} loading="lazy" className="size-16 shrink-0 rounded-sm border-2 border-frame object-cover" />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-ink-3">{card.category}</span>
+        <span className="mt-0.5 block text-[0.85rem] font-semibold leading-snug text-ink group-hover:text-accent">{card.name}</span>
+        {card.results.length > 0 && (
+          <span className="mt-1 block text-[0.74rem] leading-snug text-ink-2">{card.results.join(" · ")}</span>
+        )}
+      </span>
+      <ArrowUpRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-3 group-hover:text-accent" />
+    </Link>
   );
 }
 

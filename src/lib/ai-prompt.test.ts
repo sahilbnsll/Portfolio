@@ -6,18 +6,22 @@ import { parseActions, toChatAction } from "./chat-actions";
 
 describe("chat system prompt", () => {
   it("asks for short, third-person, grounded answers", () => {
-    expect(RULES).toContain("Default to 1–3 short sentences");
+    // Length depends on the question: a sentence for a greeting, 80–150 words to explain.
+    expect(RULES).toMatch(/greeting or small talk, 1 sentence/);
+    expect(RULES).toMatch(/"Explain".*80–150 words/);
     expect(RULES).toContain("third person");
     expect(RULES).toContain("never write as if you were Sahil");
     expect(RULES).toContain("Use only the KNOWLEDGE below");
-    expect(RULES).toContain("Never give a number or a guess");
+    expect(RULES).toContain("Never a number or a guess");
   });
 
   it("has a CTA rule for each kind of question", () => {
     expect(RULES).toMatch(/Hiring, availability.*book_call card/);
     expect(RULES).toMatch(/Résumé \/ CV → download_resume card/);
-    expect(RULES).toMatch(/A project.*\/projects\/<slug>/);
-    expect(RULES).toMatch(/A skill or tool → .*SKILL → CASE STUDIES/);
+    expect(RULES).toMatch(/A project.*→ case_study card/);
+    expect(RULES).toMatch(/A skill, tool or employer → case_study card.*SKILL → CASE STUDIES/);
+    expect(RULES).toMatch(/exactly ONE call to action/);
+    expect(RULES).toMatch(/With a card, write no → link line/);
     expect(RULES).toMatch(/Contact → .*\(\/contact\)/);
     expect(RULES).toMatch(/written about → .*\/blog\/<slug>/);
     expect(RULES).toContain(`mailto:${PROFILE.email}`);
@@ -32,11 +36,13 @@ describe("chat system prompt", () => {
 
   it("only shows action directives the chat UI accepts", () => {
     const slug = projectsData.projects[0].slug;
-    const examples = Array.from(RULES.matchAll(/<<<ACTION:(\{".*?\})>>>/g), (m) => m[1].replace("<slug>", slug));
+    const examples = Array.from(RULES.matchAll(/<<<ACTION:(\{".*?\})>>>/g), (m) =>
+      m[1].replace("<slug>", slug).replace('["<question>","<question>"]', '["What did he do at Buyogo?"]'),
+    );
     const types = examples.map((json) => toChatAction(JSON.parse(json))?.type);
     expect(types).not.toContain(undefined);
     expect(new Set(types)).toEqual(
-      new Set(["book_call", "download_resume", "message", "open_terminal", "navigate"]),
+      new Set(["book_call", "download_resume", "message", "open_terminal", "navigate", "case_study", "suggest"]),
     );
     for (const removed of ["view_mode", "scroll_to", "filter_projects"]) expect(RULES).not.toContain(removed);
   });

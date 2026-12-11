@@ -56,10 +56,31 @@ describe("chat action protocol", () => {
     expect(toChatAction({ type: "send_lead", email: "a@b.co" })).toMatchObject({ type: "message", hiring: true });
   });
 
-  it("keeps at most three distinct actions", () => {
+  it("keeps at most four distinct actions", () => {
     const d = (t: string) => `<<<ACTION:{"type":"${t}"}>>>`;
-    const { actions } = parseActions(d("download_resume") + d("download_resume") + d("open_terminal") + d("book_call") + d("message"));
-    expect(actions.map((a) => a.type)).toEqual(["download_resume", "open_terminal", "book_call"]);
+    const { actions } = parseActions(d("download_resume") + d("download_resume") + d("open_terminal") + d("book_call") + d("message") + d("navigate"));
+    expect(actions.map((a) => a.type)).toEqual(["download_resume", "open_terminal", "book_call", "message"]);
+  });
+
+  it("accepts case-study cards by slug only", () => {
+    expect(toChatAction({ type: "case_study", slug: "merchant-platform" })).toEqual({ type: "case_study", slug: "merchant-platform" });
+    expect(toChatAction({ type: "case_study", slug: "/projects/iac-migration" })).toEqual({ type: "case_study", slug: "iac-migration" });
+    for (const slug of ["../etc", "https://evil.example", "Bad Slug", "", 7]) expect(toChatAction({ type: "case_study", slug })).toBeNull();
+  });
+
+  it("keeps up to three short follow-up questions", () => {
+    const long = "x".repeat(200);
+    expect(toChatAction({ type: "suggest", questions: ["One?", " ", 4, "Two?", "Three?", "Four?"] })).toEqual({ type: "suggest", questions: ["One?", "Two?", "Three?"] });
+    expect((toChatAction({ type: "suggest", questions: [long] }) as { questions: string[] }).questions[0]).toHaveLength(90);
+    expect(toChatAction({ type: "suggest", questions: [] })).toBeNull();
+    expect(toChatAction({ type: "suggest", questions: "Not a list" })).toBeNull();
+  });
+
+  it("drops a link line that repeats a case-study card", () => {
+    const card = '<<<ACTION:{"type":"case_study","slug":"iac-migration"}>>>';
+    expect(parseActions(`Answer.\n\n→ [The migration](/projects/iac-migration)\n${card}`).cleanText).toBe("Answer.");
+    // A link to a different page stays.
+    expect(parseActions(`Answer.\n→ [Other](/projects/lumacv)\n${card}`).cleanText).toBe("Answer.\n→ [Other](/projects/lumacv)");
   });
 
   it("hides a directive that is still streaming in", () => {

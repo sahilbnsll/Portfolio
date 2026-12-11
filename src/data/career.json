@@ -10,7 +10,7 @@
           "start": "Aug 2026",
           "description": [
             "Established multi-account AWS infrastructure for BNYPay: environment isolation, VPC networking, IAM access controls and reusable Terraform provisioning across production and non-production",
-            "Built GitHub Actions CI/CD and repository governance (protected branches, mandatory pull requests, controlled promotion) across development, UAT and production",
+            "Built GitHub Actions CI/CD that deploys BNYPay's services to Amazon ECS, with repository governance (protected branches, mandatory pull requests, controlled promotion) across development, UAT and production",
             "Set up Jira Service Management from scratch as the team's ticketing and delivery board"
           ]
         }

@@ -177,11 +177,14 @@ const COOLDOWN_MS = 60_000;
 const coolingUntil = new Map<string, number>();
 const isTransient = (status?: number) => status === 429 || status === 404 || (status !== undefined && status >= 500);
 
-type Started = { first: string; rest: AsyncIterator<string>; abort: () => void; label: string };
+type Started = { first: string; rest: AsyncIterator<string>; abort: () => void; label: string; end: { reason?: string } };
 
-async function* deltas(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>): AsyncGenerator<string> {
+/** The text of a stream; `end.reason` gets the finish reason the provider sent (stop, length, …). */
+async function* deltas(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>, end: { reason?: string }): AsyncGenerator<string> {
   for await (const chunk of stream) {
-    const text = chunk.choices[0]?.delta?.content;
+    const choice = chunk.choices[0];
+    if (choice?.finish_reason) end.reason = choice.finish_reason;
+    const text = choice?.delta?.content;
     if (text) yield text;
   }
 }
@@ -211,7 +214,8 @@ async function start(history: ChatTurn[], system: string, deadline: number, sign
           },
           { signal: ctrl.signal },
         );
-        const it = deltas(stream)[Symbol.asyncIterator]();
+        const end: { reason?: string } = {};
+        const it = deltas(stream, end)[Symbol.asyncIterator]();
         const first = await it.next();
         clearTimeout(timer);
         if (first.done || !first.value) {
@@ -223,6 +227,7 @@ async function start(history: ChatTurn[], system: string, deadline: number, sign
           first: first.value,
           rest: it,
           label,
+          end,
           abort: () => {
             ctrl.abort();
             signal.removeEventListener("abort", onAbort);
@@ -304,6 +309,13 @@ export async function POST(req: Request) {
         for (let r = await started.rest.next(); !r.done; r = await started.rest.next()) {
           if (sent > MAX_OUTPUT_CHARS) break;
           send(r.value);
+        }
+        // A stream that ends on anything but "stop" (the token cap, a safety filter, or no reason
+        // at all) was cut short by the provider: say so instead of leaving half a sentence.
+        const reason = started.end.reason;
+        if (reason !== "stop" && sent <= MAX_OUTPUT_CHARS) {
+          console.warn(`[chat ${reqId}] ${started.label} ended early: ${reason ?? "no finish reason"} after ${sent} chars`);
+          send(`\n\n*The answer got cut off. Ask again, or email ${new URL(SITE_URL).host.replace(/^www\./, "connect@")}.*`);
         }
       } catch {
         if (!req.signal.aborted) {

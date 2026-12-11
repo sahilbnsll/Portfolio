@@ -128,10 +128,13 @@ const Reply = memo(function Reply({
   m,
   live,
   onLeave,
+  onAsk,
 }: {
   m: ChatMessage;
   live: boolean;
   onLeave: () => void;
+  /** Only on the latest reply: follow-up questions are sent through it. */
+  onAsk?: (q: string) => void;
 }) {
   const { cleanText, actions } = parseActions(m.content);
   return (
@@ -148,7 +151,7 @@ const Reply = memo(function Reply({
         />
       )}
       {!live && !m.failed && (
-        <ChatActions actions={actions} onLeave={onLeave} />
+        <ChatActions actions={actions} onLeave={onLeave} onAsk={onAsk} />
       )}
       {m.stopped && !m.failed && (
         <p className="mt-2 text-[0.72rem] text-ink-3">Stopped.</p>
@@ -371,7 +374,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                             </span>
                           </p>
                         ) : (
-                          <Reply m={m} live={live} onLeave={leaveOnSmall} />
+                          <Reply m={m} live={live} onLeave={leaveOnSmall} onAsk={i === messages.length - 1 && !busy ? submit : undefined} />
                         )}
                         {m.failed && i === messages.length - 1 && !busy && (
                           <button
