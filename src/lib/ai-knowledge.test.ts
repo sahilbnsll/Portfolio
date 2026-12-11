@@ -21,8 +21,8 @@ import {
 
 const core = coreKnowledge();
 // Section ids on the home page that the chat may link to as /#id.
-const HOME_SECTIONS = ["work", "experience", "skills", "terminal", "recommendations", "writing", "contact"];
-const ABOUT_SECTIONS = ["principles", "education"];
+const HOME_SECTIONS = ["work", "how-i-work", "experience", "skills", "activity", "terminal", "recommendations", "writing", "services", "contact"];
+const ABOUT_SECTIONS = ["principles", "process", "education"];
 const ids = (q: string, history?: string) => selectSections({ question: q, history }).map((s) => s.id);
 
 describe("chat knowledge base: core facts from the data files", () => {

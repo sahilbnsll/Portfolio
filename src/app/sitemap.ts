@@ -22,7 +22,7 @@ const newestProjectDate = parsedProjects.projects
   .sort()
   .pop();
 // When pages without dated content last changed: the redesign rewrote all of them on 2026-12-09.
-const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-10", status: "2026-12-10", savings: "2026-12-10", incidents: "2026-12-10", resume: "2026-12-09", contact: "2026-12-09", about: "2026-12-09", legal: "2026-12-09", home: "2026-12-09" };
+const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-10", status: "2026-12-10", savings: "2026-12-10", incidents: "2026-12-10", resume: "2026-12-10", contact: "2026-12-09", about: "2026-12-10", legal: "2026-12-09", home: "2026-12-09" };
 
 const newestOf = (...dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().pop();

@@ -74,6 +74,7 @@ test("SEO files answer", async ({ request }) => {
     ["/robots.txt", /text\/plain/],
     ["/feed.xml", /xml/],
     ["/llms.txt", /text\/plain/],
+    ["/llms-full.txt", /text\/plain/],
     ["/manifest.webmanifest", /json/],
     ["/resume.pdf", /pdf/],
     ["/opengraph-image", /image\/png/],
@@ -87,6 +88,11 @@ test("SEO files answer", async ({ request }) => {
   const llms = await (await request.get("/llms.txt")).text();
   expect(llms).toContain("## Case studies");
   expect(llms).not.toContain("undefined");
+  const full = await (await request.get("/llms-full.txt")).text();
+  expect(full).toContain("Problem:");
+  expect(full).not.toContain("undefined");
+  // nothing private in the plain-text guides
+  for (const text of [llms, full]) expect(text).not.toMatch(/\+91|8949|salary/i);
 });
 
 test("the services link preselects the contact topic", async ({ page }) => {

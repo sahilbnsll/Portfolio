@@ -3,6 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Page not found",
+  description: "This page of sahilbansal.net does not exist, or it has moved. The case studies and the writing are a click away.",
   robots: { index: false, follow: true },
 };
 

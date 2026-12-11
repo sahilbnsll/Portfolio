@@ -4,8 +4,8 @@ import PageHeader from "@/components/PageHeader";
 import JsonLd from "@/components/JsonLd";
 import BlogIndex, { type IndexPost } from "@/components/blog/BlogIndex";
 import { MEDIUM_PROFILE, POSTS, TOPICS, formatDate, hrefOf, readingLabel, searchText, sourceLabel, topicOf } from "@/lib/blog";
-import { metadataFor } from "@/lib/seo-pages";
-import { breadcrumbSchema } from "@/lib/seo";
+import { PAGES, metadataFor } from "@/lib/seo-pages";
+import { breadcrumbSchema, collectionPageSchema } from "@/lib/seo";
 
 export const metadata = metadataFor("blog");
 
@@ -28,6 +28,15 @@ export default function BlogPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Blog", "/blog"]])} />
+      <JsonLd
+        data={collectionPageSchema({
+          path: PAGES.blog.path,
+          name: PAGES.blog.title,
+          description: PAGES.blog.description,
+          itemType: "BlogPosting",
+          items: live.map((p) => ({ name: p.title, path: hrefOf(p) })),
+        })}
+      />
       <PageHeader
         eyebrow="Writing"
         chapter="VIII"

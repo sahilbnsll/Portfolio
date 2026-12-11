@@ -3,8 +3,8 @@ import JsonLd from "@/components/JsonLd";
 import ProjectGrid, { type GridProject } from "@/components/projects/ProjectGrid";
 import { PROJECTS } from "@/lib/projects";
 import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
-import { metadataFor } from "@/lib/seo-pages";
-import { breadcrumbSchema } from "@/lib/seo";
+import { PAGES, metadataFor } from "@/lib/seo-pages";
+import { breadcrumbSchema, collectionPageSchema } from "@/lib/seo";
 
 export const metadata = metadataFor("projects");
 
@@ -26,6 +26,15 @@ export default function ProjectsPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Projects", "/projects"]])} />
+      <JsonLd
+        data={collectionPageSchema({
+          path: PAGES.projects.path,
+          name: PAGES.projects.title,
+          description: PAGES.projects.description,
+          itemType: "TechArticle",
+          items: projects.filter((p) => p.href !== "/projects").map((p) => ({ name: p.name, path: p.href })),
+        })}
+      />
       <PageHeader
         eyebrow="Work"
         chapter="II"

@@ -39,18 +39,19 @@ export const PAGES = {
     path: "/privacy",
     title: "Privacy Policy",
     description:
-      "How sahilbansal.net handles your data: no tracking cookies, chat messages sent to AI providers but not stored by the site, and contact details used only to reply.",
+      "How sahilbansal.net handles your data: no tracking cookies, chat messages passed to AI providers but not stored by the site, contact details used only to reply.",
   },
   about: {
     path: "/about",
     title: "About Sahil Bansal | DevOps & Platform Engineer",
     description:
-      "Sahil Bansal is a DevOps and platform engineer from Rajasthan, based in Gurugram: how he works, what he believes about reliability, his education and certifications.",
+      "Sahil Bansal is a DevOps and platform engineer from Rajasthan, based in Gurugram: how he works, his views on reliability, his education and certifications.",
   },
   terms: {
     path: "/terms",
     title: "Terms of Use",
-    description: "The terms for using sahilbansal.net: its content, the AI assistant and the contact form.",
+    description:
+      "The terms for using sahilbansal.net: who owns its content and code samples, what the AI assistant can and cannot promise, and how the contact form is used.",
   },
   cookies: {
     path: "/cookies",
@@ -78,7 +79,7 @@ export const PAGES = {
   },
   incidents: {
     path: "/incidents",
-    title: "Incidents: Postmortems and Lessons from Production",
+    title: "Incidents: Postmortems from Production",
     description:
       "Postmortems by Sahil Bansal: what broke in production, the root cause, the fix and what changed after, plus config files from the platforms behind them.",
     keywords: ["postmortem", "incident report", "SRE", "root cause analysis", "production incidents", "Terraform"],

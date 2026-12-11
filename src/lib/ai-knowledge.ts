@@ -51,7 +51,6 @@ export const PROFILE = {
 /** Things Sahil has not published. The assistant must say so and offer a call instead of guessing. */
 export const NOT_PUBLISHED = [
   "salary, compensation or rate expectations (he prefers to discuss these one to one)",
-  "phone number or WhatsApp (email and the Cal.com link are the ways to reach him)",
   "contact details of the people who recommended him",
   "family, relationships or other private details",
 ] as const;
@@ -159,7 +158,7 @@ export function coreKnowledge(): string {
     .join("\n");
 
   const certs = certificationsData.certifications
-    .map((c) => `- ${c.name} — ${c.organization}, ${c.issueDate}. ${c.summary} Credential: ${c.credentialUrl}`)
+    .map((c) => `- ${c.name} — ${c.organization}, ${c.issueDate}. ${c.summary}`)
     .join("\n");
 
   const skills = skillsData.categories
@@ -175,7 +174,7 @@ export function coreKnowledge(): string {
     const metrics = (p.metrics ?? []).slice(0, 3).join("; ");
     const live = p.links.find((l) => /live/i.test(l.name))?.href;
     const featured = i < 2 ? " [featured on home page]" : "";
-    return `- [${p.name}](/projects/${slug}) (${p.category ?? "General"})${featured}: ${plain(p.summary ?? p.description)}${metrics ? ` Results: ${metrics}.` : ""} Stack: ${p.tags.slice(0, 6).join(", ")}.${live ? ` Live: ${live}` : ""}`;
+    return `- [${p.name}](/projects/${slug}) (${p.category ?? "General"})${featured}: ${plain(p.summary ?? p.description)}${metrics ? ` Results: ${metrics}.` : ""} Stack: ${p.tags.slice(0, 4).join(", ")}.${live ? ` Live: ${live}` : ""}`;
   }).join("\n");
 
   const posts = POSTS.map((p) => `- [${p.title}](/blog/${postSlug(p)}) (${p.date}, ${p.topic}${p.source !== "Site" ? `, also on ${p.source}` : ""})`).join("\n");
@@ -200,7 +199,10 @@ export function coreKnowledge(): string {
 - Why he left Buyogo AG: private by default (say he'd rather talk about it one to one); only if the visitor insists, say it was ${PROFILE.leftBuyogo}.
 - Intro on the site: ${homeData.description}
 - Headline results: ${homeData.proof.map((p) => `${p.value} ${p.label}`).join("; ")}.
+- Also takes contract and freelance work (/#services): ${homeData.services.map((s) => s.title).join("; ")}.
 - Contact: ${PROFILE.email} | 15-min call: https://cal.com/${PROFILE.calLink} | ${socials}
+- Résumé: the interactive one at /resume; the PDF (/resume.pdf) is his own one-page résumé, as he wrote it.
+- Phone: it's on his résumé PDF; say so, offer the download_resume card, never type the number out.
 - Not published (never guess these): ${NOT_PUBLISHED.join("; ")}.
 
 EXPERIENCE (newest first)
@@ -235,8 +237,8 @@ Deployments were the invisible bottleneck, so Sahil focused on removing that fri
 
 SITE MAP (only link to these)
 - Pages: ${pages}; /projects/<slug> for each case study above; /blog/<slug> for each post above.
-- Home sections (link as /#id): #work (selected case studies), #experience, #skills, #terminal, #recommendations, #writing, #contact.
-- About page sections (link as /about#id): #principles, #education (degree and certifications).
+- Home sections (link as /#id): #work (selected case studies), #how-i-work, #experience, #skills, #activity (GitHub), #terminal, #recommendations, #writing, #services (contract work), #contact.
+- About page sections (link as /about#id): #principles, #process (how a project runs), #education (degree and certifications).
 - Extras: a terminal window (header button or Ctrl+\`), a read-only shell over the portfolio.`;
 }
 
@@ -331,7 +333,7 @@ function roleSection(c: Company): KnowledgeSection {
     title: c.name,
     names: tools,
     keywords: [],
-    text: `Where I used ${tools.join(", ")}: ${c.name}\n${c.positions.map((p) => `${p.title} (${p.start} – ${p.end ?? "Present"}): ${(p.description ?? []).join("; ")}`).join("\n")}\nCTA: [Experience](/#experience)`,
+    text: `Where Sahil used ${tools.join(", ")}: ${c.name}\n${c.positions.map((p) => `${p.title} (${p.start} – ${p.end ?? "Present"}): ${(p.description ?? []).join("; ")}`).join("\n")}\nCTA: [Experience](/#experience)`,
   };
 }
 
@@ -345,18 +347,33 @@ function recommendationsSection(): KnowledgeSection {
   };
 }
 
+/** Contract and freelance services, from the home page's #services. */
+function servicesSection(): KnowledgeSection {
+  return {
+    id: "services",
+    title: "Services (contract and freelance)",
+    names: ["services", "freelance", "contract", "consulting", "consultant", "hire him for", "side project", "audit"],
+    keywords: ["part-time", "project basis", "engagement", "rate", "quote", ...homeData.services.map((s) => s.title.toLowerCase())],
+    text: `Services (contract and freelance), on the home page (/#services). Contact topic "Contract or freelance" on /contact.\n${homeData.services
+      .map((s) => `- ${s.title}: ${s.body} Deliverables: ${s.deliverables.join("; ")}.${"proof" in s && s.proof ? ` Proof: ${s.proof}.` : ""}`)
+      .join("\n")}\nHow an engagement runs (his words): ${homeData.engagement.map((e) => `${e.step}: ${e.body}`).join(" ")}`,
+  };
+}
+
 /** How this portfolio is built. Kept short; the code is the source of truth. */
 function siteSection(): KnowledgeSection {
   return {
     id: "site",
     title: "How this portfolio is built",
     names: ["this site", "this portfolio", "your portfolio", "his portfolio", "the website", "this website", "chatbot", "ai twin"],
-    keywords: ["built", "next.js", "nextjs", "tech stack", "terminal", "tailwind", "vercel", "design", "comic"],
+    keywords: ["built", "next.js", "nextjs", "tech stack", "terminal", "tailwind", "vercel", "design", "comic", "manga", "tested", "status page"],
     text: `How this portfolio is built
-- Next.js 14 App Router, TypeScript, React Server Components and Tailwind CSS with a paper-and-ink design system; light and dark themes; hosted on Vercel with cookieless Web Analytics.
-- Home: an editorial hero, a scroll-driven comic about running a platform, case-study cards that open on hover, experience, skills, recommendations and writing.
+- Next.js 15 App Router, React 19, TypeScript, React Server Components and Tailwind CSS, drawn as a manga: paper and ink, panels, sound effects and page turns; light and dark themes; hosted on Vercel with cookieless Web Analytics.
+- Home: an editorial hero, a scroll-driven comic about running a platform, case-study cards, experience, skills, GitHub activity, recommendations, writing and services. About: a character sheet with his stats and a move list of real results.
+- Tools on the site: an AWS savings estimator (/aws-savings), an incidents page with a written postmortem (/incidents) and a live status page with deploys and speed budgets (/status).
+- Tested on every push: lint, types, unit tests, Playwright end-to-end tests with accessibility checks on every page, screenshot comparisons and a speed budget.
 - Terminal window (header button or Ctrl+\`): a read-only zsh-style shell over the portfolio with ls/cd/cat/grep, project/blog/skills commands and simulated terraform/kubectl/aws output.
-- Blog with topic filters and search. Printable résumé with a PDF download.
+- Blog with topic filters and search. Interactive résumé filterable by technology, plus his own PDF résumé.
 - This chat: a streaming API route with input validation, rate limits and failover across several AI providers, plus action buttons (booking, résumé, email, opening pages).
 - Contact page: a Server Action form (Formspree, Zod validation, spam checks) and a Cal.com booking link.`,
   };
@@ -371,6 +388,7 @@ export function detailSections(): KnowledgeSection[] {
     ...skillsData.categories.map(skillSection),
     ...POSTS.map(postSection),
     recommendationsSection(),
+    servicesSection(),
     siteSection(),
   ];
   return cachedDetails;

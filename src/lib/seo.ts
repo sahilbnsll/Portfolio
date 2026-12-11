@@ -9,7 +9,7 @@ export const LOCATION = "Gurugram, India";
 /** Shown in search results: the name first, then the role people search for (54 chars). */
 export const SITE_TITLE = `${SITE_NAME} | ${JOB_TITLE}`;
 export const SITE_DESCRIPTION =
-  "Sahil Bansal, DevOps & Platform Engineer in Gurugram, India: cost-efficient, reliable AWS platforms with Terraform, Kubernetes and GitOps. 3+ years in production.";
+  "Sahil Bansal, DevOps & Platform Engineer in Gurugram, India, with 3+ years building reliable, cost-efficient AWS platforms on Terraform, Kubernetes and GitOps.";
 /** Roles he is open to (from the contact page and home page copy). */
 export const OPEN_TO = ["DevOps", "Platform", "SRE", "Cloud Infrastructure"] as const;
 /** Search keywords for the root layout. Kept to what the site actually covers. */
@@ -233,6 +233,48 @@ export function breadcrumbSchema(trail: [name: string, path: string][]) {
       name,
       item: absoluteUrl(path),
     })),
+  };
+}
+
+/**
+ * An index page (the case studies, the blog) as a CollectionPage whose main entity is the ordered
+ * list of what it links to, so search engines and AI crawlers read it as a list, not one article.
+ */
+export function collectionPageSchema({
+  path,
+  name,
+  description,
+  items,
+  itemType,
+}: {
+  path: string;
+  name: string;
+  description: string;
+  items: { name: string; path: string }[];
+  itemType: "TechArticle" | "BlogPosting";
+}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": itemType === "BlogPosting" ? ["CollectionPage", "Blog"] : "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": PERSON_ID },
+    author: { "@id": PERSON_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: absoluteUrl(item.path),
+        name: item.name,
+      })),
+    },
   };
 }
 

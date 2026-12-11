@@ -3,12 +3,17 @@
     { "path": "/", "name": "home", "description": "Home: intro, results, selected case studies, experience, skills, recommendations and writing", "showInNav": true },
     { "path": "/projects", "name": "projects", "description": "All case studies, filterable by category", "showInNav": true },
     { "path": "/blog", "name": "blog", "description": "Writing and articles, searchable by topic", "showInNav": true },
-    { "path": "/resume", "name": "resume", "description": "Printable resume with a PDF download", "showInNav": true },
+    { "path": "/resume", "name": "resume", "description": "Interactive résumé, filterable by technology, with a PDF download", "showInNav": true },
     { "path": "/about", "name": "about", "description": "About Sahil: background, working principles, education and certifications", "showInNav": true },
     { "path": "/contact", "name": "contact", "description": "Contact form, email and a link to book a call", "showInNav": true },
+    { "path": "/now", "name": "now", "description": "What Sahil is working on at the moment", "showInNav": false },
+    { "path": "/uses", "name": "uses", "description": "The tools he uses and how this site is built and tested", "showInNav": false },
+    { "path": "/aws-savings", "name": "aws-savings", "description": "AWS savings estimator: a rough range of what a bill could save, by lever", "showInNav": false },
+    { "path": "/incidents", "name": "incidents", "description": "A written postmortem and the incidents from every case study, by severity", "showInNav": false },
+    { "path": "/status", "name": "status", "description": "Live checks, recent production deploys and speed budgets for this site", "showInNav": false },
     { "path": "/privacy", "name": "privacy", "description": "Privacy policy", "showInNav": false },
     { "path": "/terms", "name": "terms", "description": "Terms of use", "showInNav": false },
     { "path": "/cookies", "name": "cookies", "description": "Cookie policy", "showInNav": false },
-    { "path": "/resume.pdf", "name": "resume-pdf", "description": "Sahil's resume as a PDF", "showInNav": false }
+    { "path": "/resume.pdf", "name": "resume-pdf", "description": "Sahil's own one-page résumé as a PDF", "showInNav": false }
   ]
 }
