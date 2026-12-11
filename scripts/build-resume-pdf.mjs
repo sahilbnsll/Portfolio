@@ -1,18 +1,22 @@
-// Prints the résumé page's one-page A4 sheet to public/Sahil_Bansal_Resume.pdf, so the PDF that
-// recruiters download is always the same résumé the site shows (same data, same wording) and never
-// drifts from it. Needs the site running: `npm run dev` (or `npm start`), then
+// Prints the résumé page's one-page A4 sheet to a PDF. Needs the site running: `npm run dev` (or
+// `npm start`), then
 //
-//   npm run resume:pdf                 # from http://localhost:3000
+//   npm run resume:pdf                 # from http://localhost:3000, to resume-print.pdf (not served)
 //   npm run resume:pdf -- http://localhost:3001
+//   npm run resume:pdf -- http://localhost:3000 --replace   # over public/Sahil_Bansal_Resume.pdf
 //
-// Commit the PDF it writes. It refuses to write a PDF that is not exactly one page.
+// public/Sahil_Bansal_Resume.pdf (what /resume.pdf serves) is Sahil's own résumé, uploaded by
+// him. Only --replace writes over it, and only when he asks for the printed sheet instead.
+// It refuses to write a PDF that is not exactly one page.
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const out = fileURLToPath(new URL("../public/Sahil_Bansal_Resume.pdf", import.meta.url));
+const args = process.argv.slice(2);
+const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000").replace(/\/$/, "");
+const target = args.includes("--replace") ? "../public/Sahil_Bansal_Resume.pdf" : "../resume-print.pdf";
+const out = fileURLToPath(new URL(target, import.meta.url));
 
 const browser = await chromium.launch();
 try {

@@ -83,3 +83,6 @@ test-*.js
 # Design checker (impeccable) per-session cache: local paths, rewritten on every edit
 .impeccable/hook.cache.json
 /public/img-opt/
+
+# local print of the résumé page (npm run resume:pdf)
+resume-print.pdf

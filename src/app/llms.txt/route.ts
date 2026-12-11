@@ -64,7 +64,7 @@ export function GET() {
     `- [Home](${SITE_URL}/): results, how I work, selected work, experience, toolbox, GitHub activity, a terminal, recommendations, writing, services and contact`,
     `- [Case studies](${SITE_URL}/projects): ${PROJECTS.length} DevOps, cloud and web case studies`,
     `- [Résumé](${SITE_URL}/resume): interactive résumé, filterable by technology`,
-    `- [Résumé (PDF)](${SITE_URL}/resume.pdf): one page, A4`,
+    `- [Résumé (PDF)](${SITE_URL}/resume.pdf): one page`,
     `- [Writing](${SITE_URL}/blog): articles on DevOps, cloud and infrastructure`,
     `- [About](${SITE_URL}/about): principles, how a project runs, education and certifications`,
     `- [Contact](${SITE_URL}/contact): email, contact form, or book a 15-minute call on the page`,
