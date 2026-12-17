@@ -37,7 +37,7 @@ const WINDOW: Variants = {
 const CHIPS = ["help", "neofetch", "ls", "tree -L 1", "route argocd", "blog", "contact", "theme toggle", "clear"];
 
 export default function TerminalWindow() {
-  const { state, maximized, close, minimize, toggleMaximize, open } = useTerminal();
+  const { state, maximized, close, minimize, toggleMaximize, open, queued, takeQueued } = useTerminal();
   const router = useRouter();
   const { setTheme } = useTheme();
   const reduced = usePrefersReducedMotion();
@@ -92,6 +92,20 @@ export default function TerminalWindow() {
     return () => window.cancelAnimationFrame(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, touch]);
+
+  // A command sent from the page (a "try it" chip): skip the intro, then run it as if typed.
+  useEffect(() => {
+    if (state !== "open" || !queued) return;
+    if (!ready) {
+      session.skipIntro();
+      return;
+    }
+    if (busy) return;
+    takeQueued();
+    stickRef.current = true;
+    void session.submit(queued);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, queued, ready, busy]);
 
   // The prompt is replaced by the typed intro while it plays; put the cursor back after.
   useEffect(() => {

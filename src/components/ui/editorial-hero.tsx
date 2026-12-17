@@ -38,7 +38,7 @@ import {
   useTransform,
 } from "motion/react";
 import type { MotionStyle } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SocialPeek, type Platform } from "@/components/ui/social-peek";
 import TerminalToggle from "@/components/TerminalToggle";
@@ -214,13 +214,21 @@ function InkFilters() {
 
 /* ------------------------------ ink cursor ------------------------------ */
 
-type CursorMode = "dot" | "link" | "read" | "close";
+/**
+ * dot: a plain ink dot. link: a ring around the dot. label: a small inked tag beside the pointer
+ * saying what a click does there, set by the nearest [data-cursor] ("Open", "Stamp", "Send"...).
+ */
+type CursorMode = "dot" | "link" | "label";
 const TRAIL = { stiffness: 420, damping: 34, mass: 0.5 };
+/** How long one click's ink burst lasts (ms); the CSS animation matches it. */
+const BURST_MS = 420;
 
 function InkCursor() {
   const root = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<CursorMode>("dot");
-  const modeRef = useRef<CursorMode>("dot");
+  const [label, setLabel] = useState("");
+  const [down, setDown] = useState(false);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const visible = useMotionValue(0);
@@ -229,79 +237,110 @@ function InkCursor() {
   useEffect(() => {
     const hero = root.current?.parentElement;
     if (!hero) return;
-    const move = (e: PointerEvent) => {
+    let last: { x: number; y: number } | null = null;
+    let seq = 0;
+    // What is under the pointer decides the cursor. Read from the point, not the event target, so
+    // a scroll (the page moves, the mouse does not) and a click (the label changes) re-read it too.
+    const read = (cx: number, cy: number, jump = false) => {
       const r = hero.getBoundingClientRect();
-      x.set(e.clientX - r.left);
-      y.set(e.clientY - r.top);
-      visible.set(1);
-      const t = e.target instanceof Element ? e.target : null;
-      const frame = t?.closest(".eh-book-frame");
-      const next: CursorMode = frame
-        ? frame.getAttribute("aria-expanded") === "true"
-          ? "close"
-          : "read"
-        : t?.closest("a, button")
-          ? "link"
-          : "dot";
-      if (next !== modeRef.current) {
-        modeRef.current = next;
-        setMode(next);
+      const inside = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+      x.set(cx - r.left);
+      y.set(cy - r.top);
+      if (jump) {
+        tx.jump(cx - r.left);
+        ty.jump(cy - r.top);
       }
+      const t = inside ? document.elementFromPoint(cx, cy) : null;
+      if (!t || !hero.contains(t)) {
+        visible.set(0);
+        return;
+      }
+      visible.set(1);
+      const tagged = t.closest<HTMLElement>("[data-cursor]");
+      const text = tagged?.dataset.cursor ?? "";
+      setLabel((l) => (text && text !== l ? text : l));
+      setMode(text ? "label" : t.closest("a, button, [role='button'], summary, label") ? "link" : "dot");
     };
-    const leave = () => visible.set(0);
-    // Clicking the book flips it open or shut, so re-read its state once React has rendered.
-    const click = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest(".eh-book-frame")) return;
-      requestAnimationFrame(() => move(e as PointerEvent));
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const first = !last;
+      last = { x: e.clientX, y: e.clientY };
+      read(e.clientX, e.clientY, first);
     };
+    const leave = () => {
+      last = null;
+      visible.set(0);
+      setDown(false);
+    };
+    const reread = () => last && read(last.x, last.y);
+    const press = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      setDown(true);
+      const r = hero.getBoundingClientRect();
+      const id = ++seq;
+      setBursts((b) => [...b.slice(-3), { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
+      window.setTimeout(() => setBursts((b) => b.filter((p) => p.id !== id)), BURST_MS);
+    };
+    const release = () => setDown(false);
+    // a click can change what the thing under the pointer does (open, close, stamp, send)
+    const click = () => requestAnimationFrame(reread);
     hero.addEventListener("pointermove", move, { passive: true });
     hero.addEventListener("pointerleave", leave);
+    hero.addEventListener("pointerdown", press);
+    window.addEventListener("pointerup", release);
     hero.addEventListener("click", click);
+    window.addEventListener("scroll", reread, { passive: true });
     return () => {
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", leave);
+      hero.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", release);
       hero.removeEventListener("click", click);
+      window.removeEventListener("scroll", reread);
     };
-  }, [x, y, visible]);
+  }, [x, y, tx, ty, visible]);
   return (
     <div
       ref={root}
       aria-hidden
       className="pointer-events-none absolute inset-0 z-[60] overflow-hidden"
     >
-      <m.div
-        className="absolute left-0 top-0"
-        style={{ x: tx, y: ty, opacity: visible }}
-      >
+      {bursts.map((b) => (
+        <span key={b.id} className="eh-cursor-burst" style={{ left: b.x, top: b.y }}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} style={{ "--a": `${i * 45 + 22.5}deg` } as CSSProperties} />
+          ))}
+        </span>
+      ))}
+      <m.div className="absolute left-0 top-0" style={{ x: tx, y: ty, opacity: visible }}>
+        {/* the ring: links and buttons */}
         <m.div
-          className="absolute -left-[22px] -top-[22px] size-11 rounded-full border-[1.5px] border-accent"
-          animate={
-            mode === "link"
-              ? { scale: 1, opacity: 1 }
-              : { scale: 0.2, opacity: 0 }
-          }
-          transition={{ duration: 0.35, ease: EASE }}
+          className="eh-cursor-ring"
+          animate={{
+            scale: mode === "link" ? (down ? 0.8 : 1) : 0.3,
+            opacity: mode === "link" ? 1 : 0,
+          }}
+          transition={{ duration: 0.3, ease: EASE }}
         />
+        {/* the tag: says what a click does here, set beside the pointer so it hides nothing */}
         <m.div
-          className="absolute -left-9 -top-9 grid size-[72px] place-items-center rounded-full bg-accent text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-ink"
+          className="eh-cursor-tag"
+          initial={false}
           animate={
-            mode === "read" || mode === "close"
-              ? { scale: 1, opacity: 1 }
-              : { scale: 0, opacity: 0 }
+            mode === "label"
+              ? { scale: down ? 0.92 : 1, opacity: 1, rotate: -4 }
+              : { scale: 0.4, opacity: 0, rotate: -12 }
           }
-          transition={{ duration: 0.4, ease: EASE }}
+          transition={{ duration: 0.3, ease: EASE }}
         >
-          {mode === "close" ? "Close" : "Open"}
+          {label}
         </m.div>
       </m.div>
-      <m.div
-        className="absolute left-0 top-0"
-        style={{ x, y, opacity: visible }}
-      >
+      <m.div className="absolute left-0 top-0" style={{ x, y, opacity: visible }}>
         <m.div
-          className="absolute -left-[5px] -top-[5px] size-2.5 rounded-full bg-accent ring-2 ring-paper"
-          animate={{ scale: mode === "dot" ? 1 : mode === "link" ? 0.5 : 0 }}
-          transition={{ duration: 0.3, ease: EASE }}
+          className="eh-cursor-dot"
+          animate={{ scale: down ? 0.7 : mode === "dot" ? 1 : mode === "link" ? 0.55 : 0.8 }}
+          transition={{ duration: 0.2, ease: EASE }}
         />
       </m.div>
     </div>
@@ -534,6 +573,15 @@ function CoverArt({ art }: { art: HeroBook["art"] }) {
 const TURN = { stiffness: 160, damping: 20, mass: 0.7 };
 const OPEN = { stiffness: 90, damping: 17, mass: 0.9 };
 const REST = { y: -24, x: 6 };
+/** How long each book stays on the shelf before the next slides in (the pips show it filling). */
+const AUTO_MS = 4200;
+const SLIDE = {
+  enter: (way: number) => ({ x: way >= 0 ? "100%" : "-100%" }),
+  center: { x: "0%" },
+  exit: (way: number) => ({ x: way >= 0 ? "-100%" : "100%" }),
+};
+/** A horizontal drag this long (px) on the book turns to the next or previous one. */
+const SWIPE = 40;
 
 function BookCard({
   books,
@@ -546,9 +594,12 @@ function BookCard({
 }) {
   const reduce = useReducedMotion();
   const fine = useMedia(MEDIA.fine);
-  const [index, setIndex] = useState(0);
+  // which book, and which way the shelf last moved (1: the next slides in from the right)
+  const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const peek = useMotionValue(0);
@@ -590,24 +641,33 @@ function BookCard({
   }, [open, openness]);
 
   // The books move on by themselves unless hovered, open, off screen or under reduced motion.
+  const running = !hovered && !open && !reduce && onScreen && books.length > 1;
   useEffect(() => {
-    if (hovered || open || reduce || !onScreen || books.length < 2) return;
+    if (!running) return;
     const t = window.setTimeout(
-      () => setIndex((i) => (i + 1) % books.length),
-      4200,
+      () => setPage(([i]) => [(i + 1) % books.length, 1]),
+      AUTO_MS,
     );
     return () => window.clearTimeout(t);
-  }, [hovered, open, reduce, onScreen, index, books.length]);
+  }, [running, index, books.length]);
 
   // Clicking the book opens it to the blurb on the first page, and clicking again closes it.
-  // The arrow under it is what follows the link to the essay.
-  const toggleBook = () => {
-    const next = !open;
+  // Once open, "Read the essay" (and the arrow under the card) follows the link.
+  const setBook = (next: boolean) => {
     if (next) peek.set(0);
     setOpen(next);
     openness.set(next ? 1 : 0);
     if (reduce) so.jump(next ? 1 : 0);
   };
+  const toggleBook = () => setBook(!open);
+
+  // Another book: the open one shuts first, and the shelf slides the way the reader asked.
+  const goTo = (to: number, way: number) => {
+    if (to === index) return;
+    if (open) setBook(false);
+    setPage([(to + books.length) % books.length, way]);
+  };
+  const step = (way: 1 | -1) => goTo(index + way, way);
 
   const style = {
     rotateY,
@@ -619,16 +679,53 @@ function BookCard({
   } as MotionStyle;
 
   return (
-    <figure className="eh-book">
+    <figure
+      className="eh-book"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+    >
+      <div className="eh-book-panel">
       <button
         type="button"
         aria-expanded={open}
         aria-label={`${open ? "Close" : "Open"} the essay “${book.title}”`}
+        aria-keyshortcuts={books.length > 1 ? "ArrowLeft ArrowRight" : undefined}
+        data-cursor={open ? "Close" : "Open"}
         className="eh-book-frame eh-anim eh-curtain"
         style={d(0.6)}
-        onClick={toggleBook}
+        onClick={() => {
+          // the end of a swipe is not a click on the book
+          if (swiped.current) {
+            swiped.current = false;
+            return;
+          }
+          toggleBook();
+        }}
+        onKeyDown={(e) => {
+          if (books.length < 2) return;
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+        onPointerDown={(e) => {
+          press.current = { x: e.clientX, y: e.clientY };
+          swiped.current = false;
+        }}
+        onPointerUp={(e) => {
+          const p = press.current;
+          press.current = null;
+          if (!p || books.length < 2) return;
+          const dx = e.clientX - p.x;
+          if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(e.clientY - p.y)) {
+            swiped.current = true;
+            step(dx < 0 ? 1 : -1);
+          }
+        }}
+        onPointerCancel={() => {
+          press.current = null;
+        }}
         onPointerEnter={() => {
-          setHovered(true);
           if (turning && !open) peek.set(1);
         }}
         onPointerMove={(e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -638,7 +735,6 @@ function BookCard({
           py.set(((e.clientY - r.top) / r.height) * 2 - 1);
         }}
         onPointerLeave={() => {
-          setHovered(false);
           px.set(0);
           py.set(0);
           peek.set(0);
@@ -646,13 +742,15 @@ function BookCard({
       >
         <span aria-hidden className="eh-book-stage">
           <m.span className="eh-book-shadow" style={{ scaleX: shadow }} />
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} custom={dir}>
             <m.span
               key={index}
               className="eh-book-slot"
-              initial={{ x: "100%" }}
-              animate={{ x: "0%" }}
-              exit={{ x: "-100%" }}
+              custom={dir}
+              variants={SLIDE}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={
                 reduce
                   ? { duration: 0 }
@@ -690,6 +788,65 @@ function BookCard({
           </AnimatePresence>
         </span>
       </button>
+      {books.length > 1 && (
+        <>
+          <button
+            type="button"
+            className="eh-book-nav eh-book-prev"
+            aria-label="Previous essay"
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft aria-hidden strokeWidth={2.5} />
+          </button>
+          <button
+            type="button"
+            className="eh-book-nav eh-book-next"
+            aria-label="Next essay"
+            onClick={() => step(1)}
+          >
+            <ChevronRight aria-hidden strokeWidth={2.5} />
+          </button>
+          <div role="group" aria-label="Essays" className="eh-book-pips eh-anim eh-fade" style={d(1.1)}>
+            {books.map((b, i) => (
+              <button
+                key={b.href}
+                type="button"
+                className="eh-book-pip"
+                aria-label={`Essay ${i + 1} of ${books.length}: ${b.title}`}
+                aria-current={i === index || undefined}
+                onClick={() => goTo(i, i > index ? 1 : -1)}
+              >
+                {/* the shown book's pip fills while the shelf waits to move on */}
+                {i === index && (
+                  <span
+                    key={`${index}-${running}`}
+                    className={running ? "is-running" : undefined}
+                    style={{ animationDuration: `${AUTO_MS}ms` }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <AnimatePresence>
+        {open && (
+          <m.span
+            key="read"
+            className="eh-book-read"
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.35, delay: 0.25, ease: EASE }}
+          >
+            <Link href={book.href}>
+              Read the essay
+              <ArrowUpRight aria-hidden className="size-4" strokeWidth={2.25} />
+            </Link>
+          </m.span>
+        )}
+      </AnimatePresence>
+      </div>
       <p className="sr-only" aria-live="polite">
         {open ? `${book.title}. ${book.text}` : ""}
       </p>
@@ -723,29 +880,57 @@ function BookCard({
 
 type Stage = "typing" | "pressing" | "sealing";
 const pad2 = (n: number) => String(n).padStart(2, "0");
+/** The envelope answers the reader with a spring, once they have touched it. */
+const HANDLE = { type: "spring", stiffness: 260, damping: 24, mass: 0.8 } as const;
 
-function Envelope({ letter, date }: { letter: HeroLetter; date: string }) {
+function Envelope({
+  letter,
+  message,
+  date,
+  open,
+  lift,
+}: {
+  letter: HeroLetter;
+  message: string;
+  date: string;
+  /** The seal is broken and the letter is out, to be read. */
+  open: boolean;
+  /** Under the pointer: the flap lifts and the letter peeks out. */
+  lift: boolean;
+}) {
   const reduce = useReducedMotion();
   // already seen this visit: show the sealed envelope at once (only timing changes, so the server
   // render and the first client render still match)
   const [seen] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("eh-seen"));
+  // Once the reader has touched it, every move is theirs: no more entrance delays.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (open || lift) setLive(true);
+  }, [open, lift]);
   const t = (delay: number, duration: number) =>
-    reduce || seen ? { duration: 0 } : { delay, duration, ease: EASE };
+    reduce || seen ? { duration: 0 } : live || open || lift ? HANDLE : { delay, duration, ease: EASE };
   return (
-    <span aria-hidden className="eh-envelope">
+    <span aria-hidden className={`eh-envelope ${open ? "is-open" : ""}`}>
       <m.span
         className="eh-env-letter"
         initial={{ y: "-78%" }}
-        animate={{ y: "6%" }}
+        animate={{ y: open ? "-56%" : lift ? "-4%" : "6%" }}
         transition={t(0.2, 1.05)}
-      />
+      >
+        <span className="eh-env-note">
+          <span className="eh-env-note-greeting">{letter.greeting}</span>
+          {message}
+        </span>
+      </m.span>
       <span className="eh-env-side eh-env-left" />
       <span className="eh-env-side eh-env-right" />
       <span className="eh-env-bottom" />
       <m.span
         className="eh-env-flap"
+        // behind the letter once it is open, so the letter comes out in front of it
+        style={{ zIndex: open ? 0 : 3 }}
         initial={{ rotateX: 180, opacity: 0 }}
-        animate={{ rotateX: 0, opacity: 1 }}
+        animate={{ rotateX: open ? 180 : lift ? 34 : 0, opacity: 1 }}
         transition={t(1.2, 0.95)}
       >
         <span />
@@ -753,7 +938,7 @@ function Envelope({ letter, date }: { letter: HeroLetter; date: string }) {
       <m.span
         className="eh-seal"
         initial={{ scale: 2.2, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        animate={open ? { scale: 0.4, opacity: 0, rotate: -40, y: "-40%" } : { scale: lift ? 1.06 : 1, opacity: 1, rotate: 0, y: "0%" }}
         transition={t(2.25, 0.55)}
       >
         {letter.seal}
@@ -783,10 +968,14 @@ function OnCallNote({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const reduce = mounted && prefersStill;
+  const fine = useMedia(MEDIA.fine);
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState(0);
   const [stage, setStage] = useState<Stage>("typing");
   const [started, setStarted] = useState(false);
+  // the reader's hands on it: hovering holds a sealed envelope, opening it holds it until sent
+  const [hover, setHover] = useState(false);
+  const [opened, setOpened] = useState(false);
   const message = letter.messages[index];
   const shown = reduce ? message : message.slice(0, typed);
   const finished = shown.length === message.length;
@@ -804,8 +993,16 @@ function OnCallNote({
     return () => window.clearTimeout(t);
   }, []);
 
+  const nextNote = useCallback(() => {
+    setOpened(false);
+    setIndex((i) => (i + 1) % letter.messages.length);
+    setTyped(0);
+    setStage("typing");
+  }, [letter.messages.length]);
+
+  const held = stage === "sealing" && (hover || opened);
   useEffect(() => {
-    if (!started || reduce || !onScreen) return;
+    if (!started || reduce || !onScreen || held) return;
     let delay: number;
     let step: () => void;
     if (stage === "typing" && typed < message.length) {
@@ -819,23 +1016,38 @@ function OnCallNote({
       step = () => setStage("sealing");
     } else {
       delay = 4.4;
-      step = () => {
-        setIndex((i) => (i + 1) % letter.messages.length);
-        setTyped(0);
-        setStage("typing");
-      };
+      step = nextNote;
     }
     const t = window.setTimeout(step, delay * 1000);
     return () => window.clearTimeout(t);
-  }, [
-    started,
-    reduce,
-    onScreen,
-    stage,
-    typed,
-    message,
-    letter.messages.length,
-  ]);
+  }, [started, reduce, onScreen, held, stage, typed, message, nextNote]);
+
+  // One click moves the note on a step: finish and stamp it, seal it, break the seal, send it.
+  const act = () => {
+    setStarted(true);
+    if (stage === "typing") {
+      setTyped(message.length);
+      setStage(reduce ? "sealing" : "pressing");
+    } else if (stage === "pressing") {
+      setStage("sealing");
+    } else if (!opened) {
+      setOpened(true);
+    } else {
+      nextNote();
+    }
+  };
+  const n = `${pad2(index + 1)} / ${pad2(letter.messages.length)}`;
+  const label =
+    stage === "typing"
+      ? `Finish and stamp note ${n}`
+      : stage === "pressing"
+        ? "Seal the note"
+        : opened
+          ? "Send it, and write the next note"
+          : "Break the seal and read the note";
+  const verb = fine ? "Click" : "Tap";
+  // what the cursor tag says over the note: the next step, in a word
+  const cue = stage === "typing" ? "Stamp" : stage === "pressing" ? "Seal" : opened ? "Send" : "Open";
 
   const swap = reduce ? { duration: 0 } : { duration: 0.75, ease: EASE };
   return (
@@ -852,11 +1064,12 @@ function OnCallNote({
           ))}
         </ul>
       </div>
-      <div aria-hidden className="eh-pad-inner">
+      <div className="eh-pad-inner">
         <AnimatePresence mode="wait" initial={false}>
           {stage !== "sealing" ? (
             <m.div
               key={`sheet-${index}`}
+              aria-hidden
               className="eh-letter-sheet"
               initial={{ opacity: 0, y: 28, rotate: -1.2 }}
               animate={{ opacity: 1, y: 0, rotate: -1.2 }}
@@ -875,13 +1088,18 @@ function OnCallNote({
                 {stage === "typing" && !reduce && <span className="eh-caret" />}
               </p>
               <p className="eh-letter-meta">
-                {letter.counter} {pad2(index + 1)} /{" "}
-                {pad2(letter.messages.length)}
+                <span>
+                  {letter.counter} {n}
+                </span>
+                <span className="eh-letter-hint">
+                  {stage === "typing" ? `${verb} to stamp it` : "Stamped"}
+                </span>
               </p>
             </m.div>
           ) : (
             <m.div
               key={`env-${index}`}
+              aria-hidden
               className="eh-letter-envelope-view"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -895,10 +1113,28 @@ function OnCallNote({
               <p className="eh-letter-eyebrow">
                 {letter.sealing} · {date}
               </p>
-              <Envelope letter={letter} date={date} />
+              <Envelope
+                letter={letter}
+                message={message}
+                date={date}
+                open={opened}
+                lift={hover && !opened}
+              />
+              <p className="eh-env-hint">
+                {opened ? `${verb} to send it on →` : `${verb} to break the seal`}
+              </p>
             </m.div>
           )}
         </AnimatePresence>
+        <button
+          type="button"
+          className="eh-pad-hit"
+          data-cursor={cue}
+          aria-label={label}
+          onClick={act}
+          onPointerEnter={() => setHover(true)}
+          onPointerLeave={() => setHover(false)}
+        />
       </div>
     </section>
   );
@@ -1022,6 +1258,7 @@ export default function EditorialHero(props: EditorialHeroProps) {
     "--spot-x": useMotionTemplate`${cx}px`,
     "--spot-y": useMotionTemplate`${cy}px`,
     "--spot-r": useMotionTemplate`${spotR}px`,
+    "--spot-o": useTransform(spotR, (r) => Math.min(1, r / 60)),
   } as MotionStyle;
 
   const depthOn = fine && !reduceMotion;
@@ -1084,6 +1321,14 @@ export default function EditorialHero(props: EditorialHeroProps) {
     pointerX.set((e.clientX / window.innerWidth) * 2 - 1);
     pointerY.set((e.clientY / window.innerHeight) * 2 - 1);
     if (!spotOn || !canvasRef.current) return;
+    // The lens is for the name and the portrait: over the essays, the note or the intro it closes.
+    if (e.target instanceof Element && e.target.closest(".eh-book, .eh-pad, .eh-intro, .eh-vol")) {
+      if (spotOpen.current) {
+        spotOpen.current = false;
+        animate(spotR, 0, { duration: 0.3, ease: EASE });
+      }
+      return;
+    }
     const r = canvasRef.current.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;

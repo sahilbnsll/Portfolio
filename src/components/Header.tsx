@@ -19,8 +19,14 @@ import { cn } from "@/lib/utils";
 export default function Header() {
   const pathname = usePathname();
   const home = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
-  const [pastHero, setPastHero] = useState(!home);
+  // Measured for one page: a page turn to "/" keeps this component, and the last page's
+  // "scrolled past the hero" would show the header over the hero's own nav until the effect ran
+  // and the header slid away. On a page it was not measured for, the header starts as that page
+  // starts: at the top, so on the home page out of view from the very first frame.
+  const [view, setView] = useState({ path: pathname, scrolled: false, pastHero: !home });
+  const fresh = view.path !== pathname;
+  const scrolled = fresh ? false : view.scrolled;
+  const pastHero = fresh ? !home : view.pastHero;
   const [open, setOpen] = useState(false);
   // The hero has its own nav from tablet width up; on phones it has none, so the header stays.
   const [wide, setWide] = useState(true);
@@ -34,13 +40,21 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-      setPastHero(!home || window.scrollY > window.innerHeight * 0.85);
+      const y = window.scrollY;
+      const next = { path: pathname, scrolled: y > 8, pastHero: !home || y > window.innerHeight * 0.85 };
+      setView((v) =>
+        v.path === next.path && v.scrolled === next.scrolled && v.pastHero === next.pastHero ? v : next,
+      );
     };
     onScroll();
+    // The router scrolls a new page to the top (or back to where it was) after this effect runs.
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [home]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [home, pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -65,7 +79,9 @@ export default function Header() {
     <header
       data-site-header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300",
+        "fixed inset-x-0 top-0 z-50",
+        // a new page sets the header at once; only scrolling animates it
+        !fresh && "transition-[transform,background-color,border-color] duration-300",
         solid
           ? cn(
               "border-b-2 border-frame",

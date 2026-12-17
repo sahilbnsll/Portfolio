@@ -15,6 +15,12 @@ const ContributionSkyline = dynamic(() => import("@/components/ui/contribution-s
   ),
 });
 
+/** "2025-12-14" → "Dec 2025". */
+const since = (date?: string) =>
+  date
+    ? new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
+    : "last year";
+
 /** A year of GitHub activity as a heat map that folds up into an isometric skyline. */
 export default function GitHubActivity({ data }: { data: GitHubContributions | null }) {
   if (!data) {
@@ -33,10 +39,11 @@ export default function GitHubActivity({ data }: { data: GitHubContributions | n
       data={data.days}
       palette="manga"
       lastStat="active-days"
+      // the total is already the chapter's headline; the card says what it is drawing
       title={
         <>
-          <span className="font-semibold tabular-nums">{data.total.toLocaleString("en-US")}</span>{" "}
-          {data.total === 1 ? "contribution" : "contributions"} in the last year
+          Day by day, since{" "}
+          <span className="font-semibold">{since(data.days[0]?.date)}</span>
         </>
       }
     />

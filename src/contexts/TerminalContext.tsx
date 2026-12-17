@@ -25,6 +25,12 @@ interface TerminalContextValue {
   toggleMaximize: () => void;
   /** Starts fetching the window's code (call on hover/focus of anything that opens it). */
   preload: () => void;
+  /** A command waiting to run once the window is ready (set by `run`). */
+  queued: string | null;
+  /** Opens the window and runs a command in it, skipping the intro. */
+  run: (command: string) => void;
+  /** The window took the queued command. */
+  takeQueued: () => void;
 }
 
 const noop = () => {};
@@ -38,6 +44,9 @@ const TerminalContext = createContext<TerminalContextValue>({
   toggle: noop,
   toggleMaximize: noop,
   preload: noop,
+  queued: null,
+  run: noop,
+  takeQueued: noop,
 });
 
 export const useTerminal = () => useContext(TerminalContext);
@@ -49,6 +58,7 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TerminalState>("closed");
   const [maximized, setMaximized] = useState(false);
   const [everOpened, setEverOpened] = useState(false);
+  const [queued, setQueued] = useState<string | null>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -83,6 +93,14 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => (stateRef.current === "open" ? close() : open()), [close, open]);
   const toggleMaximize = useCallback(() => setMaximized((m) => !m), []);
   const preload = useCallback(() => void import("@/components/terminal/TerminalWindow"), []);
+  const run = useCallback(
+    (command: string) => {
+      setQueued(command);
+      open();
+    },
+    [open],
+  );
+  const takeQueued = useCallback(() => setQueued(null), []);
 
   // Ctrl+` (VS Code's shortcut) toggles the window from anywhere.
   useEffect(() => {
@@ -97,8 +115,8 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
   }, [toggle]);
 
   const value = useMemo(
-    () => ({ state, maximized, everOpened, open, close, minimize, toggle, toggleMaximize, preload }),
-    [state, maximized, everOpened, open, close, minimize, toggle, toggleMaximize, preload],
+    () => ({ state, maximized, everOpened, open, close, minimize, toggle, toggleMaximize, preload, queued, run, takeQueued }),
+    [state, maximized, everOpened, open, close, minimize, toggle, toggleMaximize, preload, queued, run, takeQueued],
   );
   return <TerminalContext.Provider value={value}>{children}</TerminalContext.Provider>;
 }

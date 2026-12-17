@@ -4,10 +4,14 @@ import { CONTACT_LINK } from "@/components/nav";
 import { said } from "@/components/home/Sections";
 import { ArrowRight } from "lucide-react";
 import Polaroid from "@/components/manga/Polaroid";
+import Scene from "@/components/manga/Scene";
+import Figures from "@/components/home/Figures";
+import { metricParts } from "@/lib/experience";
 
 /**
- * Chapter IX. What a contract buys: six numbered offers, each with concrete deliverables and one
- * line of proof from the work above, then how an engagement runs.
+ * Chapter IX. What a contract buys: six offers dealt as a deck that piles up as you scroll, each
+ * with its result lettered big, the deliverables ticked off as it lands, and one line of proof
+ * from the work above; then how an engagement runs, as a five-panel strip.
  */
 export function Services() {
   return (
@@ -30,38 +34,60 @@ export function Services() {
         </div>
       </div>
 
-      {/* a deck: on wide screens each card sticks a little lower than the last and they pile up */}
+      {/* a deck: on wide screens each card sticks a little lower than the last and they pile up,
+          and the tab along each card's top edge stays readable on the pile, like an index */}
       <ol className="ch-deck mt-16">
-        {home.services.map((s, i) => (
-          <li key={s.title} className="ch-card grid gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_1fr]" style={{ "--i": i } as React.CSSProperties}>
-            <div>
-              <p aria-hidden className="display text-[clamp(3rem,6vw,5rem)] leading-none opacity-90">
-                {String(i + 1).padStart(2, "0")}
+        {home.services.map((s, i) => {
+          const figure = metricParts(s.proof).find((p) => p.metric && p.text.includes("%"))?.text;
+          return (
+            <Scene
+              as="li"
+              progress={false}
+              key={s.title}
+              className="ch-card"
+              style={{ "--i": i } as React.CSSProperties}
+            >
+              <p aria-hidden className="ch-card-tab">
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                {s.title}
               </p>
-              <h3 className="display mt-4 text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">{s.title}</h3>
-              <p className="mt-3 max-w-md text-ink-2">{s.body}</p>
-              {"tool" in s && s.tool && (
-                <Link href={s.tool.href} className="cta-link mt-5">
-                  {s.tool.label} <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              )}
-            </div>
-            <div className="flex flex-col justify-between gap-6">
-              <ul className="space-y-2">
-                {s.deliverables.map((d) => (
-                  <li key={d} className="flex gap-2.5">
-                    <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 bg-accent" />
-                    {d}
-                  </li>
-                ))}
-              </ul>
-              <p className="speech self-start text-[0.9rem] leading-snug">
-                <span className="sr-only">Proof: </span>
-                {said(s.proof)}
-              </p>
-            </div>
-          </li>
-        ))}
+              <div className="ch-card-body">
+                <div className="ch-card-pitch">
+                  {figure && (
+                    <p aria-hidden className="ch-burst ch-card-sfx">
+                      <span className="sfx">{figure}!</span>
+                    </p>
+                  )}
+                  <h3 className="ch-card-title">{s.title}</h3>
+                  <p className="ch-card-lede">{s.body}</p>
+                  {"tool" in s && s.tool && (
+                    <Link href={s.tool.href} className="cta-link mt-6">
+                      {s.tool.label} <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  )}
+                </div>
+                <div className="ch-card-gets">
+                  <p className="narration ch-card-label">What you get</p>
+                  <ul className="ch-checks">
+                    {s.deliverables.map((d, j) => (
+                      <li key={d} style={{ "--j": j } as React.CSSProperties}>
+                        <svg aria-hidden viewBox="0 0 24 24" className="ch-check">
+                          <rect x="2.5" y="2.5" width="19" height="19" rx="2" />
+                          <path d="M6.5 12.5l3.5 3.5 7.5-8.5" pathLength={1} />
+                        </svg>
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="speech ch-card-proof">
+                    <span className="sr-only">Proof: </span>
+                    <Figures text={said(s.proof)} />
+                  </p>
+                </div>
+              </div>
+            </Scene>
+          );
+        })}
       </ol>
 
       <div className="mt-20">
@@ -72,20 +98,15 @@ export function Services() {
   );
 }
 
-/** Five inked steps, a comic strip on wide screens and a numbered list on phones. Also on About. */
+/** Five steps as a manga strip: inked gutters, each step a panel, the hand-over panel in the accent. Also on About. */
 export function Engagement() {
   return (
-    <ol className="grid grid-cols-1 border-2 border-frame bg-paper shadow-[4px_4px_0_rgb(var(--shade))] sm:grid-cols-2 lg:grid-cols-5">
+    <ol className="manga-sheet ch-strip">
       {home.engagement.map((e, i) => (
-        <li
-          key={e.step}
-          className="border-frame p-5 [&:not(:last-child)]:border-b-2 sm:[&:nth-child(odd):not(:last-child)]:border-r-2 lg:[&:not(:last-child)]:border-b-0 lg:[&:not(:last-child)]:border-r-2"
-        >
-          <p className="font-mono text-xs font-semibold tracking-[0.14em] text-accent">
-            {String(i + 1).padStart(2, "0")}
-          </p>
-          <p className="display mt-2 text-xl text-ink">{e.step}</p>
-          <p className="mt-2 text-sm text-ink-2">{e.body}</p>
+        <li key={e.step} className="manga-cell ch-strip-cell">
+          <p className="narration ch-strip-no">Step {i + 1}</p>
+          <p className="display ch-strip-title">{e.step}</p>
+          <p className="ch-strip-body">{e.body}</p>
         </li>
       ))}
     </ol>

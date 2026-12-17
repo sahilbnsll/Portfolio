@@ -698,6 +698,24 @@ html.eh-skip .eh-hero {
     mask-image: var(--spot);
     -webkit-mask-image: var(--spot);
   }
+  /* the lens is inked: without a rim, the outlined letters inside it read as broken type */
+  .eh-spot-on .eh-canvas::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--spot-x, 0px) - var(--spot-r, 0px));
+    top: calc(var(--spot-y, 0px) - var(--spot-r, 0px));
+    width: calc(var(--spot-r, 0px) * 2);
+    height: calc(var(--spot-r, 0px) * 2);
+    border: 2.5px solid rgb(var(--frame));
+    border-radius: 50%;
+    box-shadow:
+      4px 4px 0 rgb(var(--accent) / 0.85),
+      inset 0 0 0 1px rgb(var(--paper) / 0.6);
+    /* fades with the lens, so a closed lens leaves no dot of rim behind */
+    opacity: var(--spot-o, 0);
+    pointer-events: none;
+  }
 }
 
 /* ---------- book card: the latest essays as code-built hardcovers ---------- */
@@ -919,6 +937,136 @@ html.eh-skip .eh-hero {
   --eh-mark: 28px;
 }
 
+/* the shelf's controls sit on the panel: arrows at its sides, a pip per essay along the bottom */
+.eh-book-panel {
+  position: relative;
+}
+.eh-book-frame {
+  /* a sideways drag on the book turns the shelf; vertical drags still scroll the page */
+  touch-action: pan-y;
+}
+.eh-book-nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border: 2px solid rgb(var(--frame));
+  border-radius: 50%;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  box-shadow: 2px 2px 0 rgb(var(--shade));
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    transform 0.3s var(--eh-ease),
+    background-color 0.2s,
+    color 0.2s;
+}
+.eh-book-nav svg {
+  width: 18px;
+  height: 18px;
+}
+.eh-book-prev {
+  left: 12px;
+  transform: translateX(-6px);
+}
+.eh-book-next {
+  right: 12px;
+  transform: translateX(6px);
+}
+.eh-book-panel:hover .eh-book-nav,
+.eh-book-panel:focus-within .eh-book-nav {
+  opacity: 1;
+  transform: none;
+}
+.eh-book-nav:hover {
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+}
+.eh-book-nav:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: none;
+}
+/* no hover on touch screens: the arrows stay out */
+@media (hover: none) {
+  .eh-book-nav {
+    opacity: 0.92;
+    transform: none;
+  }
+}
+.eh-book-pips {
+  position: absolute;
+  z-index: 2;
+  bottom: 3px;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+.eh-book-pip {
+  position: relative;
+  /* 24px is the smallest tap target; the visible bar inside stays a slim 4px */
+  width: 30px;
+  height: 24px;
+}
+.eh-book-pip::before,
+.eh-book-pip > span {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+}
+.eh-book-pip::before {
+  background: rgb(var(--ink) / 0.22);
+  transition: background-color 0.2s;
+}
+.eh-book-pip:hover::before {
+  background: rgb(var(--ink) / 0.5);
+}
+.eh-book-pip > span {
+  background: rgb(var(--accent));
+  transform-origin: left center;
+}
+.eh-book-pip > span.is-running {
+  animation: eh-pip linear both;
+}
+@keyframes eh-pip {
+  from {
+    transform: scaleX(0);
+  }
+}
+.eh-book-read {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+}
+.eh-book-read a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 2px solid rgb(var(--frame));
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+  box-shadow: 3px 3px 0 rgb(var(--shade));
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: transform 0.2s var(--eh-ease), box-shadow 0.2s;
+}
+.eh-book-read a:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgb(var(--shade));
+}
+
 /* ---------- the note to the next on-call ---------- */
 .eh-pad-inner {
   display: flex;
@@ -1113,6 +1261,87 @@ html.eh-skip .eh-hero {
   text-transform: uppercase;
   opacity: 0.88;
 }
+/* ---------- the note in the reader's hands ---------- */
+.eh-pad-inner {
+  position: relative;
+}
+/* one invisible button over the whole note: stamp it, seal it, open it, send it */
+.eh-pad-hit {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: 4px;
+}
+.eh-pad-hit:focus-visible {
+  outline: 3px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+.eh-letter-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.eh-letter-hint {
+  color: #c2410c;
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+.eh-pad-inner:has(> .eh-pad-hit:hover) .eh-letter-hint {
+  opacity: 1;
+}
+/* the stamp leans in, ready to come down */
+.eh-pad-inner:has(> .eh-pad-hit:hover) .eh-letter-stamp:not(.is-pressed) {
+  opacity: 1;
+  transform: rotate(4deg) scale(1.08);
+}
+.eh-env-hint {
+  color: rgb(var(--ink-2));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.eh-pad-inner:has(> .eh-pad-hit:hover) .eh-env-hint {
+  color: rgb(var(--accent));
+}
+.eh-env-letter {
+  z-index: 1;
+  overflow: hidden;
+}
+.eh-env-side,
+.eh-env-bottom {
+  z-index: 2;
+}
+.eh-seal,
+.eh-postmark {
+  z-index: 4;
+}
+/* the letter's own words, shown once the seal is broken */
+.eh-env-note {
+  position: absolute;
+  inset: 7% 9% auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  color: #2a2522;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 3.9cqw;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.3s 0.15s;
+}
+.eh-env-note-greeting {
+  color: #c2410c;
+  font-weight: 700;
+}
+.eh-envelope.is-open .eh-env-letter {
+  background: #fbf9f5;
+}
+.eh-envelope.is-open .eh-env-note {
+  opacity: 1;
+}
 .eh-postmark::after {
   content: "";
   position: absolute;
@@ -1199,6 +1428,77 @@ html.eh-skip .eh-splash {
 .eh-has-cursor,
 .eh-has-cursor * {
   cursor: none;
+}
+/* An orange dot with an ink edge and a paper halo: it reads on the paper, on the orange name and
+   on the photograph alike. */
+.eh-cursor-dot {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgb(var(--frame));
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 0 2px rgb(var(--paper));
+}
+.eh-cursor-ring {
+  position: absolute;
+  left: -21px;
+  top: -21px;
+  width: 42px;
+  height: 42px;
+  border: 2.5px solid rgb(var(--frame));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px rgb(var(--paper) / 0.85),
+    inset 0 0 0 1.5px rgb(var(--paper) / 0.85);
+}
+/* the tag sits below and right of the pointer, like a caption pinned to it, never over the target */
+.eh-cursor-tag {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  padding: 5px 10px 4px;
+  border: 2px solid rgb(var(--frame));
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+  box-shadow: 3px 3px 0 rgb(var(--frame));
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+/* a click: eight short ink strokes burst out of the point, like a manga impact */
+.eh-cursor-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.eh-cursor-burst > span {
+  position: absolute;
+  left: -1.5px;
+  top: -16px;
+  width: 3px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgb(var(--accent));
+  transform-origin: 1.5px 16px;
+  transform: rotate(var(--a)) translateY(0) scaleY(1);
+  animation: eh-burst 0.42s var(--eh-ease) forwards;
+}
+@keyframes eh-burst {
+  from {
+    transform: rotate(var(--a)) translateY(8px) scaleY(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-8px) scaleY(1);
+    opacity: 0;
+  }
 }
 
 /* the entrance has played once this visit: every later load starts on the finished hero */

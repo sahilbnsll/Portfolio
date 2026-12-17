@@ -12,11 +12,14 @@ import {
   sourceLabel,
   topicOf,
 } from "@/lib/blog";
-import { duration, roleLink } from "@/lib/experience";
+import { duration, metricParts, roleLink } from "@/lib/experience";
 import careerData from "@/data/career.json";
 import skillsData from "@/data/skills.json";
 import testimonialsData from "@/data/testimonials.json";
 import GitHubActivity from "@/components/home/GitHubActivity";
+import Figures from "@/components/home/Figures";
+import ToolIndex from "@/components/home/ToolIndex";
+import WorkRail from "@/components/home/WorkRail";
 import Scene from "@/components/manga/Scene";
 import Polaroid from "@/components/manga/Polaroid";
 import type { GitHubContributions } from "@/lib/github-contributions";
@@ -25,9 +28,9 @@ import "./chapters.css";
 
 /*
  * The home chapters. No two share a template: II is a filmstrip that pans sideways, III a route
- * drawn as you read, IV a wall of type that slides, V a counter over the skyline, VII a thread of
- * speech bubbles, VIII an editorial index (VI and IX live in page.tsx and Services.tsx). The motion
- * is CSS driven by <Scene> (`--p` and `data-seen`); see ./chapters.css.
+ * drawn as you read, IV a run of type you point into, V a counter over the skyline, VII a thread
+ * of speech bubbles, VIII an editorial index (VI and IX live in page.tsx and Services.tsx). The
+ * motion is CSS driven by <Scene> (`--p` and `data-seen`); see ./chapters.css.
  */
 
 const FEATURED = [
@@ -67,8 +70,10 @@ function Caption({
 
 /**
  * Chapter II. The comic floods the screen orange; the chapter carries on in that orange as a
- * filmstrip. On wide screens the page pins and the strip pans sideways as you scroll, one splash
- * page per case study; on phones it is a strip you swipe.
+ * filmstrip of case studies, each one a whole inked panel: the picture, the headline result
+ * lettered over it, what it was and what else it changed. On wide screens the page pins and the
+ * strip pans sideways as you scroll; on phones it is a strip you swipe. A rail underneath says
+ * which one is in front and jumps to any of them.
  */
 export function SelectedWork() {
   const projects = FEATURED.map((slug) =>
@@ -84,92 +89,127 @@ export function SelectedWork() {
       style={{ "--n": projects.length } as React.CSSProperties}
     >
       <div className="ch-work-stage">
-        <ol className="ch-work-track">
-          <li className="ch-work-intro">
-            <Caption n="II" label="Selected work" />
-            <h2
-              id="work-title"
-              className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.95]"
-            >
-              Six that paid <span className="italic">for themselves.</span>
-            </h2>
-            <p
-              className="sfx ch-work-sfx mt-8 text-[clamp(2.4rem,4vw,3.6rem)]"
-              aria-hidden
-            >
-              KA-CHING!
-            </p>
-            <Link href="/projects" className="cta-link mt-8">
-              All {PROJECTS.length} case studies{" "}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <p
-              aria-hidden
-              className="ch-work-hint mt-auto font-mono text-xs uppercase tracking-[0.14em]"
-            >
-              Keep scrolling →
-            </p>
-          </li>
-          {projects.map((p, i) => {
-            const href = getProjectDetailUrl(p) ?? "/projects";
-            return (
-              <li
-                key={p.slug}
-                className="ch-work-slide"
-                style={{ "--i": i } as React.CSSProperties}
+        <div className="ch-work-scroller">
+          <ol className="ch-work-track">
+            <li className="ch-work-intro">
+              <Caption n="II" label="Selected work" />
+              <h2
+                id="work-title"
+                className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.95]"
               >
-                <span aria-hidden className="ch-work-num">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {p.image && (
-                  <Link
-                    href={href}
-                    tabIndex={-1}
-                    aria-hidden
-                    className="ch-work-art"
-                  >
-                    <span className="ch-work-cut">
-                      <Image
-                        src={p.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 42vw, 86vw"
-                        className="manga-photo object-cover"
-                      />
-                    </span>
-                  </Link>
-                )}
-                <div className="ch-work-copy">
-                  {p.metrics?.[0] && (
-                    <p className="ch-work-metric sfx">{p.metrics[0]}</p>
-                  )}
-                  <h3 className="display text-[clamp(1.6rem,2.4vw,2.3rem)] leading-tight">
-                    <Link href={href} className="link-underline">
-                      {p.name}
-                    </Link>
-                  </h3>
-                  <p className="speech mt-4 max-w-md text-[0.95rem] leading-snug text-ink">
-                    {firstLine(p.summary ?? p.description)}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                Six that paid <span className="italic">for themselves.</span>
+              </h2>
+              <p
+                className="sfx ch-work-sfx mt-8 text-[clamp(2.4rem,4vw,3.6rem)]"
+                aria-hidden
+              >
+                KA-CHING!
+              </p>
+              <Link href="/projects" className="cta-link mt-8">
+                All {PROJECTS.length} case studies{" "}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <p
+                aria-hidden
+                className="ch-work-hint mt-auto font-mono text-xs uppercase tracking-[0.14em]"
+              >
+                Keep scrolling →
+              </p>
+            </li>
+            {projects.map((p, i) => {
+              const href = getProjectDetailUrl(p) ?? "/projects";
+              const [headline, ...more] = p.metrics ?? [];
+              return (
+                <li
+                  key={p.slug}
+                  className="ch-work-slide"
+                  style={{ "--i": i } as React.CSSProperties}
+                >
+                  <article className="ch-work-panel">
+                    {p.image && (
+                      <Link
+                        href={href}
+                        tabIndex={-1}
+                        aria-hidden
+                        className="ch-work-art"
+                      >
+                        <Image
+                          src={p.image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 34vw, 86vw"
+                          className={`manga-photo ${"imageFit" in p && p.imageFit === "contain" ? "is-contain" : ""}`}
+                        />
+                      </Link>
+                    )}
+                    <div className="ch-work-copy">
+                      <p className="narration ch-work-case">
+                        Case {String(i + 1).padStart(2, "0")} · {p.category}
+                      </p>
+                      {headline && (
+                        <p aria-hidden className="ch-burst ch-work-metric">
+                          <span className="sfx">{headline}</span>
+                        </p>
+                      )}
+                      <h3 className="ch-work-title">
+                        <Link href={href} className="link-underline">
+                          {p.name}
+                        </Link>
+                      </h3>
+                      <p className="ch-work-sum">
+                        {headline && <span className="sr-only">{headline}. </span>}
+                        {firstLine(p.summary ?? p.description)}
+                      </p>
+                      {more.length > 0 && (
+                        <ul className="ch-work-facts">
+                          {more.slice(0, 2).map((m) => (
+                            <li key={m}>{m}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {p.tags?.length ? (
+                        <ul className="ch-work-tags" aria-label="Built with">
+                          {p.tags.slice(0, 4).map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <Link href={href} className="ch-work-cta">
+                        Read the case study <ArrowRight className="size-4" aria-hidden />
+                        <span className="sr-only">: {p.name}</span>
+                      </Link>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <WorkRail names={projects.map((p) => p.name)} />
       </div>
     </Scene>
   );
 }
 
 /**
- * Chapter III. A route drawn down the page as you read; each role is a stop on it, alternating
- * sides, its dates stamped on and its headline result said in a speech bubble.
+ * Chapter III. A route drawn down the page as you read, the way a career actually runs: each role
+ * is a stop on it, alternating sides, its dates stamped on, its headline result lettered like a
+ * sound effect over speed lines and said in a speech bubble. Client work is a smaller stop with
+ * the built site taped beside it. Years are narration boxes on the line.
  */
 export function Experience() {
   const roles = careerData.career.flatMap((c) =>
-    c.positions.map((p) => ({ ...p, company: c.name, href: c.href })),
+    c.positions.map((p) => ({
+      ...p,
+      end: "end" in p ? p.end : undefined,
+      company: c.name,
+      href: c.href,
+      logo: c.logo,
+    })),
   );
   const teams = new Set(roles.map((r) => r.company)).size;
+  const thisYear = new Date().getFullYear();
+  const yearOf = (end?: string) => Number(end?.match(/\d{4}/)?.[0] ?? thisYear);
   return (
     <section
       id="experience"
@@ -208,53 +248,73 @@ export function Experience() {
         </div>
       </div>
 
-      <Scene as="ol" mode="follow" className="ch-route mt-20">
+      <Scene as="ol" mode="follow" className="ch-route mt-20 sm:mt-24">
         {roles.map((r, i) => {
-          const end = "end" in r ? r.end : undefined;
+          const end = r.end;
           const length = duration(r.start, end);
           const [lead, ...more] = r.description;
           const freelance = roleLink(r.title) === "for";
+          const year = yearOf(end);
+          const newYear = i === 0 || year !== yearOf(roles[i - 1].end);
+          const figure = r.description.flatMap(metricParts).find((p) => p.metric)?.text;
+          const sfx = !end ? "On call!" : !freelance && figure ? `${figure}!` : null;
+          // a client's stop shows the site that was built; a company's name carries its logo
+          const art = freelance && /\.(jpe?g|webp)$/i.test(r.logo) ? r.logo : null;
           return (
             <Scene
               as="li"
               progress={false}
               key={`${r.company}-${r.start}`}
-              className={`ch-stop ${i % 2 ? "ch-stop-r" : "ch-stop-l"}`}
+              className={`ch-stop ${i % 2 ? "ch-stop-r" : "ch-stop-l"} ${freelance ? "ch-stop-gig" : ""} ${end ? "" : "is-now"}`}
             >
               <span aria-hidden className="ch-stop-dot" />
+              {newYear && (
+                <span aria-hidden className="narration ch-year">
+                  {year}
+                </span>
+              )}
               <p className="ch-stamp">
                 {r.start} – {end ?? "Now"}
                 {length ? <span className="ch-stamp-len">{length}</span> : null}
               </p>
-              <h3 className="mt-4 text-xl font-semibold leading-snug tracking-tight">
-                {r.title}{" "}
-                <span className="font-normal text-ink-2">
+              {sfx && (
+                <p aria-hidden className="ch-burst ch-stop-sfx">
+                  <span className="sfx">{sfx}</span>
+                </p>
+              )}
+              <h3 className="ch-stop-title">
+                {r.title}
+                <span className="ch-stop-at">
                   {roleLink(r.title)}{" "}
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline text-ink"
-                  >
+                  {!art && (
+                    <Image src={r.logo} alt="" width={20} height={20} sizes="20px" className="ch-stop-logo" />
+                  )}
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="link-underline">
                     {r.company}
                   </a>
                 </span>
               </h3>
-              {freelance && (
-                <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-accent">
-                  Freelance
-                </p>
+              {art && (
+                <figure aria-hidden className="ch-clip">
+                  <span className="polaroid-tape" />
+                  <span className="ch-clip-shot">
+                    <Image src={art} alt="" fill sizes="16rem" className="manga-photo" />
+                  </span>
+                </figure>
               )}
-              {lead && (
-                <p
-                  className={`speech mt-5 text-[0.95rem] leading-snug ${i % 2 ? "" : "speech-right"}`}
-                >
-                  {said(lead)}
-                </p>
-              )}
-              {more[0] && (
-                <p className="mt-4 text-sm leading-relaxed text-ink-2">
-                  {more[0]}
+              {lead &&
+                (freelance ? (
+                  <p className="ch-stop-text">
+                    <Figures text={lead} />
+                  </p>
+                ) : (
+                  <p className={`speech ch-stop-speech ${i % 2 ? "" : "speech-right"}`}>
+                    <Figures text={said(lead)} />
+                  </p>
+                ))}
+              {!freelance && more[0] && (
+                <p className="ch-stop-text">
+                  <Figures text={more[0]} />
                 </p>
               )}
             </Scene>
@@ -265,79 +325,43 @@ export function Experience() {
   );
 }
 
-/** The first sentence in a skill's description that reports a result (it has a number in it). */
-function result(text?: string): string | undefined {
-  return text
-    ?.split(/(?<=\.)\s+/)
-    .find(
-      (x) =>
-        /\d+(%|\+|x\b)|\bby \d|\bfrom \d/.test(x) &&
-        /^[A-Z]/.test(x) &&
-        x.length < 160,
-    );
-}
-
 /**
- * Chapter IV. A wall of type: one line per shelf of the toolbox, set huge, each sliding the
- * opposite way to the last as the page scrolls. The result each shelf earned sits on its label.
+ * Chapter IV. The toolbox as the volume's index: every tool in one run of large type, readable at
+ * a glance, and beside it the reason each one is there (the chapter's promise), shown for
+ * whichever tool the reader points at.
  */
 export function Skills() {
+  const count = skillsData.categories.reduce((n, c) => n + c.skills.length, 0);
   return (
-    <Scene
-      as="section"
+    <section
       id="skills"
       aria-labelledby="skills-title"
       className="ch-tools screentone border-y-2 border-frame bg-panel py-24 sm:py-32"
     >
-      <div className="container-page grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div>
-          <Caption n="IV" label="Toolbox" />
-          <h2
-            id="skills-title"
-            className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
-          >
-            The stack I reach for,{" "}
-            <span className="italic text-accent">and why it&apos;s there.</span>
-          </h2>
-        </div>
-        <Link href="/uses" className="cta-link">
-          What I use <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </div>
-      <ul className="ch-tools-wall mt-16">
-        {skillsData.categories.map((c, i) => {
-          const line = c.skills.map((s) => result(s.description)).find(Boolean);
-          return (
-            <li
-              key={c.name}
-              className="ch-tools-row"
-              style={{ "--dir": i % 2 ? -1 : 1 } as React.CSSProperties}
+      <div className="container-page">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <Caption n="IV" label="Toolbox" />
+            <h2
+              id="skills-title"
+              className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
             >
-              <div className="container-page flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h3 className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink">
-                  {c.name}
-                </h3>
-                {line && <p className="text-sm text-ink-2">{line}</p>}
-              </div>
-              <p
-                className={`ch-tools-line display ${i % 2 ? "ch-tools-outline" : ""}`}
-              >
-                {c.skills.map((s, j) => (
-                  <span key={s.name} title={s.description}>
-                    {j > 0 && (
-                      <span aria-hidden className="ch-tools-sep">
-                        /
-                      </span>
-                    )}
-                    {s.name}
-                  </span>
-                ))}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </Scene>
+              The stack I reach for,{" "}
+              <span className="italic text-accent">and why it&apos;s there.</span>
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-2">
+              {count} tools · {skillsData.categories.length} kinds of work
+            </p>
+            <Link href="/uses" className="cta-link">
+              What I use <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </div>
+        <ToolIndex kits={skillsData.categories} />
+      </div>
+    </section>
   );
 }
 
@@ -375,24 +399,29 @@ export function GitHubSection({ data }: { data: GitHubContributions | null }) {
             progress={false}
             className="ch-count lg:justify-self-end lg:text-right"
           >
-            <p
-              className="display ch-count-n"
-              style={{ "--to": data.total } as React.CSSProperties}
-            >
-              <span className="sr-only">
-                {data.total.toLocaleString("en-US")}
+            <p className="ch-burst ch-count-burst">
+              <span
+                className="display ch-count-n"
+                style={{ "--to": data.total } as React.CSSProperties}
+              >
+                <span className="sr-only">
+                  {data.total.toLocaleString("en-US")}
+                </span>
               </span>
             </p>
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-2">
+            <p className="ch-live mt-3 font-mono text-xs uppercase tracking-[0.16em] text-ink-2">
+              <span aria-hidden className="ch-live-dot" />
               contributions in the last year · live from GitHub
             </p>
           </Scene>
         )}
       </div>
-      <p className="mb-8 mt-10 max-w-2xl text-ink-2">
-        Flip it flat for the classic heat map, or drag the skyline to orbit it.
-      </p>
-      <GitHubActivity data={data} />
+      <div className="ch-sky mt-12">
+        <p className="narration ch-sky-cue">
+          Flip it flat for the classic heat map, or drag the skyline to orbit it.
+        </p>
+        <GitHubActivity data={data} />
+      </div>
     </section>
   );
 }

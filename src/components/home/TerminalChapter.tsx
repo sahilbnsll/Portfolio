@@ -1,6 +1,7 @@
 import Scene from "@/components/manga/Scene";
 import Polaroid from "@/components/manga/Polaroid";
 import OpenTerminalButton from "@/components/terminal/OpenTerminalButton";
+import TryCommands from "@/components/terminal/TryCommands";
 import { execute, promptText } from "@/lib/terminal/shell";
 import { HOME } from "@/lib/terminal/fs";
 import type { TLine } from "@/lib/terminal/types";
@@ -8,6 +9,8 @@ import type { TLine } from "@/lib/terminal/types";
 /** The session the chapter types out. Real commands, run through the site's own shell at build time. */
 const SESSION = ["whoami", "ls"];
 const MAX_LINES = 7;
+/** One tap each, run in the real terminal: a page, the numbers, a request path. */
+const TRY = ["cat about.md", "stats", "route argocd"];
 
 function text(l: TLine): string {
   if (l.kind === "row") return `${l.name.padEnd(22)}${l.desc ?? ""}`;
@@ -38,7 +41,7 @@ export default function TerminalChapter() {
     <section
       id="terminal"
       aria-labelledby="terminal-title"
-      className="bg-night py-24 text-night-ink sm:py-32"
+      className="ch-night relative isolate overflow-hidden bg-night py-24 text-night-ink sm:py-32"
     >
       <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:items-center">
         <div>
@@ -63,19 +66,13 @@ export default function TerminalChapter() {
               tone="accent"
               className="!shadow-[3px_3px_0_#f4efe4]"
             />
-            <span className="text-sm opacity-75">
-              or press{" "}
-              <kbd className="border-current/40 rounded border px-1.5 py-0.5 font-mono text-[0.72rem]">
-                Ctrl
-              </kbd>{" "}
-              <kbd className="border-current/40 rounded border px-1.5 py-0.5 font-mono text-[0.72rem]">
-                `
-              </kbd>{" "}
-              anywhere
+            <span className="text-sm opacity-80">
+              or press <kbd className="ch-key">Ctrl</kbd> <kbd className="ch-key">`</kbd> anywhere
             </span>
           </div>
-          <p aria-hidden className="sfx mt-10 text-[clamp(2rem,3.4vw,3rem)]">
-            Clack clack
+          <TryCommands commands={TRY} className="mt-7" />
+          <p aria-hidden className="ch-burst ch-night-sfx mt-10">
+            <span className="sfx">Clack clack!</span>
           </p>
         </div>
 

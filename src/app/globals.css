@@ -833,6 +833,51 @@ pre {
   0%, 100% { transform: rotate(-8deg) scale(1); }
   50% { transform: rotate(-5deg) scale(1.05); }
 }
+/* The ways in: one inked manga page on the rust, a panel for each, named in a narration box. */
+.contact-sheet {
+  color: rgb(var(--ink));
+}
+@media (min-width: 640px) {
+  .contact-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contact-cell-wide {
+    grid-column: 1 / -1;
+  }
+}
+.contact-cell {
+  padding: 1.4rem 1.4rem 1.5rem;
+}
+.contact-cell-talk {
+  background-image: radial-gradient(rgb(var(--ink) / 0.1) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+.contact-way {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1rem;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  rotate: -1.5deg;
+}
+.contact-way-move {
+  rotate: 1.5deg;
+}
+.contact-mail {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-decoration-thickness: 3px;
+  text-underline-offset: 10px;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+}
+.contact-mail:hover {
+  color: rgb(var(--accent));
+}
+
 
 /* Sound-effect lettering (lib/sfx.ts): the word bursts from the button, rises and fades. */
 .sfx-burst {

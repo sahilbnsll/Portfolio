@@ -62,12 +62,11 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
     }
   };
 
-  // quiet text buttons on the rust page: underlined, not boxed
+  // quiet text buttons inside a panel: underlined, not boxed
   const quiet =
-    "inline-flex min-h-10 items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white underline decoration-white/40 decoration-2 underline-offset-[6px] transition-colors hover:decoration-[#FCD34D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-  // each way in is a numbered step on a dashed rule, not a box
-  const step = "border-t-2 border-dashed border-white/35 pt-6";
-  const num = "mb-4 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#FCD34D]";
+    "inline-flex min-h-10 items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-ink underline decoration-accent/50 decoration-2 underline-offset-[6px] transition-colors hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frame";
+  // each way in is a panel of one inked manga page, its name in a narration box
+  const num = "narration contact-way";
 
   return (
     <section
@@ -102,17 +101,17 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
           </div>
         </div>
 
-        <div className="mt-20 grid gap-14 lg:grid-cols-12 lg:gap-12">
-          <div className="grid content-start gap-10 lg:col-span-6">
-            <div className={step}>
-              <p className={num}>01 · Write</p>
+        <div className="mt-16 grid gap-14 lg:grid-cols-12 lg:gap-12">
+          <div className="manga-sheet contact-sheet self-start lg:col-span-6">
+            <div className="manga-cell contact-cell contact-cell-wide">
+              <p className={num}>Write</p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="break-all font-serif text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-tight underline decoration-[#FCD34D] decoration-[3px] underline-offset-[12px] transition-colors hover:decoration-white"
+                className="contact-mail font-serif text-[clamp(1.45rem,2.5vw,2.25rem)] font-medium leading-tight [overflow-wrap:anywhere]"
               >
                 {CONTACT_EMAIL}
               </a>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
                 <button type="button" onClick={copy} className={quiet}>
                   {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
                   <span aria-live="polite">{copied ? "Copied!" : "Copy email"}</span>
@@ -123,19 +122,19 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
               </div>
             </div>
 
-            <div className={step}>
-              <p className={num}>02 · Talk</p>
-              <div className="flex flex-wrap items-center gap-5">
+            <div className="manga-cell contact-cell contact-cell-talk">
+              <p className={num}>Talk</p>
+              <div className="flex flex-wrap items-center gap-4">
                 <BookCall />
-                <p className="speech !rounded-2xl !px-3.5 !py-2 text-sm font-semibold text-ink [--frame:21_23_26] [--paper:253_248_238] [--shade:21_23_26] ![color:#15171A]">
+                <p className="speech !rounded-2xl !px-3.5 !py-2 text-sm font-semibold">
                   No slides, no pitch.
                 </p>
               </div>
             </div>
 
-            <div className={step}>
-              <p className={num}>03 · Follow</p>
-              <ul className="flex flex-wrap gap-x-8 gap-y-3">
+            <div className="manga-cell contact-cell">
+              <p className={num}>Follow</p>
+              <ul className="grid gap-2">
                 {SOCIALS.map((s) => (
                   <li key={s.label}>
                     <SocialPeek platform={s.label as Platform} className="inline-flex">
@@ -143,7 +142,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2.5 py-1 text-lg font-semibold transition-colors hover:text-[#FCD34D]"
+                        className="group inline-flex items-center gap-2.5 py-1 text-base font-semibold text-ink transition-colors hover:text-accent"
                       >
                         <s.icon aria-hidden className="h-5 w-5 transition-transform group-hover:-rotate-12" />
                         <span>
@@ -159,21 +158,21 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
               </ul>
             </div>
 
-            <div className={step}>
-              <p className={num}>04 · Find</p>
+            <div className="manga-cell contact-cell contact-cell-wide">
+              <p className={num}>Find</p>
               <LocationMap />
-              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-white/90">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#86EFAC]">
-                  <span aria-hidden className="size-1.5 rounded-full bg-[#86EFAC]" /> Online
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803D] dark:text-[#86EFAC]">
+                  <span aria-hidden className="size-1.5 rounded-full bg-current" /> Online
                 </span>
                 <span aria-hidden>|</span>
                 <span>Gurugram, IN · UTC+5:30</span>
                 <span aria-hidden>|</span>
                 <span>DevOps / Platform / SRE</span>
               </p>
-              <p className="mt-1.5 text-xs text-white/90">
+              <p className="mt-1.5 text-xs text-ink-2">
                 Map data ©{" "}
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
                   OpenStreetMap contributors
                 </a>
                 , OpenMapTiles, OpenFreeMap.
@@ -250,9 +249,7 @@ function LetterForm() {
 
   return (
     <div>
-      <p className="mx-auto mb-6 block w-fit font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#FCD34D]">
-        05 · Your move
-      </p>
+      <p className="narration contact-way contact-way-move mx-auto mb-6 block w-fit">Your move</p>
       <fieldset className="mx-auto max-w-[460px]">
         <legend className="speech mb-5 !rounded-2xl !px-4 !py-2 text-sm font-bold [--frame:21_23_26] [--paper:253_248_238] [--shade:21_23_26] ![color:#15171A]">
           So, what&rsquo;s this about?
