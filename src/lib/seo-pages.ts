@@ -74,8 +74,8 @@ export const PAGES = {
     path: "/aws-savings",
     title: "AWS Savings Estimator: Where Your Bill Shrinks",
     description:
-      "Estimate what your AWS bill could save from rightsizing, Savings Plans, Spot, storage clean-up and VPC endpoints. A rough range, worked out in your browser.",
-    keywords: ["AWS cost optimization", "AWS savings calculator", "FinOps", "Savings Plans", "Spot instances", "NAT gateway cost"],
+      "Free AWS savings calculator. Paste your Cost Explorer bill and get a step-by-step plan to cut it, with commands. Your numbers never leave your browser.",
+    keywords: ["AWS cost optimization", "AWS savings calculator", "reduce AWS bill", "Cost Explorer", "FinOps", "Savings Plans", "Spot instances", "NAT gateway cost"],
   },
   incidents: {
     path: "/incidents",

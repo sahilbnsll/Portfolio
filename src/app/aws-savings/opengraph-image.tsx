@@ -10,7 +10,7 @@ export default function Image() {
   return ogCard({
     kicker: "Free tool",
     title: "How much could your AWS bill lose?",
-    body: "The same levers as a real cost audit: rightsizing, commitments, Spot, storage, NAT traffic and cleanup. Runs in your browser.",
-    chips: ["Rightsizing", "Commitments", "Spot"],
+    body: "Paste your bill, get a step-by-step plan with the commands to carry it out. Runs in your browser.",
+    chips: ["Reads your bill", "11 steps", "CLI + Terraform"],
   });
 }

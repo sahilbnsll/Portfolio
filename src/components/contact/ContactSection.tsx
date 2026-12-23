@@ -15,6 +15,7 @@ import { LocationMap } from "@/components/ui/expand-map";
 import { SocialPeek, type Platform } from "@/components/ui/social-peek";
 import Polaroid from "@/components/manga/Polaroid";
 import BookCall from "./BookCall";
+import { NOTE_KEY } from "@/lib/savings-note";
 import { sendMessage } from "@/lib/actions";
 import { CONTACT_TOPICS } from "@/lib/schemas";
 import { CONTACT_EMAIL } from "@/lib/seo";
@@ -195,12 +196,19 @@ function LetterForm() {
   );
   // When the letter appeared: the server rejects letters "written" faster than a person could.
   const startedAt = useRef(0);
+  const [draft, setDraft] = useState<string>();
   useEffect(() => {
     startedAt.current = Date.now();
     // A link can preselect the topic, e.g. "Start a project" sends ?topic=Contract%20or%20freelance.
     const asked = new URLSearchParams(window.location.search).get("topic");
     const match = CONTACT_TOPICS.find((t) => t === asked);
     if (match) setReason(match);
+    // "Send Sahil this plan" on /aws-savings leaves the opening of a letter here, once
+    try {
+      const note = sessionStorage.getItem(NOTE_KEY);
+      if (note) setDraft(note);
+      sessionStorage.removeItem(NOTE_KEY);
+    } catch {}
   }, []);
 
   const submit = async (d: PaperPlaneData) => {
@@ -279,6 +287,7 @@ function LetterForm() {
       </fieldset>
       <PaperPlane
         to="Sahil"
+        draft={draft}
         className="mt-8"
         onSubmit={submit}
         fallbackHref={mailto}

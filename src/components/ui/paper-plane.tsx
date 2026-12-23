@@ -35,6 +35,8 @@ export type PaperPlaneProps = {
   /** line under the headline; defaults to "<to> will read it soon…" */
   sentText?: (data: PaperPlaneData) => React.ReactNode;
   placeholder?: string;
+  /** words already on the page when the letter opens, e.g. from the savings estimator; only used while the letter is empty */
+  draft?: string;
   /** colour of the stamp and error text */
   accent?: string;
   /** link offered when sending fails, e.g. a prefilled mailto: */
@@ -674,6 +676,7 @@ export function PaperPlane({
   sentTitle = "Your letter is in the air",
   sentText,
   placeholder = "Write anything: a role, a team, a problem worth solving…",
+  draft,
   accent = "#C2410C",
   fallbackHref,
   className,
@@ -694,6 +697,9 @@ export function PaperPlane({
 
   // The date is set after mount so the server and browser render the same markup.
   React.useEffect(() => setDate(dateLabel()), []);
+  React.useEffect(() => {
+    if (draft) setData((d) => (d.message ? d : { ...d, message: draft }));
+  }, [draft]);
   React.useEffect(() => () => stop.current?.(), []);
 
   const fail = (msg: string) => {

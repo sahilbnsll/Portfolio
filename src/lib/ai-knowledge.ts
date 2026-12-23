@@ -370,7 +370,7 @@ function siteSection(): KnowledgeSection {
     text: `How this portfolio is built
 - Next.js 15 App Router, React 19, TypeScript, React Server Components and Tailwind CSS, drawn as a manga: paper and ink, panels, sound effects and page turns; light and dark themes; hosted on Vercel with cookieless Web Analytics.
 - Home: an editorial hero, a scroll-driven comic about running a platform, case-study cards, experience, skills, GitHub activity, recommendations, writing and services. About: a character sheet with his stats and a move list of real results.
-- Tools on the site: an AWS savings estimator (/aws-savings), an incidents page with a written postmortem (/incidents) and a live status page with deploys and speed budgets (/status).
+- Tools on the site: an AWS savings estimator (/aws-savings) that reads a real Cost Explorer export in the browser and turns it into a ranked plan with AWS CLI and Terraform snippets, a twelve-month view, share links and exports, an incidents page with a written postmortem (/incidents) and a live status page with deploys and speed budgets (/status).
 - Tested on every push: lint, types, unit tests, Playwright end-to-end tests with accessibility checks on every page, screenshot comparisons and a speed budget.
 - Terminal window (header button or Ctrl+\`): a read-only zsh-style shell over the portfolio with ls/cd/cat/grep, project/blog/skills commands and simulated terraform/kubectl/aws output.
 - Blog with topic filters and search. Interactive résumé filterable by technology, plus his own PDF résumé.

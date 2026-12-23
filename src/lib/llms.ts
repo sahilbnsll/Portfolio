@@ -108,7 +108,7 @@ function pages(): string[] {
     `- [Contact](${SITE_URL}/contact): email, a contact form, or book a 15-minute call on the page`,
     `- [Now](${SITE_URL}/now): what he is working on at the moment`,
     `- [Uses](${SITE_URL}/uses): the tools he works with and how this site is built and tested`,
-    `- [AWS savings estimator](${SITE_URL}/aws-savings): a rough range of what an AWS bill could save, lever by lever`,
+    `- [AWS savings estimator](${SITE_URL}/aws-savings): reads an AWS bill in the browser and writes a step-by-step savings plan, with the commands to carry it out`,
     `- [Incidents](${SITE_URL}/incidents): a written postmortem and the incidents from every case study, by severity`,
     `- [Status](${SITE_URL}/status): live checks, recent production deploys and the site's speed budgets`,
     "",

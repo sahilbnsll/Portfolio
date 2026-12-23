@@ -9,6 +9,8 @@ const STORAGE = [
   { name: "theme-cord-used", where: "Local storage", purpose: "Stops the theme switch's pull cord swaying as a hint once you've used it.", kept: "Until you clear it" },
   { name: "eh-seen", where: "Local storage", purpose: "The time of your last visit, so the home page's opening plays only if you haven't been here for a week.", kept: "Until you clear it (updated each visit)" },
   { name: "sfx", where: "Local storage", purpose: "Remembers whether you turned the sound effects on or off.", kept: "Until you clear it" },
+  { name: "aws-savings", where: "Local storage", purpose: "Your numbers in the AWS savings estimator, so they're still there when you come back.", kept: "Until you clear it" },
+  { name: "savings-note", where: "Session storage", purpose: "Carries your savings plan to the contact letter when you choose to send it to me.", kept: "Until the letter opens" },
   { name: "eh-splash", where: "Session storage", purpose: "Plays the opening animation only once per visit.", kept: "Until you close the tab" },
   { name: "ink:<page>", where: "Session storage", purpose: "One per page you open, so a page's panels ink in only the first time you see it.", kept: "Until you close the tab" },
   { name: "chat-v2", where: "Session storage", purpose: "Keeps your conversation with the assistant when you change page.", kept: "Until you close the tab" },
@@ -21,7 +23,7 @@ export default function CookiesPage() {
       path="/cookies"
       eyebrow="Cookies"
       title="Cookie policy"
-      updated="10 December 2026"
+      updated="23 December 2026"
       summary={
         <p>
           This site sets no cookies of its own, and no tracking or advertising cookies from anyone else. That&apos;s why there is no cookie

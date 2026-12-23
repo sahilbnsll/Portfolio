@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       path="/privacy"
       eyebrow="Privacy"
       title="Privacy policy"
-      updated="10 December 2026"
+      updated="23 December 2026"
       summary={
         <ul className="list-disc space-y-2 pl-5">
           <li>No accounts, no ads, and no tracking or advertising cookies.</li>
@@ -49,6 +49,13 @@ export default function PrivacyPage() {
         monitoring. Please don&apos;t share anything sensitive in the chat.
       </p>
       <p>The conversation is kept in your browser&apos;s session storage so it survives a page change, and it is cleared when you close the tab.</p>
+
+      <h3>When you use the AWS savings estimator</h3>
+      <p>
+        The numbers you type and any bill you import are read by your browser and are not sent to me or anyone else. They stay in your
+        browser&apos;s local storage until you clear them. A link you copy from the estimator holds your numbers, so anyone you give it to can read
+        them. If you choose to send me your plan, a short summary is put into the contact letter for you to edit first.
+      </p>
 
       <h3>Analytics and performance</h3>
       <p>
