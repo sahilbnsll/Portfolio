@@ -1,7 +1,7 @@
 {
   "routes": [
     { "path": "/", "name": "home", "description": "Home: intro, results, selected case studies, experience, skills, recommendations and writing", "showInNav": true },
-    { "path": "/projects", "name": "projects", "description": "All case studies, filterable by category", "showInNav": true },
+    { "path": "/projects", "name": "projects", "description": "All case studies, on two shelves", "showInNav": true },
     { "path": "/blog", "name": "blog", "description": "Writing and articles, searchable by topic", "showInNav": true },
     { "path": "/resume", "name": "resume", "description": "Interactive résumé, filterable by technology, with a PDF download", "showInNav": true },
     { "path": "/about", "name": "about", "description": "About Sahil: background, working principles, education and certifications", "showInNav": true },

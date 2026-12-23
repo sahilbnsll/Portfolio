@@ -328,18 +328,3 @@
   box-shadow: none;
   transform: none;
 }
-/* a wide panel (large screens): spans two columns at the height of its row */
-@media (min-width: 1024px) {
-  .pmc-wide .pmc {
-    --frame-b: 46cqh;
-    --title-top: calc(66cqh - var(--o) * 8cqh);
-    aspect-ratio: auto;
-    height: 100%;
-    min-height: 22rem;
-  }
-  /* alone in its row there is no height to fill; and with only a min-height, cqh would be 0 */
-  .pmc-full .pmc {
-    --pad: 2rem;
-    height: 27rem;
-  }
-}

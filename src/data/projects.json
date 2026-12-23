@@ -31,6 +31,13 @@
           "icon": "external-link"
         }
       ],
+      "shelf": {
+        "title": "LumaCV",
+        "figure": "<60s",
+        "label": "to tailor a résumé, from 30 min",
+        "row": "side",
+        "mat": "#f5ebe2"
+      },
       "detail": {
         "overview": "LumaCV is a free, open-source resume-building SaaS (Next.js 14 App Router, TypeScript, Supabase, Typst). A user pastes or uploads an existing resume, text is extracted entirely client-side (the file never reaches the server), an LLM structures it into typed resume data, the user optionally tailors bullets against a pasted job description, a server-side fact validator strips or reverts anything the AI invented, a deterministic algorithm scores the result against the JD, and the Typst typesetting engine compiles it to a vector PDF. The product's stated design center: \"the AI can rephrase, it cannot invent.\"",
         "stackHighlights": [
@@ -196,6 +203,13 @@
           "icon": "external-link"
         }
       ],
+      "shelf": {
+        "title": "Astha Shah",
+        "figure": "20",
+        "label": "posts that play in place",
+        "row": "side",
+        "mat": "#32402f"
+      },
       "detail": {
         "overview": "A portfolio I designed and built for Astha Shah, a social media manager in Gurugram, from her own brief. The home page runs in chapters: a hero with her handles and two download buttons, an about with a photo carousel, a platform playbook (LinkedIn, Instagram, YouTube, Meta ads and leads), what she does, selected work, her process from audit to report, the real posts, experience and contact. Each brand she has worked with (BNYPay, RegisterKaro, JSR Developers) has its own case-study page.",
         "stackHighlights": [
@@ -275,6 +289,13 @@
           "icon": "external-link"
         }
       ],
+      "shelf": {
+        "title": "My Postcards",
+        "figure": "282",
+        "label": "postcards, mapped",
+        "row": "side",
+        "mat": "#eceee9"
+      },
       "detail": {
         "overview": "My Postcards is my personal photo journal: travel, cafés, city streets, food and the odd random click, kept as digital postcards. Content is authored as JSON and Markdown in the repository, not in a CMS. A build script validates every entry, measures every photograph, derives each place from the photos' own GPS, and writes one journal file that the Next.js 16 App Router (Cache Components) slices into static pages. Trips get a day-by-day diary and a live route map, cafés get a guide card with a rating, places appear on a WebGL globe and a server-drawn map, and visitors can leave a card on a guest wall. Supabase holds only those visitor cards; everything else is static.",
         "stackHighlights": [
@@ -456,6 +477,13 @@
           "icon": "github"
         }
       ],
+      "shelf": {
+        "title": "IAAF 2026",
+        "figure": "100",
+        "label": "Lighthouse accessibility",
+        "row": "side",
+        "mat": "#d1d4b5"
+      },
       "detail": {
         "overview": "A freelance build for Rays of Wisdom Society: the official page of IAAF26, the 9th International Ancient Arts Festival, held on 25 and 26 November 2026 at Kamani Auditorium, New Delhi. The page presents the programme, artists, the Ancient Arts Award and venue details, and runs a free e-pass system end to end. A guest types a name, picks the party size and evening, and watches the ticket redraw live; one tap issues a pass number and downloads the pass. At the venue, staff sign in to a gate console with a PIN and scan the pass's QR code with a phone camera to get a single verdict: valid, already checked in, not for tonight, or not found.",
         "stackHighlights": [
@@ -630,6 +658,13 @@
           "icon": "external-link"
         }
       ],
+      "shelf": {
+        "title": "Claude Superpack",
+        "figure": "−73%",
+        "label": "always-on context",
+        "row": "side",
+        "mat": "#fc7658"
+      },
       "detail": {
         "overview": "claude-superpack is an engineering operating system for Claude Code: nine always-on skills classify every request on two independent axes—scope (how much work) and risk (what happens if it's wrong)—then route into fifteen domain references and four deterministic scripts that load only when the task actually needs them. One rule overrides everything else: no completion claim without evidence produced after the change. Published to npm with GitHub Actions OIDC trusted publishing so every version is verifiably built from the repository.",
         "stackHighlights": [
@@ -785,6 +820,13 @@
       ],
       "href": "/projects/naukri-bot",
       "links": [],
+      "shelf": {
+        "title": "Naukri Bot",
+        "figure": "100%",
+        "label": "automated profile updates",
+        "row": "side",
+        "mat": "#d9ebed"
+      },
       "detail": {
         "overview": "A reliable automation tool running on Render's free tier that ensures a job seeker's Naukri profile remains consistently active by uploading a timestamped resume twice a day.",
         "stackHighlights": [
@@ -913,6 +955,13 @@
       ],
       "href": "/projects/zabesync",
       "links": [],
+      "shelf": {
+        "title": "LinkedIn Pipeline",
+        "figure": "Seconds",
+        "label": "per content cycle, from hours",
+        "row": "side",
+        "mat": "#f6f2e9"
+      },
       "detail": {
         "overview": "End-to-end automation from research and ideation to drafted posts and one-click publish, with human-in-the-loop via Discord and durable state for deduplication.",
         "problem": "LinkedIn content creation was manual and inconsistent. Hours spent on research, drafting, and scheduling with no deduplication — leading to repeated topics and missed posting windows.",
@@ -1076,6 +1125,13 @@
       ],
       "href": "/projects/merchant-platform",
       "links": [],
+      "shelf": {
+        "title": "Merchant Platform",
+        "figure": "99.99%",
+        "label": "platform availability",
+        "row": "production",
+        "mat": "#26126a"
+      },
       "detail": {
         "overview": "Multi-tenant SFTP ingress with automated provisioning and strong isolation so merchant onboarding doesn't compromise reliability.",
         "problem": "FTP ingress was a single point of failure. Frequent downtime during peak merchant onboarding. AWS costs inflated by NAT Gateway overuse and unoptimized data transfer paths.",
@@ -1214,6 +1270,13 @@
       ],
       "href": "/projects/data-pipeline",
       "links": [],
+      "shelf": {
+        "title": "Data Pipeline",
+        "figure": "<100ms",
+        "label": "queries, down from minutes",
+        "row": "production",
+        "mat": "#ffffff"
+      },
       "detail": {
         "overview": "From batch pain to near-real-time analytics by orchestrating assets in Dagster and serving ClickHouse for interactive use.",
         "architecture": [
@@ -1367,6 +1430,13 @@
       ],
       "href": "/projects/iac-migration",
       "links": [],
+      "shelf": {
+        "title": "IaC Migration",
+        "figure": "40%",
+        "label": "lower time to recover",
+        "row": "production",
+        "mat": "#eeeeff"
+      },
       "detail": {
         "overview": "Replaced ad-hoc console changes with Terraform-managed infrastructure and reviewable workflows so recovery and scaling follow predictable patterns.",
         "architecture": [
@@ -1500,6 +1570,13 @@
       ],
       "href": "/projects/cicd-optimization",
       "links": [],
+      "shelf": {
+        "title": "CI/CD Pipelines",
+        "figure": "30%",
+        "label": "faster deployments",
+        "row": "production",
+        "mat": "#ffffff"
+      },
       "detail": {
         "overview": "Engineering velocity through parallel jobs, better caching, and release discipline—not by skipping quality gates.",
         "architecture": [
@@ -1649,6 +1726,13 @@
       ],
       "href": "/projects/observability-platform",
       "links": [],
+      "shelf": {
+        "title": "Observability",
+        "figure": "60%",
+        "label": "lower time to detect",
+        "row": "production",
+        "mat": "#ffffff"
+      },
       "detail": {
         "overview": "Service-level golden signals and dashboards that match how engineers actually triage—not vanity charts.",
         "architecture": [
@@ -1798,6 +1882,13 @@
       ],
       "href": "/projects/auth0-migration",
       "links": [],
+      "shelf": {
+        "title": "Auth0 Migration",
+        "figure": "1,000+",
+        "label": "users moved, zero downtime",
+        "row": "production",
+        "mat": "#863587"
+      },
       "detail": {
         "overview": "Identity migration with rollback strategy and IAM alignment so security improvements don't become a customer-facing outage.",
         "architecture": [
@@ -1953,6 +2044,12 @@
           "icon": "github"
         }
       ],
+      "shelf": {
+        "title": "FitPal",
+        "figure": "0",
+        "label": "dependencies",
+        "row": "side"
+      },
       "detail": {
         "overview": "FitPal is a professional-grade, zero-dependency PWA fitness dashboard built for serious athletes. It is contained entirely within a single HTML file, requiring no accounts, no cloud, and loading instantly. It supports 6-day PPL splits, drop sets, analytics heatmaps, nutrition tracking, and full data export/import via JSON.",
         "stackHighlights": [
@@ -2081,6 +2178,13 @@
           "icon": "external-link"
         }
       ],
+      "shelf": {
+        "title": "Jira Service Desk",
+        "figure": "0→1",
+        "label": "a service desk from scratch",
+        "row": "production",
+        "mat": "#1a7cec"
+      },
       "detail": {
         "overview": "Set up Jira Service Management from scratch for BnyPay: a ticketing tool (service desk) and a Jira board.",
         "solution": "Built the Jira Service Management project from scratch: the ticketing tool, the Jira board and the rest of the setup.",

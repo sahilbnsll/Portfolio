@@ -1,0 +1,312 @@
+/* The Work page's bookshelf (Shelf.tsx). Phones and tablets: shelf, open book, shelf. From 1024px:
+   both shelves on the left, the open book beside them. Only transforms move. */
+.shelves {
+  --row: 212px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "production" "book" "side";
+  gap: 2rem;
+}
+.shelf-production {
+  grid-area: production;
+}
+.shelf-side {
+  grid-area: side;
+}
+.shelf-label {
+  margin-bottom: 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--ink-2));
+}
+.shelf-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: var(--row);
+  padding: 0 6px;
+}
+.plank {
+  height: 15px;
+  border: 3px solid rgb(var(--frame));
+  background: rgb(var(--flood));
+  box-shadow: 6px 6px 0 rgb(var(--shade));
+}
+
+.spine {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--row) * var(--h));
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 0 0.65rem;
+  border: 2px solid rgb(var(--frame));
+  border-bottom: 0;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* a lifted book still reaches the plank, so there is no gap to fall through on the way to it */
+.spine::after {
+  content: "";
+  position: absolute;
+  inset: 100% -3px auto;
+  height: 14px;
+}
+.spine[data-tone="ink"] {
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+}
+.spine[data-tone="accent"] {
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+}
+.spine[data-tone="tone"] {
+  background: rgb(var(--panel));
+}
+.spine-no {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.spine-title {
+  margin: 0.5rem 0 auto;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+/* too wide for a phone's spine; the open book shows it large */
+.spine-figure {
+  display: none;
+}
+.spine:active {
+  translate: 0 -4px;
+  transition-duration: 0.08s;
+}
+/* the open book's place on the shelf: an empty, dashed slot */
+.spine[aria-selected="true"] {
+  border-style: dashed;
+  background: transparent;
+  color: rgb(var(--ink-2));
+}
+.spine:focus-visible {
+  z-index: 1;
+  outline: 3px solid rgb(var(--accent));
+  outline-offset: 3px;
+}
+
+.book-stack {
+  grid-area: book;
+  display: grid;
+  min-width: 0;
+  scroll-margin-block: 1rem;
+}
+.book {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+.book[data-open] {
+  visibility: visible;
+}
+.book {
+  --from-x: 0px;
+  --from-y: -36px;
+}
+.book[data-row="side"] {
+  --from-y: 36px;
+}
+.book-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 456 / 300;
+  margin-left: 12px;
+  overflow: hidden;
+  border: 3px solid rgb(var(--frame));
+  background: rgb(var(--ink));
+  rotate: -1.6deg;
+  /* the pages, showing under the cover */
+  box-shadow:
+    -12px 10px 0 -3px rgb(var(--panel)),
+    -12px 10px 0 0 rgb(var(--frame));
+}
+.book-cover .comic-caption {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: rgb(var(--paper));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.book-figure {
+  position: relative;
+  width: fit-content;
+  margin: -0.5em 0 0 0.35em;
+  font-size: clamp(3.25rem, 15vw, 4.25rem);
+  rotate: -3deg;
+  transform-origin: left center;
+  pointer-events: none;
+  /* units keep their case: ms, not MS */
+  text-transform: none;
+}
+.book-label {
+  margin: 0.6rem 0 0 1rem;
+  font-weight: 700;
+}
+.book-title {
+  margin-top: 1rem;
+  font-size: clamp(1.65rem, 6vw, 2rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.book-summary {
+  margin: 0.5rem 0 1.15rem;
+  max-width: 60ch;
+  line-height: 1.5;
+  color: rgb(var(--ink-2));
+}
+.book-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 0.65rem 1.1rem;
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 rgb(var(--accent));
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.book-read:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 rgb(var(--accent));
+  transition-duration: 0.06s;
+}
+@media (hover: hover) {
+  .spine:hover,
+  .spine[aria-selected="true"] {
+    translate: 0 -10px;
+  }
+  .book-read:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 rgb(var(--accent));
+  }
+}
+
+@media (min-width: 640px) {
+  .shelves {
+    --row: clamp(240px, 28svh, 252px);
+  }
+  .shelf-row {
+    gap: 5px;
+    padding: 0 14px;
+  }
+  .spine {
+    border-width: 3px;
+    border-bottom: 0;
+  }
+  .spine-title {
+    font-size: calc(var(--row) * 0.072);
+  }
+  .spine-figure {
+    display: block;
+    width: 90%;
+    padding-top: 0.35rem;
+    border-top: 2px solid currentColor;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+}
+/* one column with room to spare: the open book lies flat, cover beside its words */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .book-cover {
+    grid-row: 1 / -1;
+  }
+  .book-figure {
+    margin: 0;
+  }
+  .book-label {
+    margin-left: 0;
+  }
+  .book-read {
+    justify-self: start;
+  }
+}
+@media (min-width: 1024px) {
+  .shelves {
+    grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "production book" "side book";
+    gap: 1.5rem clamp(2.25rem, 4vw, 3.5rem);
+  }
+  .book-stack {
+    align-self: start;
+    padding-top: 0.6rem;
+  }
+  .book[data-row] {
+    --from-x: -60px;
+    --from-y: 12px;
+  }
+  .book-cover {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the page opens with the books being set down on the shelf */
+  .spine {
+    animation: spine-set 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 35ms) backwards;
+  }
+  .book[data-pulled] .book-cover {
+    animation: book-pull 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .book[data-pulled] .book-figure {
+    animation: book-stamp 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine,
+  .book-read {
+    transition: none;
+  }
+}
+@keyframes spine-set {
+  from {
+    transform: translateY(-22px);
+  }
+}
+/* from the shelf it stood on: the left on a wide screen, above or below on a phone */
+@keyframes book-pull {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) rotate(-5deg);
+    opacity: 0;
+  }
+}
+@keyframes book-stamp {
+  from {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}

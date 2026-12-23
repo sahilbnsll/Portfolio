@@ -88,6 +88,18 @@ const project = z.object({
   /** "contain" shows the picture whole on white (logos); the default fills the 16:9 box (screenshots, diagrams). */
   imageFit: z.enum(["cover", "contain"]).optional(),
   tags: z.array(z.string()),
+  /** The project's book on the Work page (components/projects/Shelf.tsx). */
+  shelf: z
+    .object({
+      /** Short name for the spine. */
+      title: z.string(),
+      /** The one result it is known for, and what that number is. */
+      figure: z.string(),
+      label: z.string(),
+      row: z.enum(["production", "side"]),
+      /** The picture's own background colour, for the space around it on the cover. */
+      mat: z.string().optional(),
+    }),
   category: z
     .enum([
       "Infrastructure & DevOps",
