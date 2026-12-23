@@ -86,7 +86,7 @@ function Card({ platform, githubTotal }: { platform: Platform; githubTotal?: num
 
       {platform === "Medium" && LATEST_MEDIUM && (
         <span className="mt-2.5 block border-t-2 border-frame pt-2">
-          <span className="block font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ink-2">Latest story</span>
+          <span className="block font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-2">Latest story</span>
           <span className="mt-1 line-clamp-2 block text-[0.9rem] font-semibold leading-snug">{LATEST_MEDIUM.title}</span>
           <span className="mt-0.5 block text-xs text-ink-2">
             {reading ? `${reading} · ` : ""}
@@ -102,7 +102,7 @@ function Card({ platform, githubTotal }: { platform: Platform; githubTotal?: num
       )}
 
       {/* a hint, not a button: the card is a preview and the link itself is what you click */}
-      <span className="mt-2.5 flex items-center gap-1 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-accent">
+      <span className="mt-2.5 flex items-center gap-1 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-accent">
         {platform === "Email" ? c.cta : `${c.cta} on ${platform}`} <ArrowUpRight className="size-3" aria-hidden />
       </span>
     </span>

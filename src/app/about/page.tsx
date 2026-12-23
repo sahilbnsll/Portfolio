@@ -3,7 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "@/components/ui/image";
 import PageHeader from "@/components/PageHeader";
 import CharacterSheet from "@/components/about/CharacterSheet";
+import CareerWalk from "@/components/about/CareerWalk";
 import { Engagement } from "@/components/home/Services";
+import "@/components/home/chapters.css"; // Engagement is styled there
 import JsonLd from "@/components/JsonLd";
 import { PRINCIPLES } from "@/data/philosophy";
 import { PHOTOS } from "@/data/photos";
@@ -74,6 +76,8 @@ export default function AboutPage() {
       </section>
 
       <CharacterSheet portrait={PHOTOS.find((p) => p.src === "/img/sahil11.jpeg") ?? lead} />
+
+      <CareerWalk />
 
       <section id="principles" aria-labelledby="principles-title" className="bg-night py-20 text-night-ink">
         <div className="container-page">

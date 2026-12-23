@@ -89,9 +89,9 @@
   color: #f6f3ec;
   pointer-events: none;
   clip-path: inset(
-    calc(var(--o) * var(--pad) - 56cqh + var(--o) * 11cqh)
+    calc(var(--o) * var(--pad) - var(--title-top))
       calc(var(--o) * var(--pad) - var(--pad))
-      calc(var(--o) * var(--frame-b) - 14cqh - var(--o) * 11cqh)
+      calc(var(--title-top) - 70cqh + var(--o) * var(--frame-b))
       calc(var(--o) * var(--pad) - var(--pad))
   );
 }
@@ -109,7 +109,7 @@
   text-overflow: ellipsis;
   color: rgb(246 243 236 / 0.85);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -336,5 +336,10 @@
     aspect-ratio: auto;
     height: 100%;
     min-height: 22rem;
+  }
+  /* alone in its row there is no height to fill; and with only a min-height, cqh would be 0 */
+  .pmc-full .pmc {
+    --pad: 2rem;
+    height: 27rem;
   }
 }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { packPanels } from "@/lib/panels";
 import { Search, X } from "lucide-react";
 
 export type IndexPost = {
@@ -26,6 +27,9 @@ export default function BlogIndex({ posts, topics }: { posts: IndexPost[]; topic
     return posts.filter((p) => (topic === "all" || p.topic === topic) && (!q || q.split(/\s+/).every((w) => p.haystack.includes(w))));
   }, [posts, topic, query]);
 
+  const span = packPanels(shown.length, 2, (i) => (i % 5 === 0 ? 2 : 1));
+  const [dealt, setDealt] = useState(false);
+
   return (
     <div>
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -35,7 +39,10 @@ export default function BlogIndex({ posts, topics }: { posts: IndexPost[]; topic
               key={t.id}
               type="button"
               aria-pressed={topic === t.id}
-              onClick={() => setTopic(t.id)}
+              onClick={() => {
+                setTopic(t.id);
+                setDealt(true);
+              }}
               className="chip"
             >
               {t.label}
@@ -91,9 +98,9 @@ export default function BlogIndex({ posts, topics }: { posts: IndexPost[]; topic
         </div>
       ) : (
         // a manga page of posts: panels in inked gutters, a wide one every fifth
-        <ul className="manga-sheet md:grid-cols-2">
+        <ul key={topic} className={cn("manga-sheet md:grid-cols-2", dealt && "deal")}>
           {shown.map((p, i) => (
-            <li key={p.href} className={cn("manga-cell", i % 5 === 0 && "md:col-span-2")}>
+            <li key={p.href} style={{ "--i": i } as React.CSSProperties} className={cn("manga-cell", span[i] === 2 && "md:col-span-2")}>
               <Link href={p.href} className="group flex h-full flex-col gap-4 p-5 transition-colors hover:bg-panel sm:p-7">
                 <span className="flex flex-wrap items-center justify-between gap-3">
                   <span className="comic-caption">
@@ -101,7 +108,7 @@ export default function BlogIndex({ posts, topics }: { posts: IndexPost[]; topic
                   </span>
                   <span className="font-mono text-xs text-ink-2">{p.meta}</span>
                 </span>
-                <span className={cn("display block transition-colors group-hover:text-accent", i % 5 === 0 ? "text-[clamp(1.7rem,3vw,2.4rem)]" : "text-2xl sm:text-[1.6rem]")}>
+                <span className={cn("display block transition-colors group-hover:text-accent", span[i] === 2 ? "text-[clamp(1.7rem,3vw,2.4rem)]" : "text-2xl sm:text-[1.6rem]")}>
                   {p.title}
                 </span>
                 <span className="block max-w-2xl text-sm leading-relaxed text-ink-2">{p.description}</span>

@@ -20,7 +20,7 @@ import educationData from "@/data/education.json";
 import certificationsData from "@/data/certifications.json";
 import skillsData from "@/data/skills.json";
 import { duration } from "@/lib/experience";
-import { metadataFor } from "@/lib/seo-pages";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import {
   BOOKING_URL,
   CONTACT_EMAIL,
@@ -131,6 +131,7 @@ export default function ResumePage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Résumé", "/resume"]])} />
+      <JsonLd data={pageSchemaFor("resume", "ProfilePage")} />
       <div data-no-print>
         <PageHeader
           eyebrow="Résumé · updated December 2026"

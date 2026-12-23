@@ -5,7 +5,7 @@ import careerData from "@/data/career.json";
 import home from "@/data/home.json";
 import projectsData from "@/data/projects.json";
 import { POSTS, formatDate, hrefOf } from "@/lib/blog";
-import { metadataFor } from "@/lib/seo-pages";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 
 export const metadata = metadataFor("now");
@@ -86,9 +86,9 @@ export default function NowPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Now", "/now"]])} />
+      <JsonLd data={pageSchemaFor("now")} />
       <PageHeader
         eyebrow={`Now · updated ${formatDate(UPDATED, "long")}`}
-        chapter="IX"
         bubble="What I'm doing this month, not my whole history."
         title={
           <>

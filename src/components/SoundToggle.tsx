@@ -26,7 +26,7 @@ export default function SoundToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      {on === false ? <VolumeX className="size-[18px]" aria-hidden /> : <Volume2 className="size-[18px]" aria-hidden />}
+      {on === false ? <VolumeX key="off" className="icon-swap size-[18px]" aria-hidden /> : <Volume2 key="on" className="icon-swap size-[18px]" aria-hidden />}
     </button>
   );
 }

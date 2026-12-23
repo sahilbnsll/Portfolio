@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/hooks/usePagePath";
 import Image from "@/components/ui/image";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -162,7 +162,7 @@ const Reply = memo(function Reply({
 
 export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const { messages, status, send, retry, stop, clear } = useChat();
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const [onPage, setOnPage] = useState<string | null>(null);
   useEffect(() => setOnPage(pageQuestion(pathname)), [pathname]);
   const [input, setInput] = useState("");
@@ -249,7 +249,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">
+          <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">
             AI assistant
           </p>
           <h2 id={titleId} className="display text-lg leading-tight">
@@ -443,7 +443,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             </button>
           )}
         </div>
-        <div className="mt-1.5 flex justify-between px-1 text-[0.68rem] text-ink-3">
+        <div className="mt-1.5 flex justify-between px-1 text-[0.7rem] text-ink-3">
           <span>
             Enter to send, Shift+Enter for a new line. Don&apos;t share anything
             sensitive.{" "}
@@ -479,7 +479,7 @@ function QuestionRow({
 }) {
   return (
     <div>
-      <p className="eyebrow mb-1.5 text-[0.6rem]">{who}</p>
+      <p className="eyebrow mb-1.5 text-[0.7rem]">{who}</p>
       <ul className="flex flex-wrap gap-2">
         {questions.map((q) => (
           <li key={q} className="min-w-0">

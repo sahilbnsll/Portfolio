@@ -63,6 +63,9 @@ export default async function PostPage({ params }: Props) {
           headline: post.title,
           description: post.description,
           datePublished: post.date,
+          dateModified: post.date,
+          inLanguage: "en",
+          wordCount: content.split(/\s+/).length,
           url,
           mainEntityOfPage: { "@type": "WebPage", "@id": url },
           image: `${url}/opengraph-image`,
@@ -125,6 +128,11 @@ export default async function PostPage({ params }: Props) {
                 </a>
               ),
               // focusable, so a keyboard can scroll a long line sideways
+              table: ({ children }) => (
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
+                  <table className="!table">{children}</table>
+                </div>
+              ),
               pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
               code: ({ className, children }) => {
                 const text = String(children ?? "");

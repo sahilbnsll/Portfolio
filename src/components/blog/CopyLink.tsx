@@ -21,7 +21,7 @@ export default function CopyLink({ url }: { url: string }) {
       }}
       className="chip"
     >
-      {copied ? <Check className="size-4 text-ok" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+      {copied ? <Check className="icon-swap size-4 text-ok" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
       <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
     </button>
   );

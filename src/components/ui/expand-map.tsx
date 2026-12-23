@@ -154,7 +154,7 @@ export function LocationMap({
         {/* captions, typed onto the panel like a manga page */}
         <span className="comic-caption absolute left-3 top-3 z-10">Based in</span>
         {now && (
-          <span className="comic-caption absolute right-3 top-3 z-10 tabular-nums">
+          <span className="comic-caption absolute right-3 top-3 z-10 tabular-nums max-[359px]:hidden">
             {IST.format(now).toUpperCase()} IST
           </span>
         )}
@@ -171,7 +171,7 @@ export function LocationMap({
           <AnimatePresence initial={false}>
             {open && (
               <motion.span
-                className="block overflow-hidden font-mono text-[0.68rem] text-ink-2"
+                className="block overflow-hidden font-mono text-[0.7rem] text-ink-2"
                 initial={reduce ? false : { height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
@@ -184,7 +184,7 @@ export function LocationMap({
         </span>
         <span
           aria-hidden
-          className="absolute bottom-3 right-3 z-10 bg-ink px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="absolute bottom-3 right-3 z-10 bg-ink px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           {open ? "Click to close" : "Click to open"}
         </span>

@@ -48,8 +48,6 @@ export const SITE_KEYWORDS = [
   "AWS cost optimization",
   "Zero-downtime migrations",
 ];
-/** Static fallback share image (1200x630). Pages use their generated opengraph-image instead. */
-export const OG_IMAGE_PATH = "/og-image.png";
 
 export const SOCIAL_LINKS = {
   linkedin: "https://linkedin.com/in/sahilbansal24",

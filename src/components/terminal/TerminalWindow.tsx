@@ -253,12 +253,12 @@ export default function TerminalWindow() {
             <TrafficLights maximized={maximized} onClose={close} onMinimize={minimize} onMaximize={toggleMaximize} />
           </div>
           <p className="relative flex min-w-0 justify-center px-2">
-            <span className="inline-flex min-w-0 items-center gap-1.5 truncate border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-[#15171a] shadow-[2px_2px_0_#fb923c]">
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-[#15171a] shadow-[2px_2px_0_#fb923c]">
               <TerminalIcon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
               <span className="truncate">sahil — {promptDir(cwd)} — zsh</span>
             </span>
           </p>
-          <span aria-hidden="true" className="relative hidden justify-self-end font-mono text-[0.62rem] uppercase tracking-[0.14em] text-term-muted sm:block">
+          <span aria-hidden="true" className="relative hidden justify-self-end font-mono text-[0.7rem] uppercase tracking-[0.14em] text-term-muted sm:block">
             Esc to close
           </span>
         </div>

@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import SavingsEstimator from "@/components/tools/SavingsEstimator";
 import BookCall from "@/components/contact/BookCall";
 import careerData from "@/data/career.json";
-import { metadataFor } from "@/lib/seo-pages";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 import { CONTACT_LINK } from "@/components/nav";
 
@@ -31,6 +31,7 @@ export default function SavingsPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["AWS savings estimator", "/aws-savings"]])} />
+      <JsonLd data={pageSchemaFor("savings")} />
       <PageHeader
         eyebrow="AWS savings estimator"
         bubble="Same levers I pull on a real audit."

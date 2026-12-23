@@ -61,7 +61,7 @@ export default function SpecialMoves() {
         <p key={move.name} className="sfx move-in mt-5 text-[clamp(1.9rem,4vw,2.6rem)]">
           {move.name}
         </p>
-        <p className="mt-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-ink-3">{move.combo}</p>
+        <p className="mt-3 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-3">{move.combo}</p>
         <p className="mt-3 max-w-sm text-sm text-ink-2">
           {move.text}{" "}
           <Link href={move.href} className="font-semibold text-accent underline underline-offset-4">
@@ -93,7 +93,7 @@ export default function SpecialMoves() {
         <button
           type="button"
           onClick={() => setI((n) => (n + 1) % MOVES.length)}
-          className="ml-auto min-h-8 border-2 border-frame bg-paper px-3 font-mono text-[0.68rem] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-accent hover:text-accent-ink"
+          className="ml-auto min-h-8 border-2 border-frame bg-paper px-3 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-accent hover:text-accent-ink"
         >
           Next move →
         </button>

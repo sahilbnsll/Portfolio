@@ -51,7 +51,10 @@ export default function ProjectsPage() {
           </p>
         }
       />
-      <section aria-label="Case studies" className="container-page pb-12">
+      <section aria-labelledby="case-studies" className="container-page pb-12">
+        <h2 id="case-studies" className="sr-only">
+          Case studies
+        </h2>
         <ProjectGrid projects={projects} categories={categories} />
       </section>
     </>

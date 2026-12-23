@@ -694,7 +694,7 @@ const curl: Command = {
         out("HTTP/2 200 OK", "success"),
         out("content-type: text/html; charset=utf-8"),
         out("server: Vercel"),
-        out("x-powered-by: Next.js 14 App Router"),
+        out("x-powered-by: Next.js 15 App Router"),
         out("strict-transport-security: max-age=63072000; includeSubDomains; preload"),
         out("x-content-type-options: nosniff"),
         out("x-frame-options: SAMEORIGIN"),

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import ProjectMorphCard, { type MorphCardProject } from "@/components/ui/project-morph-card";
 import { cn } from "@/lib/utils";
+import { packPanels } from "@/lib/panels";
 
 export type GridProject = MorphCardProject & { slug: string; tags: string[] };
 
@@ -10,6 +11,8 @@ export type GridProject = MorphCardProject & { slug: string; tags: string[] };
 export default function ProjectGrid({ projects, categories }: { projects: GridProject[]; categories: string[] }) {
   const [active, setActive] = useState<string>("All");
   const shown = useMemo(() => (active === "All" ? projects : projects.filter((p) => p.category === active)), [active, projects]);
+  const wide = packPanels(shown.length, 3, (i) => (i % 7 === 0 || i % 7 === 6 ? 2 : 1));
+  const [dealt, setDealt] = useState(false);
   const count = (c: string) => (c === "All" ? projects.length : projects.filter((p) => p.category === c).length);
 
   return (
@@ -20,7 +23,10 @@ export default function ProjectGrid({ projects, categories }: { projects: GridPr
             key={c}
             type="button"
             aria-pressed={active === c}
-            onClick={() => setActive(c)}
+            onClick={() => {
+              setActive(c);
+              setDealt(true);
+            }}
             className="chip"
           >
             {c}
@@ -33,9 +39,19 @@ export default function ProjectGrid({ projects, categories }: { projects: GridPr
         {active === "All" ? "" : ` in ${active}`}.
       </p>
       {/* one manga page: panels in inked gutters, a wide panel opening and closing every seven */}
-      <ul className="manga-sheet sm:grid-cols-2 lg:grid-cols-3">
+      <ul key={active} className={cn("manga-sheet sm:grid-cols-2 lg:grid-cols-3", dealt && "deal")}>
         {shown.map((p, i) => (
-          <li key={p.slug} className={cn("manga-cell", (i % 7 === 0 || i % 7 === 6) && "pmc-wide lg:col-span-2")}>
+          <li
+            key={p.slug}
+            style={{ "--i": i } as React.CSSProperties}
+            className={cn(
+              "manga-cell",
+              // two columns (tablets): an odd last panel takes the whole row
+              shown.length % 2 === 1 && i === shown.length - 1 && "sm:max-lg:col-span-2",
+              wide[i] === 2 && "pmc-wide lg:col-span-2",
+              wide[i] === 3 && "pmc-wide pmc-full lg:col-span-3",
+            )}
+          >
             <ProjectMorphCard project={p} priority={i < 3} />
           </li>
         ))}

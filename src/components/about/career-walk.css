@@ -1,0 +1,410 @@
+/*
+ * The road so far (CareerWalk.tsx). First the plain version: a sheet of panels, one per stop, with
+ * its results listed. It is what readers without scripts, with reduced motion, or on a very short
+ * screen get. The landscape is laid over the same markup further down.
+ */
+.cw {
+  position: relative;
+}
+.cw-stage {
+  padding-block: 2.5rem 5rem;
+}
+.cw-hud,
+.cw-say,
+.cw-sun,
+.cw-hills,
+.cw-ground,
+.cw-skip,
+.cw-walker,
+.cw-art {
+  display: none;
+}
+.cw-world {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 76rem;
+  margin: 2.5rem auto 0;
+  padding-inline: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+@media (min-width: 640px) {
+  .cw-world {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1100px) {
+  .cw-world {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .cw-stop {
+    padding: 1rem;
+  }
+}
+.cw-stop {
+  border: 3px solid rgb(var(--frame));
+  background: rgb(var(--paper));
+  padding: 1.25rem;
+  box-shadow: 5px 5px 0 rgb(var(--shade));
+}
+.cw-year {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.7rem;
+}
+.cw-wins {
+  margin-top: 1rem;
+  border-top: 2px solid rgb(var(--frame));
+  padding-top: 0.75rem;
+  font-size: 0.85rem;
+  color: rgb(var(--ink-2));
+}
+.cw-win + .cw-win {
+  margin-top: 0.4rem;
+}
+.cw-win strong {
+  color: rgb(var(--accent));
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .cw {
+    height: 420svh;
+    /* clip, not hidden: the stage inside must still stick */
+    border-block: 3px solid rgb(var(--frame));
+  }
+  .cw-stage {
+    --ground: clamp(6.5rem, 20svh, 11rem);
+    --post: clamp(7.4rem, 48cqh - 14rem, 13.5rem);
+    --gap: clamp(30rem, 74cqw, 54rem);
+    container-type: size;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    padding: 0;
+    background: rgb(var(--paper));
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  /* ---- heading and controls ---- */
+  .cw-head {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-top: calc(4rem + clamp(0.75rem, 3.5svh, 2.25rem));
+  }
+  .cw-hud {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .cw-track {
+    position: relative;
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    max-width: 22rem;
+  }
+  .cw-rail {
+    position: absolute;
+    inset: calc(50% - 3px) 12px auto;
+    height: 6px;
+    border: 1.5px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+  }
+  .cw-rail > span {
+    display: block;
+    height: 100%;
+    background: rgb(var(--accent));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .cw-tick {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 32px;
+  }
+  .cw-tick > span {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+    rotate: 45deg;
+    transition:
+      background-color 0.2s,
+      scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cw-tick.is-past > span {
+    background: rgb(var(--accent));
+  }
+  .cw-tick:hover > span,
+  .cw-tick[aria-current] > span {
+    scale: 1.35;
+  }
+  .cw-score {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cw-coin-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgb(var(--frame));
+    border-radius: 50%;
+    background: rgb(var(--accent));
+  }
+  .cw-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .cw-say {
+    display: block;
+    min-height: 1.5rem;
+    font-size: 0.9rem;
+    color: rgb(var(--ink-2));
+  }
+  .cw-say strong {
+    color: rgb(var(--accent));
+  }
+
+  /* ---- the landscape ---- */
+  .cw-sun {
+    display: block;
+    position: absolute;
+    right: 12cqw;
+    bottom: calc(var(--ground) + 6rem);
+    width: clamp(8rem, 24cqh, 14rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(rgb(var(--accent)) 1.7px, transparent 2.1px) 0 0 / 7px 7px;
+    opacity: 0.55;
+  }
+  .cw-hills {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: var(--ground);
+    max-width: none;
+    color: rgb(var(--ink) / 0.22);
+  }
+  .cw-hill {
+    fill: url(#cw-dots);
+    stroke: rgb(var(--ink) / 0.35);
+    stroke-width: 2;
+  }
+  .cw-world {
+    display: block;
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    will-change: transform;
+  }
+  .cw-stop {
+    position: absolute;
+    left: calc(50cqw + var(--i) * var(--gap));
+    bottom: var(--ground);
+    width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .cw-art {
+    display: block;
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: clamp(20rem, 46cqw, 34rem);
+    max-width: none;
+    translate: -50% 0;
+    fill: rgb(var(--paper));
+    stroke: rgb(var(--ink) / 0.55);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .cw-board {
+    position: absolute;
+    bottom: var(--post);
+    left: 0;
+    width: min(20rem, 78cqw);
+    translate: -50% 0;
+    rotate: -1.2deg;
+    border: 3px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+    padding: 1.1rem 1.2rem 1.15rem;
+    box-shadow: 6px 6px 0 rgb(var(--shade));
+    transition:
+      rotate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.3s;
+  }
+  .cw-board.is-near {
+    rotate: 0.6deg;
+    box-shadow: 6px 6px 0 rgb(var(--accent));
+  }
+  /* the post it is nailed to */
+  .cw-board::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: calc(var(--post) + 0.2rem);
+    border: 3px solid rgb(var(--frame));
+    border-block: 0;
+    background: rgb(var(--paper));
+  }
+  .cw-year {
+    position: absolute;
+    top: -0.9rem;
+    right: 0.9rem;
+    margin: 0;
+    rotate: 2.5deg;
+  }
+  .cw-wins {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cw-win {
+    position: absolute;
+    bottom: 7.6rem;
+    left: calc(var(--at) * var(--gap));
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 0 0 -29px !important;
+    border: 3px solid rgb(var(--frame));
+    border-radius: 50%;
+    background: rgb(var(--accent));
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+    rotate: -8deg;
+    transition:
+      translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s 0.15s;
+  }
+  .cw-win strong {
+    color: rgb(var(--accent-ink));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+  /* read out, and shown under the heading once collected */
+  .cw-win span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cw-win.is-got {
+    translate: 0 -46px;
+    scale: 1.5;
+    opacity: 0;
+  }
+  .cw-ground {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: var(--ground);
+    border-top: 4px solid rgb(var(--frame));
+    background:
+      repeating-linear-gradient(115deg, rgb(var(--ink) / 0.16) 0 2px, transparent 2px 11px) 0 0 / 100% 26px no-repeat,
+      rgb(var(--panel));
+  }
+  .cw-skip {
+    display: inline-flex;
+    align-items: center;
+    position: absolute;
+    z-index: 3;
+    left: max(1.25rem, 50cqw - 36.75rem);
+    bottom: calc(var(--ground) - 4.4rem);
+    min-height: 2rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--ink-2));
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .cw-skip:hover {
+    color: rgb(var(--accent));
+  }
+  .cw-walker {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: calc(50cqw - min(14rem, 32cqw));
+    bottom: calc(var(--ground) - 5px);
+    width: 0;
+    will-change: transform;
+  }
+  .cw-walker svg {
+    display: block;
+    margin-left: -32px;
+    overflow: visible;
+  }
+  .cw-limb {
+    fill: none;
+    stroke: rgb(var(--ink));
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cw-far {
+    stroke: rgb(var(--ink-2));
+  }
+  .cw-sleeve {
+    stroke: rgb(var(--ink-2));
+    stroke-width: 5;
+  }
+  .cw-coat,
+  .cw-hair {
+    fill: rgb(var(--ink));
+  }
+  .cw-face {
+    fill: rgb(var(--paper));
+    stroke: rgb(var(--ink));
+    stroke-width: 2;
+  }
+  .cw-scarf {
+    fill: rgb(var(--accent));
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 900px) {
+  .cw-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .cw-hud {
+    width: 27rem;
+  }
+  .cw-say {
+    grid-column: 1 / -1;
+  }
+  .cw-walker svg {
+    width: 84px;
+    height: 126px;
+    margin-left: -42px;
+  }
+  .cw-win {
+    bottom: 9.2rem;
+  }
+}

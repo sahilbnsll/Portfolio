@@ -92,12 +92,12 @@ export function SelectedWork() {
         <div className="ch-work-scroller">
           <ol className="ch-work-track">
             <li className="ch-work-intro">
-              <Caption n="II" label="Selected work" />
+              <Caption n="II" label="Case files" />
               <h2
                 id="work-title"
                 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.95]"
               >
-                Six that paid <span className="italic">for themselves.</span>
+                Six platforms, <span className="italic">case by case.</span>
               </h2>
               <p
                 className="sfx ch-work-sfx mt-8 text-[clamp(2.4rem,4vw,3.6rem)]"
@@ -105,10 +105,6 @@ export function SelectedWork() {
               >
                 KA-CHING!
               </p>
-              <Link href="/projects" className="cta-link mt-8">
-                All {PROJECTS.length} case studies{" "}
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
               <p
                 aria-hidden
                 className="ch-work-hint mt-auto font-mono text-xs uppercase tracking-[0.14em]"
@@ -530,7 +526,7 @@ export function Recommendations() {
                     {"project" in t && t.project && (
                       <Link
                         href={t.project.href}
-                        className="mt-1 inline-flex font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent hover:underline"
+                        className="link-underline mt-0.5 inline-flex min-h-8 items-center font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent"
                       >
                         {t.project.label} →
                       </Link>

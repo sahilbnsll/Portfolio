@@ -31,8 +31,8 @@ export default function CookiesPage() {
     >
       <h2>What is stored in your browser</h2>
       <p>These are strictly functional. None of them identify you or are sent to a server.</p>
-      <div className="not-prose overflow-x-auto">
-        <table>
+      <div className="not-prose overflow-x-auto" tabIndex={0} role="region" aria-label="What is stored, table">
+        <table className="!table">
           <thead>
             <tr>
               <th scope="col">Name</th>

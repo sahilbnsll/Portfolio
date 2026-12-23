@@ -188,7 +188,7 @@ function ThirtySeconds({ project }: { project: Project }) {
         <dl className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
           {rows.map((r) => (
             <div key={r.k}>
-              <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-accent">
+              <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-accent">
                 {r.k}
               </dt>
               <dd className="mt-1.5 leading-relaxed">{r.v}</dd>
@@ -350,7 +350,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   >
                     <span
                       aria-hidden
-                      className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink-3"
+                      className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3"
                     >
                       Result {String(i + 1).padStart(2, "0")}
                     </span>
@@ -398,7 +398,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
         {d.beforeAfter && d.beforeAfter.length > 0 && (
           <Block index={idx()} title="Before and after">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Before and after, table">
               <table className="w-full min-w-[36rem] border-collapse text-left text-[0.95rem]">
                 <thead>
                   <tr className="border-b border-frame/20 font-mono text-xs uppercase tracking-wider text-ink-2">

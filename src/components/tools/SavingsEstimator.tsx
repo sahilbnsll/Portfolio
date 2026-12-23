@@ -75,7 +75,8 @@ export default function SavingsEstimator() {
               step={5}
               value={compute}
               onChange={(e) => setCompute(Number(e.target.value))}
-              className="mt-3 w-full accent-[rgb(var(--accent))]"
+              style={{ "--v": `${compute}%` } as React.CSSProperties}
+              className="mt-2 w-full"
             />
             <span className={hint}>
               EC2, EKS, ECS, Fargate, Lambda, RDS instances.
@@ -94,7 +95,8 @@ export default function SavingsEstimator() {
               step={5}
               value={storageShare}
               onChange={(e) => setStorage(Number(e.target.value))}
-              className="mt-3 w-full accent-[rgb(var(--accent))]"
+              style={{ "--v": `${storageMax ? (storageShare / storageMax) * 100 : 0}%` } as React.CSSProperties}
+              className="mt-2 w-full"
             />
             <span className={hint}>
               EBS volumes, snapshots, S3. The rest of the bill is everything
@@ -135,7 +137,6 @@ export default function SavingsEstimator() {
                     onChange={(e) =>
                       setDone((d) => ({ ...d, [l.id]: e.target.checked }))
                     }
-                    className="size-4 accent-[rgb(var(--accent))]"
                   />
                   {l.label}
                 </label>

@@ -28,6 +28,9 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   reactStrictMode: true,
+  // One stylesheet per page instead of one per component: every extra file is a render-blocking
+  // request, with its own headers, ahead of the hero.
+  experimental: { cssChunking: false },
   // when this build was made, for the status page
   env: { BUILD_TIME: new Date().toISOString() },
   images: {
@@ -48,20 +51,25 @@ const nextConfig = {
     return [{ source: "/architecture", destination: "/projects/merchant-platform#architecture", permanent: true }];
   },
   async headers() {
-    const security = [
+    const everywhere = [
       { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+    ];
+    // These only mean something on a page (or an SVG opened as one). On every hashed script, font
+    // and resized photo they were 1 KB of headers each.
+    const pages = [
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     ];
-    if (isProd) security.push({ key: "Content-Security-Policy", value: csp });
+    if (isProd) pages.push({ key: "Content-Security-Policy", value: csp });
     // Vercel preview and development deployments stay out of search results (see src/app/robots.ts)
     const vercelEnv = process.env.VERCEL_ENV;
-    if (vercelEnv && vercelEnv !== "production") security.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+    if (vercelEnv && vercelEnv !== "production") everywhere.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
     return [
-      { source: "/:path*", headers: security },
+      { source: "/:path*", headers: everywhere },
+      { source: "/((?!_next/static/|img-opt/).*)", headers: pages },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {
         source: "/img-opt/:path*",

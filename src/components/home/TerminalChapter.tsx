@@ -97,7 +97,7 @@ export default function TerminalChapter() {
               <span className="size-3 rounded-full border-[1.5px] border-[#0b0a09] bg-[#ff5f57]" />
               <span className="size-3 rounded-full border-[1.5px] border-[#0b0a09] bg-[#febc2e]" />
               <span className="size-3 rounded-full border-[1.5px] border-[#0b0a09] bg-[#28c840]" />
-              <span className="ml-auto border-2 border-[#0b0a09] bg-[#f4efe4] px-1.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#15171a]">
+              <span className="ml-auto border-2 border-[#0b0a09] bg-[#f4efe4] px-1.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-[#15171a]">
                 sahil — zsh
               </span>
             </div>

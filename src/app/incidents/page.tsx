@@ -6,7 +6,7 @@ import IncidentIndex from "@/components/incidents/IncidentIndex";
 import Artefacts from "@/components/incidents/Artefacts";
 import { TOPOLOGY, TOPOLOGY_ORDER } from "@/data/architecture";
 import { allIncidents, isList, item, REPORT_001 } from "@/lib/incidents";
-import { metadataFor } from "@/lib/seo-pages";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 
 export const metadata = metadataFor("incidents");
@@ -26,6 +26,7 @@ export default function IncidentsPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Incidents", "/incidents"]])} />
+      <JsonLd data={pageSchemaFor("incidents")} />
       <PageHeader
         eyebrow="Incidents"
         bubble="What broke, why, and what stops it twice."

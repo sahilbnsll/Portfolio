@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/hooks/usePagePath";
 import { useEffect, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * once the page scrolls. The mobile menu closes on Escape, on navigation and locks page scroll.
  */
 export default function Header() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const home = pathname === "/";
   // Measured for one page: a page turn to "/" keeps this component, and the last page's
   // "scrolled past the hero" would show the header over the hero's own nav until the effect ran
@@ -95,8 +95,8 @@ export default function Header() {
       )}
       inert={hidden}
     >
-      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="font-sans text-lg font-black uppercase tracking-[-0.04em] text-accent">
+      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6">
+        <Link href="/" className="whitespace-nowrap font-sans text-lg font-black uppercase tracking-[-0.04em] text-accent transition-colors hover:text-ink max-[359px]:text-base">
           Sahil Bansal
         </Link>
         <ul className="hidden items-center gap-1 md:flex">
@@ -117,7 +117,7 @@ export default function Header() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0 min-[360px]:gap-1">
           <ReaderMeter className="hidden sm:block" />
           <SoundToggle />
           <TerminalToggle id="terminal-toggle" />
@@ -135,28 +135,28 @@ export default function Header() {
           </Link>
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-md border-2 border-frame text-ink md:hidden"
+            className="grid size-10 place-items-center rounded-md border-2 border-frame text-ink transition-colors hover:bg-panel aria-expanded:bg-ink aria-expanded:text-paper md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            {open ? <X key="x" className="icon-swap size-5" aria-hidden /> : <Menu key="menu" className="size-5" aria-hidden />}
           </button>
         </div>
       </nav>
       {open && (
-        <div id="mobile-menu" className="container-page h-[calc(100dvh-4rem)] overflow-y-auto pb-10 md:hidden">
+        <div id="mobile-menu" className="menu-in container-page h-[calc(100dvh-4rem)] overflow-y-auto pb-10 md:hidden">
           <ul className="flex flex-col divide-y-2 divide-frame border-y-2 border-frame">
-            {[...NAV, CONTACT_LINK].map((item) => (
-              <li key={item.href}>
+            {[...NAV, CONTACT_LINK].map((item, i) => (
+              <li key={item.href} style={{ "--i": i } as React.CSSProperties}>
                 <Link
                   href={item.href}
                   aria-current={active(item.href) ? "page" : undefined}
-                  className="display flex items-center justify-between py-5 text-3xl aria-[current=page]:italic aria-[current=page]:text-accent"
+                  className="display group flex items-center justify-between py-5 text-3xl transition-colors hover:text-accent aria-[current=page]:italic aria-[current=page]:text-accent"
                 >
                   {item.label}
-                  <span aria-hidden className="text-base text-accent">→</span>
+                  <span aria-hidden className="text-base text-accent transition-transform group-hover:translate-x-1 group-active:translate-x-2">→</span>
                 </Link>
               </li>
             ))}

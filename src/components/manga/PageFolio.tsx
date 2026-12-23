@@ -10,10 +10,10 @@
  */
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/hooks/usePagePath";
 
 export default function PageFolio() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const barRef = useRef<HTMLSpanElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
   const boxRef = useRef<HTMLParagraphElement>(null);

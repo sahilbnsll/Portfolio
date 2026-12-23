@@ -129,7 +129,7 @@ function CaseStudyCard({ slug, onLeave }: { slug: string; onLeave: () => void })
         <img src={card.image} alt="" width={64} height={64} loading="lazy" className="size-16 shrink-0 rounded-sm border-2 border-frame object-cover" />
       )}
       <span className="min-w-0 flex-1">
-        <span className="block font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-ink-3">{card.category}</span>
+        <span className="block font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-3">{card.category}</span>
         <span className="mt-0.5 block text-[0.85rem] font-semibold leading-snug text-ink group-hover:text-accent">{card.name}</span>
         {card.results.length > 0 && (
           <span className="mt-1 block text-[0.74rem] leading-snug text-ink-2">{card.results.join(" · ")}</span>

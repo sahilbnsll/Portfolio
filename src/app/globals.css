@@ -74,12 +74,14 @@ html.dark {
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
+    scrollbar-color: rgb(var(--ink) / 0.55) rgb(var(--paper));
+    accent-color: rgb(var(--accent));
     scroll-padding-top: 5rem;
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
     font-feature-settings: "ss01", "cv11";
+    caret-color: rgb(var(--accent));
   }
   ::selection {
     background: rgb(var(--accent) / 0.22);
@@ -88,6 +90,103 @@ html.dark {
     outline: 2px solid rgb(var(--accent));
     outline-offset: 3px;
     border-radius: 2px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  /*
+   * Everything that can be pressed answers the press by giving way a pixel, at once (no easing in:
+   * a press that lags feels broken). `translate` is separate from `transform`, so it adds to
+   * whatever a control already does; :where() keeps it weaker than any control's own press.
+   */
+  :where(a, button, summary, label, input, [role="tab"]) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  :where(a, button, summary, [role="tab"]):active {
+    translate: 0 1px;
+  }
+  /* words are links by their underline: it thickens under the pointer, and dims under a press */
+  :where(a:not([class*="btn-"], .btn, .chip, .cta-link, .comic-panel-link)):active {
+    opacity: 0.78;
+  }
+  :where(a[class~="underline"], .prose-site a) {
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease,
+      text-decoration-thickness 0.2s ease;
+  }
+  :where(a[class~="underline"], .prose-site a):hover {
+    text-decoration-thickness: 2.5px;
+  }
+  /* a tick box and a slider drawn with the same pen as the rest */
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    background: rgb(var(--accent-ink));
+    clip-path: polygon(8% 48%, 24% 34%, 42% 56%, 80% 8%, 98% 22%, 44% 92%);
+    transform: scale(0) rotate(-14deg);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  input[type="checkbox"]:checked {
+    background: rgb(var(--accent));
+  }
+  input[type="checkbox"]:checked::before {
+    transform: none;
+  }
+  label:hover > input[type="checkbox"]:not(:checked, :disabled) {
+    background: rgb(var(--accent) / 0.2);
+  }
+  input[type="checkbox"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* --v is the filled share, set beside the value */
+  input[type="range"] {
+    appearance: none;
+    height: 1.75rem;
+    background: linear-gradient(rgb(var(--accent)), rgb(var(--accent))) 0 50% / var(--v, 0%) 8px no-repeat,
+      linear-gradient(rgb(var(--line)), rgb(var(--line))) 0 50% / 100% 8px no-repeat;
+    cursor: grab;
+  }
+  input[type="range"]:active {
+    cursor: grabbing;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.6rem;
+    border: 2px solid rgb(var(--frame));
+    background: rgb(var(--paper));
+    box-shadow: 2px 2px 0 rgb(var(--shade));
+    transition: background-color 0.15s ease;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 0.85rem;
+    height: 1.35rem;
+    border: 2px solid rgb(var(--frame));
+    border-radius: 0;
+    background: rgb(var(--paper));
+    box-shadow: 2px 2px 0 rgb(var(--shade));
+  }
+  input[type="range"]:is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+    background: rgb(var(--accent));
+  }
+  input[type="range"]:is(:hover, :active, :focus-visible)::-moz-range-thumb {
+    background: rgb(var(--accent));
   }
   h1,
   h2,
@@ -221,16 +320,42 @@ html.dark {
       background-color 0.2s ease,
       color 0.2s ease;
   }
+  .chip:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 rgb(var(--shade));
+  }
+  .chip:active,
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"],
+  .chip[aria-current="page"],
+  .chip:has(input:checked) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgb(var(--shade));
+  }
   .chip[aria-pressed="true"],
   .chip[aria-checked="true"],
   .chip[aria-current="page"],
   .chip:has(input:checked) {
     @apply bg-ink text-paper dark:bg-accent dark:text-accent-ink;
+  }
+  /* small inked boxes (share links, status): the same lift and press as the buttons */
+  .press {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .press:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 rgb(var(--shade));
+  }
+  .press:active {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 rgb(var(--shade));
+    box-shadow: 0 0 0 rgb(var(--shade));
   }
   .field {
-    @apply w-full rounded-md border-2 border-frame/80 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] focus:border-frame focus:outline-none sm:text-sm;
+    @apply w-full rounded-md border-2 border-frame/80 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] hover:border-frame focus:border-frame focus:outline-none sm:text-sm;
   }
   .field:focus {
     box-shadow: 3px 3px 0 rgb(var(--accent));
@@ -337,12 +462,6 @@ html.dark {
   .narration {
     background-color: rgb(var(--paper) / 0.74);
   }
-  .glass-dark {
-    background-color: rgb(var(--term-bg) / 0.8);
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
-  }
   .comic-caption {
     display: inline-block;
     border: 2px solid rgb(var(--frame));
@@ -378,6 +497,11 @@ html.dark {
   .comic-panel-link:focus-within {
     transform: translate(-3px, -3px);
     box-shadow: 9px 9px 0 rgb(var(--accent));
+  }
+  .comic-panel-link:active {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 rgb(var(--accent));
+    transition-duration: 0.06s;
   }
   .halftone {
     background-image: radial-gradient(rgb(21 23 26 / 0.13) 1px, transparent 1.4px);
@@ -858,7 +982,7 @@ pre {
   margin-bottom: 1rem;
   background: rgb(var(--paper));
   color: rgb(var(--ink));
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -871,7 +995,9 @@ pre {
   text-decoration: underline;
   text-decoration-color: rgb(var(--accent));
   text-decoration-thickness: 3px;
-  text-underline-offset: 10px;
+  text-underline-offset: 8px;
+  display: inline-block;
+  padding-block: 0.15rem 0.6rem;
   transition: text-decoration-color 0.2s ease, color 0.2s ease;
 }
 .contact-mail:hover {
@@ -1120,24 +1246,30 @@ html.ink-in [data-chapter] .speech {
 .sky-slot {
   container-type: inline-size;
 }
-.sky-slot-box {
-  height: calc(max(321px, 738px - 105cqw) + min(0.563 * (100cqw - 104px) + 40px, 620px));
+.sky-slot > * {
+  --sky-h: calc(max(321px, 738px - 105cqw) + min(0.563 * (100cqw - 104px) + 40px, 620px));
 }
 /* the smallest phones (a card under ~290px) drop part of the header */
 @container (max-width: 290px) {
-  .sky-slot-box {
-    height: calc(304px + min(0.563 * (100cqw - 104px) + 40px, 620px));
+  .sky-slot > * {
+    --sky-h: calc(304px + min(0.563 * (100cqw - 104px) + 40px, 620px));
   }
 }
 @media (min-width: 640px) {
-  .sky-slot-box {
-    height: calc(333px + min(0.563 * (100cqw - 120px) + 40px, 620px));
+  .sky-slot > * {
+    --sky-h: calc(333px + min(0.563 * (100cqw - 120px) + 40px, 620px));
   }
 }
 @media (min-width: 768px) {
-  .sky-slot-box {
-    height: calc(160px + min(0.563 * (100cqw - 120px) + 40px, 620px));
+  .sky-slot > * {
+    --sky-h: calc(160px + min(0.563 * (100cqw - 120px) + 40px, 620px));
   }
+}
+.sky-slot-box {
+  height: var(--sky-h);
+}
+.sky-slot-hold {
+  min-height: var(--sky-h);
 }
 
 /* Glass falls back to solid paper where it can't blur, and for readers who ask for less transparency. */
@@ -1147,9 +1279,6 @@ html.ink-in [data-chapter] .speech {
   .comic-caption,
   .narration {
     background-color: rgb(var(--paper));
-  }
-  .glass-dark {
-    background-color: rgb(var(--term-bg));
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -1161,10 +1290,46 @@ html.ink-in [data-chapter] .speech {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-dark {
-    background-color: rgb(var(--term-bg));
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+}
+
+/* small feedback: an icon swapping for another, a filtered page of panels being dealt again, and
+   the phone menu being drawn down the page */
+@media (prefers-reduced-motion: no-preference) {
+  .icon-swap {
+    animation: icon-turn-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .deal > * {
+    animation: deal 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 0), 7) * 28ms);
+  }
+  .menu-in {
+    animation: menu-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .menu-in li {
+    animation: menu-item 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 35ms);
+  }
+}
+@keyframes deal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
   }
 }
 

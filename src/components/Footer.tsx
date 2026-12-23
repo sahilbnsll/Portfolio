@@ -47,7 +47,7 @@ export default function Footer() {
             </p>
           )}
           <p className="display max-w-xs text-2xl">Have a platform that needs to ship faster or stay up longer?</p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-block text-sm font-semibold text-accent">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex min-h-9 items-center text-sm font-semibold text-accent">
             {CONTACT_EMAIL}
           </a>
         </div>
@@ -65,7 +65,7 @@ export default function Footer() {
           <FooterWordmark />
         </div>
       </div>
-      <div className="container-page flex flex-col gap-4 border-t-2 border-frame py-6 text-xs text-ink-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className="container-page flex flex-col gap-4 border-t-2 border-frame pb-28 pt-6 text-xs sm:pb-24 text-ink-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
           <p>
             Engineered with Next.js, Tailwind CSS and TypeScript.{" "}
@@ -83,24 +83,24 @@ export default function Footer() {
             </ul>
           </nav>
         </div>
-        <ul className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.1em]">
+        <ul className="flex flex-wrap items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.1em]">
           <li>
             {/* a link to the live checks, not a claim: the footer can't know whether the site is up */}
             <Link
               href="/status"
-              className="inline-flex items-center gap-1.5 border-2 border-frame bg-paper px-2 py-0.5 text-ink hover:text-accent"
+              className="press inline-flex min-h-7 items-center gap-1.5 border-2 border-frame bg-paper px-2 text-ink hover:text-accent"
             >
               <span aria-hidden className="relative flex size-1.5 rounded-full bg-ok" />
               Live status
             </Link>
           </li>
-          <li className="border-2 border-frame bg-paper px-2 py-0.5 text-ink">Edge: Vercel</li>
+          <li className="inline-flex min-h-7 items-center border-2 border-frame bg-paper px-2 text-ink">Edge: Vercel</li>
           <li>
             <a
               href={ISSUES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-2 border-frame bg-paper px-2 py-0.5 text-ink hover:text-accent"
+              className="press inline-flex min-h-7 items-center gap-1 border-2 border-frame bg-paper px-2 text-ink hover:text-accent"
             >
               Report an issue <ArrowUpRight className="size-3" aria-hidden />
               <span className="sr-only">(opens GitHub in a new tab)</span>
@@ -109,7 +109,7 @@ export default function Footer() {
           <li>
             <a
               href="#main"
-              className="group inline-flex items-center gap-1.5 border-2 border-frame bg-ink px-2 py-0.5 text-paper shadow-[2px_2px_0_rgb(var(--accent))] dark:bg-accent dark:text-accent-ink dark:shadow-[2px_2px_0_rgb(var(--shade))] transition-transform hover:-translate-y-0.5"
+              className="press group inline-flex min-h-7 items-center gap-1.5 border-2 border-frame bg-ink px-2 text-paper shadow-[2px_2px_0_rgb(var(--accent))] dark:bg-accent dark:text-accent-ink dark:shadow-[2px_2px_0_rgb(var(--shade))]"
             >
               Back to top <ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" aria-hidden />
             </a>
@@ -136,12 +136,12 @@ function FooterColumn({
         {links.map((l) => (
           <li key={l.href}>
             {external ? (
-              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-ink-2 hover:text-ink">
-                {l.label} <ArrowUpRight className="size-3.5" aria-hidden />
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-9 items-center gap-1 text-ink-2 transition-colors hover:text-ink">
+                {l.label} <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : (
-              <Link href={l.href} className="inline-flex min-h-9 items-center text-ink-2 hover:text-ink">
+              <Link href={l.href} className="inline-flex min-h-9 items-center text-ink-2 transition-[color,transform] hover:translate-x-0.5 hover:text-ink">
                 {l.label}
               </Link>
             )}

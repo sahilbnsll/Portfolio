@@ -763,6 +763,8 @@ export function PaperPlane({
 .${sc2} .pp-in::placeholder{color:rgba(22,22,19,.45);text-transform:uppercase;font-size:14px}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac);border-bottom-style:solid}
 .${sc2} .pp-msg:focus-visible{outline:none}
+.${sc2} .pp-msg.pp-ruled:focus{background-image:repeating-linear-gradient(transparent 0 28px,var(--ac) 28px 30px)}
+.${sc2} .pp-in:hover{border-bottom-color:rgba(22,22,19,.6)}
 .${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .${sc2} .pp-err{font-family:var(--font-hand),"Comic Sans MS",cursive;font-size:13.5px;font-weight:700;line-height:1.3;color:#c23d24;min-height:1em}
 .${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;flex-shrink:0;align-items:center;gap:8px;height:46px;padding:0 18px 0 18px;border:2px solid ${INK};border-radius:6px;background:${INK};color:${PAPER};font-family:var(--font-comic),Impact,sans-serif;font-size:19px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:4px 4px 0 var(--ac);transition:transform .15s ease,box-shadow .15s ease}

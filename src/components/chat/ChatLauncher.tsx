@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/hooks/usePagePath";
 import Image from "@/components/ui/image";
 import { Sparkles } from "lucide-react";
 
@@ -33,7 +33,7 @@ function prompt(pathname: string): string {
 export default function ChatLauncher() {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
+  const pathname = usePagePath();
   // On the home page the hero has its own calls to action (and its letter sits bottom right),
   // so the button waits until the hero has scrolled away, like the header.
   const [pastHero, setPastHero] = useState(false);
@@ -104,7 +104,7 @@ export default function ChatLauncher() {
         >
           {/* a speech bubble from the assistant, tail pointing at its face */}
           <span className={`chat-bubble mb-3 hidden rounded-2xl border-2 border-frame bg-paper px-3.5 py-2 text-left shadow-[3px_3px_0_rgb(var(--shade))] transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-2 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent min-[380px]:block ${teaser ? "" : "max-sm:!hidden"}`}>
-            <span className="block font-mono text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">AI assistant</span>
+            <span className="block font-mono text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#a8380b] dark:text-accent">AI assistant</span>
             <span className="block text-sm font-semibold leading-tight text-ink">{prompt(pathname)}</span>
           </span>
           <span className="relative block">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageSchema } from "@/lib/seo";
 
 /**
  * Titles and descriptions for the site's fixed pages, in one place so a section's layout and its
@@ -106,4 +106,10 @@ export function metadataFor(key: PageKey, extra: Partial<Parameters<typeof pageM
     ...("keywords" in page ? { keywords: [...page.keywords] } : {}),
     ...extra,
   });
+}
+
+/** What kind of page each fixed page is, for its structured data (schema.org types). */
+export function pageSchemaFor(key: PageKey, type?: Parameters<typeof webPageSchema>[0]["type"]) {
+  const { path, title, description } = PAGES[key];
+  return webPageSchema({ type, path, name: title, description });
 }

@@ -64,7 +64,7 @@ export default function BookCall() {
         <div className="relative flex h-[min(100svh-1.5rem,46rem)] flex-col rounded-md border-[3px] border-[#15171A] bg-paper shadow-[8px_8px_0_#C2410C]">
           <header className="flex items-center justify-between gap-4 border-b-2 border-frame bg-panel px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent">
                 {booked ? "Booked" : "15 minutes · video call"}
               </p>
               <h2 id="book-title" className="truncate font-serif text-xl font-medium sm:text-2xl">

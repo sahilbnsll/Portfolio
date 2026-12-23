@@ -215,7 +215,6 @@ export function PipelineRun({
             checked={failCheck}
             disabled={running}
             onChange={(e) => setFailCheck(e.target.checked)}
-            className="size-4 accent-[rgb(var(--accent))]"
           />
           Fail a check
         </label>

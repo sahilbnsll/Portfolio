@@ -93,7 +93,7 @@ function LineView({ line }: { line: TLine }) {
     case "tip":
       return (
         <div className="mt-2 flex items-baseline gap-2 text-term-warn">
-          <span className="shrink-0 bg-term-info px-1.5 text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#15171a]">Tip</span>
+          <span className="shrink-0 bg-term-info px-1.5 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-[#15171a]">Tip</span>
           <span>
             <Linked text={line.text} />
           </span>

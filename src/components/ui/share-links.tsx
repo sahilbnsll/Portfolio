@@ -44,7 +44,7 @@ export default function ShareLinks({
   };
 
   const chip =
-    "inline-flex size-10 items-center justify-center border-2 border-frame bg-paper font-mono text-xs font-bold text-ink shadow-[2px_2px_0_rgb(var(--shade))] transition-transform hover:-translate-x-px hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "inline-flex size-10 items-center justify-center border-2 border-frame bg-paper font-mono text-xs font-bold text-ink press shadow-[2px_2px_0_rgb(var(--shade))] hover:bg-accent hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
     <div role="group" aria-labelledby={labelId} className={cn("flex flex-wrap items-center gap-2", className)}>
@@ -68,7 +68,7 @@ export default function ShareLinks({
         </li>
         <li>
           <button type="button" onClick={copy} className={cn(chip, "w-auto gap-1.5 px-3")}>
-            {copied === "ok" ? <Check className="size-4 text-ok" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+            {copied === "ok" ? <Check className="icon-swap size-4 text-ok" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
             <span>{copied === "ok" ? "Copied" : copied === "fail" ? "Copy failed" : "Copy link"}</span>
           </button>
         </li>

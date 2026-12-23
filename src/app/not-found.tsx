@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Page not found",
   description: "This page of sahilbansal.net does not exist, or it has moved. The case studies and the writing are a click away.",
   robots: { index: false, follow: true },
+  // not the root layout's: a missing page must not name the home page as its canonical address
+  alternates: { canonical: null },
+  openGraph: { type: "website", siteName: "Sahil Bansal", title: "Page not found | Sahil Bansal", description: "This page does not exist, or it has moved." },
 };
 
 /**

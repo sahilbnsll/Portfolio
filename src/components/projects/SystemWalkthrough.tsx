@@ -179,7 +179,6 @@ export function ShipSimulator() {
             checked={breakTest}
             disabled={running}
             onChange={(e) => setBreakTest(e.target.checked)}
-            className="size-4 accent-[rgb(var(--accent))]"
           />
           Break a test
         </label>

@@ -106,7 +106,7 @@ function Section({ id, n, title, count, total, active, children }: { id: string;
           </h2>
         </div>
         {active && (
-          <span className={cn("border-2 border-frame px-2 py-0.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.1em]", count ? "bg-accent text-accent-ink" : "bg-paper text-ink-3")}>
+          <span className={cn("border-2 border-frame px-2 py-0.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.1em]", count ? "bg-accent text-accent-ink" : "bg-paper text-ink-3")}>
             {count} / {total} match
           </span>
         )}
@@ -312,7 +312,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p aria-live="polite" className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink-2">
+            <p aria-live="polite" className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-2">
               {active ? (
                 <>
                   <span className="font-bold text-accent">{everything}</span> hits for <span className="normal-case tracking-normal">“{filters.join(" + ")}”</span>
@@ -325,7 +325,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
               <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
                 {SECTIONS.map((s) => (
                   <li key={s.id}>
-                    <a href={`#${s.id}`} className={cn("link-underline", active && !counts[s.id] && "text-ink-3")}>
+                    <a href={`#${s.id}`} className={cn("link-underline inline-flex min-h-7 items-center", active && !counts[s.id] && "text-ink-3")}>
                       {s.label}
                       {active && <span className="ml-1 font-mono text-accent">{counts[s.id]}</span>}
                     </a>
@@ -358,7 +358,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
                     {r.start} – {r.end ?? "Present"}
                   </p>
                   {active && (
-                    <span className={cn("absolute -top-3.5 right-5 border-2 border-frame px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.1em]", n ? "bg-accent text-accent-ink" : "bg-paper text-ink-3")}>
+                    <span className={cn("absolute -top-3.5 right-5 border-2 border-frame px-2 py-0.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.1em]", n ? "bg-accent text-accent-ink" : "bg-paper text-ink-3")}>
                       {n}/{r.bullets.length}
                     </span>
                   )}
@@ -431,7 +431,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
             {shownProjects.map((p) => (
               <li key={p.slug}>
                 <Link href={`/projects/${p.slug}`} className="comic-panel-link group flex h-full flex-col rounded-md bg-paper p-5">
-                  <span className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-3">{p.category}</span>
+                  <span className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-3">{p.category}</span>
                   <span className="mt-2 text-lg font-semibold leading-snug group-hover:text-accent">{p.name}</span>
                   <span className="mt-2 text-sm leading-relaxed text-ink-2">{active ? <Highlight text={p.summary} filters={filters} /> : p.summary}</span>
                   {p.metric && <span className="mt-3 inline-block w-fit border-2 border-frame bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{p.metric}</span>}
@@ -466,7 +466,7 @@ export default function InteractiveResume({ profile, roles, skills, projects, po
             {shownPosts.map((p) => {
               const inner = (
                 <>
-                  <span className="flex flex-wrap items-center gap-x-2 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-ink-3">
+                  <span className="flex flex-wrap items-center gap-x-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-3">
                     {p.date} · {p.topic} · {p.source}
                   </span>
                   <span className="mt-1.5 flex items-start justify-between gap-4">

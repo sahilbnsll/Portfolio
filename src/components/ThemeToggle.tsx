@@ -179,7 +179,7 @@ function ThemeToggle({ className }: { className?: string }) {
       <span
         aria-hidden
         className={cn(
-          "comic-caption pointer-events-none absolute left-1/2 top-[calc(100%+2.2rem)] -translate-x-1/2 whitespace-nowrap !px-1.5 !py-0.5 !text-[0.6rem] transition-[opacity,transform] duration-200",
+          "comic-caption pointer-events-none absolute left-1/2 top-[calc(100%+2.2rem)] -translate-x-1/2 whitespace-nowrap !px-1.5 !py-0.5 !text-[0.7rem] transition-[opacity,transform] duration-200",
           armed ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
         )}
       >

@@ -80,7 +80,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <p className="comic-caption comic-caption-light">Vol. X — Contact</p>
-              <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#15171A] bg-[#15171A] px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-white">
+              <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#15171A] bg-[#15171A] px-3 py-1 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-white">
                 <span aria-hidden className="size-2 rounded-full bg-[#86EFAC]" />
                 {home.availability.label}: {home.availability.detail}
               </p>
@@ -113,7 +113,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
               </a>
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
                 <button type="button" onClick={copy} className={quiet}>
-                  {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
+                  {copied ? <Check aria-hidden className="icon-swap h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
                   <span aria-live="polite">{copied ? "Copied!" : "Copy email"}</span>
                 </button>
                 <a href="/resume.pdf" download className={quiet}>
@@ -142,7 +142,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2.5 py-1 text-base font-semibold text-ink transition-colors hover:text-accent"
+                        className="group inline-flex min-h-10 items-center gap-2.5 py-1 text-base font-semibold text-ink transition-colors hover:text-accent"
                       >
                         <s.icon aria-hidden className="h-5 w-5 transition-transform group-hover:-rotate-12" />
                         <span>
@@ -161,7 +161,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
             <div className="manga-cell contact-cell contact-cell-wide">
               <p className={num}>Find</p>
               <LocationMap />
-              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink-2">
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803D] dark:text-[#86EFAC]">
                   <span aria-hidden className="size-1.5 rounded-full bg-current" /> Online
                 </span>
@@ -291,7 +291,7 @@ function LetterForm() {
           </>
         )}
       />
-      <p className="mx-auto mt-8 max-w-[460px] text-center font-mono text-[0.68rem] uppercase tracking-[0.12em] text-white/90">
+      <p className="mx-auto mt-8 max-w-[460px] text-center font-mono text-[0.7rem] uppercase tracking-[0.12em] text-white/90">
         Write it · sign it · send it{" "}
         <span aria-hidden className="text-[#FCD34D]">
           →

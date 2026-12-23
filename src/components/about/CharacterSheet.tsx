@@ -61,13 +61,13 @@ export default function CharacterSheet({ portrait }: { portrait: { src: string; 
             Sahil Bansal
           </h2>
           <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Class</dt>
+            <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Class</dt>
             <dd>DevOps &amp; Platform Engineer</dd>
-            <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Guild</dt>
+            <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Guild</dt>
             <dd>BNY Finserv (BNYPay)</dd>
-            <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Home base</dt>
+            <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Home base</dt>
             <dd>Rajasthan → Gurugram</dd>
-            <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Archive</dt>
+            <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Archive</dt>
             <dd>{counts.map((c) => `${c.n} ${c.label}`).join(" · ")}</dd>
           </dl>
         </div>

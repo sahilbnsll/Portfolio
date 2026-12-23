@@ -72,7 +72,7 @@ export default function ChapterRail() {
               >
                 <span
                   className={cn(
-                    "pointer-events-none border-2 border-frame glass px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-ink opacity-0 shadow-[2px_2px_0_rgb(var(--shade))] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+                    "pointer-events-none border-2 border-frame glass px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink opacity-0 shadow-[2px_2px_0_rgb(var(--shade))] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
                   )}
                 >
                   {c.label}
@@ -80,7 +80,7 @@ export default function ChapterRail() {
                 <span
                   aria-hidden
                   className={cn(
-                    "grid h-6 min-w-8 place-items-center border-2 border-frame px-1 font-mono text-[0.6rem] font-bold transition-colors",
+                    "grid h-6 min-w-8 place-items-center border-2 border-frame px-1 font-mono text-[0.7rem] font-bold transition-colors",
                     // an accent edge, so the marker still shows over the dark terminal chapter and the orange one
                     on
                       ? "border-accent bg-ink text-paper shadow-[2px_2px_0_rgb(var(--accent))] dark:bg-accent dark:text-accent-ink dark:shadow-[2px_2px_0_rgb(var(--frame))]"

@@ -1192,7 +1192,7 @@ function Figure({
         alt={ink ? "" : portrait.alt}
         width={portrait.width}
         height={portrait.height}
-        decoding="async"
+        decoding={ink ? "async" : "sync"}
         fetchPriority={ink ? undefined : "high"}
         draggable={false}
         className={ink ? "eh-portrait" : "eh-portrait eh-anim eh-portrait-in"}

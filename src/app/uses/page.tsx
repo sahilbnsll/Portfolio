@@ -2,17 +2,20 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import JsonLd from "@/components/JsonLd";
 import skillsData from "@/data/skills.json";
-import { metadataFor } from "@/lib/seo-pages";
+import pkg from "../../../package.json";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 
 export const metadata = metadataFor("uses");
 
 type Skill = { name: string; level?: number };
 
+const major = (v: string) => v.replace(/^\D*/, "").split(".")[0];
+
 /** What this site is built, tested and served with: the same list as package.json. */
 const SITE = [
-  { name: "Next.js 14", note: "App Router, mostly server-rendered, static where it can be" },
-  { name: "React 18 and TypeScript", note: "strict types, Zod for the data files" },
+  { name: `Next.js ${major(pkg.dependencies.next)}`, note: "App Router, mostly server-rendered, static where it can be" },
+  { name: `React ${major(pkg.dependencies.react)} and TypeScript`, note: "strict types, Zod for the data files" },
   { name: "Tailwind CSS", note: "plus plain CSS for the manga print: ink, gutters, screentone" },
   { name: "Motion", note: "the hero, the comic and the page turns; all of it respects reduced motion" },
   { name: "Web Audio", note: "the sound effects, synthesised in the browser, no audio files" },
@@ -40,9 +43,9 @@ export default function UsesPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Uses", "/uses"]])} />
+      <JsonLd data={pageSchemaFor("uses")} />
       <PageHeader
         eyebrow="Uses"
-        chapter="X"
         bubble="The kit. Most-used first in every list."
         title={
           <>

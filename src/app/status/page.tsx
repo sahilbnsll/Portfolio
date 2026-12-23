@@ -4,7 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import LiveChecks from "@/components/status/LiveChecks";
 import budget from "../../../perf-budget.json";
 import { medianBuild, recentDeploys, type Deploy } from "@/lib/deploys";
-import { metadataFor } from "@/lib/seo-pages";
+import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +43,7 @@ export default async function StatusPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([["Status", "/status"]])} />
+      <JsonLd data={pageSchemaFor("status")} />
       <PageHeader
         eyebrow="Status"
         bubble="Don't take my word for it. Check."

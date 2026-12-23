@@ -110,7 +110,7 @@ export default function ReaderMeter({ className }: { className?: string }) {
                 aria-checked={range === r.id}
                 onClick={() => setRange(r.id)}
                 className={cn(
-                  "px-3 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.1em] transition-colors [&:not(:last-child)]:border-r-2 [&:not(:last-child)]:border-frame",
+                  "px-3 py-1 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] transition-colors [&:not(:last-child)]:border-r-2 [&:not(:last-child)]:border-frame",
                   range === r.id ? "bg-ink text-paper" : "text-ink-2 hover:bg-panel hover:text-ink",
                 )}
               >
@@ -138,9 +138,9 @@ export default function ReaderMeter({ className }: { className?: string }) {
                   />
                 );
               })}
-              <span className="absolute right-0.5 top-0 font-mono text-[0.6rem] leading-none text-ink-2">{max} max</span>
+              <span className="absolute right-0.5 top-0 font-mono text-[0.7rem] leading-none text-ink-2">{max} max</span>
             </div>
-            <figcaption className="mt-1.5 flex justify-between font-mono text-[0.6rem] uppercase tracking-[0.08em] text-ink-2">
+            <figcaption className="mt-1.5 flex justify-between font-mono text-[0.7rem] uppercase tracking-[0.08em] text-ink-2">
               <span>{first ? fmtDay(first.date) : ""}</span>
               <span>Today</span>
             </figcaption>
