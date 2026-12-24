@@ -14,6 +14,7 @@ import {
   ArchitectureWalk,
   PipelineRun,
 } from "@/components/projects/CaseWalkthrough";
+import Helped from "@/components/Helped";
 import ShareLinks from "@/components/ui/share-links";
 import JsonLd from "@/components/JsonLd";
 import TryIt from "@/components/tools/TryIt";
@@ -617,12 +618,10 @@ export default async function CaseStudyPage({ params }: Props) {
           </Block>
         )}
         <TryIt path={`/projects/${slug}`} className="mt-16" />
-        <ShareLinks
-          url={url}
-          title={project.name}
-          label="Share this case study"
-          className="mt-14 border-t-2 border-frame pt-8"
-        />
+        <div className="mt-14 space-y-8 border-t-2 border-frame pt-8">
+          <Helped path={`/projects/${slug}`} />
+          <ShareLinks url={url} title={project.name} label="Share this case study" />
+        </div>
       </div>
 
       {/* the next chapter: the same orange screentone page the home comic floods into */}

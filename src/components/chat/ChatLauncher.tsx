@@ -24,14 +24,17 @@ const ChatPanel = dynamic(() => import("./ChatPanel"), {
 function prompt(pathname: string): string {
   if (/^\/projects\/[^/]+/.test(pathname)) return "Questions about this project?";
   if (/^\/blog\/[^/]+/.test(pathname)) return "Ask me about this article";
+  if (/^\/(recruiter|job-match)/.test(pathname)) return "Hiring? Ask me anything";
+  if (/^\/(aws-savings|terraform-plan|downtime|break-it|on-call)/.test(pathname)) return "Stuck? Ask me";
   if (pathname.startsWith("/resume")) return "Ask about his experience";
   if (pathname.startsWith("/contact")) return "Ask before you write";
   return "Got a question? Ask me";
 }
 
-/** The floating "Ask about Sahil" button and its panel. Other parts of the site can open it with `chat:open`. */
+/** The floating "Ask about Sahil" button and its panel. Other parts of the site can open it with `chat:open`, and hand it a question as the event's `detail`. */
 export default function ChatLauncher() {
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState("");
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePagePath();
   // On the home page the hero has its own calls to action (and its letter sits bottom right),
@@ -71,7 +74,11 @@ export default function ChatLauncher() {
   }, []);
 
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => {
+      const q: unknown = (e as CustomEvent).detail;
+      setAsked(typeof q === "string" ? q : "");
+      setOpen(true);
+    };
     window.addEventListener("chat:open", onOpen);
     return () => window.removeEventListener("chat:open", onOpen);
   }, []);
@@ -89,13 +96,16 @@ export default function ChatLauncher() {
   return (
     <>
       {open ? (
-        <ChatPanel onClose={close} />
+        <ChatPanel onClose={close} draft={asked} />
       ) : (
         <button
           ref={button}
           type="button"
           data-chat
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setAsked("");
+            setOpen(true);
+          }}
           aria-haspopup="dialog"
           aria-label="Ask the AI assistant about Sahil"
           aria-hidden={hidden || undefined}

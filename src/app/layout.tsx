@@ -8,7 +8,7 @@ import Providers from "@/components/Providers";
 import ChatLauncher from "@/components/chat/ChatLauncher";
 import JsonLd from "@/components/JsonLd";
 import { siteGraph } from "@/lib/seo-schema";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, TITLE_TEMPLATE, X_HANDLE } from "@/lib/seo";
+import { FEEDS, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, TITLE_TEMPLATE, X_HANDLE } from "@/lib/seo";
 import "./globals.css";
 import SfxLayer from "@/components/manga/SfxLayer";
 import PageTurn from "@/components/manga/PageTurn";
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   creator: SITE_NAME,
   alternates: {
     canonical: SITE_URL,
-    types: { "application/rss+xml": [{ url: "/feed.xml", title: "Sahil Bansal: blog" }] },
+    types: FEEDS,
   },
   formatDetection: { telephone: false, address: false, email: false },
   icons: {

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { countOnce } from "@/lib/count";
 
 /**
  * The terminal window's state, shared by the header button, the home-page launcher, the
@@ -76,6 +77,7 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
 
   const open = useCallback(() => {
     if (stateRef.current !== "open") rememberFocus();
+    countOnce("terminal-open");
     setEverOpened(true);
     setState("open");
   }, []);

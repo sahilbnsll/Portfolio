@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CalendarDays, Loader2, X } from "lucide-react";
 import { BOOKING_URL } from "@/lib/seo";
-import { count } from "@/lib/count";
+import { count, countOnce } from "@/lib/count";
 import { sfx } from "@/lib/sfx";
 
 /**
@@ -42,6 +42,7 @@ export default function BookCall() {
     e.preventDefault();
     setOpened((t) => t ?? (document.documentElement.classList.contains("dark") ? "dark" : "light"));
     d.showModal();
+    countOnce("booking-open");
     sfx("pop", e.currentTarget as HTMLElement);
   };
   const close = () => dialog.current?.close();

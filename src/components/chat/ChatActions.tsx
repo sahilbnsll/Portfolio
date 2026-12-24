@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { ArrowUpRight, CalendarDays, Check, CornerDownRight, FileDown, Send, SquareTerminal } from "lucide-react";
 import type { ChatAction, MessageDraft } from "@/lib/chat-actions";
+import { count } from "@/lib/count";
 import { sendMessage, type ContactState } from "@/lib/actions";
 import { useTerminal } from "@/contexts/TerminalContext";
 import { CONTACT_MESSAGE_MAX } from "@/lib/schemas";
@@ -81,9 +82,9 @@ export default function ChatActions({ actions, onLeave, onAsk }: { actions: Chat
               <button
                 type="button"
                 onClick={() => onAsk(q)}
-                className="inline-flex items-start gap-1.5 rounded-md border border-dashed border-ink-3/60 px-2.5 py-1 text-left text-[0.8rem] text-ink-2 transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-dashed border-ink-3/60 px-2.5 py-1.5 text-left text-[0.8rem] text-ink-2 transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <CornerDownRight aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                <CornerDownRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent" />
                 {q}
               </button>
             </li>
@@ -159,6 +160,7 @@ function MessageCard({ hiring, draft }: { hiring: boolean; draft: MessageDraft }
   useEffect(() => setStartedAt(String(Date.now())), []);
   useEffect(() => {
     if (state.status !== "idle") status.current?.focus();
+    if (state.status === "success") count("letter-sent");
   }, [state]);
 
   if (state.status === "success") {

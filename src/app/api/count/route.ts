@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { EVENTS } from "@/lib/count";
-import { db, dbReady } from "@/lib/db";
+import { dbReady, logDb, rpc } from "@/lib/db";
 import { answer, clientIp, limiter, readJson, sameOrigin } from "@/lib/request";
 
 /** Adds one to today's total for something that was used. Stores the name and the day, nothing about who. */
@@ -15,9 +15,9 @@ export async function POST(req: Request) {
   if (!ok(clientIp(req))) return answer(429);
   if (dbReady()) {
     try {
-      await db("rpc/bump", { method: "POST", body: { e: body.data.event } });
+      await rpc("bump", { e: body.data.event });
     } catch (e) {
-      console.error("[count]", e instanceof Error ? e.message : e);
+      logDb("count", e);
     }
   }
   return answer(202);

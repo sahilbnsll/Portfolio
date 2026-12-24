@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { BarChart3 } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 
 type Day = { date: string; visitors: number; pageviews: number };
-type Stats = { available: true; today: number; week: number; month: number; pageviews: number; days: Day[] };
+type Stats = { available: true; today: number; week: number; month: number; pageviews: number; days: Day[]; top?: { path: string; title: string; visitors: number }[] };
 type Range = "today" | "week" | "month";
 
 const RANGES: { id: Range; label: string; days: number }[] = [
@@ -162,6 +163,22 @@ export default function ReaderMeter({ className }: { className?: string }) {
               Readers: {stats.today} today, {stats.week} this week, {stats.month} in the last 30 days.
             </p>
           </figure>
+
+          {stats.top && stats.top.length > 0 && (
+            <div className="mt-5">
+              <p className="text-sm font-bold">Read most this month</p>
+              <ol className="mt-1">
+                {stats.top.map((t) => (
+                  <li key={t.path} className="border-b border-line last:border-0">
+                    <Link href={t.path} onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between gap-4 py-1.5 text-sm leading-snug hover:text-accent">
+                      <span className="line-clamp-2">{t.title}</span>
+                      <span className="font-mono font-bold tabular-nums">{t.visitors}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
 
           <p className="mt-4 text-[0.7rem] leading-snug text-ink-2">
             Live from Vercel Web Analytics: anonymous, no cookies, refreshed every ten minutes.

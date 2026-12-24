@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { limiter, sameSecret } from "./request";
-import { cleanName, H, Post, SPOTS, STAMPS, toPanels, toPath, W } from "./wall";
+import { BACKDROPS, box, circle, cleanName, EFFECTS, FINISHES, H, INKS, LINES, PAPERS, PLAIN, Post, replayTimes, STAMP_AT, STAMPS, toPanels, toPath, W } from "./wall";
+import { toSvg } from "./wall-art";
 
 const dot = { c: 0, w: 0, p: [10, 10] };
 
@@ -12,7 +13,7 @@ describe("the drawing wall", () => {
     expect(ok([{ ...dot, p: [1, 2, 3] }])).toBe(false);
     expect(ok([{ ...dot, p: [1, 9999] }])).toBe(false);
     expect(ok([{ ...dot, p: [1.5, 2] }])).toBe(false);
-    expect(ok([{ ...dot, c: 9 }])).toBe(false);
+    expect(ok([{ ...dot, c: INKS.length }])).toBe(false);
     expect(ok([{ ...dot, d: "M0 0" }])).toBe(false);
     expect(ok([dot], { approved: true })).toBe(false);
     expect(ok(Array(201).fill(dot))).toBe(false);
@@ -26,8 +27,15 @@ describe("the drawing wall", () => {
   });
 
   it("skips rows it can't trust", () => {
-    expect(toPanels([{ id: "a", name: "<i>", strokes: [dot] }, { id: "b", strokes: "x" }, null, { strokes: [dot] }])).toEqual([{ id: "a", name: "i", strokes: [dot] }]);
+    expect(toPanels([{ id: "a", name: "<i>", strokes: [dot] }, { id: "b", strokes: "x" }, null, { strokes: [dot] }])).toEqual([{ id: "a", name: "i", strokes: [dot], look: PLAIN, hearts: 0 }]);
+    expect(toPanels([{ id: "a", strokes: [dot], hearts: 4 }, { id: "b", strokes: [dot], hearts: "x" }]).map((p) => p.hearts)).toEqual([4, 0]);
     expect(toPanels({ message: "no" })).toEqual([]);
+  });
+
+  it("replays short panels at their own pace and long ones in time", () => {
+    expect(replayTimes([dot])).toEqual([70]);
+    const long = replayTimes(Array(100).fill({ c: 0, w: 0, p: [0, 0, 400, 300] }));
+    expect(long.reduce((a, b) => a + b, 0)).toBeCloseTo(4500);
   });
 
   it("draws dots, lines and curves", () => {
@@ -36,13 +44,36 @@ describe("the drawing wall", () => {
     expect(toPath([0, 0, 10, 0, 20, 10])).toBe("M0 0Q10 0 15 5L20 10");
   });
 
-  it("only offers stamps that can be posted, inside the frame", () => {
-    for (const s of STAMPS)
-      for (const [x, y] of SPOTS) {
-        const strokes = s.make(x, y);
-        expect(Post.safeParse({ strokes }).success, s.id).toBe(true);
-        for (const k of strokes) k.p.forEach((n, i) => expect(n >= 0 && n <= (i % 2 ? H : W), `${s.id} ${n}`).toBe(true));
-      }
+  it("takes one stamp, and only places from the lists", () => {
+    const ok = (look: unknown, strokes: unknown[] = [dot]) => Post.safeParse({ strokes, look }).success;
+    expect(ok({ paper: PAPERS.length - 1, back: BACKDROPS.length - 1, finish: FINISHES.length - 1, stamp: STAMPS.length - 1 })).toBe(true);
+    expect(ok({ ...PLAIN, stamp: [1, 2] })).toBe(false);
+    expect(ok({ ...PLAIN, stamp: STAMPS.length })).toBe(false);
+    expect(ok({ ...PLAIN, paper: "red" })).toBe(false);
+    expect(ok({ ...PLAIN, more: 1 })).toBe(false);
+    // a stamp alone is a panel; paper alone isn't
+    expect(ok({ ...PLAIN, stamp: 1 }, [])).toBe(true);
+    expect(ok({ ...PLAIN, paper: 3 }, [])).toBe(false);
+  });
+
+  it("keeps every stamp in the top right corner", () => {
+    for (const s of STAMPS.slice(1)) {
+      const strokes = s.make(...STAMP_AT);
+      expect(Post.safeParse({ strokes }).success, s.name).toBe(true);
+      for (const k of strokes) k.p.forEach((n, i) => expect(i % 2 ? n >= 4 && n <= H / 2 : n >= W / 2 && n <= W - 4, `${s.name} ${n}`).toBe(true));
+    }
+  });
+
+  it("draws every combination without a gap in the file", () => {
+    expect(circle(10, 10, 10, 10).every(Number.isFinite)).toBe(true);
+    const lines = LINES.flatMap((_, s) => EFFECTS.map((__, e) => ({ c: 0, w: 1, s, e, f: 1 as const, p: box(10, 10, 90, 60) })));
+    PAPERS.forEach((_, paper) =>
+      BACKDROPS.forEach((__, back) => {
+        const svg = toSvg({ strokes: lines, look: { paper, back, finish: back % FINISHES.length, stamp: 1 + (back % (STAMPS.length - 1)) } });
+        expect(svg).not.toMatch(/NaN|undefined|Infinity| id=/);
+        expect(svg.length).toBeLessThan(60_000);
+      }),
+    );
   });
 
   it("slows down anyone in a hurry, and compares secrets whole", () => {

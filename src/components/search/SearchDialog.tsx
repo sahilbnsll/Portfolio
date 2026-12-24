@@ -171,7 +171,7 @@ export default function SearchDialog({ asked }: { asked: number }) {
             className="btn-ghost mx-5 mb-6 self-start"
             onClick={() => {
               close();
-              window.dispatchEvent(new Event("chat:open"));
+              window.dispatchEvent(new CustomEvent("chat:open", { detail: query.trim() }));
             }}
           >
             Ask the assistant instead

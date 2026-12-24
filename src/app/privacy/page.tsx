@@ -4,6 +4,16 @@ import { CONTACT_EMAIL } from "@/lib/seo";
 
 export const metadata = metadataFor("privacy");
 
+const KEPT = [
+  ["Letters", "Formspree, then my email", "While the conversation is useful, or until you ask"],
+  ["Calls you book", "Cal.com and my calendar", "Until you ask, or by Cal.com's own rules"],
+  ["Chat messages", "Your browser; the AI provider while it answers", "Until you close the tab; the provider's own rules"],
+  ["Questions you pass on", "Supabase", "Up to 90 days"],
+  ["Drawings, and the name you signed", "Supabase", "Until taken down; ask any time"],
+  ["Daily totals, hearts and thanks", "Supabase", "Kept; there is nobody in them"],
+  ["Page views and speed", "Vercel", "By Vercel's own rules"],
+] as const;
+
 export default function PrivacyPage() {
   return (
     <LegalPage
@@ -15,7 +25,8 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>No accounts, no ads, and no tracking or advertising cookies.</li>
           <li>The contact form sends your name, email and message to me through Formspree, only so I can reply.</li>
-          <li>Chat messages go to an AI provider to generate the answer. This site does not store them.</li>
+          <li>Chat messages go to an AI provider to generate the answer. This site stores none of them unless you press the button that passes a question on to me.</li>
+          <li>Hearts, &ldquo;This helped&rdquo; and tool use are kept as plain totals, with nothing about who added to them.</li>
           <li>Analytics are cookieless and aggregated. Nothing here builds a profile of you.</li>
           <li>
             Ask me to see or delete anything I hold about you at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
@@ -43,10 +54,15 @@ export default function PrivacyPage() {
 
       <h3>When you use the assistant</h3>
       <p>
-        The chat assistant answers questions about my work. To generate an answer, your messages and the recent conversation are sent to an AI
-        model provider (currently one or more of OpenRouter, Groq, Google Gemini and Mistral, depending on availability). This site does not
+        The chat assistant answers questions about my work. To generate an answer, your messages, the recent conversation and the address of the
+        page you are on are sent to an AI model provider (currently one of Google Gemini, Mistral, OpenRouter, Groq and GitHub Models, depending on
+        availability). This site does not
         save the conversation on its servers. The providers process it under their own terms and may keep it for a limited time for abuse
         monitoring. Please don&apos;t share anything sensitive in the chat.
+      </p>
+      <p>
+        If an answer doesn&apos;t help, you can choose to pass your question on to me. Only then is it stored: the words of that one question and
+        the time, without your name, address or the rest of the chat, for up to 90 days. The thumbs under an answer add one to a daily total.
       </p>
       <p>The conversation is kept in your browser&apos;s session storage so it survives a page change, and it is cleared when you close the tab.</p>
 
@@ -69,11 +85,17 @@ export default function PrivacyPage() {
         it with, if any, and the time. I look at it before it goes up, and then anyone can see it. Your IP address is used briefly, in memory, to
         limit how many drawings one connection can send; it is not stored. Ask me and I will take yours down and delete it.
       </p>
+      <p>
+        A heart on a drawing, or &ldquo;This helped&rdquo; at the end of an essay or case study, adds one to a number at Supabase. Which ones you
+        pressed is remembered only in your own browser.
+      </p>
 
       <h3>What gets used</h3>
       <p>
-        When someone uses a tool, sends a letter or books a call, one is added to that day&apos;s total, for example &ldquo;bills read: 3&rdquo;.
-        That is all that is kept, also at Supabase: no visitor, no address, and never what was in the bill, the plan or the letter.
+        When someone uses a tool, opens the search, the terminal or the booking calendar, downloads the résumé, shares a page, asks the assistant,
+        sends a letter or books a call, one is added to that day&apos;s total, for example &ldquo;bills read: 3&rdquo;. The number of readers each day
+        is written down the same way. That is all that is kept, also at Supabase: no visitor, no address, and never what was in the bill, the plan,
+        the letter or the chat.
       </p>
 
       <h3>Analytics and performance</h3>
@@ -88,6 +110,29 @@ export default function PrivacyPage() {
         The site is hosted on Vercel. Like any web host, Vercel processes technical data such as your IP address, browser and the pages
         requested, to deliver the site and protect it from abuse. These logs are kept for a short period and are not used to profile you.
       </p>
+
+      <h2>Where it is kept, and for how long</h2>
+      <div className="not-prose overflow-x-auto" tabIndex={0} role="region" aria-label="Where data is kept, table">
+        <table className="!table">
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">Where</th>
+              <th scope="col">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            {KEPT.map(([what, where, long]) => (
+              <tr key={what}>
+                <th scope="row">{what}</th>
+                <td>{where}</td>
+                <td>{long}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>These companies may process data outside your country, including outside India, the EU and the UK, under their own safeguards.</p>
 
       <h2>What this site does not do</h2>
       <ul>

@@ -95,6 +95,12 @@ export function metaDescription(text: string, suffixes: string | string[] = [], 
   return base;
 }
 
+/** The feeds, named in the head of every page so a reader app finds them from any address. */
+export const FEEDS = {
+  "application/rss+xml": [{ url: "/feed.xml", title: "Sahil Bansal: writing (RSS)" }],
+  "application/feed+json": [{ url: "/feed.json", title: "Sahil Bansal: writing (JSON Feed)" }],
+};
+
 type PageMetaInput = {
   /** The page part of the title; the root template adds " | Sahil Bansal". */
   title: string;
@@ -109,6 +115,8 @@ type PageMetaInput = {
   article?: { publishedTime?: string; modifiedTime?: string; section?: string; tags?: string[] };
   /** Keep the page out of search results (it is still crawlable). */
   noindex?: boolean;
+  /** Up to two facts some apps (Slack, Discord) print under a shared link, e.g. ["Reading time", "6 min"]. */
+  facts?: [label: string, value: string][];
   /** Canonical URL when it differs from `path` (e.g. a redirect page). */
   canonical?: string;
 };
@@ -127,6 +135,7 @@ export function pageMetadata({
   ogType = "website",
   article,
   noindex,
+  facts,
   canonical,
 }: PageMetaInput): Metadata {
   const url = absoluteUrl(path);
@@ -137,7 +146,11 @@ export function pageMetadata({
     title: absoluteTitle ? { absolute: title, template: TITLE_TEMPLATE } : { default: title, template: TITLE_TEMPLATE },
     description,
     ...(keywords ? { keywords } : {}),
-    alternates: { canonical: canonical ?? url },
+    // Next replaces `alternates` whole too, so the feeds are repeated here
+    alternates: { canonical: canonical ?? url, types: FEEDS },
+    ...(facts?.length
+      ? { other: Object.fromEntries(facts.slice(0, 2).flatMap(([label, value], i) => [[`twitter:label${i + 1}`, label], [`twitter:data${i + 1}`, value]])) }
+      : {}),
     openGraph: {
       type: ogType,
       url,
@@ -182,7 +195,7 @@ export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-/** WebSite schema. No SearchAction: the site has no search page. */
+/** WebSite schema. No SearchAction: search is a dialog without an address, and Google retired the box it fed. */
 export function websiteSchema() {
   return {
     "@context": "https://schema.org",

@@ -10,6 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import AlertRouting from "@/components/figures/AlertRouting";
 import ConnectionTax from "@/components/figures/ConnectionTax";
 import CopyLink from "@/components/blog/CopyLink";
+import Helped from "@/components/Helped";
 import ShareLinks from "@/components/ui/share-links";
 import TryIt from "@/components/tools/TryIt";
 import TeamMemberCard from "@/components/ui/team-member-card";
@@ -83,6 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: [...post.tags, topicOf(post).label, "Sahil Bansal"],
     ogType: "article",
     article: { publishedTime: post.date, section: topicOf(post).label, tags: post.tags },
+    facts: [...(post.readingTime ? [["Reading time", `${post.readingTime} min`] as [string, string]] : []), ["Topic", topicOf(post).label]],
   });
 }
 
@@ -198,6 +200,7 @@ export default async function PostPage({ params }: Props) {
               </li>
             ))}
           </ul>
+          <Helped path={`/blog/${slug}`} className="mt-8" />
           <ShareLinks url={url} title={post.title} label="Share this article" className="mt-8" />
           <TryIt path={`/blog/${slug}`} className="mt-14" />
           <div className="mt-14">

@@ -58,7 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/recruiter`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/job-match`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/stamps`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.3 },
-    ...(dbReady() ? [{ url: `${SITE_URL}/wall`, changeFrequency: "weekly" as const, priority: 0.4 }] : []),
+    ...(dbReady() ? [{ url: `${SITE_URL}/wall`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "weekly" as const, priority: 0.4 }] : []),
     { url: `${SITE_URL}/break-it`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/terraform-plan`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.6 },
     ...["privacy", "terms", "cookies"].map((p) => ({
@@ -71,14 +71,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // lastModified only where a project records `updated` (no invented dates).
   const projectRoutes: MetadataRoute.Sitemap = parsedProjects.projects
-    .map((p) => ({ slug: getProjectSlug(p), updated: p.updated }))
-    .filter((p): p is { slug: string; updated: string | undefined } => Boolean(p.slug))
-    .map(({ slug, updated }) => ({
+    .map((p) => ({ slug: getProjectSlug(p), updated: p.updated, image: p.image }))
+    .filter((p): p is { slug: string; updated: string | undefined; image: typeof p.image } => Boolean(p.slug))
+    .map(({ slug, updated, image }) => ({
       url: `${SITE_URL}/projects/${slug}`,
       // Undated case studies count from the projects data's last recorded change.
       ...(updated ?? newestProjectDate ? { lastModified: new Date((updated ?? newestProjectDate) as string) } : {}),
       changeFrequency: "monthly",
       priority: 0.7,
+      // the cover, so image search can find it with its page
+      ...(typeof image === "string" ? { images: [new URL(image, SITE_URL).toString()] } : {}),
     }));
 
   const blogRoutes: MetadataRoute.Sitemap = posts

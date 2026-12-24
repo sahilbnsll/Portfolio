@@ -241,7 +241,7 @@ SITE MAP (only link to these)
 - Pages: ${pages}; /projects/<slug> for each case study above; /blog/<slug> for each post above.
 - Home sections (link as /#id): #work (selected case studies), #how-i-work, #experience, #skills, #activity (GitHub), #terminal, #recommendations, #writing, #services (contract work), #contact.
 - About page sections (link as /about#id): #principles, #process (how a project runs), #education (degree and certifications).
-- Extras: a terminal window (header button or Ctrl+\`), a read-only shell over the portfolio.`;
+- Terminal: header button or Ctrl+\`, a read-only shell.`;
 }
 
 /* --------------------------------------------------------------- details */
@@ -372,7 +372,9 @@ function siteSection(): KnowledgeSection {
     text: `How this portfolio is built
 - Next.js 15 App Router, React 19, TypeScript, React Server Components and Tailwind CSS, drawn as a manga: paper and ink, panels, sound effects and page turns; light and dark themes; hosted on Vercel with cookieless Web Analytics.
 - Home: an editorial hero, a scroll-driven comic about running a platform, case-study cards, experience, skills, GitHub activity, recommendations, writing and services. About: a character sheet with his stats and a move list of real results.
-- Tools on the site: an AWS savings estimator (/aws-savings) that reads a real Cost Explorer export in the browser and turns it into a ranked plan with AWS CLI and Terraform snippets, a twelve-month view, share links and exports, an incidents page with a written postmortem (/incidents) and a live status page with deploys and speed budgets (/status).
+- Header: a book and briefcase switch between the portfolio and recruiter mode, a reader count from cookieless analytics, search (Ctrl+K or /), the terminal and this chat.
+- Tools on the site: [AWS savings estimator](/aws-savings), [Terraform plan checker](/terraform-plan), [Break the system](/break-it), [You're on call](/on-call), [Downtime calculator](/downtime), [Job match](/job-match); also [Incidents](/incidents) with a written postmortem and a live [Status](/status) page with deploys and speed budgets.
+- Data: Supabase (Postgres) holds the drawings on the wall, daily totals of what gets used and how many readers said a page helped; only the server can reach it.
 - Tested on every push: lint, types, unit tests, Playwright end-to-end tests with accessibility checks on every page, screenshot comparisons and a speed budget.
 - Terminal window (header button or Ctrl+\`): a read-only zsh-style shell over the portfolio with ls/cd/cat/grep, project/blog/skills commands and simulated terraform/kubectl/aws output.
 - Blog with topic filters and search. Interactive résumé filterable by technology, plus his own PDF résumé.
@@ -380,6 +382,87 @@ function siteSection(): KnowledgeSection {
 - Contact page: a Server Action form (Formspree, Zod validation, spam checks) and a Cal.com booking link.`,
   };
 }
+
+/** Pages people ask the assistant about, in more detail than the site map gives. */
+const PAGE_NOTES: { path: string; title: string; names: string[]; keywords: string[]; text: string }[] = [
+  {
+    path: "/aws-savings",
+    title: "AWS savings estimator",
+    names: ["savings estimator", "aws savings", "cost calculator", "estimator"],
+    keywords: ["bill", "cost", "savings", "csv", "mumbai", "ireland"],
+    text: "Free. Reads a real AWS bill (the output of one read-only AWS command, or a Cost Explorer CSV) or typed numbers, in the browser: nothing is uploaded. Gives an 11-step plan with savings, effort, risk and commands or Terraform; compares two months; prices for US East, Mumbai and Ireland. The plan can be shared by link, exported, or sent to Sahil.",
+  },
+  {
+    path: "/terraform-plan",
+    title: "Terraform plan checker",
+    names: ["plan checker", "terraform plan"],
+    keywords: ["plan", "destroy", "exposed"],
+    text: "Free. Paste a Terraform plan and it flags what would be deleted, replaced, opened to the internet or given broad access. Read in the browser only.",
+  },
+  {
+    path: "/on-call",
+    title: "You're on call",
+    names: ["on-call game", "on call game", "incident game", "the game"],
+    keywords: ["play", "game", "pager", "rank"],
+    text: "A playable P1 incident taken from Sahil's own postmortem: graphs, logs, commands, 90 minutes on a clock that moves only when you act, and a rank from D to S. The real one is written up on /incidents.",
+  },
+  {
+    path: "/break-it",
+    title: "Break the system",
+    names: ["break it", "break the system", "failure simulator"],
+    keywords: ["zone", "failover", "chaos", "simulator"],
+    text: "A live model of a two-zone cloud platform. Visitors switch off a zone, flood it with traffic or ship a bad deploy, and turn safety nets on and off to see what each one saves.",
+  },
+  {
+    path: "/downtime",
+    title: "Downtime calculator",
+    names: ["downtime calculator", "uptime calculator", "error budget"],
+    keywords: ["uptime", "downtime", "99.9", "99.99", "sla", "slo"],
+    text: "Turns an uptime target such as 99.9% or 99.99% into the minutes of downtime it allows, and what those minutes cost.",
+  },
+  {
+    path: "/job-match",
+    title: "Job match",
+    names: ["job match", "job description", "jd"],
+    keywords: ["requirements", "fit", "match", "gaps"],
+    text: "Paste a job description and see which requirements Sahil's work meets, with links to the proof, and an honest list of gaps. Read in the browser only.",
+  },
+  {
+    path: "/recruiter",
+    title: "Recruiter mode",
+    names: ["recruiter mode", "recruiter view", "for recruiters"],
+    keywords: ["screening", "shortlist", "references"],
+    text: "Everything for a shortlist on one page: screening facts, results with proof, a work history searchable by technology, skill depth and gaps, all five references, interview answers and the CV. The book and briefcase switch in the header changes between the portfolio and recruiter mode.",
+  },
+  {
+    path: "/wall",
+    title: "The wall",
+    names: ["the wall", "drawing wall", "guestbook"],
+    keywords: ["draw", "drawing", "panel", "sketch"],
+    text: "Visitors draw one manga panel and leave it on the site, signed or not. Sahil looks at each one before it goes up, usually within a day or two. Panels that are up can be given a heart, watched being drawn, and shared.",
+  },
+  {
+    path: "/stamps",
+    title: "Collector's card",
+    names: ["collector's card", "stamps"],
+    keywords: ["stamp", "collect"],
+    text: "A stamp for every case study, essay and tool a visitor finishes, kept in their own browser.",
+  },
+  {
+    path: "/privacy",
+    title: "Privacy on this site",
+    names: ["privacy", "cookies", "tracking", "my data", "do you store", "gdpr"],
+    keywords: ["data", "stored", "store", "analytics", "delete"],
+    text: "No accounts, ads or tracking cookies. Chat messages go to an AI provider to write the answer and are not saved on this site's servers, unless the visitor presses the button that passes a question on to Sahil (kept up to 90 days, without a name). Letters go to Sahil's inbox. Drawings are stored until taken down. Everything else is daily totals with no visitor in them. Details: [Privacy policy](/privacy).",
+  },
+];
+const pageNote = (n: (typeof PAGE_NOTES)[number]): KnowledgeSection => ({
+  id: `page:${n.path}`,
+  title: n.title,
+  names: n.names,
+  keywords: n.keywords,
+  text: `[${n.title}](${n.path}): ${n.text}`,
+});
 
 let cachedDetails: KnowledgeSection[] | null = null;
 
@@ -392,6 +475,7 @@ export function detailSections(): KnowledgeSection[] {
     recommendationsSection(),
     servicesSection(),
     siteSection(),
+    ...PAGE_NOTES.map(pageNote),
   ];
   return cachedDetails;
 }
@@ -463,7 +547,19 @@ function scoreSection(section: KnowledgeSection, text: string): number {
   return strong * 3 + weak;
 }
 
-export type QuestionContext = { question?: string; history?: string };
+export type QuestionContext = { question?: string; history?: string; /** The address of the page the visitor is on. */ page?: string };
+
+/** The page the visitor is on, as knowledge: "this project", "this article" and "this tool" mean it. */
+export function pageSection(path = ""): KnowledgeSection | null {
+  const [, kind, slug] = /^\/(projects|blog)\/([a-z0-9-]+)$/.exec(path) ?? [];
+  if (kind === "projects") return detailSections().find((s) => s.id === `project:${slug}`) ?? null;
+  if (kind === "blog") {
+    const s = detailSections().find((x) => x.id === `post:${slug}`);
+    // while someone reads an essay the assistant has most of it, not only the excerpt
+    return s ? { ...s, text: `${s.text.split("\nExcerpt:")[0]}\nText: ${clip(plain((POST_BODY.get(slug) ?? "").replace(/[#>*_`]/g, "")), 6000)}` } : null;
+  }
+  return detailSections().find((s) => s.id === `page:${path}`) ?? null;
+}
 
 /** The latest user message, plus a little recent context so follow-ups ("tell me more") still match. */
 export function questionContext(messages: unknown): QuestionContext {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { countOnce } from "@/lib/count";
 
 const load = () => import("./SearchDialog");
 const SearchDialog = dynamic(load, { ssr: false });
@@ -11,7 +12,10 @@ export default function SearchHost() {
   // counts openings, so a closed dialog can be opened again
   const [asked, setAsked] = useState(0);
   useEffect(() => {
-    const open = () => setAsked((n) => n + 1);
+    const open = () => {
+      countOnce("search-open");
+      setAsked((n) => n + 1);
+    };
     const warm = () => void load().then((m) => m.loadIndex().catch(() => {}));
     const key = (e: KeyboardEvent) => {
       const k = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import Comic from "@/components/home/Comic";
 import Opening from "@/components/home/Opening";
+import GuestPage from "@/components/home/GuestPage";
 import Beat from "@/components/home/Beat";
 import { Experience, GitHubSection, Recommendations, SelectedWork, Skills, Writing } from "@/components/home/Sections";
 import { CONTRIBUTIONS_REVALIDATE, getGitHubContributions } from "@/lib/github-contributions";
@@ -65,6 +66,7 @@ export default async function Home() {
       <TerminalChapter />
       <Beat>Don&apos;t take my word for it. Here is what the people I worked with say.</Beat>
       <Recommendations />
+      <GuestPage />
       <Writing />
       <Services />
       <ContactSection />

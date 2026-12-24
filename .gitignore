@@ -12,6 +12,7 @@
 # next.js
 /.next/
 /.next-prod/
+/.next-wall/
 /out/
 
 # production

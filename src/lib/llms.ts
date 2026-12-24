@@ -9,6 +9,7 @@ import { PROJECTS } from "@/lib/projects";
 import { getProjectDetailUrl } from "@/lib/project-utils";
 import { POSTS } from "@/lib/blog";
 import { PROFILE, depth, yearsOfExperience } from "@/lib/ai-knowledge";
+import { dbReady } from "@/lib/db";
 import { BOOKING_URL, CONTACT_EMAIL, JOB_TITLE, LOCATION, OPEN_TO, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/seo";
 
 /**
@@ -116,6 +117,8 @@ function pages(): string[] {
     `- [Job match](${SITE_URL}/job-match): compares a pasted job description with Sahil's work, with proof and gaps`,
     `- [Break the system](${SITE_URL}/break-it): an interactive model of a two-zone cloud platform that visitors can break`,
     `- [Terraform plan checker](${SITE_URL}/terraform-plan): reads a Terraform plan in the browser and flags data loss, public exposure, broad access and outages`,
+    `- [Collector's card](${SITE_URL}/stamps): the pages a visitor has finished, kept in their own browser`,
+    ...(dbReady() ? [`- [The wall](${SITE_URL}/wall): visitors draw one manga panel and leave it on the site`] : []),
     `- [Status](${SITE_URL}/status): live checks, recent production deploys and the site's speed budgets`,
     "",
   ];
@@ -177,7 +180,7 @@ function profiles(full: boolean): string[] {
     "",
     "## Optional",
     full ? `- [Short version](${SITE_URL}/llms.txt): the key facts and the site map only` : `- [Full text](${SITE_URL}/llms-full.txt): every role, case study, article summary and recommendation in one file`,
-    `- [RSS feed](${SITE_URL}/feed.xml): new articles`,
+    `- [RSS feed](${SITE_URL}/feed.xml) and [JSON Feed](${SITE_URL}/feed.json): every article, with its full text`,
     `- [Sitemap](${SITE_URL}/sitemap.xml)`,
     `- [Privacy](${SITE_URL}/privacy), [Terms](${SITE_URL}/terms), [Cookies](${SITE_URL}/cookies)`,
     "",

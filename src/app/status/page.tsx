@@ -167,7 +167,7 @@ export default async function StatusPage() {
                 GitHub
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              . Visitor numbers are in the eye in the header.
+              . Reader numbers are under the chart in the header.
             </p>
           </div>
           <div>

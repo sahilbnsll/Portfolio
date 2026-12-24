@@ -40,7 +40,8 @@ const Turn = z.object({
 });
 
 const Body = z
-  .object({ messages: z.array(Turn).min(1).max(MAX_TURNS) })
+  // page: where the visitor is, so "explain this project" works. A site path and nothing else.
+  .object({ messages: z.array(Turn).min(1).max(MAX_TURNS), page: z.string().max(160).regex(/^\/[a-z0-9/-]*$/).optional().catch(undefined) })
   .strict()
   .superRefine(({ messages }, ctx) => {
     messages.forEach((m, i) => {
@@ -266,7 +267,7 @@ export async function POST(req: Request) {
   if (!history.length) return json(400, "invalid", "Ask a question first.");
 
   const reqId = Math.random().toString(36).slice(2, 8);
-  const system = buildSystemPrompt(questionContext(history));
+  const system = buildSystemPrompt({ ...questionContext(history), page: parsed.page });
   const configured = providers().length > 0;
   const deadline = Date.now() + TOTAL_MS;
   const started = configured ? await start(history, system, deadline, req.signal, reqId) : null;

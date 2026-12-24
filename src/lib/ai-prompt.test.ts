@@ -70,6 +70,14 @@ describe("chat system prompt", () => {
     expect(buildSystemPrompt({ question: "What did he do at Buyogo with Terraform, Kubernetes and Prometheus?" }).length).toBeLessThan(38_000);
   });
 
+  it("knows the page the visitor is reading, and stays small with it", () => {
+    const essay = buildSystemPrompt({ question: "What's the takeaway?", page: "/blog/the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database" });
+    expect(essay).toContain("PAGE THE VISITOR IS READING");
+    expect(essay.length).toBeLessThan(42_000);
+    expect(buildSystemPrompt({ page: "/aws-savings" })).toContain("nothing is uploaded");
+    for (const page of ["", "/", "/nope", "/projects/../x"]) expect(buildSystemPrompt({ page })).toBe(buildSystemPrompt());
+  });
+
   it("falls back to a useful reply with the main CTAs", () => {
     for (const configured of [true, false]) {
       const { cleanText, actions } = parseActions(fallbackReply(configured));

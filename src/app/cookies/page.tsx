@@ -13,6 +13,8 @@ const STORAGE = [
   { name: "aws-savings", where: "Local storage", purpose: "Your numbers in the AWS savings estimator, so they're still there when you come back.", kept: "Until you clear it" },
   { name: "on-call-best", where: "Local storage", purpose: "Your best result in the on-call game.", kept: "Until you clear it" },
   { name: "stamps", where: "Local storage", purpose: "Which case studies, essays and tools you've finished, for your collector's card.", kept: "Until you clear it, or start a new card" },
+  { name: "wall-hearts", where: "Local storage", purpose: "Which panels on the wall you gave a heart, so each gets one from you.", kept: "Until you clear it" },
+  { name: "helped", where: "Local storage", purpose: "Which pages you said helped, so each counts you once.", kept: "Until you clear it" },
   { name: "savings-note", where: "Session storage", purpose: "Carries your savings plan, or the start of a letter from the job match, to the contact page when you choose to write to me.", kept: "Until the letter opens" },
   { name: "eh-splash", where: "Session storage", purpose: "Plays the opening animation only once per visit.", kept: "Until you close the tab" },
   { name: "ink:<page>", where: "Session storage", purpose: "One per page you open, so a page's panels ink in only the first time you see it.", kept: "Until you close the tab" },
@@ -64,7 +66,7 @@ export default function CookiesPage() {
       <h2>Analytics</h2>
       <p>
         Vercel Web Analytics and Speed Insights measure page views and loading times without cookies and without identifying you. The
-        reader count in the header (the eye) shows Vercel&apos;s totals for the whole site and stores nothing in your browser. See the{" "}
+        reader count in the header shows Vercel&apos;s totals for the whole site and stores nothing in your browser. See the{" "}
         <a href="/privacy">privacy policy</a> for details.
       </p>
 

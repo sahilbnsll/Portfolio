@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from "next-themes";
 import { TerminalProvider } from "@/contexts/TerminalContext";
+import CountClicks from "@/components/CountClicks";
 import SearchHost from "@/components/search/SearchHost";
 import StampHost from "@/components/stamps/StampHost";
 import TerminalHost from "@/components/terminal/TerminalHost";
@@ -15,6 +16,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <TerminalHost />
         <SearchHost />
         <StampHost />
+        <CountClicks />
       </TerminalProvider>
     </ThemeProvider>
   );

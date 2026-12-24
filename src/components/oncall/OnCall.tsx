@@ -23,6 +23,7 @@ import {
 } from "@/lib/oncall";
 import { HOME } from "@/lib/terminal/fs";
 import { count } from "@/lib/count";
+import { beaten } from "@/lib/usage";
 import { play as sound } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 import Graph from "./Graph";
@@ -112,6 +113,7 @@ export default function OnCall({ realFix, url }: { realFix: string[]; url: strin
       }
       sound("download");
       count("oncall-end");
+      count(`oncall-rank-${s.grade}`);
       requestAnimationFrame(() => {
         result.current?.focus({ preventScroll: true });
         result.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -295,6 +297,18 @@ function Result({
   onAgain: () => void;
 }) {
   const s = score(game);
+  // where this rank stands among everyone who has played, once enough have
+  const [stand, setStand] = useState<ReturnType<typeof beaten>>(null);
+  useEffect(() => {
+    let gone = false;
+    fetch("/api/ranks")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((t: Record<string, number>) => !gone && setStand(beaten(t, s.grade)))
+      .catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, [s.grade]);
   return (
     <section aria-labelledby="oncall-result" className="min-w-0">
       <div className="flex items-end gap-5">
@@ -308,6 +322,11 @@ function Result({
         </h2>
       </div>
       <p className="mt-5 leading-relaxed">{s.verdict}</p>
+      {stand && (
+        <p className="mt-3 font-semibold">
+          {stand.pct > 0 ? `Better than ${stand.pct}% of the ${stand.players} people who finished.` : `${stand.players} people have finished this one.`}
+        </p>
+      )}
       <dl className="mt-5 divide-y divide-line border-y-2 border-frame">
         {s.parts.map((p) => (
           <div key={p.label} className="grid grid-cols-[1fr_auto] gap-x-4 py-2.5">

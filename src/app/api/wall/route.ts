@@ -1,4 +1,4 @@
-import { db, dbReady } from "@/lib/db";
+import { db, dbReady, logDb } from "@/lib/db";
 import { answer, clientIp, limiter, readJson, sameOrigin } from "@/lib/request";
 import { cleanName, Post } from "@/lib/wall";
 
@@ -15,10 +15,10 @@ export async function POST(req: Request) {
   if (body.data.website) return answer(201);
   if (!ok(clientIp(req))) return answer(429, { message: "Three drawings in ten minutes is the limit. Save this one and come back." });
   try {
-    await db("wall", { method: "POST", prefer: "return=minimal", body: { name: cleanName(body.data.name), strokes: body.data.strokes } });
+    await db("wall", { method: "POST", prefer: "return=minimal", body: { name: cleanName(body.data.name), strokes: body.data.strokes, look: body.data.look } });
     return answer(201);
   } catch (e) {
-    console.error("[wall]", e instanceof Error ? e.message : e);
+    logDb("wall", e);
     return answer(502, { message: "It couldn't be saved just now. Your drawing is still here: try again in a minute." });
   }
 }

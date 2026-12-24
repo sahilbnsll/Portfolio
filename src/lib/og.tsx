@@ -127,7 +127,8 @@ function fitChips(chips: string[], maxChars: number): string[] {
   return out;
 }
 
-type Picture = ArrayBuffer | null | undefined;
+/** Bytes of a JPEG or PNG, or a data: address. */
+type Picture = ArrayBuffer | string | null | undefined;
 
 export type OgCardInput = {
   kicker: string;
@@ -141,14 +142,16 @@ export type OgCardInput = {
   flows?: { label: string; steps: string[] }[];
   /** A green pill in the top right corner, e.g. "Open to work". */
   badge?: string;
-  /** Right-hand picture: a cover (16:10 card) or a portrait (round). */
+  /** Right-hand picture: a cover (16:10 card), a portrait (round) or a wall panel (4:3). */
   picture?: Picture;
-  pictureShape?: "cover" | "portrait";
+  pictureShape?: "cover" | "portrait" | "panel";
   /** Right-hand grid of up to four covers (the projects page). */
   grid?: Picture[];
   tone?: keyof typeof TONES;
   /** Replaces the job title in the footer, where the card already shows it. */
   footerNote?: string;
+  /** Cache-Control, for a card that must not be kept for a year. */
+  cache?: string;
 };
 
 export async function ogCard({
@@ -164,17 +167,18 @@ export async function ogCard({
   grid,
   tone = "light",
   footerNote,
+  cache,
 }: OgCardInput) {
   const [sans, sansBold] = await Promise.all([font(FONTS.sans), font(FONTS.sansBold)]);
   const t = TONES[tone];
-  const tiles = (grid ?? []).filter((p): p is ArrayBuffer => Boolean(p)).slice(0, 4);
+  const tiles = (grid ?? []).filter((p): p is ArrayBuffer | string => Boolean(p)).slice(0, 4);
   const side = Boolean(picture) || tiles.length >= 2;
   const long = title.length;
   const titleSize = side
     ? long > 64 ? 42 : long > 44 ? 46 : long > 30 ? 54 : 66
     : long > 90 ? 48 : long > 64 ? 54 : long > 40 ? 62 : 76;
 
-  const img = (src: ArrayBuffer, w: number, h: number, radius: number) => (
+  const img = (src: ArrayBuffer | string, w: number, h: number, radius: number) => (
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
     <img src={src as unknown as string} width={w} height={h} style={{ width: w, height: h, objectFit: "cover", borderRadius: radius }} />
   );
@@ -338,7 +342,7 @@ export async function ogCard({
               </div>
             ) : picture ? (
               <div style={{ display: "flex", border: `5px solid ${t.frame}`, boxShadow: `9px 9px 0 ${t.shade}` }}>
-                {img(picture, 400, 250, 0)}
+                {pictureShape === "panel" ? img(picture, 440, 330, 0) : img(picture, 400, 250, 0)}
               </div>
             ) : tiles.length >= 2 ? (
               <div style={{ display: "flex", flexWrap: "wrap", width: 446, gap: 14 }}>
@@ -366,6 +370,7 @@ export async function ogCard({
     ),
     {
       ...OG_SIZE,
+      ...(cache && { headers: { "Cache-Control": cache } }),
       fonts: [
         { name: "Hanken", data: sans, weight: 400, style: "normal" },
         { name: "Hanken", data: sansBold, weight: 600, style: "normal" },

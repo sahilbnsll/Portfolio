@@ -20,6 +20,7 @@ import {
   type Sim,
   type Zone,
 } from "@/lib/breakit";
+import { countOnce } from "@/lib/count";
 import { cn } from "@/lib/utils";
 
 const TICK_MS = 550;
@@ -80,7 +81,11 @@ function stagesOf(d: Deploy): Stage[] {
 
 /** A platform to break: the model is lib/breakit.ts; this draws it and gives it buttons. */
 export default function BreakIt() {
-  const [s, act] = useReducer(reduce, undefined, () => start());
+  const [s, dispatch] = useReducer(reduce, undefined, () => start());
+  const act = (a: Do) => {
+    countOnce("break-it");
+    dispatch(a);
+  };
   const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(true);
@@ -94,7 +99,7 @@ export default function BreakIt() {
   // the clock runs only while something is happening and someone can see it
   useEffect(() => {
     if (paused || !seen || still) return;
-    const id = setInterval(() => !document.hidden && act({ do: "step" }), TICK_MS);
+    const id = setInterval(() => !document.hidden && dispatch({ do: "step" }), TICK_MS);
     return () => clearInterval(id);
   }, [paused, seen, still]);
 
