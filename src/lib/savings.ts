@@ -3,7 +3,7 @@
  * quote. The steps are the ones Sahil used to cut AWS spend, and every assumption behind them is
  * shown on the page next to the result, so nothing here is hidden.
  *
- * Prices are AWS list prices in us-east-1, read from AWS's public price lists in December 2026.
+ * Prices are AWS list prices for three regions, read from AWS's public price lists in December 2026.
  */
 
 export const LINES = [
@@ -83,6 +83,7 @@ export type SavingsInput = {
   counts?: Counts;
   facts?: Facts;
   status?: Partial<Record<LeverId, Status>>;
+  region?: RegionId;
 };
 
 /** "measured": counted from the bill or from numbers you gave. "assumed": a typical range. */
@@ -107,11 +108,8 @@ export type Lever = {
   high: number;
 };
 
-/** us-east-1 list prices, USD. */
+/** List prices that are the same in every region here, USD. */
 export const PRICE = {
-  gp2: 0.1,
-  gp3: 0.08,
-  natGb: 0.045,
   /** per address per hour, in use or not */
   ipv4Hour: 0.005,
   /** the extended support fee per cluster per hour, on top of the usual $0.10 */
@@ -119,8 +117,21 @@ export const PRICE = {
 } as const;
 export const HOURS = 730;
 
-/** One-year, no-upfront discounts from AWS's price lists. Databases: Savings Plan to reserved instance. */
-export const COMMIT = { ec2: 0.26, fargate: 0.2, lambda: 0.12, db: [0.2, 0.33] } as const;
+/**
+ * What differs between regions. `arm`: how much less Graviton costs than x86, for EC2 (from
+ * m7g/m6i to m7g/m7i) and Fargate. `commit`: a one-year, no-upfront Compute Savings Plan.
+ * Everything else here costs or saves the same in all three.
+ */
+export const REGIONS = {
+  "us-east-1": { name: "N. Virginia", gp2: 0.1, gp3: 0.08, natGb: 0.045, arm: { ec2: [0.15, 0.19], fargate: 0.2 }, commit: { ec2: 0.26, fargate: 0.2 } },
+  "eu-west-1": { name: "Ireland", gp2: 0.11, gp3: 0.088, natGb: 0.048, arm: { ec2: [0.15, 0.19], fargate: 0.2 }, commit: { ec2: 0.24, fargate: 0.15 } },
+  "ap-south-1": { name: "Mumbai", gp2: 0.114, gp3: 0.0912, natGb: 0.056, arm: { ec2: [0.42, 0.45], fargate: 0.44 }, commit: { ec2: 0.26, fargate: 0.2 } },
+} as const;
+export type RegionId = keyof typeof REGIONS;
+export const isRegion = (r: unknown): r is RegionId => typeof r === "string" && Object.hasOwn(REGIONS, r);
+
+/** One-year, no-upfront discounts that are the same everywhere. Databases: Savings Plan to reserved instance. */
+export const COMMIT = { lambda: 0.12, db: [0.2, 0.33] } as const;
 
 /** Office hours, 12 a day and 5 days a week, leave 108 of the 168 hours in a week off. */
 const OFF_HOURS = 108 / 168;
@@ -149,6 +160,7 @@ export function estimate(input: SavingsInput) {
   const flex = clamp(input.setup?.flex ?? DEFAULT_SETUP.flex, 0, 100);
   const steady = clamp(input.setup?.steady ?? DEFAULT_SETUP.steady, 0, 100 - flex);
   const counts = input.counts ?? {};
+  const here = REGIONS[input.region ?? "us-east-1"];
   const facts = input.facts ?? {};
   const status = input.status ?? {};
   const has = (n: number | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
@@ -180,7 +192,7 @@ export function estimate(input: SavingsInput) {
     out.push({ ...lever, capped, status: st, low: Math.min(...sum), high: Math.max(...sum) });
   };
 
-  const unattached = has(counts.unattachedGb) ? counts.unattachedGb * PRICE.gp3 : undefined;
+  const unattached = has(counts.unattachedGb) ? counts.unattachedGb * here.gp3 : undefined;
   const ips = has(counts.idleIps) ? counts.idleIps * PRICE.ipv4Hour * HOURS : undefined;
   step(
     {
@@ -197,7 +209,7 @@ export function estimate(input: SavingsInput) {
           unattached !== undefined
             ? unattached === 0
               ? "no unattached volumes"
-              : `your ${gb(counts.unattachedGb!)} of unattached volumes at $${PRICE.gp3} a GB`
+              : `your ${gb(counts.unattachedGb!)} of unattached volumes at $${here.gp3} a GB`
             : "5–15% of EBS",
           ips !== undefined
             ? ips === 0
@@ -279,6 +291,9 @@ export function estimate(input: SavingsInput) {
   );
 
   const arm = facts.arm ?? {};
+  const [armLow, armHigh] = here.arm.ec2;
+  const armFargate = pct(here.arm.fargate * 100);
+  const armSays = `Graviton costs ${armLow * 100}–${pct(armHigh * 100)} less on EC2, ${armFargate === "20%" ? "20% less on Fargate and Lambda" : `${armFargate} less on Fargate, 20% less on Lambda`}, 5–10% less on RDS.`;
   const x86 = {
     ec2: 1 - clamp(arm.ec2 ?? 0, 0, 1),
     fargate: 1 - clamp(arm.fargate ?? 0, 0, 1),
@@ -293,13 +308,13 @@ export function estimate(input: SavingsInput) {
       effort: "A few weeks",
       risk: "Medium: test every image on ARM",
       basis: facts.arm ? "part" : "assumed",
-      assumption: `30–60% of ${facts.arm ? `what is still on x86 (${pct(x86.ec2 * 100)} of your EC2)` : "compute"} moves. Graviton costs 15–19% less on EC2, 20% less on Fargate and Lambda, 5–10% less on RDS.`,
+      assumption: `30–60% of ${facts.arm ? `what is still on x86 (${pct(x86.ec2 * 100)} of your EC2)` : "compute"} moves. ${armSays}`,
     },
     (l, e) => {
       const moved = [0.3, 0.6][e];
       return {
-        ec2: l.ec2 * x86.ec2 * moved * [0.15, 0.19][e],
-        fargate: l.fargate * x86.fargate * moved * 0.2,
+        ec2: l.ec2 * x86.ec2 * moved * here.arm.ec2[e],
+        fargate: l.fargate * x86.fargate * moved * here.arm.fargate,
         lambda: l.lambda * moved * 0.2,
         db: l.db * x86.db * moved * [0.05, 0.1][e],
       };
@@ -337,20 +352,20 @@ export function estimate(input: SavingsInput) {
       effort: "An hour",
       risk: "You pay it for a year either way",
       basis: "assumed",
-      assumption: `${pct(steady)} of compute never stops, and 70–90% of that is covered. One year with nothing upfront takes 26% off EC2, 20% off Fargate, 12% off Lambda and 20–33% off databases.`,
+      assumption: `${pct(steady)} of compute never stops, and 70–90% of that is covered. One year with nothing upfront takes ${pct(here.commit.ec2 * 100)} off EC2, ${pct(here.commit.fargate * 100)} off Fargate, 12% off Lambda and 20–33% off databases.`,
     },
     (l, e) => {
       const covered = (steady / 100) * [0.7, 0.9][e];
       return {
-        ec2: before[e] * covered * COMMIT.ec2,
-        fargate: beforeFargate[e] * covered * COMMIT.fargate,
+        ec2: before[e] * covered * here.commit.ec2,
+        fargate: beforeFargate[e] * covered * here.commit.fargate,
         lambda: l.lambda * covered * COMMIT.lambda,
         db: l.db * covered * COMMIT.db[e],
       };
     },
   );
 
-  const gp2 = has(counts.gp2Gb) ? counts.gp2Gb * (PRICE.gp2 - PRICE.gp3) : undefined;
+  const gp2 = has(counts.gp2Gb) ? counts.gp2Gb * (here.gp2 - here.gp3) : undefined;
   step(
     {
       id: "gp3",
@@ -363,7 +378,7 @@ export function estimate(input: SavingsInput) {
       assumption:
         gp2 !== undefined
           ? gp2 > 0
-            ? `Your ${gb(counts.gp2Gb!)} of gp2, from $${PRICE.gp2.toFixed(2)} to $${PRICE.gp3.toFixed(2)} a GB.`
+            ? `Your ${gb(counts.gp2Gb!)} of gp2, from $${here.gp2} to $${here.gp3} a GB.`
             : "No gp2 volumes, so nothing is counted."
           : "30–60% of EBS spend is still gp2.",
     },
@@ -385,7 +400,7 @@ export function estimate(input: SavingsInput) {
     (l, e) => ({ s3: l.s3 * [0.1, 0.25][e] }),
   );
 
-  const nat = has(counts.natS3Gb) ? counts.natS3Gb * PRICE.natGb : undefined;
+  const nat = has(counts.natS3Gb) ? counts.natS3Gb * here.natGb : undefined;
   step(
     {
       id: "endpoints",
@@ -397,7 +412,7 @@ export function estimate(input: SavingsInput) {
       basis: nat !== undefined ? "measured" : "assumed",
       assumption:
         nat !== undefined
-          ? `Your ${gb(counts.natS3Gb!)} a month at $${PRICE.natGb} a GB.`
+          ? `Your ${gb(counts.natS3Gb!)} a month at $${here.natGb} a GB.`
           : "15–40% of NAT spend is S3 and DynamoDB traffic.",
     },
     (l, e) => ({ nat: nat ?? l.nat * [0.15, 0.4][e] }),

@@ -84,6 +84,60 @@ export const PAGES = {
       "Postmortems by Sahil Bansal: what broke in production, the root cause, the fix and what changed after, plus config files from the platforms behind them.",
     keywords: ["postmortem", "incident report", "SRE", "root cause analysis", "production incidents", "Terraform"],
   },
+  oncall: {
+    path: "/on-call",
+    title: "You're On Call: A Playable Production Incident",
+    description:
+      "A P1 from a real merchant platform, playable in your browser. Read the graphs and logs, find the root cause, fix it, then compare with the postmortem.",
+    keywords: ["incident response game", "SRE game", "on-call simulator", "incident simulation", "PgBouncer", "N+1 query", "postmortem"],
+  },
+  downtime: {
+    path: "/downtime",
+    title: "Downtime Calculator: Uptime to Minutes and Money",
+    description:
+      "Turn 99.9% or 99.99% uptime into the minutes of downtime it allows a day, month and year. Add up dependent services and see what an outage costs.",
+    keywords: ["downtime calculator", "uptime calculator", "99.99 uptime", "sla calculator", "slo calculator", "error budget calculator", "cost of downtime", "five nines"],
+  },
+  recruiter: {
+    path: "/recruiter",
+    title: "For Recruiters: Sahil Bansal, DevOps Engineer",
+    description:
+      "Everything to shortlist a DevOps engineer on one page: screening facts, results with proof, skill depth and gaps, references, and a job description check.",
+    keywords: ["hire devops engineer", "devops engineer india", "sre candidate", "devops engineer cv", "aws engineer for hire", "Sahil Bansal"],
+  },
+  jobmatch: {
+    path: "/job-match",
+    title: "Job Match: Is Sahil Right for Your Role?",
+    description:
+      "Recruiters: paste any tech job description and see Sahil Bansal's matching work, with proof for each requirement and an honest list of gaps.",
+    keywords: ["hire devops engineer", "devops engineer india", "sre candidate", "platform engineer portfolio", "aws engineer for hire", "Sahil Bansal"],
+  },
+  wall: {
+    path: "/wall",
+    title: "The Wall: Leave a Drawing",
+    description: "Draw one manga panel in your browser and leave it on Sahil Bansal's portfolio. Sign it or don't. Every panel is looked at before it goes up.",
+    keywords: ["guestbook", "drawing guestbook", "visitor wall", "manga portfolio", "Sahil Bansal"],
+  },
+  stamps: {
+    path: "/stamps",
+    title: "Your Collector's Card",
+    description: "Every case study, essay and tool you finish on Sahil Bansal's portfolio leaves a stamp on this card. It's kept in your own browser, nowhere else.",
+    keywords: ["Sahil Bansal", "portfolio", "reading stamps"],
+  },
+  breakit: {
+    path: "/break-it",
+    title: "Break the System: a Live Failure Simulator",
+    description:
+      "Take down a zone, flood it with traffic or ship a bad version, and watch a cloud platform fail or recover. Switch off a safety net to see what it was for.",
+    keywords: ["chaos engineering simulator", "high availability demo", "availability zone failure", "multi-az failover", "kubernetes autoscaling demo", "canary deployment", "connection pooling", "site reliability"],
+  },
+  tfplan: {
+    path: "/terraform-plan",
+    title: "Terraform Plan Checker: Safe to Apply?",
+    description:
+      "Paste a Terraform plan and see what it would delete, replace or open to the internet before you apply. Free, and the plan never leaves your browser.",
+    keywords: ["terraform plan checker", "terraform plan review", "terraform show json", "terraform destroy safety", "infrastructure as code", "moved block", "security group 0.0.0.0/0"],
+  },
   status: {
     path: "/status",
     title: "Status: Live Checks, Deploys and Budgets",

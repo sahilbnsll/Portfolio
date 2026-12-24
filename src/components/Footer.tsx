@@ -1,7 +1,9 @@
+import RecruiterNote from "@/components/recruiter/RecruiterNote";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { CONTACT_LINK, NAV } from "@/components/nav";
 import { CONTACT_EMAIL, SITE_URL, SOCIAL_LINKS } from "@/lib/seo";
+import { dbReady } from "@/lib/db";
 import home from "@/data/home.json";
 import FooterWordmark from "@/components/footer/FooterWordmark";
 import RightNow from "@/components/footer/RightNow";
@@ -17,10 +19,15 @@ const ELSEWHERE = [
 ];
 
 const MORE = [
+  { label: "Recruiter mode", href: "/recruiter" },
   { label: "Now", href: "/now" },
   { label: "Uses", href: "/uses" },
   { label: "AWS savings estimator", href: "/aws-savings" },
+  { label: "You're on call", href: "/on-call" },
+  { label: "All the tools", href: "/projects#tools" },
   { label: "Incidents", href: "/incidents" },
+  { label: "Your stamps", href: "/stamps" },
+  ...(dbReady() ? [{ label: "The wall", href: "/wall" }] : []),
   { label: "Status", href: "/status" },
   { label: "RSS feed", href: "/feed.xml" },
 ];
@@ -50,6 +57,7 @@ export default function Footer() {
           <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex min-h-9 items-center text-sm font-semibold text-accent">
             {CONTACT_EMAIL}
           </a>
+          <RecruiterNote />
         </div>
         <FooterColumn title="Explore" links={[{ label: "Home", href: "/" }, ...NAV, CONTACT_LINK]} />
         <FooterColumn title="Elsewhere" links={ELSEWHERE} external />

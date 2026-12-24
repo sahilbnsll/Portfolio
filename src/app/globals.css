@@ -620,6 +620,22 @@ html.dark {
 }
 
 
+/* the rank at the end of /on-call lands like a stamp */
+.oncall-stamp {
+  animation: oncall-stamp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes oncall-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-14deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oncall-stamp {
+    animation: none;
+  }
+}
+
 /* sugar-high code colours, tuned for the dark code block. */
 pre {
   --sh-class: #fdba74;

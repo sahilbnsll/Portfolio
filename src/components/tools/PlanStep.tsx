@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { range, type Lever, type Status } from "@/lib/savings";
+import { range, type Lever, type RegionId, type Status } from "@/lib/savings";
 import { PLAYBOOK } from "@/lib/savings-playbook";
 import { cn } from "@/lib/utils";
 import { Code } from "./CopyButton";
@@ -10,10 +10,11 @@ import { Code } from "./CopyButton";
 const BASIS = { measured: "Counted", part: "Partly counted", assumed: "Assumed" } as const;
 
 /** One step of the plan: what it saves, a tick for when it's done, and how to do it underneath. */
-export default function PlanStep({ lever: l, top, onStatus }: { lever: Lever; top: number; onStatus: (s?: Status) => void }) {
+export default function PlanStep({ lever: l, top, region, onStatus }: { lever: Lever; top: number; region: RegionId; onStatus: (s?: Status) => void }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const play = PLAYBOOK[l.id];
+  const local = (code: string) => code.replaceAll("us-east-1", region);
   const skipped = l.status === "skip";
   const done = l.status === "done";
   const nothing = !skipped && l.high < 0.5;
@@ -113,8 +114,8 @@ export default function PlanStep({ lever: l, top, onStatus }: { lever: Lever; to
             </li>
           ))}
         </ol>
-        <Code title={l.id === "rightsizing" ? "Ask Compute Optimizer" : "Find it (read-only)"} code={play.find} />
-        {play.fix && <Code title={play.fix.label} code={play.fix.code} />}
+        <Code title={l.id === "rightsizing" ? "Ask Compute Optimizer" : "Find it (read-only)"} code={local(play.find)} />
+        {play.fix && <Code title={play.fix.label} code={local(play.fix.code)} />}
         <p className="max-w-[62ch] text-sm leading-relaxed">
           <strong className="font-semibold">Watch out.</strong> {play.watch}
         </p>

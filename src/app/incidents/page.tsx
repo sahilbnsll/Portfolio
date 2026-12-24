@@ -55,9 +55,14 @@ export default function IncidentsPage() {
             <p className="mt-6 text-sm text-ink-2">
               Also in the site&apos;s terminal: <code className="font-mono text-ink">cat incident-01.log</code>
             </p>
-            <Link href="/projects/merchant-platform" className="cta-link mt-5">
-              The platform <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/on-call" className="btn-primary">
+                Play this incident
+              </Link>
+              <Link href="/projects/merchant-platform" className="cta-link">
+                The platform <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           </header>
           <div className="manga-cell divide-y-2 divide-frame/15 p-6 sm:p-8">
             {r.sections.map((s) => (

@@ -1,3 +1,4 @@
+import testimonials from "@/data/testimonials.json";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -39,9 +40,20 @@ const APP = {
     "Ranks eleven ways to cut the bill",
     "AWS CLI and Terraform for each step",
     "Twelve-month forecast",
+    "Compares two bills to show what the finished steps saved",
+    "Prices for N. Virginia, Ireland and Mumbai",
     "Share link, checklist, CSV and PDF",
   ],
 };
+
+/** What two recommendations say about AWS cost, word for word. */
+const SAID = [
+  ["Taylan Kutay", "He took strong ownership of cloud and infrastructure challenges, improved system reliability, and drove meaningful automation and cost optimizations in AWS."],
+  ["Arshaque Mohammed", "He handled day-to-day tasks well, supported deployments, and optimised the architecture to reduce cost without reducing the throughput and availability of the system."],
+].flatMap(([name, quote]) => {
+  const t = testimonials.testimonials.find((x) => x.name === name);
+  return t?.quote.includes(quote) ? [{ name, quote, title: t.title, href: t.linkedInUrl }] : [];
+});
 
 const QUESTIONS: { q: string; a: string }[] = [
   {
@@ -50,7 +62,7 @@ const QUESTIONS: { q: string; a: string }[] = [
   },
   {
     q: "Where do the numbers come from?",
-    a: "Prices and one-year discounts are from AWS's public price lists for us-east-1, read in December 2026. Shares like “30–60% of volumes are still gp2” are typical ranges, marked Assumed. Import a bill or fill in a count and they are replaced with yours, marked Counted.",
+    a: "Prices and one-year discounts are from AWS's public price lists for N. Virginia, Ireland and Mumbai, read in December 2026. Mumbai's Graviton prices are far lower than its Intel ones, so moving saves about twice as much there. Shares like “30–60% of volumes are still gp2” are typical ranges, marked Assumed. Import a bill or fill in a count and they are replaced with yours, marked Counted.",
   },
   {
     q: "Why is the answer a range?",
@@ -85,6 +97,30 @@ export default function SavingsPage() {
       />
       <section aria-label="Estimator" className="container-page pb-16">
         <SavingsEstimator />
+      </section>
+      <section aria-labelledby="savings-said" className="container-page pb-16 print:hidden">
+        <h2 id="savings-said" className="display text-3xl">
+          From people I&apos;ve worked with
+        </h2>
+        <ul className="mt-7 grid gap-10 md:grid-cols-2">
+          {SAID.map((t) => (
+            <li key={t.name}>
+              <blockquote className="speech text-lg leading-relaxed">{t.quote}</blockquote>
+              <p className="mt-7 pl-9 leading-snug">
+                <a
+                  href={t.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+                >
+                  {t.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <span className="block text-ink-2">{t.title}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
       <section aria-labelledby="savings-questions" className="container-page pb-16 print:hidden">
         <h2 id="savings-questions" className="display text-3xl">

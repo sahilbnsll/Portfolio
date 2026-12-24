@@ -16,6 +16,9 @@ import {
 } from "@/components/projects/CaseWalkthrough";
 import ShareLinks from "@/components/ui/share-links";
 import JsonLd from "@/components/JsonLd";
+import TryIt from "@/components/tools/TryIt";
+import BeforeAfter from "@/components/projects/BeforeAfter";
+import { BEFORE_AFTER } from "@/data/before-after";
 import ProjectMorphCard from "@/components/ui/project-morph-card";
 import { PROJECTS } from "@/lib/projects";
 import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
@@ -398,6 +401,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
         {d.beforeAfter && d.beforeAfter.length > 0 && (
           <Block index={idx()} title="Before and after">
+            {BEFORE_AFTER[slug] && <BeforeAfter {...BEFORE_AFTER[slug]} />}
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Before and after, table">
               <table className="w-full min-w-[36rem] border-collapse text-left text-[0.95rem]">
                 <thead>
@@ -611,6 +615,7 @@ export default async function CaseStudyPage({ params }: Props) {
             </ul>
           </Block>
         )}
+        <TryIt path={`/projects/${slug}`} className="mt-16" />
         <ShareLinks
           url={url}
           title={project.name}

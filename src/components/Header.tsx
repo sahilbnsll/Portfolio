@@ -7,6 +7,8 @@ import { Download, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import TerminalToggle from "@/components/TerminalToggle";
 import ReaderMeter from "@/components/ReaderMeter";
+import SearchButton from "@/components/search/SearchButton";
+import RecruiterSwitch from "@/components/recruiter/RecruiterSwitch";
 import SoundToggle from "@/components/SoundToggle";
 import { CONTACT_LINK, NAV } from "@/components/nav";
 import { cn } from "@/lib/utils";
@@ -95,20 +97,20 @@ export default function Header() {
       )}
       inert={hidden}
     >
-      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6">
+      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:max-lg:gap-2.5">
         <Link href="/" className="whitespace-nowrap font-sans text-lg font-black uppercase tracking-[-0.04em] text-accent transition-colors hover:text-ink max-[359px]:text-base">
           Sahil Bansal
         </Link>
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center md:flex lg:gap-1">
           {NAV.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={active(item.href) ? "page" : undefined}
                 className={cn(
-                  "relative px-3.5 py-2 text-sm font-medium transition-colors hover:text-ink",
+                  "relative inline-block whitespace-nowrap px-1.5 py-2 text-sm font-medium transition-colors hover:text-ink lg:px-3.5",
                   // the current page is underlined with an inked bar, like a panel's bottom edge
-                  "after:absolute after:inset-x-3.5 after:bottom-0.5 after:h-[3px] after:origin-left after:bg-accent after:transition-transform",
+                  "after:absolute after:inset-x-1.5 lg:after:inset-x-3.5 after:bottom-0.5 after:h-[3px] after:origin-left after:bg-accent after:transition-transform",
                   active(item.href) ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0 hover:after:scale-x-100",
                 )}
               >
@@ -118,9 +120,11 @@ export default function Header() {
           ))}
         </ul>
         <div className="flex items-center gap-0 min-[360px]:gap-1">
-          <ReaderMeter className="hidden sm:block" />
+          <ReaderMeter className="hidden sm:max-md:block xl:block" />
+          <SearchButton className="hidden sm:grid" />
           <SoundToggle />
           <TerminalToggle id="terminal-toggle" />
+          <RecruiterSwitch className="hidden md:inline-flex" />
           <ThemeToggle />
           <a
             href="/resume.pdf"
@@ -161,10 +165,17 @@ export default function Header() {
               </li>
             ))}
           </ul>
+          <div
+            className="mt-8"
+            onClick={() => setOpen(false)} /* the search window takes over from the menu */
+          >
+            <SearchButton wide />
+          </div>
+          <RecruiterSwitch row className="mt-4" />
           <a
             href="/resume.pdf"
             download="Sahil_Bansal_Resume.pdf"
-            className="btn-ghost mt-8 inline-flex min-h-12 w-full justify-center gap-2"
+            className="btn-ghost mt-4 inline-flex min-h-12 w-full justify-center gap-2"
           >
             <Download className="size-4" aria-hidden /> Download CV (PDF)
           </a>

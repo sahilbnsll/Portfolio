@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CalendarDays, Loader2, X } from "lucide-react";
 import { BOOKING_URL } from "@/lib/seo";
+import { count } from "@/lib/count";
 import { sfx } from "@/lib/sfx";
 
 /**
@@ -16,6 +17,7 @@ export default function BookCall() {
   // the page's theme when the panel first opens; the calendar matches it
   const [opened, setOpened] = useState<"light" | "dark" | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const done = useRef(false);
   const [booked, setBooked] = useState(false);
 
   // Cal.com's booking page tells its parent when a booking goes through
@@ -25,6 +27,8 @@ export default function BookCall() {
       const type = (e.data as { type?: string } | null)?.type;
       if (type === "bookingSuccessful" || type === "bookingSuccessfulV2") {
         setBooked(true);
+        if (!done.current) count("booking"); // both messages can arrive for one booking
+        done.current = true;
         sfx("send");
       }
     };

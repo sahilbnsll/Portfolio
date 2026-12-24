@@ -2,8 +2,10 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import JsonLd from "@/components/JsonLd";
 import LiveChecks from "@/components/status/LiveChecks";
+import { DeploymentPipeline } from "@/components/ui/deployment-pipeline";
 import budget from "../../../perf-budget.json";
 import { medianBuild, recentDeploys, type Deploy } from "@/lib/deploys";
+import { latestRun } from "@/lib/ci";
 import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 import { breadcrumbSchema } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -32,7 +34,7 @@ const BUDGET_LABELS: Record<string, [string, (v: number) => string]> = {
  * perf-budget.json, which CI enforces.
  */
 export default async function StatusPage() {
-  const deploys = await recentDeploys(12);
+  const [deploys, run] = await Promise.all([recentDeploys(12), latestRun()]);
   const sha = process.env.VERCEL_GIT_COMMIT_SHA;
   const ref = process.env.VERCEL_GIT_COMMIT_REF;
   const built = process.env.BUILD_TIME;
@@ -60,6 +62,29 @@ export default async function StatusPage() {
         </h2>
         <LiveChecks />
       </section>
+
+      {run && (
+        <section aria-labelledby="run-title" className="container-page pb-16">
+          <h2 id="run-title" className="display mb-6 text-3xl">
+            The last change
+          </h2>
+          <div className="manga-sheet lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+            <div className="manga-cell !bg-panel p-6 sm:p-8">
+              <p className="text-lg font-semibold leading-snug">{run.message}</p>
+              <p className="mt-2 text-sm text-ink-2">{when(Date.parse(run.startedAt))}</p>
+              <p className="mt-5 max-w-prose leading-relaxed text-ink-2">
+                Every push goes through these, in the open. If one fails, the run turns red and I fix it.
+              </p>
+              <a href={run.url} target="_blank" rel="noopener noreferrer" className="cta-link mt-6 inline-flex">
+                See the run on GitHub<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+            <div className="manga-cell min-w-0 p-6 sm:p-8">
+              <DeploymentPipeline stages={run.stages} label="Checks on the last change" />
+            </div>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="deploys-title" className="container-page pb-16">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

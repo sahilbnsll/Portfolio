@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       path="/privacy"
       eyebrow="Privacy"
       title="Privacy policy"
-      updated="23 December 2026"
+      updated="24 December 2026"
       summary={
         <ul className="list-disc space-y-2 pl-5">
           <li>No accounts, no ads, and no tracking or advertising cookies.</li>
@@ -55,6 +55,25 @@ export default function PrivacyPage() {
         The numbers you type and any bill you import are read by your browser and are not sent to me or anyone else. They stay in your
         browser&apos;s local storage until you clear them. A link you copy from the estimator holds your numbers, so anyone you give it to can read
         them. If you choose to send me your plan, a short summary is put into the contact letter for you to edit first.
+      </p>
+
+      <h3>When you check a plan or a job description</h3>
+      <p>
+        The Terraform plan checker and the job match read what you paste in your browser. It is not sent to me or anyone else, and it is gone
+        when you leave the page.
+      </p>
+
+      <h3>When you draw on the wall</h3>
+      <p>
+        A drawing you put on the wall is stored in a database at <a href="https://supabase.com/privacy">Supabase</a>, with the name you signed
+        it with, if any, and the time. I look at it before it goes up, and then anyone can see it. Your IP address is used briefly, in memory, to
+        limit how many drawings one connection can send; it is not stored. Ask me and I will take yours down and delete it.
+      </p>
+
+      <h3>What gets used</h3>
+      <p>
+        When someone uses a tool, sends a letter or books a call, one is added to that day&apos;s total, for example &ldquo;bills read: 3&rdquo;.
+        That is all that is kept, also at Supabase: no visitor, no address, and never what was in the bill, the plan or the letter.
       </p>
 
       <h3>Analytics and performance</h3>

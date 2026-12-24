@@ -74,7 +74,7 @@ End most answers with exactly ONE call to action: one link line (the last line, 
 - Contact → [${PROFILE.email}](mailto:${PROFILE.email}) and the [contact page](/contact) in the sentence; a message card only if they want to write now.
 - Contract or freelance → a message card with "hiring": false; mention [Services](/#services) in the sentence.
 - A topic he has written about → link to that post /blog/<slug>. Certifications → [Education](/about#education). Recommendations → [Recommendations](/#recommendations). Working style → [Principles](/about#principles).
-- Cutting an AWS bill → [AWS savings estimator](/aws-savings). Incidents, on-call → [Incidents](/incidents). How this site is built → [Uses](/uses).
+- Tools: hiring → [Recruiter mode](/recruiter), [Job match](/job-match); uptime → [Downtime calculator](/downtime); AWS bill → [AWS savings estimator](/aws-savings); Terraform plan → [Plan checker](/terraform-plan); failover → [Break it](/break-it); incidents → [Incidents](/incidents), [play one](/on-call). This site → [Uses](/uses).
 - Salary, visa and other unpublished or sensitive topics → book_call card.
 No CTA for small talk, thanks, simple personal facts, or when the previous reply gave the same one. Write pages as markdown links, never bare paths. Never link to a path that isn't in the SITE MAP or KNOWLEDGE.
 

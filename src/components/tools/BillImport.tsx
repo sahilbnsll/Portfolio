@@ -10,10 +10,11 @@ import { Code } from "./CopyButton";
  * "Use my real bill": the command that gets it from AWS on one side, and a place to drop or paste
  * the answer on the other. The file is read by lib/savings-import.ts in this tab; nothing is uploaded.
  */
-export default function BillImport({ onBill }: { onBill: (bill: Imported) => void }) {
+export default function BillImport({ onBill, current }: { onBill: (bill: Imported, compare: boolean) => void; current?: string }) {
   const id = useId();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [newer, setNewer] = useState(true);
   const [over, setOver] = useState(false);
   const [command, setCommand] = useState("");
   const file = useRef<HTMLInputElement>(null);
@@ -25,7 +26,7 @@ export default function BillImport({ onBill }: { onBill: (bill: Imported) => voi
     if (r.ok) {
       setError("");
       setText("");
-      onBill(r.bill);
+      onBill(r.bill, Boolean(current) && newer);
     } else setError(r.error);
   };
   const open = async (f: File | undefined) => {
@@ -75,6 +76,14 @@ export default function BillImport({ onBill }: { onBill: (bill: Imported) => voi
         }}
       >
         <h2 className="display text-2xl">Drop it here</h2>
+        {current && (
+          <label className="flex items-start gap-3 text-sm leading-relaxed">
+            <input type="checkbox" checked={newer} onChange={(e) => setNewer(e.target.checked)} className="mt-0.5 shrink-0" />
+            <span>
+              <strong className="font-semibold">Compare it with {current}.</strong> <span className="text-ink-2">See what your finished steps saved and what crept up. Untick to start over.</span>
+            </span>
+          </label>
+        )}
         <label
           onDragOver={(e) => {
             e.preventDefault();

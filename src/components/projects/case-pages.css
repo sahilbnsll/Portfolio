@@ -1,0 +1,253 @@
+/* The Work page (CasePages.tsx): two comic pages of case studies. Only transforms and the pictures'
+   own filter ever move. */
+.case {
+  scroll-margin-top: 6rem;
+}
+.case-link {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.case-link:focus-visible {
+  outline: 3px solid rgb(var(--accent));
+  outline-offset: -6px;
+}
+.case-art {
+  position: relative;
+  display: block;
+  flex: none;
+  height: var(--art, 14.5rem);
+  overflow: hidden;
+  border-bottom: 3px solid rgb(var(--frame));
+  background: rgb(var(--panel));
+}
+.case-print {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: filter 0.45s ease;
+}
+/* the paper the ink is printed on: it tints the picture's whites, and lifts with the ink */
+.case-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f3efe4;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.case-art img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.case-copy {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 1.25rem 1.25rem;
+}
+/* lettered over the frame line, half in the picture and half in the words */
+.case-figure {
+  margin-top: -0.52em;
+  font-size: clamp(3rem, 13vw, 3.75rem);
+  text-transform: none;
+  rotate: -3deg;
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.case-label {
+  margin-top: 0.7rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.case-title {
+  margin-top: 0.85rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.05rem);
+  line-height: 1.06;
+  text-wrap: balance;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.25s ease;
+}
+.case-summary {
+  margin-top: 0.6rem;
+  max-width: 54ch;
+  line-height: 1.55;
+  color: rgb(var(--ink-2));
+}
+.case-more {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.1rem;
+  font-weight: 700;
+}
+.case-foot {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.4rem;
+  font-size: 0.875rem;
+}
+.case-category {
+  color: rgb(var(--ink-2));
+}
+.case-read {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.case-read svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* the opening splash: its words are on the site's orange, printed the same in both themes */
+.case[data-splash] .case-copy {
+  padding-bottom: 1.5rem;
+  background-color: rgb(var(--flood));
+  color: rgb(var(--flood-ink));
+}
+.case[data-splash] .case-figure {
+  --shade: 21 23 26;
+  font-size: clamp(4rem, 19vw, 6.5rem);
+  color: #fdf8ee;
+}
+.case[data-splash] .case-title {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+.case[data-splash] .case-summary,
+.case[data-splash] .case-category {
+  color: inherit;
+}
+
+@media (min-width: 640px) {
+  .case-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .case[data-splash] {
+    grid-column: 1 / -1;
+    --art: 22rem;
+  }
+  .case-copy {
+    padding: 0 1.75rem 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .case-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  /* production: the splash, then pairs that swap which one is wider */
+  .case-page-production .case {
+    grid-column: span 7;
+    --art: 21rem;
+  }
+  .case-page-production .case:nth-child(4n + 3),
+  .case-page-production .case:nth-child(4n) {
+    grid-column: span 5;
+  }
+  .case-page-production .case:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  .case-page .case[data-splash] {
+    grid-column: 1 / -1;
+  }
+  /* side projects: three, two, three */
+  .case-page-side .case {
+    grid-column: span 4;
+    --art: 14.5rem;
+  }
+  .case-page-side .case:nth-child(8n + 4),
+  .case-page-side .case:nth-child(8n + 5) {
+    grid-column: span 6;
+    --art: 17rem;
+  }
+  .case[data-splash] .case-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    min-height: 30rem;
+  }
+  .case[data-splash] .case-art {
+    height: auto;
+    border-right: 8px solid rgb(var(--frame));
+    border-bottom: 0;
+  }
+  .case[data-splash] .case-copy {
+    padding: 3.5rem 2.25rem 1.75rem;
+  }
+  .case[data-splash] .case-figure {
+    margin: 0 0 0 -5.5rem;
+    font-size: clamp(6rem, 8.6vw, 8rem);
+  }
+}
+
+/* printed in ink; pointing at a panel, or tabbing to it, colours it in */
+@media (hover: hover) {
+  .case-print {
+    filter: grayscale(1) contrast(1.15);
+  }
+  .case-art::after {
+    opacity: 1;
+  }
+  .case-link:hover .case-print,
+  .case-link:focus-visible .case-print {
+    filter: none;
+  }
+  .case-link:hover .case-art::after,
+  .case-link:focus-visible .case-art::after {
+    opacity: 0;
+  }
+}
+.case-link:hover .case-title,
+.case-link:focus-visible .case-title {
+  text-decoration-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .case-link:hover .case-art img {
+      transform: scale(1.035);
+    }
+    .case-link:hover .case-figure {
+      transform: scale(1.08) rotate(-2deg);
+    }
+    .case-link:hover .case-read svg {
+      transform: translateX(4px);
+    }
+  }
+  .case-link:active .case-figure {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+  }
+  /* nothing to point with: a panel colours itself in as it is scrolled to */
+  @supports (animation-timeline: view()) {
+    @media (hover: none) {
+      .case-print {
+        animation: case-colour linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 38%;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-print,
+  .case-art::after,
+  .case-art img,
+  .case-figure {
+    transition: none;
+  }
+}
+@keyframes case-colour {
+  from {
+    filter: grayscale(1) contrast(1.15);
+  }
+  to {
+    filter: none;
+  }
+}

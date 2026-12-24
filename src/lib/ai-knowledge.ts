@@ -185,7 +185,9 @@ export function coreKnowledge(): string {
 
   const principles = PRINCIPLES.map((p) => `- ${p.title}: ${p.body}`).join("\n");
 
-  const pages = routesData.routes.map((r) => `${r.path} (${r.description})`).join("; ");
+  // addresses that say what they are (or that the prompt's Tools line explains) go without a description
+  const selfNamed = new Set(["/privacy", "/terms", "/cookies", "/stamps", "/wall", "/on-call", "/recruiter", "/downtime", "/job-match", "/break-it", "/terraform-plan", "/contact"]);
+  const pages = routesData.routes.map((r) => (selfNamed.has(r.path) ? r.path : `${r.path} (${r.description})`)).join("; ");
 
   return `PROFILE
 - ${PROFILE.name}, ${PROFILE.role}, based in ${PROFILE.location}.

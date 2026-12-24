@@ -3,6 +3,7 @@ import {
   DEFAULT_SETUP,
   emptyLines,
   EXAMPLES,
+  isRegion,
   LINES,
   MAX_USD,
   mid,
@@ -15,9 +16,11 @@ import {
   type LeverId,
   type Lines,
   type Phase,
+  type RegionId,
   type Setup,
   type Status,
 } from "./savings";
+import type { Before } from "./savings-compare";
 import { PLAYBOOK } from "./savings-playbook";
 
 /** Everything the estimator remembers: what goes into the browser's storage and into a share link. */
@@ -29,6 +32,9 @@ export type Plan = {
   status: Partial<Record<LeverId, Status>>;
   /** where the numbers came from, e.g. "Example: SaaS on containers" or "November 2026" */
   source: string;
+  region?: RegionId;
+  /** the bill before this one, to compare with */
+  before?: Before;
 };
 
 export const examplePlan = (id: string): Plan => {
@@ -53,6 +59,13 @@ export function readPlan(raw: unknown): Plan | null {
   const f = obj(o.facts);
   const a = obj(f.arm);
   const st = obj(o.status);
+  const b = obj(o.before);
+  const bl = obj(b.lines);
+  const bd = obj(b.done);
+  const was = emptyLines();
+  for (const { id } of LINES) was[id] = num(bl[id], MAX_USD) ?? 0;
+  const name = (v: unknown) => (typeof v === "string" ? v.replace(/[^\p{L}\p{N} :,.'&()-]/gu, "").slice(0, 60) : "");
+  const pair = (v: unknown): [number, number] | null => (Array.isArray(v) && num(v[0], MAX_USD) !== undefined && num(v[1], MAX_USD) !== undefined ? [num(v[0], MAX_USD)!, num(v[1], MAX_USD)!] : null);
   const drop = <T extends object>(x: T) =>
     Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as T;
   const arm = drop({ ec2: num(a.ec2, 1), fargate: num(a.fargate, 1), db: num(a.db, 1) });
@@ -80,7 +93,15 @@ export function readPlan(raw: unknown): Plan | null {
         .filter((id) => st[id] === "skip" || st[id] === "done")
         .map((id) => [id, st[id]]),
     ),
-    source: typeof o.source === "string" ? o.source.replace(/[^\p{L}\p{N} :,.'&()-]/gu, "").slice(0, 60) : "",
+    source: name(o.source),
+    ...(isRegion(o.region) && { region: o.region }),
+    ...(LINES.some(({ id }) => was[id] > 0) && {
+      before: {
+        lines: was,
+        source: name(b.source),
+        done: Object.fromEntries((Object.keys(PLAYBOOK) as LeverId[]).flatMap((id) => (pair(bd[id]) ? [[id, pair(bd[id])!]] : []))),
+      },
+    }),
   };
 }
 

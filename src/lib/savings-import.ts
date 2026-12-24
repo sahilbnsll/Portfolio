@@ -1,4 +1,4 @@
-import { emptyLines, HOURS, LINES, PRICE, type Counts, type Facts, type LineId, type Lines } from "./savings";
+import { emptyLines, HOURS, LINES, PRICE, REGIONS, type Counts, type Facts, type LineId, type Lines, type RegionId } from "./savings";
 
 /**
  * Reads a real AWS bill for the savings estimator, in the browser. Two formats:
@@ -17,8 +17,25 @@ export type Imported = {
   /** true when usage types were in the file, so counts and facts are real */
   detailed: boolean;
   notes: string[];
+  /** where most of the money goes, when the bill says and this tool has its prices */
+  region?: RegionId;
 };
 export type ImportResult = { ok: true; bill: Imported } | { ok: false; error: string };
+
+/** Usage types start with a short name for the region; N. Virginia often has none. */
+const PREFIX: Record<string, RegionId> = { USE1: "us-east-1", EU: "eu-west-1", APS3: "ap-south-1" };
+const REGION_CODE = /^((?:US[EW]|EU[CNSW]?|AP[NSE]+|CAN|CA[NW]|SA[E]|ME[CS]|AF[S]|IL[C]|MX[C]|UG[EW])\d?)-/;
+function regionOf(rows: Iterable<Row>): { region?: RegionId; code?: string } {
+  const sums = new Map<string, number>();
+  for (const r of rows) {
+    // only things that run somewhere: S3 requests and global services would muddle it
+    if (r.cost <= 0 || !/BoxUsage|SpotUsage|InstanceUsage|NodeUsage|EBS:|Fargate|NatGateway|Lambda-GB/.test(r.usage)) continue;
+    const code = r.usage.match(REGION_CODE)?.[1] ?? "USE1";
+    sums.set(code, (sums.get(code) ?? 0) + r.cost);
+  }
+  const code = [...sums].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return code ? { region: PREFIX[code], code } : {};
+}
 
 type Row = { month: string; service: string; usage: string; cost: number; qty?: number };
 
@@ -118,6 +135,9 @@ function build(rows: Row[], now: Date): ImportResult {
       if (r.qty !== undefined) g.qty = (g.qty ?? 0) + r.qty;
     } else groups.set(k, { ...r });
   }
+  const home = regionOf(groups.values());
+  const local = REGIONS[home.region ?? "us-east-1"];
+  if (home.code && !home.region) notes.push("Most of this bill is in a region this tool has no prices for, so pick the closest one below.");
   for (const r of groups.values()) {
     const where = classify(r.service, r.usage);
     if (!where) continue;
@@ -132,7 +152,7 @@ function build(rows: Row[], now: Date): ImportResult {
     const u = r.usage;
     const q = r.qty === undefined ? undefined : r.qty / n;
     if (!u) continue;
-    if (/EBS:VolumeUsage\.gp2$/.test(u)) qty.gp2 += q ?? cost / PRICE.gp2;
+    if (/EBS:VolumeUsage\.gp2$/.test(u)) qty.gp2 += q ?? cost / local.gp2;
     if (/PublicIPv4:IdleAddress/.test(u)) qty.idleHours += q ?? cost / PRICE.ipv4Hour;
     if (/AmazonEKS-Hours:extendedSupport/i.test(u)) qty.eksHours += q ?? cost / PRICE.eksExtendedHour;
     else if (/ExtendedSupport/.test(u) && where.db) qty.rdsExtended += cost;
@@ -190,6 +210,7 @@ function build(rows: Row[], now: Date): ImportResult {
       period: months.length > 1 ? `Average of ${months.length} months` : monthName(months[0] ?? ""),
       detailed,
       notes,
+      region: home.region,
     },
   };
 }

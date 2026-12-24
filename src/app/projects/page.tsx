@@ -1,5 +1,8 @@
 import JsonLd from "@/components/JsonLd";
-import Shelf, { type Book } from "@/components/projects/Shelf";
+import TryIt from "@/components/tools/TryIt";
+import { TOOLS, type ToolPath } from "@/data/try-it";
+import CasePages, { type Case } from "@/components/projects/CasePages";
+import PageHeader from "@/components/PageHeader";
 import { PROJECTS } from "@/lib/projects";
 import { getProjectDetailUrl, getProjectSlug } from "@/lib/project-utils";
 import { PAGES, metadataFor } from "@/lib/seo-pages";
@@ -9,17 +12,19 @@ export const metadata = metadataFor("projects");
 
 const ORDER = ["Infrastructure & DevOps", "CI/CD", "Security", "Data & Analytics", "Automation & AI", "Web Apps"];
 
-/** Without scripts there is no shelf to pull from, so every book lies open, one after another. */
-const NO_SCRIPT = ".book{grid-area:auto!important;visibility:visible!important;margin-bottom:3rem}.book-cover{display:none!important}.book-figure{margin-top:0!important}";
+/** Dense scenes that can lose their edges; the rest are diagrams and posters that need to be seen whole. */
+const FILL = new Set(["bnypay-jira-service-desk", "auth0-migration", "astha-portfolio", "iaaf-2026"]);
 
 export default function ProjectsPage() {
-  const books: Book[] = PROJECTS.map((p) => ({
+  const cases: Case[] = PROJECTS.map((p) => ({
     slug: getProjectSlug(p) ?? p.name,
     name: p.name,
     ...p.shelf,
     category: p.category ?? "Case study",
     summary: p.summary ?? p.description,
     image: p.image,
+    fill: FILL.has(getProjectSlug(p) ?? ""),
+    more: (p.metrics ?? []).filter((m) => !m.includes(p.shelf.figure)).slice(0, 2),
     href: getProjectDetailUrl(p) ?? "/projects",
   })).sort((a, b) => Number(a.row === "side") - Number(b.row === "side") || ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
 
@@ -32,29 +37,29 @@ export default function ProjectsPage() {
           name: PAGES.projects.title,
           description: PAGES.projects.description,
           itemType: "TechArticle",
-          items: books.filter((b) => b.href !== "/projects").map((b) => ({ name: b.name, path: b.href })),
+          items: cases.filter((e) => e.href !== "/projects").map((e) => ({ name: e.name, path: e.href })),
         })}
       />
-      <header data-chapter="II" className="container-page flex flex-col justify-between gap-5 pb-8 pt-24 lg:flex-row lg:items-end lg:gap-12">
-        <div className="lg:shrink-0">
-          <p className="comic-caption mb-4">Vol. II · Work</p>
-          <h1 className="display text-[clamp(2.4rem,4.6vw,3.75rem)]">
+      <PageHeader
+        eyebrow="Work"
+        chapter="II"
+        bubble="Each one has the problem, the decision, and the number it moved."
+        title={
+          <>
             Case studies, <span className="italic text-accent">with the numbers.</span>
-          </h1>
-        </div>
-        <p className="max-w-sm leading-relaxed text-ink-2 lg:pb-1">
-          {books.length} write-ups. Pull one off the shelf: the problem, the decision, and what changed afterwards.
-        </p>
-      </header>
-      <section aria-labelledby="case-studies" className="container-page pb-16">
-        <h2 id="case-studies" className="sr-only">
-          Case studies
-        </h2>
-        <noscript>
-          <style>{NO_SCRIPT}</style>
-        </noscript>
-        <Shelf books={books} />
-      </section>
+          </>
+        }
+        lead={
+          <p>
+            {cases.length} write-ups from production work and side projects: the problem, the architecture, the trade-offs, and what changed
+            afterwards.
+          </p>
+        }
+      />
+      <CasePages cases={cases} />
+      <div id="tools" className="container-page scroll-mt-28 pb-20">
+        <TryIt tools={Object.keys(TOOLS) as ToolPath[]} title="Or work it yourself" />
+      </div>
     </>
   );
 }

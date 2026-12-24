@@ -9,14 +9,18 @@ import {
   LINES,
   money,
   range,
+  REGIONS,
   totalOf,
   type Counts,
   type LeverId,
   type LineId,
   type Lines,
+  type RegionId,
   type Setup,
   type Status,
 } from "@/lib/savings";
+import { keepBefore } from "@/lib/savings-compare";
+import { count } from "@/lib/count";
 import type { Imported } from "@/lib/savings-import";
 import {
   decodePlan,
@@ -35,6 +39,7 @@ import {
 import { NOTE_KEY } from "@/lib/savings-note";
 import { CONTACT_LINK } from "@/components/nav";
 import { cn } from "@/lib/utils";
+import BillCompare from "./BillCompare";
 import BillImport from "./BillImport";
 import CopyButton from "./CopyButton";
 import PlanStep from "./PlanStep";
@@ -152,11 +157,23 @@ export default function SavingsEstimator() {
       return { ...p, setup };
     });
 
-  const onBill = (b: Imported) => {
+  const onBill = (b: Imported, compare: boolean) => {
+    // a newer bill already shows what the finished steps saved, so they mustn't be counted on it again
+    const status = compare ? Object.fromEntries(Object.keys(plan.status).map((k) => [k, "skip" as const])) : {};
     load(
-      { lines: b.lines, setup: plan.setup, counts: b.counts, facts: b.facts, status: {}, source: b.period },
+      {
+        lines: b.lines,
+        setup: plan.setup,
+        counts: b.counts,
+        facts: b.facts,
+        status,
+        source: b.period,
+        region: b.region ?? plan.region,
+        ...(compare && { before: keepBefore(plan.lines, plan.source, e) }),
+      },
       `Read ${money(totalOf(b.lines))} a month from your bill (${b.period}).`,
     );
+    count(compare ? "savings-compare" : "savings-import");
     setNotes(b.notes);
     setImporting(false);
     result.current?.focus();
@@ -166,6 +183,7 @@ export default function SavingsEstimator() {
   const y = firstYear(e);
   const top = Math.max(1, ...e.levers.map((l) => l.high));
   const isExample = plan.source.startsWith("Example");
+  const region = plan.region ?? "us-east-1";
 
   const active = e.levers.filter((l) => l.status !== "skip" && l.high >= 0.5);
   const rest = e.levers.filter((l) => l.status === "skip" || l.high < 0.5);
@@ -184,6 +202,7 @@ export default function SavingsEstimator() {
   };
   const pageUrl = () => location.origin + location.pathname;
   const leaveNote = () => {
+    count("savings-send");
     try {
       sessionStorage.setItem(NOTE_KEY, toNote(e));
     } catch {}
@@ -233,7 +252,7 @@ export default function SavingsEstimator() {
                     {undo && (
                       <button
                         type="button"
-                        className="font-semibold text-accent underline underline-offset-4"
+                        className="font-semibold underline decoration-accent decoration-2 underline-offset-4"
                         onClick={() => {
                           change(() => undo);
                           setUndo(null);
@@ -256,8 +275,9 @@ export default function SavingsEstimator() {
           </div>
         </div>
         <div id={`${id}-import`} hidden={!importing} className="mb-12">
-          <BillImport onBill={onBill} />
+          <BillImport onBill={onBill} current={isExample || e.bill === 0 ? undefined : plan.source || "your numbers"} />
         </div>
+        {plan.before && <BillCompare before={plan.before} now={plan.lines} source={plan.source} onForget={() => change(({ before: _, ...p }) => p)} />}
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0 self-start">
@@ -282,6 +302,16 @@ export default function SavingsEstimator() {
                   lines={plan.lines}
                   onLines={(lines) => change((p) => ({ ...p, lines, source: p.source.startsWith("Example") ? "Typed in" : p.source }))}
                 />
+                <label htmlFor={`${id}-region`} className="mt-5 flex items-center justify-between gap-4 text-sm font-semibold">
+                  Mostly in
+                  <select id={`${id}-region`} value={region} onChange={(ev) => change((p) => ({ ...p, region: ev.target.value as RegionId }))} className="field h-11 w-auto py-0 text-sm font-normal">
+                    {Object.entries(REGIONS).map(([k, r]) => (
+                      <option key={k} value={k}>
+                        {r.name} ({k})
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <ul className="mt-5 divide-y divide-line border-y border-line">
                   {LINES.map((l) => {
                     const share = e.bill ? (plan.lines[l.id] / e.bill) * 100 : 0;
@@ -410,7 +440,12 @@ export default function SavingsEstimator() {
             <Announce text={e.high > 0 ? `Could save ${range(e.low, e.high)} a month` : ""} />
 
             <div className="mt-7 flex flex-wrap gap-3" role="group" aria-label="Take the plan with you">
-              <CopyButton text={() => `${pageUrl()}#plan=${encodePlan(plan)}`}>Share link</CopyButton>
+              <CopyButton
+                text={() => {
+                  count("savings-share");
+                  return `${pageUrl()}#plan=${encodePlan(plan)}`;
+                }}
+              >Share link</CopyButton>
               <CopyButton text={() => toMarkdown(e, plan.source, pageUrl())}>Copy checklist</CopyButton>
               <button type="button" className="btn-ghost" onClick={download}>
                 <Download aria-hidden className="size-4" /> Spreadsheet
@@ -469,7 +504,7 @@ export default function SavingsEstimator() {
                   </h3>
                   <ul className="divide-y divide-line">
                     {g.levers.map((l) => (
-                      <PlanStep key={l.id} lever={l} top={top} onStatus={(s) => setStatus(l.id, s)} />
+                      <PlanStep key={l.id} lever={l} top={top} region={region} onStatus={(s) => setStatus(l.id, s)} />
                     ))}
                   </ul>
                 </div>
@@ -480,7 +515,7 @@ export default function SavingsEstimator() {
               <h3 className="display border-b-2 border-frame pb-2 text-xl">Not counted</h3>
               <ul className="divide-y divide-line">
                 {rest.map((l) => (
-                  <PlanStep key={l.id} lever={l} top={top} onStatus={(s) => setStatus(l.id, s)} />
+                  <PlanStep key={l.id} lever={l} top={top} region={region} onStatus={(s) => setStatus(l.id, s)} />
                 ))}
               </ul>
             </div>

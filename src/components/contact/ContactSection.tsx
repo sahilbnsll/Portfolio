@@ -15,6 +15,7 @@ import { LocationMap } from "@/components/ui/expand-map";
 import { SocialPeek, type Platform } from "@/components/ui/social-peek";
 import Polaroid from "@/components/manga/Polaroid";
 import BookCall from "./BookCall";
+import { count } from "@/lib/count";
 import { NOTE_KEY } from "@/lib/savings-note";
 import { sendMessage } from "@/lib/actions";
 import { CONTACT_TOPICS } from "@/lib/schemas";
@@ -229,6 +230,7 @@ function LetterForm() {
     try {
       const res = await sendMessage({ status: "idle" }, form);
       if (res.status === "success") {
+        count("letter-sent");
         sfx("send");
         return { ok: true as const };
       }

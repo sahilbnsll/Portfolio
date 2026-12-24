@@ -3,6 +3,7 @@
   "posts": [
     {
       "title": "Your pipeline has more access than any engineer on your team",
+      "spine": "Pipeline Access",
       "description": "A 60-second check of your GitHub Actions workflows for the patterns CI supply-chain attacks rely on: pull_request_target, movable tags, long-lived keys and default token permissions.",
       "date": "2026-10-08",
       "topic": "security",
@@ -23,6 +24,7 @@
     },
     {
       "title": "The frontend is not a security boundary",
+      "spine": "Frontend Trust",
       "description": "Notes on AWS Builder Center’s frontend security article: enforcement belongs behind the frontend, not in it.",
       "date": "2026-08-21",
       "topic": "security",
@@ -43,6 +45,7 @@
     },
     {
       "title": "Terragrunt Is Not a Silver Bullet: The Real Operational Trade-offs of Scaling Terraform Across Environments",
+      "spine": "Terragrunt",
       "seoTitle": "Terragrunt Is Not a Silver Bullet: Real Trade-offs",
       "description": "Terragrunt ends copy-pasted environments and drift, but adds a layer of its own to operate. Where it pays off and when to skip it.",
       "date": "2026-06-09",
@@ -67,6 +70,7 @@
     },
     {
       "title": "Zero-Downtime Database Migrations Are Usually a Lie",
+      "spine": "Zero Downtime",
       "description": "Dual-write migrations often cost more than a short, planned maintenance window. When each approach is actually worth it.",
       "date": "2026-06-08",
       "topic": "reliability",
@@ -89,6 +93,7 @@
     },
     {
       "title": "Dynamic LoRA swapping enables multi-tenant LLM serving without cold-starts",
+      "spine": "LoRA Swapping",
       "seoTitle": "Dynamic LoRA Swapping for Multi-Tenant LLM Serving",
       "description": "Serving many fine-tuned models from one resident base model by hot-swapping adapters, and the memory and storage trade-offs.",
       "date": "2026-06-02",
@@ -112,6 +117,7 @@
     },
     {
       "title": "The Autonomous CI/CD: Setting Up Self-Healing Codebases in 2026",
+      "spine": "Self-Healing CI/CD",
       "seoTitle": "Autonomous CI/CD: Self-Healing Codebases in 2026",
       "description": "A narrow loop from telemetry to patch to canary: what self-healing pipelines need, and where they break.",
       "date": "2026-05-25",
@@ -135,6 +141,7 @@
     },
     {
       "title": "The Free API Stack That Quietly Changed AI Side Projects",
+      "spine": "The Free API Stack",
       "description": "How generous free tiers made AI side projects viable, and where the operational cost moves instead.",
       "date": "2026-05-19",
       "topic": "ai",
@@ -157,6 +164,7 @@
     },
     {
       "title": "Stop treating SSH as just a remote terminal; it’s actually the most versatile encrypted transport layer in your stack",
+      "spine": "More Than SSH",
       "seoTitle": "SSH Is More Than a Remote Terminal",
       "description": "SSH tunnels as a lightweight alternative to VPNs and public exposure for databases, dashboards and staging.",
       "date": "2026-05-15",
@@ -180,6 +188,7 @@
     },
     {
       "title": "The HPA Connection Tax: Why Horizontal Scaling Is Crashing Your Database",
+      "spine": "The HPA Tax",
       "seoTitle": "The HPA Connection Tax: Scaling vs Your Database",
       "description": "Autoscaled pods can exhaust database connections and cascade into an outage. Pooling and scaling guardrails that prevent it.",
       "date": "2026-05-14",
@@ -203,6 +212,7 @@
     },
     {
       "title": "You Don’t Need DynamoDB for Terraform State Locking Anymore",
+      "spine": "State Locking",
       "description": "Terraform 1.10+ can lock state natively in S3, so the DynamoDB table is optional. When to migrate, and the trade-offs.",
       "date": "2026-05-14",
       "topic": "iac",
@@ -225,6 +235,7 @@
     },
     {
       "title": "Everything Docker!!",
+      "spine": "Everything Docker",
       "description": "From Basic Containers to Multi-Stage Builds",
       "date": "2026-02-26",
       "topic": "kubernetes",
@@ -247,6 +258,7 @@
     },
     {
       "title": "From ClickOps to Terraform: what we measured",
+      "spine": "From ClickOps",
       "description": "Moving AWS from console clicks to Terraform without downtime: import then plan, naming first, remote state, and the 40% drop in MTTR.",
       "date": "2026-02-01",
       "topic": "iac",
@@ -267,6 +279,7 @@
     },
     {
       "title": "Running LinkedIn automation without losing your mind (or API limits)",
+      "spine": "LinkedIn, Politely",
       "seoTitle": "Running LinkedIn Automation Within API Limits",
       "description": "Patterns from ZabeSync: n8n workflows, Discord as the control plane, idempotent state in Supabase, and living within API limits.",
       "date": "2026-01-18",
@@ -288,6 +301,7 @@
     },
     {
       "title": "Observability that on-call actually uses",
+      "spine": "On-Call Eyes",
       "description": "Golden-signal dashboards, severity-routed alerts and tested alert routes: how detection time fell 60% with Prometheus and Grafana.",
       "date": "2025-12-10",
       "topic": "observability",
@@ -309,6 +323,7 @@
     },
     {
       "title": "Setting Up Seq Logging Alerts Across Multiple Channels",
+      "spine": "Seq Alerts",
       "description": "How to set up Seq logging alerts across multiple channels",
       "date": "2023-11-29",
       "topic": "observability",
@@ -331,6 +346,7 @@
     },
     {
       "title": "Access Jenkins running on EC2 with only private IP on web",
+      "spine": "Private Jenkins",
       "description": "How to access Jenkins running on EC2 with only private IP on web",
       "date": "2023-11-28",
       "topic": "cicd",

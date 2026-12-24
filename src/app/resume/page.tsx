@@ -13,6 +13,7 @@ import InteractiveResume, {
 import { POSTS, formatDate, hrefOf, isExternal, topicOf } from "@/lib/blog";
 import ResumeModes from "@/components/resume/ResumeModes";
 import ResumeSheet from "@/components/resume/ResumeSheet";
+import RecruiterNote from "@/components/recruiter/RecruiterNote";
 import PageHeader from "@/components/PageHeader";
 import { PROJECTS } from "@/lib/projects";
 import careerData from "@/data/career.json";
@@ -145,6 +146,7 @@ export default function ResumePage() {
           }
           lead="The whole résumé, searchable: experience, skills, case studies, writing and certifications. Pick a technology or click a skill and every section answers. Switch to the sheet to print it on one page."
         />
+        <RecruiterNote className="container-page max-w-[60rem] pb-6" />
       </div>
       <div className="container-page max-w-[60rem] pb-12 print:max-w-none print:p-0">
         <ResumeModes

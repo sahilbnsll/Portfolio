@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { z } from "zod";
 import { buildSystemPrompt, fallbackReply } from "@/lib/ai-prompt";
 import { questionContext } from "@/lib/ai-knowledge";
+import { clientIp, sameOrigin } from "@/lib/request";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/seo";
 
 /**
@@ -106,25 +107,6 @@ function retryAfter(ip: string): number {
     for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOWS[WINDOWS.length - 1].ms)) hits.delete(k);
   }
   return 0;
-}
-
-function clientIp(req: Request): string {
-  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
-}
-
-/** Browsers send Origin on POST; it must be this site (or the dev/preview host serving it). */
-function sameOrigin(req: Request): boolean {
-  if (req.headers.get("sec-fetch-site") === "cross-site") return false;
-  const origin = req.headers.get("origin");
-  if (!origin) return process.env.NODE_ENV !== "production";
-  try {
-    const host = new URL(origin).host;
-    const allowed = new Set([new URL(SITE_URL).host, req.headers.get("host") ?? "", process.env.VERCEL_URL ?? ""]);
-    allowed.add(new URL(SITE_URL).host.replace(/^www\./, ""));
-    return allowed.has(host);
-  } catch {
-    return false;
-  }
 }
 
 /* -------------------------------------------------------------- providers */

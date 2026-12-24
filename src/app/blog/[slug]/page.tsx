@@ -1,13 +1,18 @@
+import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Markdown from "react-markdown";
+import Markdown, { type Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { highlight } from "sugar-high";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import AlertRouting from "@/components/figures/AlertRouting";
+import ConnectionTax from "@/components/figures/ConnectionTax";
 import CopyLink from "@/components/blog/CopyLink";
 import ShareLinks from "@/components/ui/share-links";
+import TryIt from "@/components/tools/TryIt";
+import TeamMemberCard from "@/components/ui/team-member-card";
 import blogContent from "@/data/blog-content.json";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, sourceLabel, topicOf, hrefOf } from "@/lib/blog";
 import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
@@ -16,6 +21,41 @@ type Props = { params: Promise<{ slug: string }> };
 
 const CONTENT = new Map((blogContent.posts as { slug: string; content: string }[]).map((p) => [p.slug, p.content]));
 const findPost = (slug: string) => POSTS.find((p) => slugOf(p) === slug && !p.comingSoon);
+
+const MARKDOWN: Options = {
+  remarkPlugins: [remarkGfm],
+  components: {
+    h1: ({ children }) => <h2>{children}</h2>,
+    a: ({ href, children }) => (
+      <a href={href} {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        {children}
+      </a>
+    ),
+    // focusable, so a keyboard can scroll a long line sideways
+    table: ({ children }) => (
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
+        <table className="!table">{children}</table>
+      </div>
+    ),
+    pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+    code: ({ className, children }) => {
+      const text = String(children ?? "");
+      const block = /language-/.test(className ?? "") || text.includes("\n");
+      if (!block) return <code>{children}</code>;
+      return <code dangerouslySetInnerHTML={{ __html: highlight(text.replace(/\n$/, "")) }} />;
+    },
+    img: ({ src, alt }) => (
+      // eslint-disable-next-line @next/next/no-img-element -- markdown images keep their own size
+      <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} loading="lazy" decoding="async" />
+    ),
+  },
+};
+
+/** Essays with a figure that works: where it goes (just before this heading) and what it is. */
+const FIGURES: Record<string, { before: string; Working: ComponentType }> = {
+  "the-hpa-connection-tax-why-horizontal-scaling-is-crashing-your-database": { before: "\n## Implementation", Working: ConnectionTax },
+  "observability-oncall-actually-uses": { before: "\n## Three things that went wrong", Working: AlertRouting },
+};
 
 export const dynamicParams = false;
 
@@ -52,6 +92,10 @@ export default async function PostPage({ params }: Props) {
   if (!post || !content) notFound();
   const url = `${SITE_URL}/blog/${slug}`;
   const topic = topicOf(post);
+  const figure = FIGURES[slug];
+  const cut = figure ? content.indexOf(figure.before) : -1;
+  const [first, rest] = cut < 0 ? [content, ""] : [content.slice(0, cut), content.slice(cut)];
+  const Working = figure?.Working;
   const more = relatedPosts(post, 3).filter((p) => !p.comingSoon);
 
   return (
@@ -86,7 +130,10 @@ export default async function PostPage({ params }: Props) {
 
       {/* the article opens on a title panel, with the byline as a strip of panels under it */}
       <header className="container-page max-w-[56rem] pb-10 pt-24 sm:pt-28">
-        <Link href="/blog" className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink">
+        <Link
+          href="/blog"
+          className="-ml-1 mb-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-1 text-sm font-medium text-ink-2 hover:text-ink"
+        >
           <ArrowLeft className="size-4" aria-hidden /> All writing
         </Link>
         <div className="manga-sheet sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -118,47 +165,29 @@ export default async function PostPage({ params }: Props) {
 
       <div className="container-page max-w-[52rem]">
         <div id="article-body" className="prose-site max-w-none">
-          <Markdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              h1: ({ children }) => <h2>{children}</h2>,
-              a: ({ href, children }) => (
-                <a href={href} {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  {children}
-                </a>
-              ),
-              // focusable, so a keyboard can scroll a long line sideways
-              table: ({ children }) => (
-                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
-                  <table className="!table">{children}</table>
-                </div>
-              ),
-              pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
-              code: ({ className, children }) => {
-                const text = String(children ?? "");
-                const block = /language-/.test(className ?? "") || text.includes("\n");
-                if (!block) return <code>{children}</code>;
-                return <code dangerouslySetInnerHTML={{ __html: highlight(text.replace(/\n$/, "")) }} />;
-              },
-              img: ({ src, alt }) => (
-                // eslint-disable-next-line @next/next/no-img-element -- markdown images keep their own size
-                <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} loading="lazy" decoding="async" />
-              ),
-            }}
-          >
-            {content}
-          </Markdown>
+          <Markdown {...MARKDOWN}>{first}</Markdown>
+          {Working && rest && (
+            <>
+              <Working />
+              <Markdown {...MARKDOWN}>{rest}</Markdown>
+            </>
+          )}
         </div>
 
         <footer className="mt-16 border-t-2 border-frame pt-8">
           {post.canonicalUrl && (
             <p className="narration mb-8 max-w-xl">
               Originally published on {post.source}.{" "}
-              <a href={post.canonicalUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-4">
+              <a
+                href={post.canonicalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-accent underline underline-offset-4"
+              >
                 Read it there
                 <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              {" "}to clap, comment or follow.
+              </a>{" "}
+              to clap, comment or follow.
             </p>
           )}
           <ul className="flex flex-wrap gap-2" aria-label="Tags">
@@ -169,20 +198,23 @@ export default async function PostPage({ params }: Props) {
             ))}
           </ul>
           <ShareLinks url={url} title={post.title} label="Share this article" className="mt-8" />
-          <div className="comic-panel mt-10 rounded-md bg-panel p-6 sm:p-8">
-            <p className="comic-caption">Written by</p>
-            <p className="display mt-4 text-2xl">Sahil Bansal</p>
-            <p className="mt-2 max-w-xl text-ink-2">
-              {JOB_TITLE} in Gurugram, India. I build AWS platforms with Terraform and Kubernetes, and write about what production teaches me.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/about" className="btn-ghost">
-                About me
-              </Link>
+          <TryIt path={`/blog/${slug}`} className="mt-14" />
+          <div className="mt-14">
+            <p className="comic-caption mb-6">Written by</p>
+            <TeamMemberCard
+              jobPosition={`${JOB_TITLE}, Gurugram`}
+              firstName="Sahil"
+              lastName="Bansal"
+              imageUrl="/img/sahil3.jpeg"
+              imageAlt="Sahil Bansal in a maroon blazer, looking away from the camera against a blue sky"
+              description="I build AWS platforms with Terraform and Kubernetes, and write about what production teaches me."
+              href="/about"
+              linkLabel="About Sahil Bansal"
+            >
               <Link href="/contact" className="btn-primary">
                 Get in touch
               </Link>
-            </div>
+            </TeamMemberCard>
           </div>
         </footer>
       </div>

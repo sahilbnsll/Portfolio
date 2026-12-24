@@ -9,6 +9,7 @@ import {
   money,
   PRICE,
   range,
+  REGIONS,
   totalOf,
   year,
   type LeverId,
@@ -70,7 +71,7 @@ describe("AWS savings estimator", () => {
     };
     expect(lever(i, "spot").high).toBeCloseTo(10_000 * 0.4 * 0.7);
     // steady is cut to the 60% that isn't interruptible
-    expect(lever(i, "commitments").high).toBeCloseTo(10_000 * 0.6 * 0.9 * COMMIT.ec2);
+    expect(lever(i, "commitments").high).toBeCloseTo(10_000 * 0.6 * 0.9 * REGIONS["us-east-1"].commit.ec2);
   });
 
   it("prices counted things exactly", () => {
@@ -80,7 +81,7 @@ describe("AWS savings estimator", () => {
       counts: { natS3Gb: 2000, gp2Gb: 5000, eksExtended: 1 },
     };
     for (const [id, usd] of [
-      ["endpoints", 2000 * PRICE.natGb],
+      ["endpoints", 2000 * REGIONS["us-east-1"].natGb],
       ["gp3", 5000 * 0.02],
       ["extended", 0.5 * HOURS],
     ] as const) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Image from "@/components/ui/image";
+import { Quote } from "@/components/ui/dot-pattern-1";
 import PageHeader from "@/components/PageHeader";
 import CharacterSheet from "@/components/about/CharacterSheet";
 import CareerWalk from "@/components/about/CareerWalk";
@@ -78,6 +79,19 @@ export default function AboutPage() {
       <CharacterSheet portrait={PHOTOS.find((p) => p.src === "/img/sahil11.jpeg") ?? lead} />
 
       <CareerWalk />
+
+      <div className="container-page pb-20">
+        <Quote
+          lead="The lesson I repeat most"
+          source={
+            <Link href="/blog/observability-oncall-actually-uses" className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
+              From the essay on observability
+            </Link>
+          }
+        >
+          An alert route you haven&apos;t tested is <span className="italic text-accent">an alert you don&apos;t have.</span>
+        </Quote>
+      </div>
 
       <section id="principles" aria-labelledby="principles-title" className="bg-night py-20 text-night-ink">
         <div className="container-page">

@@ -1,17 +1,17 @@
-/* The Work page's bookshelf (Shelf.tsx). Phones and tablets: shelf, open book, shelf. From 1024px:
+/* The Writing page's bookshelf (Shelf.tsx). Phones and tablets: shelf, open book, shelf. From 1024px:
    both shelves on the left, the open book beside them. Only transforms move. */
 .shelves {
   --row: 212px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "production" "book" "side";
+  grid-template-areas: "top" "book" "bottom";
   gap: 2rem;
 }
-.shelf-production {
-  grid-area: production;
+.shelf-top {
+  grid-area: top;
 }
-.shelf-side {
-  grid-area: side;
+.shelf-bottom {
+  grid-area: bottom;
 }
 .shelf-label {
   margin-bottom: 0.6rem;
@@ -98,6 +98,10 @@
   background: transparent;
   color: rgb(var(--ink-2));
 }
+.spine:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
 .spine:focus-visible {
   z-index: 1;
   outline: 3px solid rgb(var(--accent));
@@ -122,7 +126,7 @@
   --from-x: 0px;
   --from-y: -36px;
 }
-.book[data-row="side"] {
+.book[data-row="bottom"] {
   --from-y: 36px;
 }
 .book-cover {
@@ -132,44 +136,70 @@
   margin-left: 12px;
   overflow: hidden;
   border: 3px solid rgb(var(--frame));
-  background: rgb(var(--ink));
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
   rotate: -1.6deg;
   /* the pages, showing under the cover */
   box-shadow:
     -12px 10px 0 -3px rgb(var(--panel)),
     -12px 10px 0 0 rgb(var(--frame));
 }
-.book-cover .comic-caption {
+.book-cover[data-tone="ink"] {
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+}
+.book-cover[data-tone="accent"] {
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+}
+.book-cover[data-tone="tone"] {
+  background: rgb(var(--panel));
+}
+.book-print {
   position: absolute;
-  left: 12px;
-  top: 12px;
-  background: rgb(var(--paper));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  inset: 45% 0 0;
+  opacity: 0.55;
 }
-.book-figure {
-  position: relative;
-  width: fit-content;
-  margin: -0.5em 0 0 0.35em;
-  font-size: clamp(3.25rem, 15vw, 4.25rem);
-  rotate: -3deg;
-  transform-origin: left center;
-  pointer-events: none;
-  /* units keep their case: ms, not MS */
-  text-transform: none;
+.book-icon svg {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1rem;
+  width: 3.75rem;
+  height: 3.75rem;
+  stroke-width: 1.25;
 }
-.book-label {
-  margin: 0.6rem 0 0 1rem;
-  font-weight: 700;
-}
-.book-title {
-  margin-top: 1rem;
-  font-size: clamp(1.65rem, 6vw, 2rem);
+.book-cover-title {
+  position: absolute;
+  inset: 1.25rem 1.4rem auto;
+  font-size: clamp(1.55rem, 6.2vw, 2rem);
   line-height: 1.06;
   text-wrap: balance;
 }
+.book-by {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.book-new {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 4.9rem;
+  font-size: 2.25rem;
+  rotate: -8deg;
+}
+.book-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1.75rem 0 0;
+  font-size: 0.875rem;
+  color: rgb(var(--ink-2));
+}
 .book-summary {
-  margin: 0.5rem 0 1.15rem;
+  margin: 0.9rem 0 1.25rem;
   max-width: 60ch;
   line-height: 1.5;
   color: rgb(var(--ink-2));
@@ -196,7 +226,7 @@
   transition-duration: 0.06s;
 }
 @media (hover: hover) {
-  .spine:hover,
+  .spine:enabled:hover,
   .spine[aria-selected="true"] {
     translate: 0 -10px;
   }
@@ -237,18 +267,15 @@
   .book {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: 2rem;
     align-items: start;
   }
   .book-cover {
     grid-row: 1 / -1;
   }
-  .book-figure {
-    margin: 0;
-  }
-  .book-label {
-    margin-left: 0;
+  .book-meta {
+    margin-top: 0;
   }
   .book-read {
     justify-self: start;
@@ -258,7 +285,7 @@
   .shelves {
     grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    grid-template-areas: "production book" "side book";
+    grid-template-areas: "top book" "bottom book";
     gap: 1.5rem clamp(2.25rem, 4vw, 3.5rem);
   }
   .book-stack {
@@ -282,7 +309,7 @@
   .book[data-pulled] .book-cover {
     animation: book-pull 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .book[data-pulled] .book-figure {
+  .book[data-pulled] .book-new {
     animation: book-stamp 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
   }
 }

@@ -184,6 +184,11 @@ html.eh-skip .eh-hero {
   align-items: center;
   gap: 4px;
 }
+.eh-nav-switch {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
 .eh-nav-status {
   display: none;
 }
@@ -358,7 +363,7 @@ html.eh-skip .eh-hero {
 .eh-cta:focus-visible::before {
   transform: scale(14);
 }
-@media (max-width: 1023px) {
+@media (max-width: 1239px) {
   .eh-nav .eh-cta {
     gap: 0;
     padding: 4px;

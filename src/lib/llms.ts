@@ -110,6 +110,12 @@ function pages(): string[] {
     `- [Uses](${SITE_URL}/uses): the tools he works with and how this site is built and tested`,
     `- [AWS savings estimator](${SITE_URL}/aws-savings): reads an AWS bill in the browser and writes a step-by-step savings plan, with the commands to carry it out`,
     `- [Incidents](${SITE_URL}/incidents): a written postmortem and the incidents from every case study, by severity`,
+    `- [You're on call](${SITE_URL}/on-call): his first written postmortem as a playable incident, with graphs, logs and a score`,
+    `- [Downtime calculator](${SITE_URL}/downtime): turns an uptime target into minutes of downtime and their cost`,
+    `- [Recruiter mode](${SITE_URL}/recruiter): screening facts, results with proof, skill depth, references and interview answers on one page`,
+    `- [Job match](${SITE_URL}/job-match): compares a pasted job description with Sahil's work, with proof and gaps`,
+    `- [Break the system](${SITE_URL}/break-it): an interactive model of a two-zone cloud platform that visitors can break`,
+    `- [Terraform plan checker](${SITE_URL}/terraform-plan): reads a Terraform plan in the browser and flags data loss, public exposure, broad access and outages`,
     `- [Status](${SITE_URL}/status): live checks, recent production deploys and the site's speed budgets`,
     "",
   ];

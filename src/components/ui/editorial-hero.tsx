@@ -41,6 +41,9 @@ import type { MotionStyle } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SocialPeek, type Platform } from "@/components/ui/social-peek";
+import RecruiterNote from "@/components/recruiter/RecruiterNote";
+import RecruiterSwitch from "@/components/recruiter/RecruiterSwitch";
+import SearchButton from "@/components/search/SearchButton";
 import TerminalToggle from "@/components/TerminalToggle";
 import { optimizedImageUrl } from "@/lib/image-loader";
 import "./editorial-hero.css";
@@ -1365,8 +1368,9 @@ export default function EditorialHero(props: EditorialHeroProps) {
         {cursorOn && <InkCursor />}
         <Splash name={name} roles={roles} />
 
-        <header className="eh-wrap max-md:hidden">
+        <header className="eh-wrap relative z-20 max-md:hidden">
           <nav aria-label="Home" className="eh-nav">
+            <RecruiterSwitch side="left" className="eh-nav-switch lg:!hidden" />
             <p className="eh-nav-status eh-anim eh-fade" style={d(0.5)}>
               <span aria-hidden className="eh-dot" />
               {status.label}
@@ -1399,7 +1403,9 @@ export default function EditorialHero(props: EditorialHeroProps) {
               ))}
             </ul>
             <div className="eh-nav-end eh-anim eh-rise" style={d(0.4)}>
+              <SearchButton />
               <TerminalToggle />
+              <RecruiterSwitch className="max-lg:hidden" />
               <ThemeToggle />
               <InkButton item={nav.cta} />
             </div>
@@ -1454,6 +1460,7 @@ export default function EditorialHero(props: EditorialHeroProps) {
                   {actions.secondary.label}
                 </a>
               </div>
+              <RecruiterNote className="eh-anim eh-rise mt-4 lg:hidden" />
               <ul aria-label="Elsewhere" className="eh-socials">
                 {socials.map((s, i) => (
                   <Fragment key={s.href}>
