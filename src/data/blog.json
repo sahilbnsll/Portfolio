@@ -236,7 +236,9 @@
     {
       "title": "Everything Docker!!",
       "spine": "Everything Docker",
+      "seoTitle": "Docker Explained: Basics to Multi-Stage Builds",
       "description": "From Basic Containers to Multi-Stage Builds",
+      "seoDescription": "A beginner's guide to Docker by Sahil Bansal: images and containers, ports, the common Dockerfile commands, and multi-stage builds.",
       "date": "2026-02-26",
       "topic": "kubernetes",
       "tags": [
@@ -325,6 +327,7 @@
       "title": "Setting Up Seq Logging Alerts Across Multiple Channels",
       "spine": "Seq Alerts",
       "description": "How to set up Seq logging alerts across multiple channels",
+      "seoDescription": "Set up Seq alerts step by step: pick the events that matter, add alert actions, test them, and send them to email and Microsoft Teams.",
       "date": "2023-11-29",
       "topic": "observability",
       "tags": [
@@ -348,6 +351,7 @@
       "title": "Access Jenkins running on EC2 with only private IP on web",
       "spine": "Private Jenkins",
       "description": "How to access Jenkins running on EC2 with only private IP on web",
+      "seoDescription": "Reach Jenkins on a private EC2 instance from your browser by putting an internet-facing Application Load Balancer and a target group in front of it.",
       "date": "2023-11-28",
       "topic": "cicd",
       "tags": [

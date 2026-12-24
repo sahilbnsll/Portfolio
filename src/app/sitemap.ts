@@ -23,7 +23,7 @@ const newestProjectDate = parsedProjects.projects
   .sort()
   .pop();
 // When pages without dated content last changed: the redesign rewrote all of them on 2026-12-09.
-const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-23", status: "2026-12-24", savings: "2026-12-24", tools: "2026-12-24", incidents: "2026-12-10", resume: "2026-12-10", contact: "2026-12-17", about: "2026-12-24", legal: "2026-12-24", home: "2026-12-23" };
+const PAGE_UPDATED = { now: "2026-12-10", uses: "2026-12-23", status: "2026-12-24", savings: "2026-12-24", tools: "2026-12-24", incidents: "2026-12-10", resume: "2026-12-10", contact: "2026-12-17", about: "2026-12-24", legal: "2026-12-24", home: "2026-12-24" };
 
 const newestOf = (...dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().pop();
@@ -63,7 +63,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/terraform-plan`, lastModified: new Date(PAGE_UPDATED.tools), changeFrequency: "monthly", priority: 0.6 },
     ...["privacy", "terms", "cookies"].map((p) => ({
       url: `${SITE_URL}/${p}`,
-      lastModified: new Date(p === "terms" ? "2026-12-09" : PAGE_UPDATED.legal),
+      lastModified: new Date(PAGE_UPDATED.legal),
       changeFrequency: "yearly" as const,
       priority: 0.2,
     })),

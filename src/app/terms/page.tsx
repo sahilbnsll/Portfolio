@@ -10,12 +10,13 @@ export default function TermsPage() {
       path="/terms"
       eyebrow="Terms"
       title="Terms of use"
-      updated="9 December 2026"
+      updated="24 December 2026"
       summary={
         <ul className="list-disc space-y-2 pl-5">
           <li>This is a personal portfolio. Read it, share links to it, quote it with credit.</li>
           <li>The writing and case studies are mine; please don&apos;t republish them as your own.</li>
           <li>The AI assistant can be wrong. Treat its answers as a starting point, not a commitment from me.</li>
+          <li>What you draw on the wall stays yours. Sending it lets me show it here, and I choose what goes up.</li>
           <li>Don&apos;t abuse the contact form, the assistant or the site.</li>
         </ul>
       }
@@ -46,9 +47,27 @@ export default function TermsPage() {
       </p>
       <p>Do not use the assistant to generate content unrelated to this site, to probe or attack the service, or to submit anything unlawful.</p>
 
+      <h2 id="wall">Drawings on the wall</h2>
+      <p>
+        What you draw stays yours. By sending it you let me show it on this site with the name you signed: on the wall, on the home page, on a page
+        of its own, and in the picture that appears when someone shares a link. Anyone can look at it and pass it on.
+      </p>
+      <ul>
+        <li>Send only what you made, or are allowed to share.</li>
+        <li>Nothing hateful, sexual, threatening or unlawful, no advertising, and nobody&apos;s private details.</li>
+        <li>I look at each drawing first, choose what goes up, and may take any of them down. Ask me and I will remove yours.</li>
+      </ul>
+
+      <h2>The calculators and checkers</h2>
+      <p>
+        The AWS savings estimator, the downtime calculator, the Terraform plan checker and the job match work from what you enter and from general
+        rules and public prices, which change. Their results are estimates, not professional advice, and a checker can miss things. Check before you
+        change, buy or decide anything because of them.
+      </p>
+
       <h2>Acceptable use</h2>
       <ul>
-        <li>Don&apos;t send spam, automated or bulk messages through the contact form.</li>
+        <li>Don&apos;t send spam, automated or bulk messages or drawings.</li>
         <li>Don&apos;t try to break, overload, scrape at scale or gain unauthorised access to the site or the services behind it.</li>
         <li>Don&apos;t use the site to break the law or harm anyone.</li>
       </ul>

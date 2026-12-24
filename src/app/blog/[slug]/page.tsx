@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     title,
     absoluteTitle: title.length + " | Sahil Bansal".length > 62,
-    description: metaDescription(post.description, [
+    description: metaDescription(post.seoDescription ?? post.description, [
       `${post.readingTime ? `A ${post.readingTime}-minute read` : "An article"} by Sahil Bansal, ${JOB_TITLE}.`,
       `By Sahil Bansal, ${JOB_TITLE}.`,
     ]),

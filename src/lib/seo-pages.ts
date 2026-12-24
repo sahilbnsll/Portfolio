@@ -51,7 +51,7 @@ export const PAGES = {
     path: "/terms",
     title: "Terms of Use",
     description:
-      "The terms for using sahilbansal.net: who owns its content and code samples, what the AI assistant can and cannot promise, and how the contact form is used.",
+      "The terms for using sahilbansal.net: who owns its content, what the AI assistant and the calculators can promise, and the rules for drawings on the wall.",
   },
   cookies: {
     path: "/cookies",

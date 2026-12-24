@@ -18,6 +18,8 @@ export interface Post {
   title: string;
   /** A shorter title for search results and the browser tab, when `title` runs past ~60 characters. */
   seoTitle?: string;
+  /** For search results and share cards, when the description says too little on its own. */
+  seoDescription?: string;
   /** Short name for its spine on the Writing page's bookshelf. */
   spine: string;
   description: string;

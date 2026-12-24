@@ -439,7 +439,7 @@ const PAGE_NOTES: { path: string; title: string; names: string[]; keywords: stri
     title: "The wall",
     names: ["the wall", "drawing wall", "guestbook"],
     keywords: ["draw", "drawing", "panel", "sketch"],
-    text: "Visitors draw one manga panel and leave it on the site, signed or not. Sahil looks at each one before it goes up, usually within a day or two. Panels that are up can be given a heart, watched being drawn, and shared.",
+    text: "Visitors draw one manga panel and leave it on the site, signed or not. Sahil looks at each one before it goes up, usually within a day or two. The newest three that are up also show on the home page. Panels that are up can be given a heart, watched being drawn, and shared. What a visitor draws stays theirs; the rules are in the [terms](/terms).",
   },
   {
     path: "/stamps",
@@ -453,7 +453,7 @@ const PAGE_NOTES: { path: string; title: string; names: string[]; keywords: stri
     title: "Privacy on this site",
     names: ["privacy", "cookies", "tracking", "my data", "do you store", "gdpr"],
     keywords: ["data", "stored", "store", "analytics", "delete"],
-    text: "No accounts, ads or tracking cookies. Chat messages go to an AI provider to write the answer and are not saved on this site's servers, unless the visitor presses the button that passes a question on to Sahil (kept up to 90 days, without a name). Letters go to Sahil's inbox. Drawings are stored until taken down. Everything else is daily totals with no visitor in them. Details: [Privacy policy](/privacy).",
+    text: "No accounts, ads or tracking cookies. Chat messages go to an AI provider to write the answer and are not saved on this site's servers, unless the visitor presses the button that passes a question on to Sahil (kept up to 90 days, without a name). Letters go to Sahil's inbox. Drawings are stored until taken down, and public once Sahil approves them. Everything else is daily totals with no visitor in them. Details: [Privacy policy](/privacy).",
   },
 ];
 const pageNote = (n: (typeof PAGE_NOTES)[number]): KnowledgeSection => ({

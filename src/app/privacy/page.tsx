@@ -79,11 +79,13 @@ export default function PrivacyPage() {
         when you leave the page.
       </p>
 
-      <h3>When you draw on the wall</h3>
+      <h3 id="wall">When you draw on the wall</h3>
       <p>
         A drawing you put on the wall is stored in a database at <a href="https://supabase.com/privacy">Supabase</a>, with the name you signed
-        it with, if any, and the time. I look at it before it goes up, and then anyone can see it. Your IP address is used briefly, in memory, to
-        limit how many drawings one connection can send; it is not stored. Ask me and I will take yours down and delete it.
+        it with, if any, and the time. Until I approve it, only I can see it. Once it is up, anyone can: on the wall, on the home page while it is one of
+        the newest, on a page of its own, and in the picture that appears when a link is shared. Your IP address is used briefly, in memory, to
+        limit how many drawings one connection can send; it is not stored. Ask me and I will take yours down and delete it; a copy may
+        linger in caches for a while, and in places where someone already shared it. The <a href="/terms#wall">terms</a> say what may go up.
       </p>
       <p>
         A heart on a drawing, or &ldquo;This helped&rdquo; at the end of an essay or case study, adds one to a number at Supabase. Which ones you

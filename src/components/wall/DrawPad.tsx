@@ -417,7 +417,17 @@ export default function DrawPad({ open }: { open: boolean }) {
               <button type="submit" disabled={state === "sending"} className="btn-primary w-full justify-center disabled:opacity-60">
                 {state === "sending" ? "Sending…" : "Put it on the wall"}
               </button>
-              <p className="text-sm text-ink-2">I look at each one first.</p>
+              <p className="text-sm text-ink-2">
+                I look at each one first. Once it&apos;s up, anyone can see it.{" "}
+                <a href="/terms#wall" target="_blank" className="underline underline-offset-4 hover:text-accent">
+                  The rules<span className="sr-only"> (opens in a new tab)</span>
+                </a>{" "}
+                and{" "}
+                <a href="/privacy#wall" target="_blank" className="underline underline-offset-4 hover:text-accent">
+                  what&apos;s kept<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                .
+              </p>
             </>
           ) : (
             <p className="leading-relaxed text-ink-2">The wall opens soon. Until then, draw all you like and save it for yourself.</p>
