@@ -1,0 +1,63 @@
+/* Long-form text: blog posts, case studies, policies. */
+/* (:where, so max-w-none and the like still win) */
+:where(.prose-site) {
+  @apply max-w-prose text-[1.0625rem] leading-[1.75] text-ink;
+}
+.prose-site h2 {
+  @apply mt-14 text-3xl;
+}
+/* a short inked rule over each section of an article, like a panel border */
+.prose-site h2::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-bottom: 1rem;
+  background: rgb(var(--accent));
+  box-shadow: 3px 3px 0 rgb(var(--shade));
+}
+.prose-site h3 {
+  @apply mt-8 text-lg font-semibold;
+}
+/* buttons inside prose keep their own look */
+.prose-site a:not(.btn-primary, .btn-accent, .btn-ghost, .chip) {
+  @apply text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
+  /* a bare URL is one long word: let it break rather than push the page sideways */
+  overflow-wrap: anywhere;
+}
+.prose-site ul,
+.prose-site ol {
+  @apply space-y-2 pl-5;
+}
+.prose-site ul {
+  list-style: disc;
+}
+.prose-site ol {
+  list-style: decimal;
+}
+.prose-site li::marker {
+  color: rgb(var(--ink-3));
+}
+/* quotes are speech bubbles */
+.prose-site blockquote {
+  @apply italic text-ink;
+}
+.prose-site code:not(pre code) {
+  @apply rounded-sm border border-frame/25 bg-panel px-1.5 py-0.5 font-mono text-[0.875em];
+  overflow-wrap: anywhere;
+}
+/* long lines scroll inside the block (it takes focus for the keyboard), never the page */
+.prose-site pre {
+  @apply max-w-full overflow-x-auto overscroll-x-contain rounded-md bg-night p-5 font-mono text-[0.85rem] leading-relaxed text-night-ink;
+}
+.prose-site pre:focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+/* wide tables scroll sideways on phones */
+.prose-site table {
+  @apply block w-full max-w-full overflow-x-auto border-collapse text-sm;
+}
+.prose-site th,
+.prose-site td {
+  @apply border-b border-line px-3 py-2 text-left align-top;
+}

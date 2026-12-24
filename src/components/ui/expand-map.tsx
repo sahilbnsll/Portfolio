@@ -41,6 +41,8 @@ export type LocationMapProps = {
   /** Where exactly, shown once the map is opened on the street-level view. */
   area?: string;
   coordinates?: string;
+  /** The banner that opens the home page: taller, wider, and it shows more of the city. */
+  wide?: boolean;
   className?: string;
 };
 
@@ -48,6 +50,7 @@ export function LocationMap({
   location = "Gurugram, India",
   area = "Sector 72, Gurugram",
   coordinates = "28.42° N, 77.03° E",
+  wide = false,
   className,
 }: LocationMapProps) {
   const reduce = useReducedMotion() ?? false;
@@ -85,9 +88,15 @@ export function LocationMap({
         aria-label={`${open ? area : location}, ${coordinates}. ${open ? "Close" : "Open"} the map`}
         onClick={() => setOpen((v) => !v)}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={{ height: open ? 440 : 168 }}
+        initial={false}
+        animate={{ height: wide ? (open ? 520 : 300) : open ? 440 : 168 }}
         transition={spring}
-        className="group relative block w-full overflow-hidden rounded-md border-2 border-[#15171A] bg-panel text-left text-ink shadow-[5px_5px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        className={cn(
+          "group relative block w-full overflow-hidden rounded-md bg-panel text-left text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4",
+          wide
+            ? "border-[3px] border-frame shadow-[7px_7px_0_rgb(var(--shade))] focus-visible:outline-accent"
+            : "border-2 border-[#15171a] shadow-[5px_5px_0_#15171a] focus-visible:outline-white",
+        )}
       >
         {/* the streets, printed like a manga background plate */}
         {/* closed: the city. Opened: the camera dives from the city into the streets of Sector 72
@@ -95,8 +104,15 @@ export function LocationMap({
             inverted in the dark theme) */}
         <motion.span
           aria-hidden
-          className="manga-photo absolute inset-0 bg-[url('/img/map-light.webp')] bg-cover bg-center dark:bg-[url('/img/map-dark.webp')]"
-          animate={{ scale: open ? 2.6 : 1.35, opacity: open ? 0 : 1 }}
+          className={cn(
+            "absolute inset-0 bg-cover bg-center",
+            // the banner is big enough to show the roads, so it is printed from the night map, inked
+            wide
+              ? "bg-[url('/img/map-dark.webp')] [filter:grayscale(1)_brightness(2.9)_contrast(1.3)_invert(1)] dark:[filter:grayscale(1)_brightness(2.1)_contrast(1.15)]"
+              : "manga-photo bg-[url('/img/map-light.webp')] dark:bg-[url('/img/map-dark.webp')]",
+          )}
+          initial={false}
+          animate={{ scale: open ? 2.6 : wide ? 1.02 : 1.35, opacity: open ? 0 : 1 }}
           transition={reduce ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         />
         <motion.span
@@ -142,7 +158,7 @@ export function LocationMap({
             ) : (
               <motion.span
                 key="dot"
-                className="absolute -left-2 -top-2 block size-4 rounded-full border-[3px] border-[#15171A] bg-accent"
+                className="absolute -left-2 -top-2 block size-4 rounded-full border-[3px] border-[#15171a] bg-accent"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
@@ -158,7 +174,7 @@ export function LocationMap({
             {IST.format(now).toUpperCase()} IST
           </span>
         )}
-        <span className="absolute bottom-3 left-3 z-10 max-w-[75%] border-2 border-frame bg-paper px-2.5 py-1.5 shadow-[3px_3px_0_rgb(var(--shade))]">
+        <span className={cn("absolute left-3 z-10 max-w-[75%]", wide ? "bottom-6" : "bottom-3")}><span className="block border-2 border-frame bg-paper px-2.5 py-1.5 shadow-[3px_3px_0_rgb(var(--shade))]">
           <motion.span className="block text-sm font-semibold leading-tight" animate={{ x: hovered && !reduce ? 3 : 0 }}>
             {open ? (
               <>
@@ -181,17 +197,20 @@ export function LocationMap({
               </motion.span>
             )}
           </AnimatePresence>
-        </span>
+        </span></span>
         <span
           aria-hidden
-          className="absolute bottom-3 right-3 z-10 bg-ink px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          className={cn(
+            "absolute z-10 bg-ink px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-paper transition-opacity",
+            wide ? "left-1/2 top-3 -translate-x-1/2 max-md:hidden" : "bottom-3 right-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+          )}
         >
           {open ? "Click to close" : "Click to open"}
         </span>
-        {open && (
-          <span className="absolute bottom-0 right-0 z-10 bg-paper/80 px-1 font-mono text-[0.55rem] text-ink-2">
+        {(open || wide) && (
+          <span className={cn("absolute z-10", wide ? "bottom-0 left-0" : "bottom-0 right-0")}><span className=" bg-paper/90 px-1 font-mono text-[0.55rem] text-ink-2">
             © OpenStreetMap contributors
-          </span>
+          </span></span>
         )}
       </motion.button>
     </div>

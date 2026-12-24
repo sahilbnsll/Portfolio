@@ -5,6 +5,9 @@ import { Quote } from "@/components/ui/dot-pattern-1";
 import PageHeader from "@/components/PageHeader";
 import CharacterSheet from "@/components/about/CharacterSheet";
 import CareerWalk from "@/components/about/CareerWalk";
+import PlayOnce from "@/components/about/PlayOnce";
+import { VISUALS } from "@/components/about/PrincipleVisuals";
+import WhyDevops from "@/components/about/WhyDevops";
 import { Engagement } from "@/components/home/Services";
 import "@/components/home/chapters.css"; // Engagement is styled there
 import JsonLd from "@/components/JsonLd";
@@ -14,6 +17,7 @@ import educationData from "@/data/education.json";
 import certificationsData from "@/data/certifications.json";
 import { metadataFor } from "@/lib/seo-pages";
 import { breadcrumbSchema, profilePageSchema } from "@/lib/seo";
+import "@/app/prose.css";
 
 export const metadata = metadataFor("about");
 
@@ -76,6 +80,8 @@ export default function AboutPage() {
         </figure>
       </section>
 
+      <WhyDevops />
+
       <CharacterSheet portrait={PHOTOS.find((p) => p.src === "/img/sahil11.jpeg") ?? lead} />
 
       <CareerWalk />
@@ -96,17 +102,26 @@ export default function AboutPage() {
       <section id="principles" aria-labelledby="principles-title" className="bg-night py-20 text-night-ink">
         <div className="container-page">
           <p className="comic-caption comic-caption-light mb-6">How I work</p>
-          <h2 id="principles-title" className="display mb-12 max-w-3xl text-[clamp(2.2rem,5vw,3.75rem)]">
+          <h2 id="principles-title" className="display mb-12 max-w-3xl text-[clamp(2.2rem,5vw,4rem)]">
             Four defaults <span className="italic text-[#fb923c]">I don&apos;t argue with myself about.</span>
           </h2>
           <ol className="grid gap-5 sm:grid-cols-2">
-            {PRINCIPLES.map((p, i) => (
-              <li key={p.id} className="rounded-md border-2 border-night-ink/85 bg-night p-8 shadow-[6px_6px_0_#fb923c] dark:border-frame dark:bg-panel">
+            {PRINCIPLES.map((p, i) => {
+              const Picture = VISUALS[p.id];
+              return (
+              <li key={p.id} className="border-2 border-night-ink/85 bg-night shadow-[6px_6px_0_#fb923c] dark:border-frame dark:bg-panel">
+                <PlayOnce className="relative h-60 overflow-hidden border-b-2 border-night-ink/85 bg-panel text-ink dark:border-frame">
+                  <div className="screentone absolute inset-0" />
+                  <div className="relative h-full"><Picture /></div>
+                </PlayOnce>
+                <div className="p-7">
                 <p className="inline-block bg-[#fb923c] px-2 py-0.5 font-mono text-xs font-semibold text-[#15171a]">Rule 0{i + 1}</p>
                 <h3 className="display mt-3 text-2xl">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-night-ink/75">{p.body}</p>
+                </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </section>

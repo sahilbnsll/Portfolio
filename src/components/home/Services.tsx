@@ -19,7 +19,7 @@ export function Services() {
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <div>
           <p className="comic-caption">Vol. IX — Services</p>
-          <h2 id="services-title" className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]">
+          <h2 id="services-title" className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]">
             Hire me for a fix, <span className="italic text-accent">or for the whole platform.</span>
           </h2>
         </div>
@@ -130,7 +130,7 @@ export function CompanyStrip({ companies }: { companies: { name: string; logo: s
                 href={c.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-[0.82rem] font-semibold text-ink-2 hover:text-ink"
+                className="group inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-[0.8rem] font-semibold text-ink-2 hover:text-ink"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- tiny, fixed-size logos from the resized copies */}
                 <img

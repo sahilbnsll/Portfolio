@@ -108,7 +108,7 @@ const MD: Components = {
     <strong className="font-semibold text-ink">{children}</strong>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-panel px-1 py-0.5 font-mono text-[0.82em]">
+    <code className="rounded bg-panel px-1 py-0.5 font-mono text-[0.85em]">
       {children}
     </code>
   ),
@@ -154,7 +154,7 @@ const Reply = memo(function Reply({
         <ChatActions actions={actions} onLeave={onLeave} onAsk={onAsk} />
       )}
       {m.stopped && !m.failed && (
-        <p className="mt-2 text-[0.72rem] text-ink-3">Stopped.</p>
+        <p className="mt-2 text-[0.7rem] text-ink-3">Stopped.</p>
       )}
     </div>
   );
@@ -328,7 +328,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
               ))}
             </div>
 
-            <p className="mt-auto text-[0.72rem] leading-snug text-ink-3">
+            <p className="mt-auto text-[0.7rem] leading-snug text-ink-3">
               Answers come from this portfolio and can be wrong. For anything
               that matters,{" "}
               <Link href="/contact" className="underline">

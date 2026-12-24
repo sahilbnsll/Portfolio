@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Eye } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * The header's readership meter: this week's readers on a small inked chip; open it for a panel
- * with the last 30 days drawn as inked bars, today in orange. Numbers come from /api/stats (Vercel
- * Web Analytics, cookieless). It loads once the page is idle, and hides itself when there is no data.
+ * The header's readership meter: the last 30 days' readers in a small pill; open it for a panel
+ * with those days drawn as inked bars, today in orange. Numbers come from /api/stats (Vercel Web
+ * Analytics, cookieless) once the page is idle. Without them the pill stays, and its panel says so.
  */
 
 type Day = { date: string; visitors: number; pageviews: number };
@@ -25,9 +25,10 @@ const fmtDay = (iso: string) => short.format(new Date(`${iso}T00:00:00Z`));
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 
 export default function ReaderMeter({ className }: { className?: string }) {
-  const [stats, setStats] = useState<Stats | null>(null);
+  // null: still loading; false: the server has no numbers to give
+  const [stats, setStats] = useState<Stats | null | false>(null);
   const [open, setOpen] = useState(false);
-  const [range, setRange] = useState<Range>("week");
+  const [range, setRange] = useState<Range>("month");
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
 
@@ -36,8 +37,8 @@ export default function ReaderMeter({ className }: { className?: string }) {
     const load = () =>
       fetch("/api/stats")
         .then((r) => (r.ok ? r.json() : null))
-        .then((s) => !gone && s?.available && setStats(s as Stats))
-        .catch(() => {});
+        .then((s) => !gone && setStats(s?.available ? (s as Stats) : false))
+        .catch(() => !gone && setStats(false));
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 3000 });
     else setTimeout(load, 1500);
@@ -59,14 +60,13 @@ export default function ReaderMeter({ className }: { className?: string }) {
     };
   }, [open]);
 
-  if (!stats) return null;
-
   const span = RANGES.find((r) => r.id === range)!;
-  const shown = stats.days.slice(-span.days);
+  const days = stats ? stats.days : [];
+  const shown = days.slice(-span.days);
   const visitors = shown.reduce((n, d) => n + d.visitors, 0);
   const views = shown.reduce((n, d) => n + d.pageviews, 0);
-  const max = Math.max(1, ...stats.days.map((d) => d.visitors));
-  const first = stats.days[0];
+  const max = Math.max(1, ...days.map((d) => d.visitors));
+  const first = days[0];
 
   return (
     <div ref={root} className={cn("relative", className)}>
@@ -75,15 +75,23 @@ export default function ReaderMeter({ className }: { className?: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={id}
-        aria-label={`${stats.week} readers this week. Show readership`}
-        title="Readers this week"
+        aria-label={stats ? `${stats.month} readers in the last 30 days. Show readership` : "Show readership"}
+        title="Readers in the last 30 days"
         className={cn(
-          "flex h-10 items-center gap-1.5 rounded-md px-2.5 text-ink-2 transition-colors hover:bg-panel hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
-          open && "bg-panel text-ink",
+          "group flex h-9 items-center gap-2 rounded-full px-1 text-ink transition-colors hover:bg-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+          open && "bg-panel",
         )}
       >
-        <Eye className="size-[18px]" aria-hidden />
-        <span className="font-mono text-xs font-semibold tabular-nums">{compact(stats.week)}</span>
+        <span className="grid size-7 place-items-center rounded-full bg-accent text-accent-ink">
+          <BarChart3 className="size-4" strokeWidth={2.25} aria-hidden />
+        </span>
+        <span className="hidden text-left leading-none xl:block">
+          <span className="block text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ink-2">Stats</span>
+          <span className="mt-0.5 block text-[0.8rem] font-bold">Readers</span>
+        </span>
+        <span className="min-w-11 rounded-full border-2 border-frame bg-paper px-2 py-0.5 text-center font-mono text-xs font-bold tabular-nums">
+          {stats ? compact(stats.month) : stats === null ? "···" : "–"}
+        </span>
       </button>
 
       {open && (
@@ -94,6 +102,12 @@ export default function ReaderMeter({ className }: { className?: string }) {
           className="reader-panel absolute right-0 top-[calc(100%+0.6rem)] z-[90] w-[min(23rem,calc(100vw-2rem))] border-2 border-frame glass-strong p-5 text-ink shadow-[6px_6px_0_rgb(var(--shade))]"
         >
           <p className="comic-caption">Readership</p>
+          {!stats ? (
+            <p className="mt-4 text-sm leading-relaxed text-ink-2">
+              {stats === null ? "Counting…" : "The counter has no numbers to show right now. It usually comes back within ten minutes."}
+            </p>
+          ) : (
+            <>
           <p className="mt-4 flex items-baseline gap-2">
             <span className="display text-5xl leading-none text-accent tabular-nums">{visitors.toLocaleString("en-US")}</span>
             <span className="text-sm text-ink-2">
@@ -123,9 +137,9 @@ export default function ReaderMeter({ className }: { className?: string }) {
           <figure className="mt-5">
             {/* pt-4: headroom for the "max" label, so the tallest bar stops under it */}
             <div className="screentone relative flex h-32 items-end gap-[3px] border-b-2 border-frame px-0.5 pt-4" aria-hidden>
-              {stats.days.map((d, i) => {
-                const inRange = i >= stats.days.length - span.days;
-                const today = i === stats.days.length - 1;
+              {days.map((d, i) => {
+                const inRange = i >= days.length - span.days;
+                const today = i === days.length - 1;
                 return (
                   <span
                     key={d.date}
@@ -149,9 +163,11 @@ export default function ReaderMeter({ className }: { className?: string }) {
             </p>
           </figure>
 
-          <p className="mt-4 text-[0.72rem] leading-snug text-ink-2">
+          <p className="mt-4 text-[0.7rem] leading-snug text-ink-2">
             Live from Vercel Web Analytics: anonymous, no cookies, refreshed every ten minutes.
           </p>
+            </>
+          )}
         </div>
       )}
     </div>

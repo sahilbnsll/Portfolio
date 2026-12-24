@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import Comic from "@/components/home/Comic";
+import Opening from "@/components/home/Opening";
+import Beat from "@/components/home/Beat";
 import { Experience, GitHubSection, Recommendations, SelectedWork, Skills, Writing } from "@/components/home/Sections";
 import { CONTRIBUTIONS_REVALIDATE, getGitHubContributions } from "@/lib/github-contributions";
 import ContactSection from "@/components/contact/ContactSection";
@@ -29,6 +31,7 @@ export default async function Home() {
     <>
       <JsonLd data={profilePageSchema()} />
       <Hero />
+      <Opening />
       <section aria-label="Results" className="border-y-2 border-frame">
         <dl className="container-page grid grid-cols-2 lg:grid-cols-4 lg:divide-x-2 lg:divide-frame">
           {home.proof.map((p) => (
@@ -51,12 +54,16 @@ export default async function Home() {
         }))}
       />
       <ChapterRail />
+      <Beat>I build the platforms other people&apos;s code runs on, quietly, so they never become the story.</Beat>
       <Comic />
       <SelectedWork />
+      <Beat>It was learned on the job, with real traffic, real pagers and real deadlines.</Beat>
       <Experience />
+      <Beat>Behind every project is a toolbox, and a few defaults I keep until the problem says otherwise.</Beat>
       <Skills />
       <GitHubSection data={contributions} />
       <TerminalChapter />
+      <Beat>Don&apos;t take my word for it. Here is what the people I worked with say.</Beat>
       <Recommendations />
       <Writing />
       <Services />

@@ -5,7 +5,7 @@
  * that can block a page, and each one is a few milliseconds of work. They only ever play in answer
  * to something the reader did (a click, a key), never on their own. Page turns are silent.
  *
- * Sound is on by default at a low volume and can be muted from the header; the choice is kept in
+ * Sound is on by default at a low volume and can be muted from the menu or the footer; the choice is kept in
  * localStorage ("sfx" = "off" | "on"). The lettering ("KA-CHAK!") is visual and shows even when
  * muted, except for readers who prefer reduced motion.
  */

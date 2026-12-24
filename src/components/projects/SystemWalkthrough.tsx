@@ -83,11 +83,11 @@ export function RequestWalkthrough() {
           </div>
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technology">
             {node.tech.map((t) => (
-              <li key={t} className="tag text-[0.78rem] text-ink">
+              <li key={t} className="tag text-[0.8rem] text-ink">
                 {t}
               </li>
             ))}
-            <li className="tag text-[0.78rem] text-ink-2">{node.protocol}</li>
+            <li className="tag text-[0.8rem] text-ink-2">{node.protocol}</li>
           </ul>
           <dl className="mt-5 space-y-4 text-sm leading-relaxed">
             <div>
@@ -109,7 +109,7 @@ export function RequestWalkthrough() {
             <figcaption className="mb-1 font-mono text-[0.7rem] text-ink-2">{node.specCode.filename}</figcaption>
             <pre
               tabIndex={0}
-              className="max-h-56 overflow-auto rounded-md border-2 border-frame bg-night p-3 font-mono text-[0.72rem] leading-relaxed text-night-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="max-h-56 overflow-auto rounded-md border-2 border-frame bg-night p-3 font-mono text-[0.7rem] leading-relaxed text-night-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <code>{node.specCode.code}</code>
             </pre>
@@ -170,7 +170,7 @@ export function ShipSimulator() {
   const finished = states[states.length - 1] === "done";
 
   return (
-    <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.82rem] text-term-fg">
+    <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.8rem] text-term-fg">
       <div className="flex flex-wrap items-center gap-3 border-b border-term-line bg-term-chrome px-4 py-2.5">
         <span className="text-xs text-term-muted">pipeline: merchant-platform</span>
         <label className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 text-xs text-term-muted">

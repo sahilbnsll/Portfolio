@@ -43,18 +43,22 @@ export default function RecruiterSwitch({ row, side = "right", className }: { ro
   useEffect(() => {
     if (row) return;
     const close = () => setHint(false);
+    // it belongs to the top of the page: once reading starts it would only cover the headings
+    const onScroll = () => window.scrollY > 160 && close();
     window.addEventListener(HINT_DONE, close);
+    window.addEventListener("scroll", onScroll, { passive: true });
     let timer = 0;
     if (on) endHint();
     else {
       try {
-        if (!localStorage.getItem(HINT)) timer = window.setTimeout(() => setHint(true), 2500);
+        if (!localStorage.getItem(HINT)) timer = window.setTimeout(() => setHint(window.scrollY <= 160), 2500);
       } catch {
         // storage is off: no hint
       }
     }
     return () => {
       window.removeEventListener(HINT_DONE, close);
+      window.removeEventListener("scroll", onScroll);
       window.clearTimeout(timer);
     };
   }, [on, row]);
@@ -70,7 +74,7 @@ export default function RecruiterSwitch({ row, side = "right", className }: { ro
           endHint();
           if (!on) count("recruiter-view");
         }}
-        className={cn("group relative inline-flex items-center", row ? "min-h-11 w-full justify-between gap-4 text-base font-semibold" : "h-10 px-1")}
+        className={cn("group relative inline-flex items-center", row ? "min-h-11 w-full justify-between gap-4 text-base font-semibold" : "h-9 px-1")}
       >
         {row && <span>{on ? says : `Hiring? ${says}`}</span>}
         {/* 48 × 24 inside the outline: two 24px halves, a 20px disc with 2px of paper all round it */}
@@ -100,7 +104,7 @@ export default function RecruiterSwitch({ row, side = "right", className }: { ro
         )}
       </Link>
       {hint && (
-        <div className={cn("mode-hint [[inert]_&]:hidden absolute top-full z-10 mt-2 w-64 border-2 border-frame bg-paper p-3 pr-9 text-sm leading-snug text-ink shadow-[4px_4px_0_rgb(var(--shade))]", edge)}>
+        <div className={cn("mode-hint max-lg:hidden absolute top-full z-10 mt-2 w-64 border-2 border-frame bg-paper p-3 pr-9 text-sm leading-snug text-ink shadow-[4px_4px_0_rgb(var(--shade))]", edge)}>
           <p>
             <strong>Hiring?</strong> This site has a recruiter mode: the facts, the proof and a check against your role.{" "}
             <Link href={PATH} onClick={endHint} className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">

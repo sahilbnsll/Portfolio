@@ -81,7 +81,7 @@ export default function ChatActions({ actions, onLeave, onAsk }: { actions: Chat
               <button
                 type="button"
                 onClick={() => onAsk(q)}
-                className="inline-flex items-start gap-1.5 rounded-md border border-dashed border-ink-3/60 px-2.5 py-1 text-left text-[0.78rem] text-ink-2 transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex items-start gap-1.5 rounded-md border border-dashed border-ink-3/60 px-2.5 py-1 text-left text-[0.8rem] text-ink-2 transition-colors hover:border-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <CornerDownRight aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                 {q}
@@ -132,7 +132,7 @@ function CaseStudyCard({ slug, onLeave }: { slug: string; onLeave: () => void })
         <span className="block font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-3">{card.category}</span>
         <span className="mt-0.5 block text-[0.85rem] font-semibold leading-snug text-ink group-hover:text-accent">{card.name}</span>
         {card.results.length > 0 && (
-          <span className="mt-1 block text-[0.74rem] leading-snug text-ink-2">{card.results.join(" · ")}</span>
+          <span className="mt-1 block text-[0.75rem] leading-snug text-ink-2">{card.results.join(" · ")}</span>
         )}
       </span>
       <ArrowUpRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-3 group-hover:text-accent" />
@@ -231,7 +231,7 @@ function MessageCard({ hiring, draft }: { hiring: boolean; draft: MessageDraft }
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[0.72rem] text-ink-3">Goes to Sahil&apos;s inbox. Nothing sends until you press Send.</p>
+        <p className="text-[0.7rem] text-ink-3">Goes to Sahil&apos;s inbox. Nothing sends until you press Send.</p>
         <SendButton />
       </div>
     </form>
@@ -241,12 +241,12 @@ function MessageCard({ hiring, draft }: { hiring: boolean; draft: MessageDraft }
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-[0.72rem] font-medium text-ink-2">
+      <label htmlFor={id} className="mb-1 block text-[0.7rem] font-medium text-ink-2">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${id}-e`} className="mt-1 text-[0.72rem] text-red-700 dark:text-red-400">
+        <p id={`${id}-e`} className="mt-1 text-[0.7rem] text-red-700 dark:text-red-400">
           {error}
         </p>
       )}

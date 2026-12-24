@@ -425,7 +425,7 @@ export default function CareerWalk() {
                   <span className="narration cw-year">{s.year}</span>
                   <h3 className="display text-2xl">{s.place}</h3>
                   {role && (
-                    <p className="mt-1 font-mono text-[0.72rem] text-ink-2">
+                    <p className="mt-1 font-mono text-[0.7rem] text-ink-2">
                       {role.title}
                       <br />
                       {role.dates}

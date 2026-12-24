@@ -53,7 +53,7 @@ export default function BookCall() {
         href={BOOKING_URL}
         onClick={open}
         aria-haspopup="dialog"
-        className="group inline-flex min-h-14 items-center gap-2.5 rounded-md border-2 border-[#15171A] bg-[#FCD34D] px-6 text-base font-bold text-[#15171A] shadow-[5px_5px_0_#15171A] transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#15171A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15171A] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0_#15171A] motion-reduce:transition-none"
+        className="group inline-flex min-h-14 items-center gap-2.5 rounded-md border-2 border-[#15171a] bg-[#fcd34d] px-6 text-base font-bold text-[#15171a] shadow-[5px_5px_0_#15171a] transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#15171a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15171a] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0_#15171a] motion-reduce:transition-none"
       >
         <CalendarDays aria-hidden className="h-5 w-5 transition-transform group-hover:-rotate-12" />
         Book a 15-min call
@@ -63,9 +63,9 @@ export default function BookCall() {
         ref={dialog}
         aria-labelledby="book-title"
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="book-dialog m-auto border-0 w-[min(100vw-1.5rem,64rem)] max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-[#15171A]/70"
+        className="book-dialog m-auto border-0 w-[min(100vw-1.5rem,64rem)] max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-[#15171a]/70"
       >
-        <div className="relative flex h-[min(100svh-1.5rem,46rem)] flex-col rounded-md border-[3px] border-[#15171A] bg-paper shadow-[8px_8px_0_#C2410C]">
+        <div className="relative flex h-[min(100svh-1.5rem,46rem)] flex-col rounded-md border-[3px] border-[#15171a] bg-paper shadow-[8px_8px_0_#c2410c]">
           <header className="flex items-center justify-between gap-4 border-b-2 border-frame bg-panel px-4 py-3 sm:px-5">
             <div className="min-w-0">
               <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent">

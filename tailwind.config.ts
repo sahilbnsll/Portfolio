@@ -7,6 +7,9 @@ const c = (v: string) => `rgb(var(${v}) / <alpha-value>)`;
 const config: Config = {
   darkMode: "selector",
   content: ["./src/app/**/*.{ts,tsx}", "./src/components/**/*.{ts,tsx}"],
+  // Colours carry their own opacity (bg-ink/10), so the bg-opacity-* family and the variable it puts in
+  // every colour rule are left out of the stylesheet.
+  corePlugins: { backgroundOpacity: false, borderOpacity: false, divideOpacity: false, placeholderOpacity: false, ringOpacity: false, textOpacity: false },
   theme: {
     extend: {
       colors: {

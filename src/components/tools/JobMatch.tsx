@@ -93,7 +93,7 @@ export default function JobMatch() {
     <div>
       <section aria-labelledby={`${id}-v`} className="manga-sheet md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className={cn("manga-cell p-6 sm:p-10", (m.verdict === "strong" || m.verdict === "good") && "!bg-flood text-flood-ink")}>
-          <h2 id={`${id}-v`} ref={head} tabIndex={-1} className="display text-[clamp(2.2rem,5vw,3.75rem)] outline-none">
+          <h2 id={`${id}-v`} ref={head} tabIndex={-1} className="display text-[clamp(2.2rem,5vw,4rem)] outline-none">
             {v.title}
           </h2>
           <p className="mt-4 max-w-lg leading-relaxed">

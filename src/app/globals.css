@@ -360,72 +360,20 @@ html.dark {
   .field:focus {
     box-shadow: 3px 3px 0 rgb(var(--accent));
   }
-  /* Long-form text: blog posts, case studies, policies. */
-  .prose-site {
-    @apply max-w-prose text-[1.0625rem] leading-[1.75] text-ink;
-  }
+  /* Long-form text is styled in prose.css. Only what it borrows from the kit and what a utility must
+     still beat is set here. */
   .prose-site > * + * {
     margin-top: 1.1em;
   }
   .prose-site h2 {
-    @apply display mt-14 text-3xl;
+    @apply display;
   }
-  /* a short inked rule over each section of an article, like a panel border */
-  .prose-site h2::before {
-    content: "";
-    display: block;
-    width: 2.5rem;
-    height: 4px;
-    margin-bottom: 1rem;
-    background: rgb(var(--accent));
-    box-shadow: 3px 3px 0 rgb(var(--shade));
-  }
-  .prose-site h3 {
-    @apply mt-8 text-lg font-semibold;
-  }
-  /* buttons inside prose keep their own look */
-  .prose-site a:not(.btn-primary, .btn-accent, .btn-ghost, .chip) {
-    @apply text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
-    /* a bare URL is one long word: let it break rather than push the page sideways */
-    overflow-wrap: anywhere;
-  }
-  .prose-site ul,
-  .prose-site ol {
-    @apply space-y-2 pl-5;
-  }
-  .prose-site ul {
-    list-style: disc;
-  }
-  .prose-site ol {
-    list-style: decimal;
-  }
-  .prose-site li::marker {
-    color: rgb(var(--ink-3));
-  }
-  /* quotes are speech bubbles */
   .prose-site blockquote {
-    @apply speech italic text-ink;
+    @apply speech;
   }
-  .prose-site code:not(pre code) {
-    @apply rounded-sm border border-frame/25 bg-panel px-1.5 py-0.5 font-mono text-[0.875em];
-    overflow-wrap: anywhere;
-  }
-  /* long lines scroll inside the block (it takes focus for the keyboard), never the page */
   .prose-site pre {
-    @apply comic-panel max-w-full overflow-x-auto overscroll-x-contain rounded-md bg-night p-5 font-mono text-[0.85rem] leading-relaxed text-night-ink;
+    @apply comic-panel;
   }
-  .prose-site pre:focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-accent;
-  }
-  /* wide tables scroll sideways on phones */
-  .prose-site table {
-    @apply block w-full max-w-full overflow-x-auto border-collapse text-sm;
-  }
-  .prose-site th,
-  .prose-site td {
-    @apply border-b border-line px-3 py-2 text-left align-top;
-  }
-  /* a scene break: a strip of screentone */
   .prose-site hr {
     @apply screentone my-12 h-3 border-0;
   }
@@ -1308,15 +1256,11 @@ html.ink-in [data-chapter] .speech {
   }
 }
 
-/* small feedback: an icon swapping for another, a filtered page of panels being dealt again, and
-   the phone menu being drawn down the page */
+/* small feedback: an icon swapping for another, and the phone
+   menu being drawn down the page */
 @media (prefers-reduced-motion: no-preference) {
   .icon-swap {
     animation: icon-turn-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .deal > * {
-    animation: deal 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(min(var(--i, 0), 7) * 28ms);
   }
   .menu-in {
     animation: menu-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1324,14 +1268,6 @@ html.ink-in [data-chapter] .speech {
   .menu-in li {
     animation: menu-item 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(var(--i) * 35ms);
-  }
-}
-@keyframes deal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 @keyframes menu-in {
@@ -1359,5 +1295,81 @@ html.ink-in [data-chapter] .speech {
 @media (prefers-reduced-motion: no-preference) {
   .move-in {
     animation: move-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ---------- recruiter mode (here because every page preloads it from the header's switch) ---------- */
+/* The recruiter mode (app/recruiter/page.tsx). Only transforms and opacity move. */
+.rv-portrait {
+  min-height: 25rem;
+}
+.rv-figure {
+  position: absolute;
+  left: 50%;
+  top: 7.5rem;
+  width: 112%;
+  height: auto;
+  max-width: none;
+  translate: -50% 0;
+}
+.rv-bubble {
+  position: absolute;
+  inset: 1.25rem 1.25rem auto;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rv-portrait {
+    min-height: 38rem;
+  }
+}
+@media (min-width: 1024px) {
+  .rv-figure {
+    top: 13rem;
+    width: 112%;
+  }
+  .rv-bubble {
+    inset: 1.75rem 1.75rem auto;
+    font-size: 1.3rem;
+  }
+}
+/* hairlines between the answers, whichever way they are laid out */
+.rv-fact {
+  box-shadow: 0 0 0 1px rgb(var(--frame) / 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rv-says {
+    animation: rv-says 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rv-answer,
+  .rv-open:not([hidden]) {
+    animation: rv-answer 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* the results land like stamps as their panels arrive */
+  @supports (animation-timeline: view()) {
+    .rv-figure-in {
+      animation: rv-stamp linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 32%;
+    }
+  }
+}
+@keyframes rv-says {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes rv-answer {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes rv-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-6deg);
   }
 }

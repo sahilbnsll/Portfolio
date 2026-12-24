@@ -36,7 +36,7 @@ export default function CareerLine({ roles, from, to }: { roles: Role[]; from: n
             style={{ left: left(starts[i]), width: `calc(${((r.to - starts[i] + 1) / (to - from)) * 100}% - 3px)` }}
             className={cn(
               "absolute whitespace-nowrap border-2 border-frame text-left font-bold transition-[background-color,transform] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none",
-              r.freelance ? "top-[5.75rem] h-6 text-xs" : "top-9 h-12 px-1.5 text-xs lg:px-2 lg:text-[0.8125rem]",
+              r.freelance ? "top-[5.75rem] h-6 text-xs" : "top-9 h-12 px-1.5 text-xs lg:px-2 lg:text-[0.8rem]",
               open === i ? "bg-accent text-accent-ink" : r.freelance ? "bg-panel" : "bg-paper",
             )}
           >

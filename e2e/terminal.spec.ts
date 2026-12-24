@@ -15,19 +15,9 @@ async function openTerminal(page: Page, path = "/") {
   await expect(win(page)).toBeVisible();
 }
 
-/**
- * Click the header's terminal button. On the home page the header stays out of view until the hero
- * has scrolled away (the hero has its own nav bar), so scroll past the hero first.
- */
+/** Click the header's terminal button. The header is on every page, from the first screen. */
 async function clickToggle(page: Page) {
-  const toggle = page.locator("#terminal-toggle");
-  if (new URL(page.url()).pathname === "/") {
-    await page.evaluate(() => {
-      if (window.scrollY <= window.innerHeight * 0.85) window.scrollTo(0, window.innerHeight);
-    });
-    await expect(toggle).toBeInViewport();
-  }
-  await toggle.click();
+  await page.locator("#terminal-toggle").click();
 }
 
 async function run(page: Page, command: string) {

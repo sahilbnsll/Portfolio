@@ -201,7 +201,7 @@ function Report({
       <section aria-labelledby="plan-verdict" className="manga-sheet md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <div className={cn("manga-cell p-6 sm:p-10", result.verdict === "stop" ? "!bg-flood text-flood-ink" : "")}>
           {sample && <p className="mb-3 text-sm font-semibold">A made-up plan, to show how it reads</p>}
-          <h2 id="plan-verdict" ref={titleRef} tabIndex={-1} className="display text-[clamp(2.2rem,5vw,3.75rem)] outline-none">
+          <h2 id="plan-verdict" ref={titleRef} tabIndex={-1} className="display text-[clamp(2.2rem,5vw,4rem)] outline-none">
             {says.title}
           </h2>
           <p className="mt-4 max-w-lg leading-relaxed">{says.says}</p>
@@ -266,7 +266,7 @@ function Said({ text }: { text: string }) {
     <>
       {text.split(/(`[^`]+`)/).map((part, i) =>
         part.startsWith("`") ? (
-          <code key={i} className="break-words bg-panel px-1 font-mono text-[0.88em]">
+          <code key={i} className="break-words bg-panel px-1 font-mono text-[0.9em]">
             {part.slice(1, -1)}
           </code>
         ) : (

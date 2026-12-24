@@ -16,6 +16,7 @@ import TeamMemberCard from "@/components/ui/team-member-card";
 import blogContent from "@/data/blog-content.json";
 import { POSTS, formatDate, isExternal, readingLabel, relatedPosts, slugOf, sourceLabel, topicOf, hrefOf } from "@/lib/blog";
 import { JOB_TITLE, SITE_URL, WEBSITE_ID, breadcrumbSchema, metaDescription, pageMetadata, personRef } from "@/lib/seo";
+import "@/app/prose.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -142,7 +143,7 @@ export default async function PostPage({ params }: Props) {
             <p className="comic-caption mb-6">
               {topic.label} · <time dateTime={post.date}>{formatDate(post.date, "long")}</time>
             </p>
-            <h1 className="display text-[clamp(2.2rem,5.5vw,4rem)]">{post.title}</h1>
+            <h1 className="display text-[clamp(2.2rem,5vw,4rem)]">{post.title}</h1>
             <p className="mt-6 text-lg leading-relaxed text-ink-2">{post.description}</p>
           </div>
           <p className="manga-cell flex items-center px-5 py-4 text-sm sm:px-9">

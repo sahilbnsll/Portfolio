@@ -29,8 +29,9 @@ export type Role = {
   tools: string[];
   did: string[];
   freelance: boolean;
+  logo?: string;
 };
-export const ROLES = (careerData.career as { name: string; positions: Position[] }[]).flatMap((c) =>
+export const ROLES = (careerData.career as { name: string; logo?: string; positions: Position[] }[]).flatMap((c) =>
   c.positions.map(
     (p): Role => ({
       company: c.name,
@@ -44,6 +45,7 @@ export const ROLES = (careerData.career as { name: string; positions: Position[]
       tools: techMentioned(p.description ?? [], 8),
       did: p.description ?? [],
       freelance: /freelance/i.test(p.title),
+      logo: c.logo,
     }),
   ),
 );
@@ -51,6 +53,14 @@ const JOBS = ROLES.filter((r) => !r.freelance);
 const NOW = JOBS[0];
 
 /** The questions of a first screening call: the short answer, and what Sahil would say. */
+/** Case studies, for the search over the career: what each is, its best number, and the text it is found by. */
+export const WORK = projectsData.projects.map((p) => ({
+  name: p.name,
+  href: `/projects/${p.slug}`,
+  result: p.metrics?.[0] ?? p.description,
+  text: [p.name, p.description, ...(p.tags ?? []), ...(p.metrics ?? [])].join(" "),
+}));
+
 export type Fact = { label: string; value: string; says: string };
 export const FACTS: Fact[] = [
   { label: "Now", value: `${NOW.title}, ${NOW.short}`, says: `I joined ${NOW.short} in ${NOW.start}. I'm building the cloud platform under BNYPay.` },

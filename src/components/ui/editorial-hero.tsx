@@ -33,18 +33,14 @@ import {
   m,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { MotionStyle } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import ThemeToggle from "@/components/ThemeToggle";
 import { SocialPeek, type Platform } from "@/components/ui/social-peek";
 import RecruiterNote from "@/components/recruiter/RecruiterNote";
-import RecruiterSwitch from "@/components/recruiter/RecruiterSwitch";
-import SearchButton from "@/components/search/SearchButton";
-import TerminalToggle from "@/components/TerminalToggle";
 import { optimizedImageUrl } from "@/lib/image-loader";
 import "./editorial-hero.css";
 
@@ -79,7 +75,6 @@ export type EditorialHeroProps = {
   headline: string[];
   description: string;
   status: { label: string; detail: string };
-  nav: { left: HeroNavItem[]; right: HeroNavItem[]; cta: HeroNavItem };
   actions: { primary: HeroNavItem; secondary: HeroNavItem };
   portrait: { src: string; alt: string; width: number; height: number };
   books: HeroBook[];
@@ -421,39 +416,6 @@ function Splash({
   );
 }
 
-/* ------------------------------ nav ------------------------------ */
-
-function NavLink({ item, step }: { item: HeroNavItem; step: number }) {
-  return (
-    <li className="eh-anim eh-rise" style={d(0.15 + step * 0.08)}>
-      <Link href={item.href} className="eh-nav-link">
-        <span className="eh-roll">
-          <span>{item.label}</span>
-          <span aria-hidden>{item.label}</span>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-function InkButton({
-  item,
-  className,
-}: {
-  item: HeroNavItem;
-  className?: string;
-}) {
-  return (
-    <Link href={item.href} className={`eh-cta ${className ?? ""}`}>
-      <span className="eh-cta-label">{item.label}</span>
-      <span aria-hidden className="eh-mark">
-        <ArrowUpRight className="eh-arrow eh-arrow-out" strokeWidth={2} />
-        <ArrowUpRight className="eh-arrow eh-arrow-in" strokeWidth={2} />
-      </span>
-    </Link>
-  );
-}
-
 /* ------------------------------ book covers ------------------------------ */
 
 const COVERS: Record<HeroBook["art"], { cover: string; spine: string }> = {
@@ -595,7 +557,7 @@ function BookCard({
   byline: string;
   onScreen: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const fine = useMedia(MEDIA.fine);
   // which book, and which way the shelf last moved (1: the next slides in from the right)
   const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
@@ -901,7 +863,7 @@ function Envelope({
   /** Under the pointer: the flap lifts and the letter peeks out. */
   lift: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   // already seen this visit: show the sealed envelope at once (only timing changes, so the server
   // render and the first client render still match)
   const [seen] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("eh-seen"));
@@ -967,7 +929,7 @@ function OnCallNote({
   onScreen: boolean;
 }) {
   // Read after mount: the server cannot know the preference, and the typed text must match it.
-  const prefersStill = useReducedMotion();
+  const prefersStill = usePrefersReducedMotion();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const reduce = mounted && prefersStill;
@@ -1224,14 +1186,13 @@ export default function EditorialHero(props: EditorialHeroProps) {
     headline,
     description,
     status,
-    nav,
     actions,
     books,
     letter,
     socials,
     githubTotal,
   } = props;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const fine = useMedia(MEDIA.fine);
   const wide = useMedia(MEDIA.wide);
   const sectionRef = useRef<HTMLElement>(null);
@@ -1368,49 +1329,8 @@ export default function EditorialHero(props: EditorialHeroProps) {
         {cursorOn && <InkCursor />}
         <Splash name={name} roles={roles} />
 
-        <header className="eh-wrap relative z-20 max-md:hidden">
-          <nav aria-label="Home" className="eh-nav">
-            <RecruiterSwitch side="left" className="eh-nav-switch lg:!hidden" />
-            <p className="eh-nav-status eh-anim eh-fade" style={d(0.5)}>
-              <span aria-hidden className="eh-dot" />
-              {status.label}
-              <span aria-hidden className="text-accent">
-                ·
-              </span>
-              <span className="text-ink">{status.detail}</span>
-            </p>
-            <ul className="eh-nav-left">
-              {nav.left.map((item, i) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  step={nav.left.length - 1 - i}
-                />
-              ))}
-            </ul>
-            <Link
-              href="/"
-              className="eh-logo"
-              aria-label={`${name.first} ${name.last}, home`}
-            >
-              <span className="eh-mask">
-                <span style={d(0)}>SB</span>
-              </span>
-            </Link>
-            <ul className="eh-nav-right">
-              {nav.right.map((item, i) => (
-                <NavLink key={item.href} item={item} step={i} />
-              ))}
-            </ul>
-            <div className="eh-nav-end eh-anim eh-rise" style={d(0.4)}>
-              <SearchButton />
-              <TerminalToggle />
-              <RecruiterSwitch className="max-lg:hidden" />
-              <ThemeToggle />
-              <InkButton item={nav.cta} />
-            </div>
-          </nav>
-        </header>
+        {/* the site's own bar lies over this strip */}
+        <div aria-hidden className="eh-bar-space" />
 
         <div className="eh-wrap eh-stage">
           <m.div ref={canvasRef} className="eh-canvas" style={spotStyle}>
@@ -1426,16 +1346,9 @@ export default function EditorialHero(props: EditorialHeroProps) {
             </p>
             <div ref={introRef} className="eh-intro">
               <p className="eh-roles eh-anim eh-write" style={d(0.8)}>
-                {roles.map((r, i) => (
-                  <Fragment key={r}>
-                    {i > 0 && (
-                      <span aria-hidden className="text-accent">
-                        /
-                      </span>
-                    )}
-                    <span>{r}</span>
-                  </Fragment>
-                ))}
+                <span aria-hidden className="eh-dot" />
+                <span>{status.label}</span>
+                <span className="basis-full text-ink-2">{status.detail}</span>
               </p>
               <p className="eh-headline">
                 {headline.map((line, i) => (

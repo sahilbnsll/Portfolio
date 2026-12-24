@@ -85,9 +85,9 @@ export default function SearchDialog({ asked }: { asked: number }) {
       ref={dialog}
       aria-label="Search the site"
       onClick={(e) => e.target === e.currentTarget && close()}
-      className="book-dialog mx-auto mb-0 mt-[min(12svh,7rem)] w-[min(100vw-1.5rem,42rem)] max-w-none overflow-visible border-0 bg-transparent p-0 text-ink backdrop:bg-[#15171A]/70"
+      className="book-dialog mx-auto mb-0 mt-[min(12svh,7rem)] w-[min(100vw-1.5rem,42rem)] max-w-none overflow-visible border-0 bg-transparent p-0 text-ink backdrop:bg-[#15171a]/70"
     >
-      <div className="flex max-h-[min(76svh,38rem)] flex-col border-[3px] border-[#15171A] bg-paper shadow-[8px_8px_0_#C2410C]">
+      <div className="flex max-h-[min(76svh,38rem)] flex-col border-[3px] border-[#15171a] bg-paper shadow-[8px_8px_0_#c2410c]">
         <div className="flex items-center gap-3 border-b-2 border-frame px-4">
           <Search aria-hidden className="size-5 shrink-0 text-ink-2" />
           <input

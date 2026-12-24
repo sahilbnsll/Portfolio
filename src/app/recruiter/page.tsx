@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, Download, Github, Linkedin, Mail, PenLine, Plus } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import BookCall from "@/components/contact/BookCall";
 import CopyText from "@/components/recruiter/CopyText";
-import CareerLine from "@/components/recruiter/CareerLine";
+import CareerSearch from "@/components/recruiter/CareerSearch";
 import FirstCall from "@/components/recruiter/FirstCall";
+import Certificates from "@/components/home/Certificates";
 import FitCheck from "@/components/recruiter/FitCheck";
 import ModeBar from "@/components/recruiter/ModeBar";
 import SkillProof from "@/components/recruiter/SkillProof";
-import "@/components/recruiter/recruiter.css";
-import certificationsData from "@/data/certifications.json";
 import educationData from "@/data/education.json";
-import { ANSWERS, brief, FACTS, REFERENCES, RESULTS, ROLES, SKILLS } from "@/lib/recruiter";
+import { ANSWERS, brief, FACTS, REFERENCES, RESULTS, ROLES, SKILLS, WORK } from "@/lib/recruiter";
 import { CONTACT_EMAIL, SOCIAL_LINKS, breadcrumbSchema } from "@/lib/seo";
 import { metadataFor, pageSchemaFor } from "@/lib/seo-pages";
 
@@ -26,6 +25,13 @@ const SECTIONS = [
   ["references", "References"],
   ["questions", "Questions"],
   ["talk", "Talk"],
+] as const;
+
+const ELSEWHERE = [
+  ["LinkedIn", SOCIAL_LINKS.linkedin, Linkedin],
+  ["GitHub", SOCIAL_LINKS.github, Github],
+  ["Medium", SOCIAL_LINKS.medium, PenLine],
+  ["Email", `mailto:${CONTACT_EMAIL}`, Mail],
 ] as const;
 
 const TIME = [
@@ -72,7 +78,7 @@ export default function RecruiterPage() {
                   <span aria-hidden className="size-2 rounded-full bg-ok" /> Open to opportunities
                 </span>
               </p>
-              <h1 className="display mt-5 text-[clamp(2.4rem,5vw,4.25rem)]">
+              <h1 className="display mt-5 text-[clamp(2.4rem,5vw,4.6rem)]">
                 Everything you need <em className="text-accent">to decide.</em>
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-2">
@@ -83,11 +89,28 @@ export default function RecruiterPage() {
                   Book a call
                 </a>
                 <CopyText text={brief()} label="Copy a summary" />
-                <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-                  LinkedIn <ArrowUpRight className="size-4" aria-hidden />
-                  <span className="sr-only">(opens in a new tab)</span>
+                <a href="/resume.pdf" download="Sahil_Bansal_Resume.pdf" className="btn-ghost gap-2">
+                  <Download className="size-4" aria-hidden /> Download CV
                 </a>
               </div>
+              <ul aria-label="Elsewhere" className="mt-6 flex gap-2.5">
+                {ELSEWHERE.map(([name, href, Icon]) => (
+                  <li key={name}>
+                    <a
+                      href={href}
+                      {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      title={name}
+                      className="press grid size-11 place-items-center rounded-full border-2 border-frame bg-paper shadow-[2px_2px_0_rgb(var(--shade))] transition-colors hover:bg-accent hover:text-accent-ink"
+                    >
+                      <Icon className="size-[1.1rem]" aria-hidden />
+                      <span className="sr-only">
+                        {name}
+                        {href.startsWith("http") && " (opens in a new tab)"}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
             <FirstCall facts={FACTS} />
           </div>
@@ -137,33 +160,19 @@ export default function RecruiterPage() {
         </section>
 
         <section id="career" aria-labelledby="career-h" className="container-page scroll-mt-24 pt-24">
-          <Heading id="career" title="Where I've worked" />
-          <CareerLine roles={ROLES} from={Math.min(...ROLES.map((r) => r.from))} to={ROLES[0].to + 1} />
-          <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
-            <div>
-              <h3 className="display border-b-2 border-frame pb-3 text-2xl">Degree</h3>
-              <p className="mt-4 font-bold">{degree.positions[0].title}</p>
-              <p className="leading-relaxed text-ink-2">
-                {degree.name}, {degree.positions[0].start} to {degree.positions[0].end}. {degree.positions[0].description.join(". ")}.
-              </p>
-            </div>
-            <div>
-              <h3 className="display border-b-2 border-frame pb-3 text-2xl">Certificates</h3>
-              <ul className="mt-2">
-                {certificationsData.certifications.map((c) => (
-                  <li key={c.credentialId} className="py-2.5 leading-snug">
-                    <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className={link}>
-                      {c.name}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                    <span className="mt-0.5 block text-sm text-ink-2">
-                      {c.organization}, {c.issueDate}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <Heading id="career" title="Where I've worked">
+            Pick a technology to see every line of my work history about it.
+          </Heading>
+          <CareerSearch roles={ROLES} work={WORK} from={Math.min(...ROLES.map((r) => r.from))} to={ROLES[0].to + 1} />
+          <h3 className="display mt-16 text-3xl">Degree</h3>
+          <p className="mt-3 max-w-prose leading-relaxed">
+            <b>{degree.positions[0].title}</b>
+            <span className="block text-ink-2">
+              {degree.name}, {degree.positions[0].start} to {degree.positions[0].end}. {degree.positions[0].description.join(". ")}.
+            </span>
+          </p>
+          <h3 className="display mb-6 mt-12 text-3xl">Certificates</h3>
+          <Certificates />
         </section>
 
         <section id="references" aria-labelledby="references-h" className="container-page scroll-mt-24 pt-24">

@@ -203,7 +203,7 @@ export function PipelineRun({
   const idle = states.every((s) => s === "waiting");
 
   return (
-    <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.82rem] text-term-fg">
+    <div className="comic-panel overflow-hidden rounded-md bg-term font-mono text-[0.8rem] text-term-fg">
       <div className="flex flex-wrap items-center gap-3 border-b border-term-line bg-term-chrome px-4 py-2.5">
         <span aria-hidden className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span aria-hidden className="size-2.5 rounded-full bg-[#febc2e]" />

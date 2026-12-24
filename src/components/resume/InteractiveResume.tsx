@@ -15,6 +15,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Award, CalendarDays, Check, Copy, Download, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, PenLine, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sfx } from "@/lib/sfx";
+import { FILTERS, mentions } from "@/lib/resume-terms";
+import Highlight from "@/components/resume/Highlight";
 
 export type ResumeProfile = {
   name: string;
@@ -43,26 +45,6 @@ type Props = {
   education: ResumeEducation[];
 };
 
-const FILTERS = ["AWS", "Terraform", "Kubernetes", "Docker", "GitHub Actions", "Observability", "Security", "Cost"] as const;
-
-/** What else counts as a mention of each filter, so "EKS" lights up Kubernetes and AWS. */
-const ALIASES: Record<string, string[]> = {
-  aws: ["aws", "ec2", "ecs", "eks", "rds", "s3", "iam", "vpc", "lambda", "cloudfront", "cloudformation", "ecr", "fargate", "sso", "codebuild", "route 53", "cloudwatch"],
-  terraform: ["terraform", "iac", "infrastructure as code", "clickops", "terragrunt", "provisioning"],
-  kubernetes: ["kubernetes", "k8s", "eks", "helm", "kubectl", "karpenter", "argocd", "gitops"],
-  docker: ["docker", "container", "multi-stage", "compose"],
-  "github actions": ["github actions", "ci/cd", "workflow", "pipeline", "jenkins", "codebuild"],
-  observability: ["observability", "prometheus", "grafana", "alert", "monitoring", "metrics", "sli", "slo", "on-call", "uptime", "99.9"],
-  security: ["security", "auth0", "sso", "iam", "trivy", "scan", "devsecops", "secrets", "least privilege", "governance", "access"],
-  cost: ["cost", "spend", "savings", "finops", "$", "rightsizing", "spot", "budget"],
-};
-
-const termsFor = (filter: string) => ALIASES[filter.toLowerCase()] ?? [filter.toLowerCase()];
-const mentions = (text: string, filter: string) => {
-  const lower = text.toLowerCase();
-  return termsFor(filter).some((t) => lower.includes(t));
-};
-
 const LINK_ICONS = { LinkedIn: Linkedin, GitHub: Github, Website: Globe, Medium: PenLine } as const;
 const SECTIONS = [
   { id: "ir-experience", label: "Experience" },
@@ -72,27 +54,6 @@ const SECTIONS = [
   { id: "ir-certs", label: "Certifications" },
   { id: "ir-education", label: "Education" },
 ] as const;
-
-/** The words that made a line match, inked with a highlighter stroke. */
-function Highlight({ text, filters }: { text: string; filters: string[] }) {
-  const terms = filters.flatMap(termsFor).filter((t) => t.length > 1);
-  if (!terms.length) return <>{text}</>;
-  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`(${[...terms].sort((a, b) => b.length - a.length).map(esc).join("|")})`, "ig");
-  return (
-    <>
-      {text.split(re).map((part, i) =>
-        i % 2 ? (
-          <mark key={i} className="rounded-sm bg-transparent px-0.5 font-semibold text-ink shadow-[inset_0_-0.5em_0_rgb(var(--accent)/0.4)]">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
 
 /** A section of the chapter: a numbered caption, a heading, and a match count while searching. */
 function Section({ id, n, title, count, total, active, children }: { id: string; n: number; title: string; count: number; total: number; active: boolean; children: ReactNode }) {

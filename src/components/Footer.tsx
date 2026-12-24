@@ -1,3 +1,4 @@
+import SoundToggle from "@/components/SoundToggle";
 import RecruiterNote from "@/components/recruiter/RecruiterNote";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
@@ -121,6 +122,9 @@ export default function Footer() {
             >
               Back to top <ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" aria-hidden />
             </a>
+          </li>
+          <li className="inline-flex min-h-7 items-center gap-1 border-2 border-frame bg-paper pl-2 text-ink">
+            Sound <SoundToggle className="-my-2" />
           </li>
         </ul>
       </div>

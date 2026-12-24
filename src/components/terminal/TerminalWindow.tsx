@@ -332,7 +332,7 @@ export default function TerminalWindow() {
                 void session.submit(c);
                 if (!touch) inputRef.current?.focus({ preventScroll: true });
               }}
-              className="touch-target shrink-0 rounded-[4px] border-2 border-[#0b0a09] bg-term-key px-2.5 py-1 font-mono text-[0.72rem] text-term-fg-2 shadow-[2px_2px_0_#0b0a09] transition-[background-color,color,transform,box-shadow] duration-quick ease-enter hover:-translate-x-px hover:-translate-y-px hover:bg-term-accent hover:text-[#15171a] hover:shadow-[3px_3px_0_#0b0a09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-term-info active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-40"
+              className="touch-target shrink-0 rounded-[4px] border-2 border-[#0b0a09] bg-term-key px-2.5 py-1 font-mono text-[0.7rem] text-term-fg-2 shadow-[2px_2px_0_#0b0a09] transition-[background-color,color,transform,box-shadow] duration-quick ease-enter hover:-translate-x-px hover:-translate-y-px hover:bg-term-accent hover:text-[#15171a] hover:shadow-[3px_3px_0_#0b0a09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-term-info active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-40"
             >
               {c}
             </button>
@@ -350,7 +350,7 @@ export default function TerminalWindow() {
             initial={{ opacity: 0, y: 14, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.16, duration: 0.28, ease: EASE_OUT_STRONG } }}
             exit={{ opacity: 0, y: 14, scale: 0.9, transition: { duration: 0.16 } }}
-            className="fixed bottom-[calc(1rem+var(--kb,0px))] md:bottom-[calc(1rem+var(--vv-b,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-md border-2 border-[#0b0a09] bg-term px-3.5 py-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-term-fg shadow-[4px_4px_0_#fb923c] outline-none transition-[color,box-shadow] duration-quick hover:text-term-accent hover:shadow-[5px_5px_0_#fb923c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
+            className="fixed bottom-[calc(1rem+var(--kb,0px))] md:bottom-[calc(1rem+var(--vv-b,0px))] left-1/2 z-[900] flex -translate-x-1/2 items-center gap-2 rounded-md border-2 border-[#0b0a09] bg-term px-3.5 py-2 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-term-fg shadow-[4px_4px_0_#fb923c] outline-none transition-[color,box-shadow] duration-quick hover:text-term-accent hover:shadow-[5px_5px_0_#fb923c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-term-info"
           >
             <span aria-hidden="true" className="flex gap-1">
               <span className="size-2.5 rounded-full border-[1.5px] border-[#0b0a09] bg-[#ff5f57]" />

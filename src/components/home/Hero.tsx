@@ -38,17 +38,6 @@ export default async function Hero() {
       headline={home.headline}
       description={home.description}
       status={{ label: home.availability.label, detail: "Now at BNY Finserv" }}
-      nav={{
-        left: [
-          { label: "Work", href: "/projects" },
-          { label: "Writing", href: "/blog" },
-        ],
-        right: [
-          { label: "About", href: "/about" },
-          { label: "Résumé", href: "/resume" },
-        ],
-        cta: { label: "Get in touch", href: "/contact" },
-      }}
       actions={{
         primary: { label: "See the work", href: "/projects" },
         secondary: { label: "Résumé PDF", href: "/resume.pdf" },

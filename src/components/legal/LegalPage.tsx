@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/seo";
+import "@/app/prose.css";
 
 const DOCS = [
   { href: "/privacy", label: "Privacy" },

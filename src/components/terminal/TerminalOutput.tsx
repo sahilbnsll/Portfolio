@@ -65,7 +65,7 @@ function LineView({ line }: { line: TLine }) {
       return (
         // a comic caption: cream box, ink text, hard orange shadow
         <div className="my-2">
-          <span className="inline-block border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 text-[0.78rem] font-bold uppercase tracking-[0.1em] text-[#15171a] shadow-[3px_3px_0_#fb923c]">
+          <span className="inline-block border-2 border-[#0b0a09] bg-[#f4efe4] px-2 py-0.5 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-[#15171a] shadow-[3px_3px_0_#fb923c]">
             {line.text}
           </span>
         </div>

@@ -66,7 +66,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
 
   // quiet text buttons inside a panel: underlined, not boxed
   const quiet =
-    "inline-flex min-h-10 items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-ink underline decoration-accent/50 decoration-2 underline-offset-[6px] transition-colors hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frame";
+    "inline-flex min-h-10 items-center gap-2 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink underline decoration-accent/50 decoration-2 underline-offset-[6px] transition-colors hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frame";
   // each way in is a panel of one inked manga page, its name in a narration box
   const num = "narration contact-way";
 
@@ -74,7 +74,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className={`halftone relative overflow-hidden border-t-2 border-[#15171A] bg-[#C2410C] text-white dark:bg-[#7C2D12] ${page ? "pt-16" : ""}`}
+      className={`halftone relative overflow-hidden border-t-2 border-[#15171a] bg-[#c2410c] text-white dark:bg-[#7c2d12] ${page ? "pt-16" : ""}`}
     >
       <div aria-hidden className="contact-burst pointer-events-none absolute inset-0" />
       <div className="container-page relative py-20 sm:py-28">
@@ -82,8 +82,8 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <p className="comic-caption comic-caption-light">Vol. X — Contact</p>
-              <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#15171A] bg-[#15171A] px-3 py-1 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-white">
-                <span aria-hidden className="size-2 rounded-full bg-[#86EFAC]" />
+              <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#15171a] bg-[#15171a] px-3 py-1 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-white">
+                <span aria-hidden className="size-2 rounded-full bg-[#86efac]" />
                 {home.availability.label}: {home.availability.detail}
               </p>
             </div>
@@ -91,13 +91,13 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
               id="contact-title"
               className="mt-8 max-w-4xl font-serif text-[clamp(2.8rem,7.4vw,6.5rem)] font-medium leading-[0.92] tracking-tight [text-shadow:4px_4px_0_#15171A]"
             >
-              Let&rsquo;s make your on&#8209;call <span className="italic text-[#FCD34D]">the quiet kind.</span>
+              Let&rsquo;s make your on&#8209;call <span className="italic text-[#fcd34d]">the quiet kind.</span>
             </Title>
           </div>
           {/* Sahil himself, taped to the page, with the sound effect beside him */}
           <div className="relative w-40 justify-self-end sm:w-48 lg:w-56 xl:w-64">
             <Polaroid src="/img/sahil14.jpeg" caption="Say hi, I reply" tilt={4} sizes="(min-width: 1024px) 16rem, 12rem" />
-            <span aria-hidden className="sfx contact-sfx pointer-events-none absolute -left-20 -top-6 text-[clamp(2.4rem,5vw,4.5rem)] sm:-left-24">
+            <span aria-hidden className="sfx contact-sfx pointer-events-none absolute -left-20 -top-6 text-[clamp(2.4rem,5vw,4.6rem)] sm:-left-24">
               Ping!
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function ContactSection({ page = false }: { page?: boolean }) {
               <p className={num}>Find</p>
               <LocationMap />
               <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803D] dark:text-[#86EFAC]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803d] dark:text-[#86efac]">
                   <span aria-hidden className="size-1.5 rounded-full bg-current" /> Online
                 </span>
                 <span aria-hidden>|</span>
@@ -268,10 +268,10 @@ function LetterForm() {
           {CONTACT_TOPICS.map((r) => (
             <label
               key={r}
-              className={`inline-flex min-h-10 cursor-pointer items-center rounded-md border-2 border-[#15171A] px-4 text-sm font-semibold transition-[transform,box-shadow,background-color] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
+              className={`inline-flex min-h-10 cursor-pointer items-center rounded-md border-2 border-[#15171a] px-4 text-sm font-semibold transition-[transform,box-shadow,background-color] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
                 reason === r
-                  ? "translate-x-0.5 translate-y-0.5 bg-[#FCD34D] text-[#15171A] shadow-[1px_1px_0_#15171A]"
-                  : "bg-[#FDF8EE] text-[#15171A] shadow-[3px_3px_0_#15171A] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#15171A]"
+                  ? "translate-x-0.5 translate-y-0.5 bg-[#fcd34d] text-[#15171a] shadow-[1px_1px_0_#15171a]"
+                  : "bg-[#fdf8ee] text-[#15171a] shadow-[3px_3px_0_#15171a] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#15171a]"
               }`}
             >
               <input
@@ -297,14 +297,14 @@ function LetterForm() {
         sentText={(d) => (
           <>
             I&rsquo;ll read it soon and reply to{" "}
-            <strong className="font-semibold text-[#15171A]">{d.email}</strong>,
+            <strong className="font-semibold text-[#15171a]">{d.email}</strong>,
             usually within two working days.
           </>
         )}
       />
       <p className="mx-auto mt-8 max-w-[460px] text-center font-mono text-[0.7rem] uppercase tracking-[0.12em] text-white/90">
         Write it · sign it · send it{" "}
-        <span aria-hidden className="text-[#FCD34D]">
+        <span aria-hidden className="text-[#fcd34d]">
           →
         </span>{" "}
         straight to my inbox

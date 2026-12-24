@@ -151,7 +151,7 @@ function ThemeToggle({ className }: { className?: string }) {
               tug();
             }}
             className={cn(
-              "relative z-10 grid size-8 touch-none select-none place-items-center rounded-md border-2 border-frame bg-paper text-ink shadow-[2px_2px_0_rgb(var(--shade))] transition-[box-shadow,background-color] hover:bg-accent hover:text-accent-ink hover:shadow-[3px_3px_0_rgb(var(--shade))]",
+              "relative z-10 grid size-9 touch-none select-none place-items-center rounded-full border-2 border-frame bg-paper text-ink shadow-[2px_2px_0_rgb(var(--shade))] transition-[box-shadow,background-color] hover:bg-accent hover:text-accent-ink hover:shadow-[3px_3px_0_rgb(var(--shade))]",
               dragging ? "cursor-grabbing" : "cursor-grab",
             )}
           >
@@ -159,7 +159,7 @@ function ThemeToggle({ className }: { className?: string }) {
             <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 h-40 w-[2px] -translate-x-1/2 bg-gradient-to-t from-ink to-ink/20" />
             <span aria-hidden className="pointer-events-none absolute -top-[5px] left-1/2 size-2 -translate-x-1/2 rounded-full border-2 border-frame bg-accent" />
             {/* Grows in the accent as the cord nears the switch point. */}
-            <motion.span aria-hidden style={{ opacity: pull, scale: ringScale }} className="pointer-events-none absolute -inset-1.5 rounded-lg border-2 border-accent" />
+            <motion.span aria-hidden style={{ opacity: pull, scale: ringScale }} className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-accent" />
             <span
               key={swap}
               aria-hidden

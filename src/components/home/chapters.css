@@ -18,7 +18,7 @@
   #experience { --est: 4030px; }
   #skills { --est: 1590px; }
   #terminal { --est: 1380px; }
-  #recommendations { --est: 2880px; }
+  #recommendations { --est: 4090px; }
   #writing { --est: 1880px; }
   #services { --est: 5500px; }
   #contact { --est: 2535px; }
@@ -27,7 +27,7 @@
   #experience { --est: 2850px; }
   #skills { --est: 1430px; }
   #terminal { --est: 805px; }
-  #recommendations { --est: 2045px; }
+  #recommendations { --est: 2570px; }
   #writing { --est: 1300px; }
   #services { --est: 4965px; }
   #contact { --est: 1530px; }
@@ -1454,6 +1454,21 @@
 }
 .ch-strip-cell:last-child .ch-strip-body {
   color: rgb(var(--flood-ink));
+}
+
+/* ---------- a line between chapters, inked in word by word (--p from <Scene>) ---------- */
+.bt-line {
+  max-width: 60rem;
+  padding-block: clamp(5rem, 16vh, 10rem);
+  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bt-line > span {
+    opacity: clamp(0.16, calc((var(--p, 0) - 0.18) * 3 * var(--n) - var(--i)), 1);
+  }
 }
 
 @media print {

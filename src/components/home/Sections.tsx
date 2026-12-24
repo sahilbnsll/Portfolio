@@ -19,6 +19,7 @@ import testimonialsData from "@/data/testimonials.json";
 import GitHubActivity from "@/components/home/GitHubActivity";
 import Figures from "@/components/home/Figures";
 import ToolIndex from "@/components/home/ToolIndex";
+import Certificates from "@/components/home/Certificates";
 import WorkRail from "@/components/home/WorkRail";
 import Scene from "@/components/manga/Scene";
 import Polaroid from "@/components/manga/Polaroid";
@@ -95,7 +96,7 @@ export function SelectedWork() {
               <Caption n="II" label="Case files" />
               <h2
                 id="work-title"
-                className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.95]"
+                className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"
               >
                 Six platforms, <span className="italic">case by case.</span>
               </h2>
@@ -217,7 +218,7 @@ export function Experience() {
           <Caption n="III" label="Experience" />
           <h2
             id="experience-title"
-            className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
+            className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"
           >
             Three years of production,{" "}
             <span className="italic text-accent">on call for all of it.</span>
@@ -340,7 +341,7 @@ export function Skills() {
             <Caption n="IV" label="Toolbox" />
             <h2
               id="skills-title"
-              className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
+              className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"
             >
               The stack I reach for,{" "}
               <span className="italic text-accent">and why it&apos;s there.</span>
@@ -375,7 +376,7 @@ export function GitHubSection({ data }: { data: GitHubContributions | null }) {
           <Caption n="V" label="Shipping cadence" />
           <h2
             id="activity-title"
-            className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
+            className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"
           >
             A year of commits,{" "}
             <span className="italic text-accent">stacked into a skyline.</span>
@@ -538,6 +539,12 @@ export function Recommendations() {
           );
         })}
       </ol>
+      <div className="container-page mt-24">
+        <h3 className="display mb-8 text-[clamp(1.9rem,3.6vw,3rem)] leading-none">
+          And what&apos;s <span className="italic text-accent">on record.</span>
+        </h3>
+        <Certificates />
+      </div>
     </section>
   );
 }
@@ -560,7 +567,7 @@ export function Writing() {
           <Caption n="VIII" label="Writing" />
           <h2
             id="writing-title"
-            className="display mt-6 text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95]"
+            className="display mt-6 text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.95]"
           >
             Notes from production,{" "}
             <span className="italic text-accent">written down.</span>

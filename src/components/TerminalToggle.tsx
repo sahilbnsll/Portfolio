@@ -16,7 +16,7 @@ export default function TerminalToggle({ id }: { id?: string }) {
     <button
       type="button"
       id={id}
-      className="grid size-10 place-items-center rounded-md text-ink-2 transition-colors hover:bg-panel hover:text-ink"
+      className="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-panel hover:text-ink"
       onClick={toggle}
       onPointerEnter={preload}
       onFocus={preload}

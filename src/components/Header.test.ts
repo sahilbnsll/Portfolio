@@ -11,9 +11,11 @@ vi.mock("@/components/SoundToggle", () => ({ default: () => null }));
 
 import Header from "@/components/Header";
 
-const headerTag = (path: string) => {
+/** The pages marked as current in the server's HTML. */
+const current = (path: string) => {
   route.path = path;
-  return renderToStaticMarkup(createElement(Header)).match(/<header[^>]*>/)![0];
+  const html = renderToStaticMarkup(createElement(Header));
+  return [...html.matchAll(/<a[^>]*aria-current="page"[^>]*href="([^"]*)"|<a[^>]*href="([^"]*)"[^>]*aria-current="page"/g)].map((m) => m[1] ?? m[2]);
 };
 
 afterEach(() => {
@@ -23,20 +25,24 @@ afterEach(() => {
 
 describe("the site header in the server's HTML", () => {
   // Vercel's timed rebuild of the home page renders it as "/index"
-  it.each(["/", "/index"])("is out of view over the hero when the home page renders as %s", (path) => {
-    expect(headerTag(path)).toContain("md:-translate-y-full");
-    expect(headerTag(path)).toContain("inert");
+  it.each(["/", "/index"])("marks Home as current when the home page renders as %s", (path) => {
+    expect(current(path)).toEqual(["/"]);
   });
 
   // the prerendered 404 page claims the home page's path
-  it("is in view on the missing page", () => {
+  it("marks nothing on the missing page", () => {
     route.segments = ["/_not-found"];
-    expect(headerTag("/")).not.toContain("md:-translate-y-full");
-    expect(headerTag("/")).not.toContain("inert");
+    expect(current("/")).toEqual([]);
   });
 
-  it("is in view on every other page", () => {
-    expect(headerTag("/blog")).not.toContain("md:-translate-y-full");
-    expect(headerTag("/blog")).not.toContain("inert");
+  it("marks a section's own pages, and only that section", () => {
+    expect(current("/blog")).toEqual(["/blog"]);
+    expect(current("/projects/merchant-platform")).toEqual(["/projects"]);
+    expect(current("/recruiter")).toEqual([]);
+  });
+
+  it("is never hidden: every page has this one bar", () => {
+    route.path = "/";
+    expect(renderToStaticMarkup(createElement(Header)).match(/<header[^>]*>/)![0]).not.toMatch(/inert|translate/);
   });
 });

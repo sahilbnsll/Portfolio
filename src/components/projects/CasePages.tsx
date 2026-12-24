@@ -39,7 +39,7 @@ export default function CasePages({ cases }: { cases: Case[] }) {
         return (
           <section key={page.id} aria-labelledby={`cases-${page.id}`} className="container-page pb-20">
             <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-              <h2 id={`cases-${page.id}`} className="display text-[clamp(1.9rem,3.6vw,2.9rem)]">
+              <h2 id={`cases-${page.id}`} className="display text-[clamp(1.9rem,3.6vw,3rem)]">
                 {page.title}
               </h2>
               <p className="text-ink-2">{page.note}</p>

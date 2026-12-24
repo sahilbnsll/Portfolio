@@ -32,6 +32,7 @@ import {
   personRef,
 } from "@/lib/seo";
 import type { Project } from "@/lib/schemas";
+import "@/app/prose.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -99,7 +100,7 @@ function Md({ children }: { children: string }) {
           </a>
         ),
         code: ({ children }) => (
-          <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.88em]">
+          <code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[0.9em]">
             {children}
           </code>
         ),
@@ -276,7 +277,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <p className="comic-caption mb-6">
               {project.category ?? "Case study"}
             </p>
-            <h1 className="display max-w-4xl text-[clamp(2.3rem,5.4vw,4.5rem)]">
+            <h1 className="display max-w-4xl text-[clamp(2.4rem,5vw,4.6rem)]">
               {project.name}
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
@@ -357,7 +358,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     >
                       Result {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-[0.98rem] font-medium leading-snug">
+                    <span className="text-[0.95rem] font-medium leading-snug">
                       {m}
                     </span>
                   </li>

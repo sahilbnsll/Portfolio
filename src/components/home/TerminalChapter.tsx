@@ -101,7 +101,7 @@ export default function TerminalChapter() {
                 sahil — zsh
               </span>
             </div>
-            <div className="term-tone min-h-[22rem] space-y-1 overflow-x-auto px-4 py-4 font-mono text-[0.78rem] leading-relaxed text-term-fg">
+            <div className="term-tone min-h-[22rem] space-y-1 overflow-x-auto px-4 py-4 font-mono text-[0.8rem] leading-relaxed text-term-fg">
               {steps.map((s) => (
                 <div key={s.cmd} className="space-y-0.5">
                   <p

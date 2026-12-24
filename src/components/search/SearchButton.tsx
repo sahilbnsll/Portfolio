@@ -23,7 +23,7 @@ export default function SearchButton({ className, wide }: { className?: string; 
       aria-haspopup="dialog"
       aria-keyshortcuts="Control+K"
       title="Search (Ctrl+K)"
-      className={cn("size-10 place-items-center rounded-md text-ink-2 transition-colors hover:bg-panel hover:text-ink", className ?? "grid")}
+      className={cn("size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-panel hover:text-ink", className ?? "grid")}
     >
       <Search className="size-[18px]" aria-hidden />
     </button>
